@@ -1,0 +1,28 @@
+version: "3.7"
+services:
+  # Django API Development Server
+  api:
+    image: tiering/api-dev:${USER}
+    build:
+      context: ./api/
+      dockerfile: Dockerfile.demo
+    restart: unless-stopped
+    command: python manage.py runserver 0.0.0.0:8080
+    environment:
+      # Fixes SSL CA Certs inside the container
+      - REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-bundle.crt
+      - MODE=prod
+      - PORT_DB=${PORT_DB}
+      - DB_USER=${DB_USER}
+      - DB_NAME=${DB_NAME}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DB_HOST=${DB_HOST}
+      - SECRET_KEY=${SECRET_KEY}
+    ports:
+      - ${PORT_API}:8080
+    volumes:
+      # Mount local development files into container
+      - ./api/src:/tiering/
+      # This volume is for fixing SSL CA Certs inside the container
+      - /etc/ssl/certs/ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt:ro
+

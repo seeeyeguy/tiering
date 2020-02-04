@@ -1,0 +1,3 @@
+from score_calculator.views.index import *
+from score_calculator.views.calculate_tiering import *
+from score_calculator.views.fetch_project_data import *

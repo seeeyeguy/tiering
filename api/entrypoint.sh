@@ -1,0 +1,32 @@
+#!/bin/sh
+
+echo "Waiting for database @ database:1433..."
+
+while ! nc -z database 1433; do
+    sleep 0.1
+done
+
+echo "Database started"
+
+# Apply migrations, load data from fixtures
+python manage.py migrate
+
+# Every fixture needs to be loaded individually. 
+# Unfortunately wildcards don't work here.
+
+# Install Tiering Fixtures
+python manage.py loaddata score_calculator/models/fixtures/CsCostRange.json
+python manage.py loaddata score_calculator/models/fixtures/CsOiRange.json
+python manage.py loaddata score_calculator/models/fixtures/CsRevenueRange.json
+python manage.py loaddata score_calculator/models/fixtures/ImsCostRange.json
+python manage.py loaddata score_calculator/models/fixtures/ImsOiRange.json
+python manage.py loaddata score_calculator/models/fixtures/ProjectTable.json
+python manage.py loaddata score_calculator/models/fixtures/SasCostRange.json
+python manage.py loaddata score_calculator/models/fixtures/SasOiRange.json
+python manage.py loaddata score_calculator/models/fixtures/SasRevenueRange.json
+python manage.py loaddata score_calculator/models/fixtures/SummaryHelper.json
+python manage.py loaddata score_calculator/models/fixtures/AsCostRange.json
+python manage.py loaddata score_calculator/models/fixtures/AsOiRange.json
+python manage.py loaddata score_calculator/models/fixtures/AsRevenueRange.json
+
+exec "$@"

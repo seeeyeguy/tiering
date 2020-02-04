@@ -1,0 +1,65 @@
+import json
+
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+
+from score_calculator.models.ProjectTable import ProjectTable
+import score_calculator.utils.tiering_calculation as tiering_calculator
+
+
+@csrf_exempt
+def calculate_tiering(request):
+    data = {}
+    save = False
+
+    for key in request.POST:
+        if key != "save":
+            data[key] = request.POST.get(key)
+        else:
+            if request.POST.get(key) == "true":
+                save = True
+
+    if not data["irad_current_fy_cost"]:
+        data["irad_current_fy_cost"] = None
+    else:
+        data["irad_current_fy_cost"] = float(data["irad_current_fy_cost"])
+
+    if not data["annual_revenue_in_millions"]:
+        data["annual_revenue_in_millions"] = None
+    else:
+        data["annual_revenue_in_millions"] = float(data["annual_revenue_in_millions"])
+
+    try:
+        # Get if already exists
+        project = ProjectTable.objects.get(proj_description=data["proj_description"])
+
+        # Update Fields
+        project.sector = data["sector"]
+        project.project_type = data["project_type"]
+        project.segment = data["segment"]
+        project.irad_current_fy_cost = data["irad_current_fy_cost"]
+        project.annual_revenue_in_millions = data["annual_revenue_in_millions"]
+        project.annual_oi_annual_gross_margin_in_millions = data[
+            "annual_oi_annual_gross_margin_in_millions"
+        ]
+        project.opportunity_id = data["opportunity_id"]
+        project.pa_number = data["pa_number"]
+        project.division = data["division"]
+        project.mp = data["mp"]
+        project.contract_type = data["contract_type"]
+        project.customer = data["customer"]
+        project.dependency = data["dependency"]
+        project.mr = data["mr"]
+        project.schedule = data["schedule"]
+        project.strategic = data["strategic"]
+        project.sub_k_sc = data["sub_k_sc"]
+        project.technical = data["technical"]
+        project.proposed_tier = data["proposed_tier"]
+
+    except ProjectTable.DoesNotExist:
+        # Else create new
+        project = ProjectTable(**data)
+        
+    results = tiering_calculator.calculate_tiering(project, save=save)
+
+    return JsonResponse(results)

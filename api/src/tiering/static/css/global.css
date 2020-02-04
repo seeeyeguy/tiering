@@ -1,0 +1,134 @@
+@import url("colors.css");
+html {
+    overflow-y: auto;
+    height: 100%;
+    width: 100%;
+    background-color: var(--color-light-grey);
+}
+
+body {
+    margin: 0;
+    height: 100%;
+    width: 100%;
+}
+
+.navbar {
+    overflow: hidden;
+    background-color: #333;
+}
+
+
+/* Navbar links */
+
+.navbar a {
+    float: left;
+    display: block;
+    color: #f2f2f2;
+    text-align: center;
+    padding: 14px;
+    text-decoration: none;
+}
+
+
+/* Page content */
+
+.content {
+    padding: 16px;
+}
+
+
+/* The sticky class is added to the navbar with JS when it reaches its scroll position */
+
+.sticky {
+    position: fixed;
+    top: 0;
+    width: 100%;
+}
+
+
+/* Add some top padding to the page content to prevent sudden quick movement (as the navigation bar gets a new position at the top of the page (position:fixed and top:0) */
+
+.sticky+.content {
+    padding-top: 60px;
+}
+
+.section {
+    overflow-y: auto;
+}
+
+.tabs.is-boxed li.is-active a {
+    background-color: var(--color-light-grey) !important;
+    border-color: transparent;
+    /* border-bottom-color: var(--color-white) !important; */
+    color: var(--color-stealth);
+    text-decoration: underline var(--color-vibrant-red);
+    text-underline-position: under;
+    text-decoration-skip-ink: auto;
+}
+
+.section {
+    padding: 1em;
+}
+
+.navbar {
+    background-color: var(--color-stealth);
+    border-bottom: 1px solid var(--color-vibrant-red);
+}
+
+.navbar-item {
+    color: var(--color-light-grey);
+    font-weight: bold;
+}
+
+a.navbar-item:hover {
+    color: var(--color-data-blue) !important;
+    font-weight: bold;
+}
+
+h1.navbar-item {
+    font-size: 1.2em;
+    color: var(--color-light-grey);
+    -webkit-user-select: none;
+    /* Safari */
+    -moz-user-select: none;
+    /* Firefox */
+    -ms-user-select: none;
+    /* IE10+/Edge */
+    user-select: none;
+    /* Standard */
+}
+
+.tabs.is-boxed li a {
+    background-color: transparent !important;
+    color: var(--color-stealth-lightest);
+}
+
+.tabs a,
+.tabs ul {
+    border-bottom-color: transparent;
+}
+
+::-webkit-scrollbar {
+    width: 0.4em;
+}
+
+
+/* Track */
+
+::-webkit-scrollbar-track {
+    background: var(--color-light-grey-dark);
+}
+
+
+/* Handle */
+
+::-webkit-scrollbar-thumb {
+    background: var(--color-medium-grey-lighter);
+}
+
+
+/* Handle on hover */
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--color-medium-grey-light);
+}

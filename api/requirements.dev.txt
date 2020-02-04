@@ -1,0 +1,6 @@
+black==19.3b0
+django-stubs==1.2.0
+pylint==2.4.4
+pylint-django==2.0.11
+pytest==4.5.0
+pytest-django==3.7.0

@@ -1,0 +1,48 @@
+:root {
+  /* Colors used by Bulmaswatch Yeti theme for ease of consistency */
+  --color-primary: #008cba;
+  --color-link: #3273dc;
+  --color-info: #5bc0de;
+  --color-success: #43ac6a;
+  --color-warning: #e99002;
+  --color-danger: #f04124;
+
+  /* L3Harris Official Colors */
+  /* Obtained from https://nexus.l3harris.com/Shared%20Documents/L3Harris_Brand/L3Harris_BrandStandards_00Full_0619.pdf */
+  --color-vibrant-red: #ff000a;
+  --color-white: #ffffff;
+  --color-stealth: #172430;
+  --color-data-blue: #a4e3e4;
+  --color-titanium: #283030;
+  --color-medium-gray: #737373;
+  --color-medium-grey: #737373;
+  --color-light-gray: #ededed;
+  --color-light-grey: #ededed;
+
+  /* Colors extrapolated from Official L3Harris Theme */
+  --color-stealth-light: #293642;
+  --color-stealth-lighter: #3b4854;
+  --color-stealth-lightest: #4d5a66;
+  --color-titanium-light: #3a4242;
+  --color-titanium-lighter: #4c5454;
+  --color-titanium-lightest: #5e6666;
+  --color-data-blue-light: #b6f5f6;
+  --color-data-blue-lighter: #c8ffff;
+  --color-data-blue-lightest: #daffff;
+  --color-vibrant-red-light: #ff121c;
+  --color-vibrant-red-lighter: #ff242e;
+  --color-vibrant-red-lightest: #ff3640;
+
+  --color-medium-gray-light: #858585;
+  --color-medium-grey-light: #858585;
+  --color-medium-gray-lighter: #979797;
+  --color-medium-grey-lighter: #979797;
+  --color-light-gray-light: #fafafa;
+  --color-light-grey-light: #fafafa;
+
+  --color-light-gray-dark: #dbdbdb;
+  --color-light-grey-dark: #dbdbdb;
+  --color-light-gray-darker: #c9c9c9;
+  --color-light-grey-darker: #c9c9c9;
+}
+

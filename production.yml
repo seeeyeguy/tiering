@@ -1,0 +1,21 @@
+version: "3.7"
+services:
+
+  # Django API Server
+  api:
+    build:
+      context: ./api/
+      dockerfile: Dockerfile.production
+    ports:
+      - ${PORT_API}:8080
+    restart: unless-stopped
+    environment:
+      - REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-bundle.crt
+      - MODE=prod
+      - DB_HOST=${DB_HOST}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - PORT_DB=${PORT_DB}
+      - DB_USER=${DB_USER}
+      - DB_NAME=${DB_NAME}
+      - SECRET_KEY=${SECRET_KEY}
+

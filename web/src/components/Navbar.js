@@ -1,0 +1,179 @@
+/* eslint-disable jsx-a11y/click-events-have-key-events */
+// eslint-disable-next-line max-classes-per-file
+import React, { createRef, useState } from "react";
+import { NavLink } from "react-router-dom";
+import styled from "styled-components";
+import dimens from "../utils/dimens";
+import logo from "../assets/L3Harris_logo_rev_rgb.png";
+
+const NavBarBurger = ({ navMenu, navBarBurgerRef, children }) => {
+  const [isActive, setActive] = useState(false);
+  const navBarBurgerClass = "navbar-burger burger";
+  const toggleNavClass = () => {
+    navMenu.current.classList.toggle("is-active");
+    setActive(!isActive);
+  };
+
+  const NavBurgerLink = styled.a`
+    &:hover {
+      color: var(--color-data-blue);
+    }
+  `;
+
+  return (
+    // eslint-disable-next-line jsx-a11y/anchor-is-valid
+    <NavBurgerLink
+      className={
+        isActive ? `${navBarBurgerClass} is-active` : navBarBurgerClass
+      }
+      role="button"
+      tabIndex={0}
+      onClick={toggleNavClass}
+      ref={navBarBurgerRef}
+    >
+      {children}
+    </NavBurgerLink>
+  );
+};
+
+const NavBarItem = ({ navBarBurger, url, children }) => {
+  const NavBarLink = styled(NavLink)`
+    outline: 0;
+    border: none;
+    -moz-outline-style: none;
+  `;
+
+  const active = {
+    textDecoration: "underline var(--color-vibrant-red)",
+    textUnderlinePosition: "under",
+    textDecorationSkipInk: "auto",
+  };
+
+  const navBarItemClass = "navbar-item";
+  const triggerHamburger = () => {
+    navBarBurger.current.click();
+  };
+  return (
+    // eslint-disable-next-line jsx-a11y/anchor-is-valid
+    <NavBarLink
+      to={url}
+      className={`${navBarItemClass}`}
+      role="button"
+      tabIndex={0}
+      onClick={triggerHamburger}
+      activeStyle={active}
+    >
+      {children}
+    </NavBarLink>
+  );
+};
+
+const Styled = {
+  Nav: styled.nav`
+    background-color: var(--color-stealth);
+    color: var(--color-light-grey);
+    border-bottom: 1px solid var(--color-vibrant-red);
+    height: ${dimens.navbarHeight};
+  `,
+
+  LogoWrapper: styled.ul`
+    position: absolute;
+    right: 12px;
+    top: 8px;
+  `,
+
+  Logo: styled.img`
+    height: 2.23em;
+    margin: 8px 18px;
+  `,
+
+  H2: styled.h2`
+    font-size: large;
+    font-weight: bold;
+    align-self: center;
+    display: flex;
+    margin: 0;
+    padding-left: 5px;
+    text-transform: uppercase;
+    color: var(--color-light-grey-light);
+
+    /* The below disabled selecting this text */
+    -webkit-touch-callout: none; /* iOS Safari */
+    -webkit-user-select: none; /* Safari */
+    -khtml-user-select: none; /* Konqueror HTML */
+    -moz-user-select: none; /* Old versions of Firefox */
+    -ms-user-select: none; /* Internet Explorer/Edge */
+    user-select: none; /* Non-prefixed version, currently
+                                  supported by Chrome, Opera and Firefox */
+  `,
+
+  NavLink: styled.div`
+    -webkit-user-select: none; /* Chrome/Safari */
+    -moz-user-select: none; /* Firefox */
+    -ms-user-select: none; /* IE10+ */
+
+    font-size: small;
+    font-weight: bold;
+    align-self: center;
+    display: flex;
+    margin: 0.5rem 0.75rem;
+    text-transform: uppercase;
+    color: var(--color-light-grey);
+
+    &:hover {
+      color: var(--color-data-blue);
+    }
+  `,
+  A: styled.a`
+    font-size: small;
+    font-weight: bold;
+    align-self: center;
+    display: flex;
+    margin: 0.5rem 0.75rem;
+    text-transform: uppercase;
+    color: var(--color-light-grey);
+
+    &:hover {
+      color: var(--color-data-blue);
+    }
+  `,
+};
+
+const Navbar = () => {
+  const navBar = { menu: createRef(), hamburger: createRef() };
+  return (
+    <Styled.Nav className="navbar is-small">
+      {/* Header */}
+      <div className="navbar-brand">
+        <span className="navbar-item" key="Common Activity Codes">
+          <Styled.H2>Tiering</Styled.H2>
+        </span>
+        <NavBarBurger navMenu={navBar.menu} navBarBurgerRef={navBar.hamburger}>
+          <span aria-hidden="true" />
+          <span aria-hidden="true" />
+          <span aria-hidden="true" />
+        </NavBarBurger>
+      </div>
+      <div className="navbar-menu" ref={navBar.menu}>
+        <div className="navbar-start">
+          <NavBarItem
+            navBarBurger={navBar.hamburger}
+            url="/score-calculator"
+            key="Forms"
+          >
+            <Styled.NavLink>Score Calculator</Styled.NavLink>
+          </NavBarItem>
+
+          {/* Logo at the end */}
+        </div>
+        <div>
+          <a href="https://nexus.l3harris.com">
+            <Styled.Logo src={logo} alt="nexus.l3harris.com" />
+          </a>
+        </div>
+      </div>
+    </Styled.Nav>
+  );
+};
+
+export default Navbar;

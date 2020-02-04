@@ -1,0 +1,11 @@
+node_modules/
+build/
+.editorconfig
+.env
+.eslintrc.js
+.flowconfig
+.gitignore
+.prettierrc
+Dockerfile
+Dockerfile.production
+README.md

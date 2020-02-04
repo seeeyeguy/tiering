@@ -1,0 +1,98 @@
+[
+    {
+        "model": "score_calculator.summaryhelper",
+        "pk": 2,
+        "fields": {
+            "weight": 0.25,
+            "score": 1,
+            "contract_type_hidden": "T&M",
+            "contract_type": "1 - T&M",
+            "customer_hidden": "Very Reasonable",
+            "customer": "1 - Very Reasonable",
+            "schedule_hidden": "Significant Slack",
+            "schedule": "1 - Significant Slack",
+            "technical_hidden": "Proven with Significant Harris Experience",
+            "technical": "1 - Proven with Significant Harris Experience",
+            "dependency_hidden": "Little to None",
+            "dependency": "1 - Little to None",
+            "sub_k_supply_chain_hidden": "No Concerns",
+            "sub_k_suppply_chain": "1 - No Concerns",
+            "management_reserve_hidden": "Significant MR",
+            "management_reserve": "1 - Significant MR",
+            "strategic_hidden": "None",
+            "strategic": "1 - None"
+        }
+    },
+    {
+        "model": "score_calculator.summaryhelper",
+        "pk": 5,
+        "fields": {
+            "weight": 3.0,
+            "score": 4,
+            "contract_type_hidden": "CPFF",
+            "contract_type": "4 - CPFF",
+            "customer_hidden": "Fairly Reasonable",
+            "customer": "4 - Fairly Reasonable",
+            "schedule_hidden": "Adequate Slack",
+            "schedule": "4 - Adequate Slack",
+            "technical_hidden": "Proven but Little Harris Experience",
+            "technical": "4 - Proven but Little Harris Experience",
+            "dependency_hidden": "Some",
+            "dependency": "4 - Some",
+            "sub_k_supply_chain_hidden": "Potential Supply Issues",
+            "sub_k_suppply_chain": "4 - Potential Supply Issues",
+            "management_reserve_hidden": "Adequate MR",
+            "management_reserve": "4 - Adequate MR",
+            "strategic_hidden": "Some",
+            "strategic": "4 - Some"
+        }
+    },
+    {
+        "model": "score_calculator.summaryhelper",
+        "pk": 7,
+        "fields": {
+            "weight": 7.002000000000001,
+            "score": 6,
+            "contract_type_hidden": "CPIF/CPAF",
+            "contract_type": "6 - CPIF/CPAF",
+            "customer_hidden": "Difficult",
+            "customer": "6 - Difficult",
+            "schedule_hidden": "Little Slack",
+            "schedule": "6 - Little Slack",
+            "technical_hidden": "New Technology",
+            "technical": "6 - New Technology",
+            "dependency_hidden": "Significant",
+            "dependency": "6 - Significant",
+            "sub_k_supply_chain_hidden": "Sole Source Dependent/High Sub-K content",
+            "sub_k_suppply_chain": "6 - Sole Source Dependent/High Sub-K content",
+            "management_reserve_hidden": "Little MR",
+            "management_reserve": "6 - Little MR",
+            "strategic_hidden": "Important",
+            "strategic": "6 - Important"
+        }
+    },
+    {
+        "model": "score_calculator.summaryhelper",
+        "pk": 10,
+        "fields": {
+            "weight": 13.5,
+            "score": 9,
+            "contract_type_hidden": "Fixed Price (or IRAD)",
+            "contract_type": "9 - Fixed Price (or IRAD)",
+            "customer_hidden": "Very Difficult",
+            "customer": "9 - Very Difficult",
+            "schedule_hidden": "No Slack",
+            "schedule": "9 - No Slack",
+            "technical_hidden": "Never Been Done Before",
+            "technical": "9 - Never Been Done Before",
+            "dependency_hidden": "Major Effort",
+            "dependency": "9 - Major Effort",
+            "sub_k_supply_chain_hidden": "Small Business Sole Source Dependence / Larger Sub-K Content",
+            "sub_k_suppply_chain": "9 - Small Business Sole Source Dependence / Larger Sub-K Content",
+            "management_reserve_hidden": "No MR",
+            "management_reserve": "9 - No MR",
+            "strategic_hidden": "Critical",
+            "strategic": "9 - Critical"
+        }
+    }
+]
