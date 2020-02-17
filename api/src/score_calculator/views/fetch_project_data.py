@@ -9,7 +9,8 @@ from score_calculator.models.ProjectTable import ProjectTable
 
 @csrf_exempt
 def fetch_project_data(request):
-    project_name = request.POST.get("project_name", None)
+    project_name = json.load(request)["project_name"]
+    print("Getting data for [%s]" % project_name)
 
     try:
         row = ProjectTable.objects.get(proj_description=project_name)

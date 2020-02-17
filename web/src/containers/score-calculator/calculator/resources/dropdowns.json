@@ -1,0 +1,45 @@
+{
+  "sector": [
+    "Electronic_Warfare",
+    "Intelligence_and_Cyber",
+    "Mission_Avionics",
+    "Space_Superiority_and_Geospatial",
+    "Space_Systems"
+  ],
+  "segment": [
+    "SAS"
+  ],
+  "division": [
+    "Defensive Solutions",
+    "Environmental Solutions",
+    "F-35 Avionics",
+    "Geospatial",
+    "GGS/Commercial",
+    "Intel and Cyber International",
+    "IPSA",
+    "ISR North",
+    "ISR North & SSG",
+    "ISR South",
+    "Military Avionics",
+    "Military Displays",
+    "Mission Solutions",
+    "MS/DS",
+    "PNT & OCX",
+    "Propreitary and Photonics",
+    "Proprietary & Photonics",
+    "Robotics",
+    "Sensor & Applied Defense Solutions",
+    "Sonar & Command Systems",
+    "Sonar and Command Systems",
+    "Space Control",
+    "SSA",
+    "SSA/ADS",
+    "SSG",
+    "Surveillance Solutions",
+    "Telemetry & RF Products",
+    "Trenchant & TRL & ASA",
+    "Weapons Release",
+    "Wireless Product Group & Wireless Solutions & Ground EW",
+    "Wireless Solutions"
+  ]
+}

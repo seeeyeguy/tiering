@@ -16,13 +16,22 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 
+from tiering.utils.path_generator import path_generator
 from score_calculator import views
 
 urlpatterns = [
     # Endpoints go here
     path("", views.index, name="tiering"),
-    path("fetch_project_data", views.fetch_project_data, name="fetch_project_data"),
-    path("calculate_tiering", views.calculate_tiering, name="calculate_tiering"),
+    path_generator(
+        "fetch_project_data", views.fetch_project_data, name="fetch_project_data"
+    ),
+    path_generator(
+        "calculate_tiering", views.calculate_tiering, name="calculate_tiering"
+    ),
+    path_generator(
+        "dropdown_options", views.get_dropdowns, name="dropdown_options"
+    ),
+
 ]
 
 

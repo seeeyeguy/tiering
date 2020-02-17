@@ -70,7 +70,7 @@ const NavBarItem = ({ navBarBurger, url, children }) => {
 
 const Styled = {
   Nav: styled.nav`
-    background-color: var(--color-stealth);
+    background-color: var(--color-stealth) !important;
     color: var(--color-light-grey);
     border-bottom: 1px solid var(--color-vibrant-red);
     height: ${dimens.navbarHeight};
