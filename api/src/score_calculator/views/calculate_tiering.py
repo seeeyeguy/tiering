@@ -9,22 +9,22 @@ import score_calculator.utils.tiering_calculation as tiering_calculator
 
 @csrf_exempt
 def calculate_tiering(request):
-    data = {}
+    data = json.load(request)
     save = False
 
-    for key in request.POST:
-        if key != "save":
-            data[key] = request.POST.get(key)
-        else:
-            if request.POST.get(key) == "true":
-                save = True
+    from pprint import pprint
 
-    if not data["irad_current_fy_cost"]:
+    pprint(request)
+
+    if "save" in data:
+        save = True
+
+    if "irad_current_fy_cost" not in data:
         data["irad_current_fy_cost"] = None
     else:
         data["irad_current_fy_cost"] = float(data["irad_current_fy_cost"])
 
-    if not data["annual_revenue_in_millions"]:
+    if "annual_revenue_in_millions" not in data:
         data["annual_revenue_in_millions"] = None
     else:
         data["annual_revenue_in_millions"] = float(data["annual_revenue_in_millions"])
@@ -55,11 +55,14 @@ def calculate_tiering(request):
         project.sub_k_sc = data["sub_k_sc"]
         project.technical = data["technical"]
         project.proposed_tier = data["proposed_tier"]
+        project.proposed_tier_justification = data["proposed_tier_justification"]
+        project.override_tier = data["override_tier"]
+        project.last_edited_by = data["last_edited_by"]
 
     except ProjectTable.DoesNotExist:
         # Else create new
         project = ProjectTable(**data)
-        
+
     results = tiering_calculator.calculate_tiering(project, save=save)
 
     return JsonResponse(results)

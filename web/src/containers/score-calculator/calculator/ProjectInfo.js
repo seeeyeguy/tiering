@@ -1,7 +1,7 @@
 import React from "react";
-import { TitledBox, InputField } from "@pmo-common/react-components";
+import { TitledBox, EqualColumns } from "@pmo-common/react-components";
 
-import { Select, VirtualizedSelect } from "./StyledComponents";
+import { Select, VirtualizedSelect, InputField } from "./StyledComponents";
 import { PROJECT_TYPE } from "./CostFields";
 import { makeSelectOptions } from "../../../utils/fieldHelpers";
 import DropdownOptions from "./resources/dropdowns.json";
@@ -10,13 +10,24 @@ const ProjectInfo = ({
   project,
   projects,
   projectOnChange,
+  projectType,
+  paNumber,
+  paNumberOnChange,
+  opCrmID,
+  opCrmIDOnChange,
   onChangeProjectType,
+  sector,
+
+  sectorOnChange,
+  segment,
+  segmentOnChange,
 }) => {
+  const paOrOpIdValid = !project || opCrmID || paNumber;
+
   return (
     <TitledBox title="Project Identification">
       <VirtualizedSelect
         creatable
-        isClearable={false}
         value={project ? { label: project, project } : null}
         options={makeSelectOptions(projects)}
         onChange={projectOnChange}
@@ -24,38 +35,65 @@ const ProjectInfo = ({
         title="Project Name"
         placeholder="Enter Project Name"
       />
-      <div className="columns">
-        <div className="column">
-          <InputField title="PA Number" />
-          <Select
-            isClearable={false}
-            title="Project Type"
-            onChange={onChangeProjectType}
-            options={[
-              { label: "Program", value: PROJECT_TYPE.PROGRAM },
-              { label: "IR&D", value: PROJECT_TYPE.IRAD },
-            ]}
-            defaultValue={{ label: "Program", value: PROJECT_TYPE.PROGRAM }}
+      <EqualColumns>
+        <>
+          <InputField
+            className={paOrOpIdValid ? "" : "is-invalid"}
+            placeholder={
+              paOrOpIdValid ? "" : "Either PA or Opportunity ID is required"
+            }
+            title="PA Number"
+            value={paNumber || ""}
+            onChange={paNumberOnChange}
           />
-        </div>
-        <div className="column">
           <Select
             isClearable={false}
             title="Sector"
             options={makeSelectOptions(DropdownOptions.sector)}
-            defaultValue={{
-              label: "Electronic_Warfare",
-              value: "Electronic_Warfare",
+            value={{
+              label: sector,
+              value: sector,
             }}
+            onChange={sectorOnChange}
           />
+        </>
+        <>
+          <InputField
+            title="Opportunity / CRM ID"
+            className={paOrOpIdValid ? "" : "is-invalid"}
+            placeholder={
+              paOrOpIdValid ? "" : "Either PA or Opportunity ID is required"
+            }
+            value={opCrmID || ""}
+            onChange={opCrmIDOnChange}
+          />
+
           <Select
             isClearable={false}
             title="Segment"
             options={makeSelectOptions(DropdownOptions.segment)}
-            defaultValue={{ label: "SAS", value: "SAS" }}
+            value={{
+              label: segment,
+              value: segment,
+            }}
+            onChange={segmentOnChange}
           />
-        </div>
-      </div>
+        </>
+      </EqualColumns>
+      <Select
+        isClearable={false}
+        title="Project Type"
+        value={
+          projectType === PROJECT_TYPE.PROGRAM
+            ? { label: "Program", value: PROJECT_TYPE.PROGRAM }
+            : { label: "IR&D", value: PROJECT_TYPE.IRAD }
+        }
+        onChange={onChangeProjectType}
+        options={[
+          { label: "Program", value: PROJECT_TYPE.PROGRAM },
+          { label: "IR&D", value: PROJECT_TYPE.IRAD },
+        ]}
+      />
     </TitledBox>
   );
 };

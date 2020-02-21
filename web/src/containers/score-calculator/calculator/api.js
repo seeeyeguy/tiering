@@ -1,6 +1,7 @@
 import axios from "axios";
 
 import API from "../../../utils/api";
+import validApiKeys from "./resources/validAPIStateKeys";
 
 // eslint-disable-next-line import/prefer-default-export
 export const loadDropdownOptions = () => {
@@ -22,5 +23,56 @@ export const loadProjectData = project => {
       console.log(`- Project Data for [${project}] -`);
       console.log(resp);
       return resp;
+    });
+};
+
+export const calculateTiering = state => {
+  const filteredState = Object.keys(state)
+    .filter(key => validApiKeys.calculateTiering.includes(key))
+    .reduce((obj, key) => {
+      obj[key] = state[key];
+      return obj;
+    }, {});
+
+  return axios
+    .post(API.SCORE_CALCULATOR.v1.CALCULATE_TIERING, filteredState)
+    .then(resp => resp.data)
+    .then(resp => {
+      console.log(`- Calculated Tiering for [${state.project}] -`);
+      console.log(resp);
+      return resp;
+    });
+};
+
+export const saveTiering = state => {
+  const filteredState = Object.keys(state)
+    .filter(key => validApiKeys.calculateTiering.includes(key))
+    .reduce((obj, key) => {
+      obj[key] = state[key];
+      return obj;
+    }, {});
+
+  return axios
+    .post(API.SCORE_CALCULATOR.v1.CALCULATE_TIERING, {
+      ...filteredState,
+      save: true,
+    })
+    .then(resp => resp.data)
+    .then(resp => {
+      console.log(`- Saved Tiering for [${state.project}] -`);
+      return resp;
+    });
+};
+
+export const validateOverride = password => {
+  return axios
+    .post(API.SCORE_CALCULATOR.v1.VALIDATE_OVERRIDE_PASSWORD, { password })
+    .then(resp => {
+      return true;
+    })
+    .catch(err => {
+      if (err.response.status === 401) {
+        return false;
+      }
     });
 };

@@ -1,4 +1,3 @@
-import os
 from django.db import models
 
 
@@ -39,7 +38,11 @@ class ProjectTable(models.Model):
     combined_score = models.IntegerField(blank=True, null=True)
     calculated_tier = models.IntegerField(blank=True, null=True)
     proposed_tier = models.IntegerField(blank=True, null=True)
+    proposed_tier_justification = models.TextField(blank=True, null=True)
+    override_tier = models.IntegerField(blank=True, null=True)
     final_tier = models.IntegerField(blank=True, null=True)
+    last_edited_by = models.CharField(max_length=128)
+    last_edited_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
         program_name_short = (
@@ -69,6 +72,6 @@ class ProjectTable(models.Model):
 
     class Meta:
         # If MODE is dev, manage table, else do not
-        managed = bool(os.getenv("MODE") == "dev")
+        managed = True
         db_table = "tiering_projects_all_columns"
         app_label = "score_calculator"

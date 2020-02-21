@@ -41,5 +41,16 @@
     "Weapons Release",
     "Wireless Product Group & Wireless Solutions & Ground EW",
     "Wireless Solutions"
+  ],
+  "tiers": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "overrideReasons": [
+    "I don't like even numbers",
+    "I don't like odd numbers",
+    "Very reasonable!"
   ]
 }

@@ -1,13 +1,16 @@
 /* eslint-disable camelcase */
 import React from "react";
-import { TitledBox, Column, EqualColumns } from "@pmo-common/react-components";
+import { EqualColumns, TitledBox } from "@pmo-common/react-components";
 import { Select } from "./StyledComponents";
 import { makeSelectOptions } from "../../../utils/fieldHelpers";
 
-const StatusSelect = ({ title, value, optionsArr, ...rest }) => {
+const StatusSelect = ({ title, value, project, optionsArr, ...rest }) => {
+  const invalid = project != null && value == null;
+
   return (
     <Select
       title={title}
+      className={invalid ? "is-invalid" : ""}
       isClearable={false}
       options={makeSelectOptions(optionsArr)}
       value={value ? { label: value, value } : null}
@@ -17,6 +20,7 @@ const StatusSelect = ({ title, value, optionsArr, ...rest }) => {
 };
 
 const ProjectStatus = ({
+  project,
   contractType,
   contractTypes,
   contractTypeOnChange,
@@ -45,58 +49,66 @@ const ProjectStatus = ({
   return (
     <TitledBox title="Project Status">
       <EqualColumns>
-        <Column>
+        <>
           <StatusSelect
             title="Contract Type"
             value={contractType}
+            project={project}
             optionsArr={contractTypes}
             onChange={contractTypeOnChange}
           />
           <StatusSelect
             title="Customer"
             value={customer}
+            project={project}
             optionsArr={customers}
             onChange={customerOnChange}
           />
           <StatusSelect
             title="Dependency"
             value={dependency}
+            project={project}
             optionsArr={dependencies}
             onChange={dependencyOnChange}
           />
           <StatusSelect
             title="MR"
             value={mr}
+            project={project}
             optionsArr={mrs}
             onChange={mrOnChange}
           />
-        </Column>
-        <Column>
+        </>
+        <>
           <StatusSelect
             title="Schedule"
             value={schedule}
+            project={project}
             optionsArr={schedules}
             onChange={scheduleOnChange}
           />
           <StatusSelect
             title="Strategic"
             value={strategic}
+            project={project}
             optionsArr={strategics}
             onChange={strategicOnChange}
           />
           <StatusSelect
             title="Sub K/SC"
             value={sub_k_sc}
+            project={project}
             optionsArr={sub_k_scs}
             onChange={sub_k_scOnChange}
           />
           <StatusSelect
             title="Technical"
             value={technical}
+            project={project}
             optionsArr={technicals}
             onChange={technicalOnChange}
           />
-        </Column>
+        </>
       </EqualColumns>
     </TitledBox>
   );

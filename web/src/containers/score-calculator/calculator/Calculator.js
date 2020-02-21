@@ -2,12 +2,14 @@
 /* eslint-disable react/no-unused-state */
 import React, { Component } from "react";
 
-import { TitledBox } from "@pmo-common/react-components";
-
+import { BUTTON_STATE } from "../../../components/Button";
 import ProjectInfo from "./ProjectInfo";
 import CostField, { PROJECT_TYPE } from "./CostFields";
 import OptionalInfo from "./OptionalInfo";
 import ProjectStatus from "./ProjectStatus";
+import Overrides from "./Overrides";
+import ResultsSection from "./ResultsSection";
+import UserIdentification from "./UserIdentification";
 import * as API from "./api";
 
 class Calculator extends Component {
@@ -16,9 +18,9 @@ class Calculator extends Component {
 
     this.state = {
       proj_description: null,
-      sector: null,
+      sector: "Electronic_Warfare",
+      segment: "SAS",
       project_type: PROJECT_TYPE.PROGRAM,
-      segment: null,
       irad_current_fy_cost: null,
       annual_revenue_in_millions: null,
       annual_oi_annual_gross_margin_in_millions: null,
@@ -35,6 +37,15 @@ class Calculator extends Component {
       sub_k_sc: null,
       technical: null,
       proposed_tier: null,
+      proposed_tier_justification: null,
+      override_tier: null,
+      impact: null,
+      risk: null,
+      calculated_tier: null,
+      final_tier: null,
+      last_edited_by: null,
+      last_edited_at: null,
+      buttonSave: BUTTON_STATE.STANDBY,
     };
   }
 
@@ -54,13 +65,50 @@ class Calculator extends Component {
     );
   };
 
+  handleRecalculate = (event, stateVar, isInput = false) => {
+    const eventValue =
+      event != null ? (isInput ? event.target.value : event.value) : null;
+
+    this.setState({ [stateVar]: eventValue });
+    API.calculateTiering({
+      ...this.state,
+      [stateVar]: eventValue,
+    }).then(resp => this.setState({ ...resp, calculated_tier: resp.tier }));
+  };
+
+  sleep = ms => {
+    return new Promise(resolve => setTimeout(resolve, ms));
+  };
+
+  saveToDatabase = async () => {
+    this.setState({
+      buttonSave: BUTTON_STATE.PROCESSING,
+    });
+    const { state } = this;
+    API.saveTiering(state);
+    await this.sleep(1000);
+    this.setState({
+      buttonSave: BUTTON_STATE.SAVED,
+    });
+    await this.sleep(1500);
+    this.setState({
+      buttonSave: BUTTON_STATE.STANDBY,
+    });
+  };
+
   render() {
     const {
       project,
       projects,
+      pa_number,
+      sector,
+      segment,
       project_type,
       contract_type,
       contract_types,
+      opportunity_id,
+      division,
+      mp,
       customer,
       customers,
       dependency,
@@ -75,6 +123,20 @@ class Calculator extends Component {
       subkscs,
       technical,
       technicals,
+      irad_current_fy_cost,
+      annual_revenue_in_millions,
+      annual_oi_annual_gross_margin_in_millions,
+      proposed_tier,
+      proposed_tier_justification,
+      override_tier,
+      impact,
+      risk,
+      calculated_tier,
+      final_tier,
+      last_edited_by,
+      last_editor,
+      last_edited_at,
+      buttonSave,
     } = this.state;
 
     return (
@@ -83,83 +145,261 @@ class Calculator extends Component {
           <ProjectInfo
             project={project}
             projects={projects}
-            projectOnChange={
-              // eslint-disable-next-line prettier/prettier
-              opt => {
+            projectOnChange={opt => {
+              if (opt !== null) {
                 this.setState({ project: opt.value });
-                API.loadProjectData(opt.value).then(resp =>
-                  this.setState({ ...resp })
+                API.loadProjectData(opt.value)
+                  .then(resp => {
+                    this.setState({
+                      ...resp,
+                      last_editor: resp.last_edited_by,
+                      last_edited_by: "",
+                    });
+                    return resp;
+                  })
+                  .then(resp => {
+                    if (
+                      resp.constructor === Object &&
+                      Object.entries(resp).length === 0
+                    ) {
+                      // New project
+                      API.loadDropdownOptions().then(resp =>
+                        this.setState({
+                          ...resp,
+                          // Set all dropdowns to highest value
+                          contract_type: resp.contract_types.slice(-1)[0],
+                          customer: resp.customers.slice(-1)[0],
+                          dependency: resp.dependencies.slice(-1)[0],
+                          mr: resp.mrs.slice(-1)[0],
+                          schedule: resp.schedules.slice(-1)[0],
+                          strategic: resp.strategics.slice(-1)[0],
+                          sub_k_sc: resp.subkscs.slice(-1)[0],
+                          technical: resp.technicals.slice(-1)[0],
+                          // Set project description back to it's new value
+                          // (API will return null for this on new project)
+                          proj_description: opt.value,
+                        })
+                      );
+                    }
+                    return resp;
+                  })
+                  .then(() => {
+                    const {
+                      irad_current_fy_cost,
+                      annual_revenue_in_millions,
+                      annual_oi_annual_gross_margin_in_millions,
+                    } = this.state;
+
+                    this.setState({
+                      irad_current_fy_cost: parseFloat(
+                        irad_current_fy_cost
+                      ).toFixed(2),
+                      annual_revenue_in_millions: parseFloat(
+                        annual_revenue_in_millions
+                      ).toFixed(2),
+                      annual_oi_annual_gross_margin_in_millions: parseFloat(
+                        annual_oi_annual_gross_margin_in_millions
+                      ).toFixed(2),
+                    });
+                  });
+              } else {
+                this.setState({ project: null });
+                this.setState({
+                  proj_description: null,
+                  sector: "Electronic_Warfare",
+                  segment: "SAS",
+                  project_type: PROJECT_TYPE.PROGRAM,
+                  irad_current_fy_cost: null,
+                  annual_revenue_in_millions: null,
+                  annual_oi_annual_gross_margin_in_millions: null,
+                  opportunity_id: null,
+                  pa_number: null,
+                  division: null,
+                  mp: null,
+                  proposed_tier: null,
+                });
+                API.loadDropdownOptions().then(resp =>
+                  this.setState({
+                    contract_type: resp.contract_types.slice(-1)[0],
+                    customer: resp.customers.slice(-1)[0],
+                    dependency: resp.dependencies.slice(-1)[0],
+                    mr: resp.mrs.slice(-1)[0],
+                    schedule: resp.schedules.slice(-1)[0],
+                    strategic: resp.strategics.slice(-1)[0],
+                    sub_k_sc: resp.subkscs.slice(-1)[0],
+                    technical: resp.technicals.slice(-1)[0],
+                  })
                 );
               }
-            }
-            onChangeProjectType={
-              // eslint-disable-next-line prettier/prettier
-              opt => this.setState({ project_type: opt.value })
-            }
+            }}
+            paNumber={pa_number}
+            paNumberOnChange={event => {
+              this.handleRecalculate(event, "pa_number", true);
+            }}
+            opCrmID={opportunity_id}
+            opCrmIDOnChange={event => {
+              this.handleRecalculate(event, "opportunity_id", true);
+            }}
+            sector={sector}
+            sectorOnChange={event => {
+              this.handleRecalculate(event, "sector");
+            }}
+            segment={segment}
+            segmentOnChange={event => {
+              this.handleRecalculate(event, "segment");
+            }}
+            projectType={project_type}
+            onChangeProjectType={opt => {
+              this.handleRecalculate(opt, "project_type");
+            }}
           />
-          <CostField projectType={project_type} />
-          <OptionalInfo />
+          <CostField
+            project={project}
+            projectType={project_type}
+            iradCost={irad_current_fy_cost}
+            iradCostOnChange={event => {
+              this.handleRecalculate(event, "irad_current_fy_cost", true);
+            }}
+            programRevenue={annual_revenue_in_millions}
+            programRevenueOnChange={event => {
+              this.handleRecalculate(event, "annual_revenue_in_millions", true);
+            }}
+            programOI={annual_oi_annual_gross_margin_in_millions}
+            programOIOnChange={event => {
+              this.handleRecalculate(
+                event,
+                "annual_oi_annual_gross_margin_in_millions",
+                true
+              );
+            }}
+          />
+          <OptionalInfo
+            division={division}
+            divisionOnChange={opt => this.setState({ division: opt.value })}
+            majorProgram={mp}
+            majorProgramOnChange={e => this.setState({ mp: e.target.value })}
+          />
+          <UserIdentification
+            user={last_edited_by}
+            userOnChange={event =>
+              this.setState({ last_edited_by: event.target.value })
+            }
+            project={project}
+            lastEditor={last_editor}
+            lastEditedAt={last_edited_at}
+          />
         </div>
         <div className="column" style={{ flexGrow: 10 }}>
           <ProjectStatus
+            // Project Name - For purposes of validating dropdowns
+            project={project}
             // Contract Type
             contractType={contract_type}
             contractTypes={contract_types}
-            contractTypeOnChange={
-              // eslint-disable-next-line prettier/prettier
-              e => this.setState({ contract_type: e.value })
-            }
+            contractTypeOnChange={e => {
+              this.handleRecalculate(e, "contract_type");
+            }}
             // Customer
             customer={customer}
             customers={customers}
-            customerOnChange={
-              // eslint-disable-next-line prettier/prettier
-              e => this.setState({ customer: e.value })
-            }
+            customerOnChange={e => {
+              this.handleRecalculate(e, "customer");
+            }}
             // Dependency
             dependency={dependency}
             dependencies={dependencies}
-            dependencyOnChange={
-              // eslint-disable-next-line prettier/prettier
-              e => this.setState({ dependency: e.value })
-            }
+            dependencyOnChange={e => {
+              this.handleRecalculate(e, "dependency");
+            }}
             // MR
             mr={mr}
             mrs={mrs}
-            mrOnChange={
-              // eslint-disable-next-line prettier/prettier
-              e => this.setState({ mr: e.value })
-            }
+            mrOnChange={e => {
+              this.handleRecalculate(e, "mr");
+            }}
             // Schedule
             schedule={schedule}
             schedules={schedules}
-            scheduleOnChange={
-              // eslint-disable-next-line prettier/prettier
-              e => this.setState({ schedule: e.value })
-            }
+            scheduleOnChange={e => {
+              this.handleRecalculate(e, "schedule");
+            }}
             // Strategic
             strategic={strategic}
             strategics={strategics}
-            strategicOnChange={
-              // eslint-disable-next-line prettier/prettier
-              e => this.setState({ strategic: e.value })
-            }
+            strategicOnChange={e => {
+              this.handleRecalculate(e, "strategic");
+            }}
             // Sub K/SC
             sub_k_sc={sub_k_sc}
             sub_k_scs={subkscs}
-            sub_k_scOnChange={
-              // eslint-disable-next-line prettier/prettier
-              e => this.setState({ sub_k_sc: e.value })
-            }
+            sub_k_scOnChange={e => {
+              this.handleRecalculate(e, "sub_k_sc");
+            }}
             // Technical
             technical={technical}
             technicals={technicals}
-            technicalOnChange={
-              // eslint-disable-next-line prettier/prettier
-              e => this.setState({ technical: e.value })
-            }
+            technicalOnChange={e => {
+              this.handleRecalculate(e, "technical");
+            }}
           />
-          <TitledBox title="Tiering Calculation" />
+          <Overrides
+            proposedTier={proposed_tier}
+            proposedTierOnChange={opt => {
+              this.setState({
+                proposed_tier: opt ? opt.value : null,
+              });
+            }}
+            proposedTierJustification={proposed_tier_justification}
+            proposedTierJustificationOnChange={opt => {
+              this.setState({
+                proposed_tier_justification: opt ? opt.value : null,
+              });
+            }}
+            overrideTier={override_tier}
+            overrideTierOnChange={opt => {
+              console.log("OVERRIDE UPDATED!");
+              this.setState({
+                override_tier: opt ? opt.value : null,
+              });
+
+              this.handleRecalculate(opt, "override_tier");
+            }}
+          />
+          <ResultsSection
+            impact={impact}
+            risk={risk}
+            tier={calculated_tier}
+            finalTier={final_tier}
+            functionSave={this.saveToDatabase}
+            buttonStatus={buttonSave}
+            canSave={Boolean(
+              project &&
+                Boolean(pa_number || opportunity_id) &&
+                sector &&
+                segment &&
+                project_type &&
+                ((project_type === PROJECT_TYPE.IRAD &&
+                  !Number.isNaN(parseFloat(irad_current_fy_cost))) ||
+                  (project_type === PROJECT_TYPE.PROGRAM &&
+                    !Number.isNaN(
+                      parseFloat(annual_oi_annual_gross_margin_in_millions)
+                    ) &&
+                    !Number.isNaN(parseFloat(annual_revenue_in_millions)))) &&
+                contract_type &&
+                customer &&
+                dependency &&
+                mr &&
+                schedule &&
+                strategic &&
+                sub_k_sc &&
+                technical &&
+                last_edited_by &&
+                Boolean(
+                  !proposed_tier ||
+                    (proposed_tier && proposed_tier_justification)
+                )
+            )}
+          />
         </div>
       </div>
     );

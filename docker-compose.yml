@@ -30,6 +30,7 @@ services:
       - DB_PASSWORD=${DB_PASSWORD}
       - DB_HOST=${DB_HOST}
       - SECRET_KEY=${SECRET_KEY}
+      - TIERING_OVERRIDE_PASSWORD=${TIERING_OVERRIDE_PASSWORD}
     ports:
       - ${PORT_API}:8080
     volumes:

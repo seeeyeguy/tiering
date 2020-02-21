@@ -14,7 +14,15 @@ def fetch_project_data(request):
 
     try:
         row = ProjectTable.objects.get(proj_description=project_name)
+        ret = model_to_dict(row)
 
-        return JsonResponse(data=model_to_dict(row))
+        # Add datetime data ommitted by Django's model_to_dict
+        ret["last_edited_at"] = row.last_edited_at
+
+        from pprint import pprint
+
+        pprint(ret)
+
+        return JsonResponse(data=ret)
     except ProjectTable.DoesNotExist:
         return JsonResponse(data={})

@@ -6,10 +6,14 @@ import { Select } from "./StyledComponents";
 import { makeSelectOptions } from "../../../utils/fieldHelpers";
 import DropdownOptions from "./resources/dropdowns.json";
 
-const ProjectInfo = () => {
+const ProjectInfo = ({
+  division,
+  divisionOnChange,
+  majorProgram,
+  majorProgramOnChange,
+}) => {
   return (
     <TitledBox title="Optional Project Information">
-      <InputField title="Opportunity / CRM ID" />
       <div className="columns">
         <div className="column">
           <Select
@@ -17,10 +21,26 @@ const ProjectInfo = () => {
             title="Division"
             options={makeSelectOptions(DropdownOptions.division)}
             menuPlacement="auto"
+            value={
+              division
+                ? {
+                    label: division,
+                    value: division,
+                  }
+                : {
+                    label: "Defensive Solutions",
+                    value: "Defensive Solutions",
+                  }
+            }
+            onChange={divisionOnChange}
           />
         </div>
         <div className="column">
-          <InputField title="Major Program" />
+          <InputField
+            title="Major Program"
+            value={majorProgram || ""}
+            onChange={majorProgramOnChange}
+          />
         </div>
       </div>
     </TitledBox>

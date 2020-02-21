@@ -1,3 +1,5 @@
+import math
+
 from tiering.utils.pmo_exception import PMOException
 from score_calculator.models.ProjectTable import ProjectTable
 from score_calculator.models.SummaryHelper import SummaryHelper
@@ -132,7 +134,7 @@ def calculate_irad_cost_score(project, compare_with_given=False):
 
     cost = float(cost) if float(cost) < 999999 else 999998
     cost = float(cost) if float(cost) > -999999 else -999998
-    
+
     try:
         if project.segment.lower() == "sas":
             score = float(
@@ -265,11 +267,13 @@ def calculate_tiering(project, save=False):
 
     if project.project_type.lower() == "irad" and project.irad_current_fy_cost is None:
         is_valid = False
-    if project.project_type.lower() == "pgm" and (
+        print("Invalid 1")
+    elif project.project_type.lower() == "pgm" and (
         project.annual_revenue_in_millions is None
         or project.annual_oi_annual_gross_margin_in_millions is None
     ):
         is_valid = False
+        print("Invalid 2")
 
     # Verify we have values for all required fields
     if not (
@@ -285,8 +289,21 @@ def calculate_tiering(project, save=False):
         and project.segment
     ):
         is_valid = False
+        print("Invalid 3")
+        print("project.proj_description = %s" % str(project.proj_description))
+        print("project.contract_type = %s" % str(project.contract_type))
+        print("project.customer = %s" % str(project.customer))
+        print("project.schedule = %s" % str(project.schedule))
+        print("project.technical = %s" % str(project.technical))
+        print("project.dependency = %s" % str(project.dependency))
+        print("project.sub_k_sc = %s" % str(project.sub_k_sc))
+        print("project.mr = %s" % str(project.mr))
+        print("project.strategic = %s" % str(project.strategic))
+        print("project.segment = %s" % str(project.segment))
 
-    if is_valid:        
+
+
+    if is_valid:
         weight_contract_type = get_weight_contract_type(project)
         weight_customer = get_weight_customer(project)
         weight_schedule = get_weight_schedule(project)
@@ -347,17 +364,31 @@ def calculate_tiering(project, save=False):
         if project.pa_number is "":
             project.pa_number = None
 
+
         if (
-            project.proposed_tier is not None
-            and project.proposed_tier is not ""
-            and int(project.proposed_tier) != project.calculated_tier
+            project.override_tier is not None
+            and project.override_tier is not ""
+            and int(project.calculated_tier) != int(project.override_tier)
         ):
-            project.final_tier = int(project.proposed_tier)
+            project.final_tier = int(project.override_tier)
         else:
             project.final_tier = tier
- 
 
         if save:
+            # Sanitize any reamaining data issues
+            if project.irad_current_fy_cost is "" or math.isnan(
+                project.irad_current_fy_cost
+            ):
+                project.irad_current_fy_cost = None
+            if project.annual_revenue_in_millions is "" or math.isnan(
+                project.annual_revenue_in_millions
+            ):
+                project.annual_revenue_in_millions = None
+
+            # AOIAGMIM is currently String, ToDo: Make it Float
+            if project.annual_oi_annual_gross_margin_in_millions is "":
+                project.annual_oi_annual_gross_margin_in_millions = None
+
             project.save()
 
         return {
@@ -367,6 +398,8 @@ def calculate_tiering(project, save=False):
             "tier": project.calculated_tier,
             "final_tier": project.final_tier,
         }
+    else:
+        print("Program was invalid!")
 
     return {
         "risk": None,

@@ -1,60 +1,76 @@
 @import url("colors.css");
+
 html {
-  overflow-y: auto;
-  height: 100%;
-  width: 100%;
+    overflow-y: auto;
+    height: 100%;
+    width: 100%;
 }
 
 body {
-  margin: 0;
-  height: 100%;
-  width: 100%;
+    margin: 0;
+    height: 100%;
+    width: 1
+}
+
+
+@keyframes changeColor {
+    0% {
+        background-color: hotpink;
+    }
+
+    50% {
+        background-color: orange;
+    }
+
+    100% {
+        background-color: hotpink;
+    }
 }
 
 .tabs.is-boxed li.is-active a {
-  background-color: var(--color-light-grey-light) !important;
-  border-color: transparent;
-  /* border-bottom-color: var(--color-white) !important; */
-  color: var(--color-stealth);
-  text-decoration: underline var(--color-vibrant-red);
-  text-underline-position: under;
-  text-decoration-skip-ink: auto;
+    background-color: var(--color-light-grey-light) !important;
+    border-color: transparent;
+    /* border-bottom-color: var(--color-white) !important; */
+    color: var(--color-stealth);
+    text-decoration: underline var(--color-vibrant-red);
+    text-underline-position: under;
+    text-decoration-skip-ink: auto;
 }
 
 .tabs.is-boxed li a {
-  background-color: transparent !important;
-  color: var(--color-stealth-lightest);
+    background-color: transparent !important;
+    color: var(--color-stealth-lightest);
 }
 
 .tabs a,
 .tabs ul {
-  border-bottom-color: transparent;
+    border-bottom-color: transparent;
 }
 
 ::-webkit-scrollbar {
-  width: 0.4em;
+    width: 0.4em;
 }
 
 /* Track */
 ::-webkit-scrollbar-track {
-  background: var(--color-light-grey-dark);
+    background: var(--color-light-grey-dark);
 }
 
 /* Handle */
 ::-webkit-scrollbar-thumb {
-  background: var(--color-medium-grey-lighter);
+    background: var(--color-medium-grey-lighter);
 }
 
 /* Handle on hover */
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-medium-grey-light);
+    background: var(--color-medium-grey-light);
 }
 
 .tippy-tooltip {
-	background-color: var(--color-stealth) !important;
-	background-clip: padding-box;
-	border: 1px solid rgba(0, 8, 16, .15);
-	color:var(--color-light-grey-light);
+    background-color: var(--color-stealth) !important;
+    background-clip: padding-box;
+    border: 1px solid rgba(0, 8, 16, .15);
+    color: var(--color-light-grey-light);
     box-shadow: 0 3px 14px -.5px rgba(0, 8, 16, .08);
     text-align: left;
     white-space: normal;
@@ -62,5 +78,5 @@ body {
 }
 
 .tippy-backdrop {
-	background-color: var(--color-stealth) !important;
+    background-color: var(--color-stealth) !important;
 }
