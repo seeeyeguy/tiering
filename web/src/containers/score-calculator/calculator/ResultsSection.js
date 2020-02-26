@@ -1,7 +1,7 @@
 import React from "react";
-import { EqualColumns, InputField } from "@pmo-common/react-components";
+import { EqualColumns } from "@pmo-common/react-components";
 
-import { VibrantTitledBox } from "./StyledComponents";
+import { VibrantTitledBox, InputField } from "./StyledComponents";
 import Button from "../../../components/Button";
 
 const ResultsSection = ({
@@ -14,7 +14,7 @@ const ResultsSection = ({
   buttonStatus,
 }) => {
   return (
-    <VibrantTitledBox title="Tiering Calculation">
+    <VibrantTitledBox title="Tiering Calculation Results">
       <EqualColumns style={{ marginBottom: 0 }}>
         <>
           <InputField

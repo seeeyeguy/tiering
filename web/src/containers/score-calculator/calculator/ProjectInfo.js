@@ -4,6 +4,7 @@ import { TitledBox, EqualColumns } from "@pmo-common/react-components";
 import { Select, VirtualizedSelect, InputField } from "./StyledComponents";
 import { PROJECT_TYPE } from "./CostFields";
 import { makeSelectOptions } from "../../../utils/fieldHelpers";
+import IsActiveToggle from "./IsActiveToggle";
 import DropdownOptions from "./resources/dropdowns.json";
 
 const ProjectInfo = ({
@@ -11,30 +12,42 @@ const ProjectInfo = ({
   projects,
   projectOnChange,
   projectType,
+  isActive,
+  toggleIsActive,
   paNumber,
   paNumberOnChange,
   opCrmID,
   opCrmIDOnChange,
   onChangeProjectType,
   sector,
-
   sectorOnChange,
   segment,
   segmentOnChange,
+  division,
+  divisionOnChange,
+  majorProgram,
+  majorProgramOnChange,
 }) => {
   const paOrOpIdValid = !project || opCrmID || paNumber;
 
   return (
     <TitledBox title="Project Identification">
-      <VirtualizedSelect
-        creatable
-        value={project ? { label: project, project } : null}
-        options={makeSelectOptions(projects)}
-        onChange={projectOnChange}
-        ignoreAccents={false}
-        title="Project Name"
-        placeholder="Enter Project Name"
-      />
+      <div className="columns is-mobile">
+        <div className="column">
+          <VirtualizedSelect
+            creatable
+            value={project ? { label: project, project } : null}
+            options={makeSelectOptions(projects)}
+            onChange={projectOnChange}
+            ignoreAccents={false}
+            title="Project Name"
+            placeholder="Enter Project Name"
+          />
+        </div>
+        <div className="column is-4">
+          <IsActiveToggle isActive={isActive} toggleIsActive={toggleIsActive} />
+        </div>
+      </div>
       <EqualColumns>
         <>
           <InputField
@@ -48,13 +61,30 @@ const ProjectInfo = ({
           />
           <Select
             isClearable={false}
-            title="Sector"
-            options={makeSelectOptions(DropdownOptions.sector)}
+            title="Segment"
+            options={makeSelectOptions(DropdownOptions.segment)}
             value={{
-              label: sector,
-              value: sector,
+              label: segment,
+              value: segment,
             }}
-            onChange={sectorOnChange}
+            onChange={segmentOnChange}
+          />
+          <Select
+            isClearable={false}
+            title="Division"
+            options={makeSelectOptions(DropdownOptions.division)}
+            value={
+              division
+                ? {
+                    label: division,
+                    value: division,
+                  }
+                : {
+                    label: "Defensive Solutions",
+                    value: "Defensive Solutions",
+                  }
+            }
+            onChange={divisionOnChange}
           />
         </>
         <>
@@ -67,16 +97,21 @@ const ProjectInfo = ({
             value={opCrmID || ""}
             onChange={opCrmIDOnChange}
           />
-
           <Select
             isClearable={false}
-            title="Segment"
-            options={makeSelectOptions(DropdownOptions.segment)}
+            title="Sector"
+            options={makeSelectOptions(DropdownOptions.sector)}
             value={{
-              label: segment,
-              value: segment,
+              label: sector,
+              value: sector,
             }}
-            onChange={segmentOnChange}
+            onChange={sectorOnChange}
+          />
+
+          <InputField
+            title="Major Program"
+            value={majorProgram || ""}
+            onChange={majorProgramOnChange}
           />
         </>
       </EqualColumns>

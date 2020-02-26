@@ -39,6 +39,7 @@
     "proposed_tier_justification",
     "override_tier",
     "final_tier",
-    "last_edited_by"
+    "last_edited_by",
+    "is_active"
   ]
 }

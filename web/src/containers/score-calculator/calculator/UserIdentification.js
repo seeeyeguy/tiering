@@ -22,7 +22,11 @@ const UserIdentification = ({
 
       {project ? (
         <PulledRightItalics>
-          Last edited by "{lastEditor}" {moment(lastEditedAt).calendar()}
+          {lastEditor
+            ? `Last edited by "${lastEditor}" ${moment(
+                lastEditedAt
+              ).calendar()}`
+            : "New project"}
         </PulledRightItalics>
       ) : (
         <></>

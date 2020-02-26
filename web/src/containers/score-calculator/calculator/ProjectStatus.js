@@ -65,22 +65,6 @@ const ProjectStatus = ({
             onChange={customerOnChange}
           />
           <StatusSelect
-            title="Dependency"
-            value={dependency}
-            project={project}
-            optionsArr={dependencies}
-            onChange={dependencyOnChange}
-          />
-          <StatusSelect
-            title="MR"
-            value={mr}
-            project={project}
-            optionsArr={mrs}
-            onChange={mrOnChange}
-          />
-        </>
-        <>
-          <StatusSelect
             title="Schedule"
             value={schedule}
             project={project}
@@ -88,12 +72,22 @@ const ProjectStatus = ({
             onChange={scheduleOnChange}
           />
           <StatusSelect
-            title="Strategic"
-            value={strategic}
+            title="Technical"
+            value={technical}
             project={project}
-            optionsArr={strategics}
-            onChange={strategicOnChange}
+            optionsArr={technicals}
+            onChange={technicalOnChange}
           />
+        </>
+        <>
+          <StatusSelect
+            title="Dependency"
+            value={dependency}
+            project={project}
+            optionsArr={dependencies}
+            onChange={dependencyOnChange}
+          />
+
           <StatusSelect
             title="Sub K/SC"
             value={sub_k_sc}
@@ -101,12 +95,21 @@ const ProjectStatus = ({
             optionsArr={sub_k_scs}
             onChange={sub_k_scOnChange}
           />
+
           <StatusSelect
-            title="Technical"
-            value={technical}
+            title="MR"
+            value={mr}
             project={project}
-            optionsArr={technicals}
-            onChange={technicalOnChange}
+            optionsArr={mrs}
+            onChange={mrOnChange}
+          />
+
+          <StatusSelect
+            title="Strategic"
+            value={strategic}
+            project={project}
+            optionsArr={strategics}
+            onChange={strategicOnChange}
           />
         </>
       </EqualColumns>

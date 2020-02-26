@@ -108,30 +108,7 @@ const Overrides = ({
             }
             onChange={proposedTierOnChange}
           />
-          <div style={{ maxWidth: "100%" }}>
-            <Select
-              title="Reason for Tiering Proposal"
-              creatable={true}
-              className={` ${
-                proposedTier && !proposedTierJustification ? "is-invalid" : null
-              }`}
-              value={proposedTierJustification ? justificationOpt : null}
-              onChange={proposedTierJustificationOnChange}
-              options={justificationOptions}
-              isDisabled={!proposedTier}
-              placeholder={
-                proposedTier
-                  ? "Select or enter justification..."
-                  : "Unnessary without proposal"
-              }
-            />
-          </div>
-        </>
-        <>
-          <PasswordInput
-            passwordValid={passwordValid}
-            setPasswordValid={setPasswordValid}
-          />
+
           <Select
             title="Tier Override (Leadership Only)"
             options={makeSelectOptions(DropdownOptions.tiers)}
@@ -145,6 +122,29 @@ const Overrides = ({
             }
             onChange={overrideTierOnChange}
             isDisabled={!passwordValid}
+          />
+        </>
+        <>
+          <Select
+            title="Reason for Tiering Proposal"
+            creatable={true}
+            className={` ${
+              proposedTier && !proposedTierJustification ? "is-invalid" : null
+            }`}
+            value={proposedTierJustification ? justificationOpt : null}
+            onChange={proposedTierJustificationOnChange}
+            options={justificationOptions}
+            isDisabled={!proposedTier}
+            placeholder={
+              proposedTier
+                ? "Select or enter justification..."
+                : "Unnessary without proposal"
+            }
+          />
+
+          <PasswordInput
+            passwordValid={passwordValid}
+            setPasswordValid={setPasswordValid}
           />
         </>
       </EqualColumns>

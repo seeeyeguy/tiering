@@ -43,6 +43,7 @@ class ProjectTable(models.Model):
     final_tier = models.IntegerField(blank=True, null=True)
     last_edited_by = models.CharField(max_length=128)
     last_edited_at = models.DateTimeField(auto_now=True)
+    is_active = models.BooleanField()
 
     def __str__(self):
         program_name_short = (

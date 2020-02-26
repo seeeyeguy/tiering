@@ -29,7 +29,7 @@ const CostFields = ({
               : ""
           }
           type="number"
-          step="0.01"
+          step="0.1"
           value={iradCost || ""}
           onChange={iradCostOnChange}
         />
@@ -44,7 +44,7 @@ const CostFields = ({
                 : ""
             }
             type="number"
-            step="0.01"
+            step="0.1"
             value={programRevenue || ""}
             onChange={programRevenueOnChange}
           />
@@ -56,7 +56,7 @@ const CostFields = ({
                 : ""
             }
             type="number"
-            step="0.01"
+            step="0.1"
             value={programOI || ""}
             onChange={programOIOnChange}
           />

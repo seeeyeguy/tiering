@@ -7,7 +7,10 @@
     "Space_Systems"
   ],
   "segment": [
-    "SAS"
+    "SAS",
+    "AS",
+    "CS",
+    "IMS"
   ],
   "division": [
     "Defensive Solutions",

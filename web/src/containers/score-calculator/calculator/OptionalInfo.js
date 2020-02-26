@@ -1,8 +1,8 @@
 import React from "react";
 
-import { TitledBox, InputField } from "@pmo-common/react-components";
+import { TitledBox } from "@pmo-common/react-components";
 
-import { Select } from "./StyledComponents";
+import { Select, InputField } from "./StyledComponents";
 import { makeSelectOptions } from "../../../utils/fieldHelpers";
 import DropdownOptions from "./resources/dropdowns.json";
 
@@ -20,7 +20,6 @@ const ProjectInfo = ({
             isClearable={false}
             title="Division"
             options={makeSelectOptions(DropdownOptions.division)}
-            menuPlacement="auto"
             value={
               division
                 ? {

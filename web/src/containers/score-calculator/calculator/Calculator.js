@@ -45,6 +45,7 @@ class Calculator extends Component {
       final_tier: null,
       last_edited_by: null,
       last_edited_at: null,
+      is_active: false,
       buttonSave: BUTTON_STATE.STANDBY,
     };
   }
@@ -89,6 +90,15 @@ class Calculator extends Component {
     await this.sleep(1000);
     this.setState({
       buttonSave: BUTTON_STATE.SAVED,
+    });
+    // Reload to render new values
+    API.loadProjectData(this.state.proj_description).then(resp => {
+      this.setState({
+        ...resp,
+        last_editor: resp.last_edited_by,
+        last_edited_by: "",
+      });
+      return resp;
     });
     await this.sleep(1500);
     this.setState({
@@ -136,6 +146,7 @@ class Calculator extends Component {
       last_edited_by,
       last_editor,
       last_edited_at,
+      is_active,
       buttonSave,
     } = this.state;
 
@@ -178,6 +189,10 @@ class Calculator extends Component {
                           // Set project description back to it's new value
                           // (API will return null for this on new project)
                           proj_description: opt.value,
+                          // Clear any other stale values
+                          proposed_tier: null,
+                          proposed_tier_justification: null,
+                          override_tier: null,
                         })
                       );
                     }
@@ -232,6 +247,8 @@ class Calculator extends Component {
                 );
               }
             }}
+            isActive={is_active}
+            toggleIsActive={() => this.setState({ is_active: !is_active })}
             paNumber={pa_number}
             paNumberOnChange={event => {
               this.handleRecalculate(event, "pa_number", true);
@@ -252,6 +269,10 @@ class Calculator extends Component {
             onChangeProjectType={opt => {
               this.handleRecalculate(opt, "project_type");
             }}
+            division={division}
+            divisionOnChange={opt => this.setState({ division: opt.value })}
+            majorProgram={mp}
+            majorProgramOnChange={e => this.setState({ mp: e.target.value })}
           />
           <CostField
             project={project}
@@ -273,12 +294,7 @@ class Calculator extends Component {
               );
             }}
           />
-          <OptionalInfo
-            division={division}
-            divisionOnChange={opt => this.setState({ division: opt.value })}
-            majorProgram={mp}
-            majorProgramOnChange={e => this.setState({ mp: e.target.value })}
-          />
+
           <UserIdentification
             user={last_edited_by}
             userOnChange={event =>
@@ -342,29 +358,6 @@ class Calculator extends Component {
               this.handleRecalculate(e, "technical");
             }}
           />
-          <Overrides
-            proposedTier={proposed_tier}
-            proposedTierOnChange={opt => {
-              this.setState({
-                proposed_tier: opt ? opt.value : null,
-              });
-            }}
-            proposedTierJustification={proposed_tier_justification}
-            proposedTierJustificationOnChange={opt => {
-              this.setState({
-                proposed_tier_justification: opt ? opt.value : null,
-              });
-            }}
-            overrideTier={override_tier}
-            overrideTierOnChange={opt => {
-              console.log("OVERRIDE UPDATED!");
-              this.setState({
-                override_tier: opt ? opt.value : null,
-              });
-
-              this.handleRecalculate(opt, "override_tier");
-            }}
-          />
           <ResultsSection
             impact={impact}
             risk={risk}
@@ -399,6 +392,29 @@ class Calculator extends Component {
                     (proposed_tier && proposed_tier_justification)
                 )
             )}
+          />
+          <Overrides
+            proposedTier={proposed_tier}
+            proposedTierOnChange={opt => {
+              this.setState({
+                proposed_tier: opt ? opt.value : null,
+              });
+            }}
+            proposedTierJustification={proposed_tier_justification}
+            proposedTierJustificationOnChange={opt => {
+              this.setState({
+                proposed_tier_justification: opt ? opt.value : null,
+              });
+            }}
+            overrideTier={override_tier}
+            overrideTierOnChange={opt => {
+              console.log("OVERRIDE UPDATED!");
+              this.setState({
+                override_tier: opt ? opt.value : null,
+              });
+
+              this.handleRecalculate(opt, "override_tier");
+            }}
           />
         </div>
       </div>

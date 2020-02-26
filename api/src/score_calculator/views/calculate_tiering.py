@@ -21,12 +21,12 @@ def calculate_tiering(request):
 
     if "irad_current_fy_cost" not in data:
         data["irad_current_fy_cost"] = None
-    else:
+    elif data["irad_current_fy_cost"] is not None:
         data["irad_current_fy_cost"] = float(data["irad_current_fy_cost"])
 
     if "annual_revenue_in_millions" not in data:
         data["annual_revenue_in_millions"] = None
-    else:
+    elif data["annual_revenue_in_millions"] is not None:
         data["annual_revenue_in_millions"] = float(data["annual_revenue_in_millions"])
 
     try:
@@ -58,6 +58,7 @@ def calculate_tiering(request):
         project.proposed_tier_justification = data["proposed_tier_justification"]
         project.override_tier = data["override_tier"]
         project.last_edited_by = data["last_edited_by"]
+        project.is_active = data["is_active"]
 
     except ProjectTable.DoesNotExist:
         # Else create new

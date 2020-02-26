@@ -5,9 +5,9 @@
         "fields": {
             "weight": 0,
             "score": 0,
-            "low": -0.05,
-            "high": 0.25,
-            "revenue_range": "Under 250K"
+            "low": -999999999,
+            "high": 1.0,
+            "revenue_range": "Under 1M"
         }
     },
     {
@@ -16,9 +16,9 @@
         "fields": {
             "weight": 0.25,
             "score": 1,
-            "low": 0.25,
-            "high": 0.5,
-            "revenue_range": ">250K - 500K"
+            "low": 1.0,
+            "high": 5.0,
+            "revenue_range": ">1 - 5M"
         }
     },
     {
@@ -27,9 +27,9 @@
         "fields": {
             "weight": 0.5,
             "score": 2,
-            "low": 0.5,
-            "high": 1.0,
-            "revenue_range": ">500K - 1M"
+            "low": 5.0,
+            "high": 8.0,
+            "revenue_range": ">5 - 8M"
         }
     },
     {
@@ -38,9 +38,9 @@
         "fields": {
             "weight": 1.5,
             "score": 3,
-            "low": 1.0,
-            "high": 3.0,
-            "revenue_range": ">1 - 3M"
+            "low": 8.0,
+            "high": 12.0,
+            "revenue_range": ">8 - 12M"
         }
     },
     {
@@ -49,9 +49,9 @@
         "fields": {
             "weight": 3,
             "score": 4,
-            "low": 3.0,
-            "high": 5.0,
-            "revenue_range": ">3 - 5M"
+            "low": 12.0,
+            "high": 17.0,
+            "revenue_range": ">12 - 17M"
         }
     },
     {
@@ -60,9 +60,9 @@
         "fields": {
             "weight": 5,
             "score": 5,
-            "low": 5.0,
-            "high": 7.0,
-            "revenue_range": ">5 - 7M"
+            "low": 17.0,
+            "high": 18.0,
+            "revenue_range": ">17 - 18M"
         }
     },
     {
@@ -71,9 +71,9 @@
         "fields": {
             "weight": 7,
             "score": 6,
-            "low": 7.0,
-            "high": 12.0,
-            "revenue_range": ">7 - 12M"
+            "low": 18.0,
+            "high": 20.0,
+            "revenue_range": ">18 - 20M"
         }
     },
     {
@@ -82,9 +82,9 @@
         "fields": {
             "weight": 9,
             "score": 7,
-            "low": 12.0,
-            "high": 15.0,
-            "revenue_range": ">12 - 15M"
+            "low": 20.0,
+            "high": 25.0,
+            "revenue_range": ">20 - 25M"
         }
     },
     {
@@ -93,9 +93,9 @@
         "fields": {
             "weight": 12,
             "score": 8,
-            "low": 15.0,
+            "low": 25.0,
             "high": 30.0,
-            "revenue_range": ">15 - 30M"
+            "revenue_range": ">25 - 30M"
         }
     },
     {

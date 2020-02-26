@@ -301,8 +301,6 @@ def calculate_tiering(project, save=False):
         print("project.strategic = %s" % str(project.strategic))
         print("project.segment = %s" % str(project.segment))
 
-
-
     if is_valid:
         weight_contract_type = get_weight_contract_type(project)
         weight_customer = get_weight_customer(project)
@@ -364,7 +362,6 @@ def calculate_tiering(project, save=False):
         if project.pa_number is "":
             project.pa_number = None
 
-
         if (
             project.override_tier is not None
             and project.override_tier is not ""
@@ -376,13 +373,15 @@ def calculate_tiering(project, save=False):
 
         if save:
             # Sanitize any reamaining data issues
-            if project.irad_current_fy_cost is "" or math.isnan(
-                project.irad_current_fy_cost
+            if project.irad_current_fy_cost is "" or (
+                project.irad_current_fy_cost is not None
+                and math.isnan(project.irad_current_fy_cost)
             ):
                 project.irad_current_fy_cost = None
-            if project.annual_revenue_in_millions is "" or math.isnan(
+            if project.annual_revenue_in_millions is "" or (
+                project.annual_revenue_in_millions and math.isnan(
                 project.annual_revenue_in_millions
-            ):
+            )):
                 project.annual_revenue_in_millions = None
 
             # AOIAGMIM is currently String, ToDo: Make it Float

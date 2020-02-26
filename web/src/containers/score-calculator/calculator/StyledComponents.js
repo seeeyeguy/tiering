@@ -17,7 +17,7 @@ export const PulledRightItalics = styled.div`
   text-align: right;
 `;
 
-export const Select = styled(SelectField)`
+export const StyledSelect = styled(SelectField)`
   & > * {
     border-radius: 0 !important;
   }
@@ -46,6 +46,14 @@ export const Select = styled(SelectField)`
   }
 `;
 
+export const Select = ({ children, ...rest }) => {
+  return (
+    <StyledSelect menuPlacement="auto" {...rest}>
+      {children}
+    </StyledSelect>
+  );
+};
+
 export const StyledInputField = styled(BaseInputField)`
   &.is-invalid {
     background-color: lightpink;
@@ -65,20 +73,10 @@ export const StyledVirtualizedSelect = styled(VirtualizedSelectField)`
 `;
 
 export const VibrantTitledBox = styled(BaseTitledBox)`
-  background-color: var(--color-highlight-lightest) !important;
-  border-color: var(--color-highlight) !important;
-
-  input {
-    border-color: var(--color-highlight-lightish) !important;
-  }
-
-  button {
-    background-color: var(--color-highlight);
-    border-color: var(--color-highlight-lightish) !important;
-
-    &:hover {
-      border-color: var(--color-data-blue-dark) !important;
-    }
+  border: 0.2em solid var(--color-success) !important;
+  h1 {
+    font-size: 1.3em !important;
+    color: var(--color-success) !important;
   }
 `;
 
