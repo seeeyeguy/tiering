@@ -52,8 +52,13 @@
     4
   ],
   "overrideReasons": [
-    "I don't like even numbers",
-    "I don't like odd numbers",
-    "Very reasonable!"
+    "Scope of the effort is recurring (Production/Sustainment Program) with low risk",
+    "Scope of the effort includes an increased element of risk that is not captured in the model",
+    "Team makeup is of sufficient maturity to mitigate the risks",
+    "The strategic importance of this effort is not represented by the model",
+    "Customer involvement/visibility is not represented by the model",
+    "Schedule risk is greater than represented by the model",
+    "Sub-contracts/Supply chain risk is not represented by the model",
+    "The dependencies required to complete this effort are not represented by the model"
   ]
 }
