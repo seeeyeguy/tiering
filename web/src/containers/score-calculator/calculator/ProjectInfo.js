@@ -74,7 +74,9 @@ const ProjectInfo = ({
             title="Division"
             options={makeSelectOptions(DropdownOptions.division)}
             className={
-              DropdownOptions.division.includes(division) ? "" : "is-invalid"
+              !project || DropdownOptions.division.includes(division)
+                ? ""
+                : "is-invalid"
             }
             value={
               division
