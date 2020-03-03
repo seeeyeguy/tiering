@@ -19,3 +19,14 @@ services:
       - DB_NAME=${DB_NAME}
       - SECRET_KEY=${SECRET_KEY}
 
+  # Web Production Config
+  web:
+    build:
+      context: ./web/
+      dockerfile: Dockerfile.production
+    depends_on:
+      - api
+    ports:
+      - ${PORT_WEB}:80
+    restart: unless-stopped
+
