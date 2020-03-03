@@ -76,3 +76,4 @@ class ProjectTable(models.Model):
         managed = True
         db_table = "tiering_projects_all_columns"
         app_label = "score_calculator"
+        unique_together = ("proj_description",)

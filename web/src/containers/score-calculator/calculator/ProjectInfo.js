@@ -73,6 +73,9 @@ const ProjectInfo = ({
             isClearable={false}
             title="Division"
             options={makeSelectOptions(DropdownOptions.division)}
+            className={
+              DropdownOptions.division.includes(division) ? "" : "is-invalid"
+            }
             value={
               division
                 ? {

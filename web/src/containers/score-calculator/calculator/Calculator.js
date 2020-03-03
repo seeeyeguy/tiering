@@ -10,6 +10,8 @@ import ProjectStatus from "./ProjectStatus";
 import Overrides from "./Overrides";
 import ResultsSection from "./ResultsSection";
 import UserIdentification from "./UserIdentification";
+import DropdownOptions from "./resources/dropdowns.json";
+
 import * as API from "./api";
 
 class Calculator extends Component {
@@ -18,7 +20,7 @@ class Calculator extends Component {
 
     this.state = {
       proj_description: null,
-      sector: "Electronic_Warfare",
+      sector: "Electronic Warfare",
       segment: "SAS",
       project_type: PROJECT_TYPE.PROGRAM,
       irad_current_fy_cost: null,
@@ -221,7 +223,7 @@ class Calculator extends Component {
                 this.setState({ project: null });
                 this.setState({
                   proj_description: null,
-                  sector: "Electronic_Warfare",
+                  sector: null,
                   segment: "SAS",
                   project_type: PROJECT_TYPE.PROGRAM,
                   irad_current_fy_cost: null,
@@ -371,6 +373,7 @@ class Calculator extends Component {
                 sector &&
                 segment &&
                 project_type &&
+                DropdownOptions.division.includes(division) &&
                 ((project_type === PROJECT_TYPE.IRAD &&
                   !Number.isNaN(parseFloat(irad_current_fy_cost))) ||
                   (project_type === PROJECT_TYPE.PROGRAM &&

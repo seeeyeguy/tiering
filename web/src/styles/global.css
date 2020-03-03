@@ -12,6 +12,10 @@ body {
     width: 1
 }
 
+.fast-option {
+    background-color: white;
+}
+
 
 @keyframes changeColor {
     0% {
