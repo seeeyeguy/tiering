@@ -1,18 +1,18 @@
 import React from "react";
+import styled from "styled-components";
 
 import { PageBackground } from "@pmo-common/react-components";
 import Calculator from "./calculator/Calculator";
 
+const StyledPageBackground = styled(PageBackground)`
+  background-color: var(--color-light-grey-light);
+  padding: 1.25rem !important;
+`;
+
 export default function TieringLayout() {
   return (
-    <PageBackground
-      style={{
-        backgroundColor: "var(--color-light-grey-light",
-        padding: "1.25rem !important",
-      }}
-      className="box no-box-shadow"
-    >
+    <StyledPageBackground className="box no-box-shadow">
       <Calculator />
-    </PageBackground>
+    </StyledPageBackground>
   );
 }
