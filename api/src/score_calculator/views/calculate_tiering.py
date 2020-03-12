@@ -61,7 +61,8 @@ def calculate_tiering(request):
         project.is_active = data["is_active"]
 
     except ProjectTable.DoesNotExist:
-        del data["save"]
+        if "save" in data:
+            del data["save"]
 
         # Else create new
         project = ProjectTable(**data)
