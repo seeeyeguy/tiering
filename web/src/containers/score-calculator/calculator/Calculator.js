@@ -402,6 +402,7 @@ class Calculator extends Component {
               this.setState({
                 proposed_tier: opt ? opt.value : null,
               });
+              this.handleRecalculate(opt, "proposed_tier");
             }}
             proposedTierJustification={proposed_tier_justification}
             proposedTierJustificationOnChange={opt => {
