@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useState } from "react";
 import styled from "styled-components";
+import Tippy from "@tippy.js/react";
 import {
   TitledBox as BaseTitledBox,
   SelectField,
@@ -80,24 +81,59 @@ export const VibrantTitledBox = styled(BaseTitledBox)`
   }
 `;
 
+const InvisibleTippyOverlay = styled.div`
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+
+  /* z-index: 999; */
+  pointer-events: none;
+`;
+
 export const InputField = ({ className, ...rest }) => {
   return <StyledInputField className={`input ${className}`} {...rest} />;
 };
 
-function FieldWrapper({ title, isHorizontal = false, children }) {
+function FieldWrapper({ title, hoverText, isHorizontal = false, children }) {
   return (
     <div className={`field ${isHorizontal ? "is-horizontal" : ""}`}>
       {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
-      <label className="label">{title}</label>
+
+      {/* <Tippy content={hoverText}> */}
+      <label className="label">
+        {title}
+        {/* <label className="label is-small">
+            (Hover me for full program name)
+          </label> */}
+      </label>
+      {/* </Tippy> */}
       <div className="control is-fullwidth">{children}</div>
     </div>
   );
 }
 
-export const VirtualizedSelect = ({ title, ...rest }) => {
+export const VirtualizedSelect = ({ title, hoverText, ...rest }) => {
+  const [showTippy, setShowTippy] = useState(false);
+
   return (
-    <FieldWrapper title={title}>
-      <StyledVirtualizedSelect {...rest} />
-    </FieldWrapper>
+    <div
+      style={{ position: "relative" }}
+      onMouseEnter={() => setShowTippy(true)}
+      onMouseLeave={() => setShowTippy(false)}
+    >
+      <FieldWrapper title={title} hoverText={hoverText}>
+        <StyledVirtualizedSelect {...rest}></StyledVirtualizedSelect>
+
+        {hoverText ? (
+          <Tippy content={hoverText} visible={showTippy}>
+            <InvisibleTippyOverlay />
+          </Tippy>
+        ) : (
+          <></>
+        )}
+      </FieldWrapper>
+    </div>
   );
 };

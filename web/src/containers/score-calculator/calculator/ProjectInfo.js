@@ -41,6 +41,7 @@ const ProjectInfo = ({
             onChange={projectOnChange}
             ignoreAccents={false}
             title="Project Name"
+            hoverText={project || null}
             placeholder="Enter Project Name"
           />
         </div>
