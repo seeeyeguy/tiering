@@ -368,6 +368,12 @@ def calculate_tiering(project, save=False):
             and int(project.calculated_tier) != int(project.override_tier)
         ):
             project.final_tier = int(project.override_tier)
+        elif (
+            project.proposed_tier is not None
+            and project.proposed_tier is not ""
+            and int(project.calculated_tier) != int(project.proposed_tier)
+        ):
+            project.final_tier = int(project.proposed_tier)
         else:
             project.final_tier = tier
 
@@ -379,9 +385,9 @@ def calculate_tiering(project, save=False):
             ):
                 project.irad_current_fy_cost = None
             if project.annual_revenue_in_millions is "" or (
-                project.annual_revenue_in_millions and math.isnan(
                 project.annual_revenue_in_millions
-            )):
+                and math.isnan(project.annual_revenue_in_millions)
+            ):
                 project.annual_revenue_in_millions = None
 
             # AOIAGMIM is currently String, ToDo: Make it Float
@@ -407,4 +413,3 @@ def calculate_tiering(project, save=False):
         "tier": None,
         "final_tier": None,
     }
-
