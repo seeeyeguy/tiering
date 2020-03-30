@@ -96,19 +96,11 @@ export const InputField = ({ className, ...rest }) => {
   return <StyledInputField className={`input ${className}`} {...rest} />;
 };
 
-function FieldWrapper({ title, hoverText, isHorizontal = false, children }) {
+function FieldWrapper({ title, isHorizontal = false, children }) {
   return (
     <div className={`field ${isHorizontal ? "is-horizontal" : ""}`}>
       {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
-
-      {/* <Tippy content={hoverText}> */}
-      <label className="label">
-        {title}
-        {/* <label className="label is-small">
-            (Hover me for full program name)
-          </label> */}
-      </label>
-      {/* </Tippy> */}
+      <label className="label">{title}</label>
       <div className="control is-fullwidth">{children}</div>
     </div>
   );
