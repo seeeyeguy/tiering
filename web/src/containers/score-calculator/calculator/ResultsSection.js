@@ -4,15 +4,7 @@ import { EqualColumns } from "@pmo-common/react-components";
 import { VibrantTitledBox, InputField } from "./StyledComponents";
 import Button from "../../../components/Button";
 
-const ResultsSection = ({
-  impact,
-  risk,
-  tier,
-  finalTier,
-  canSave,
-  functionSave,
-  buttonStatus,
-}) => {
+const ResultsSection = ({ impact, risk, tier, finalTier }) => {
   return (
     <VibrantTitledBox title="Tiering Calculation Results">
       <EqualColumns style={{ marginBottom: 0 }}>
@@ -49,14 +41,6 @@ const ResultsSection = ({
           />
         </>
       </EqualColumns>
-      <Button
-        style={{ fontSize: "1.3em" }}
-        disabled={!canSave}
-        onClick={functionSave}
-        status={buttonStatus}
-      >
-        Save to Database
-      </Button>
     </VibrantTitledBox>
   );
 };
