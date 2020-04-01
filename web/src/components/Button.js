@@ -13,13 +13,6 @@ export const BUTTON_STATE = Object.freeze({
 const StyledButton = styled.button`
   width: 100%;
   font-weight: bold;
-  background-color: var(--color-light-grey);
-  color: var(--color-stealth-light) !important;
-
-  &:hover {
-    background-color: var(--color-data-blue);
-    color: var(--color-stealth-lighter) !important;
-  }
 
   &.is-success,
   &.is-primary {
@@ -59,7 +52,7 @@ const Button = ({ children, status, ...rest }) => {
     default:
       // case BUTTON_STATE.STANDBY
       return (
-        <StyledButton className="button" {...rest}>
+        <StyledButton className="button is-primary" {...rest}>
           {children}
         </StyledButton>
       );
