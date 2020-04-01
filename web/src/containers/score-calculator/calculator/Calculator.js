@@ -252,7 +252,19 @@ class Calculator extends Component {
                 }
               }}
               isActive={is_active}
-              toggleIsActive={() => this.setState({ is_active: !is_active })}
+              toggleIsActive={() => {
+                const { is_active, project } = this.state;
+                // If transitioning from active --> inactive, also trigger a save.
+                if (is_active) {
+                  API.markProjectInactive(project).then(() =>
+                    this.setState({ is_active: false })
+                  );
+                }
+                // Just flip state, no save
+                else {
+                  this.setState({ is_active: !is_active });
+                }
+              }}
               paNumber={pa_number}
               paNumberOnChange={event => {
                 this.handleRecalculate(event, "pa_number", true);
