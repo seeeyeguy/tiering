@@ -12,10 +12,6 @@ def calculate_tiering(request):
     data = json.load(request)
     save = False
 
-    from pprint import pprint
-
-    pprint(request)
-
     if "save" in data:
         save = True
 

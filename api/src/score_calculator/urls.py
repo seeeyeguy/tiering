@@ -32,6 +32,9 @@ urlpatterns = [
     path_generator(
         "validate_override", views.validate_override_password, name="validate_override"
     ),
+    path_generator(
+        "mark_project_inactive", views.mark_project_inactive, name="mark_project_inactive"
+    ),
 ]
 
 
