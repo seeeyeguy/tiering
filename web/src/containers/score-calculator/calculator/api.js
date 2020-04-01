@@ -76,3 +76,12 @@ export const validateOverride = password => {
       }
     });
 };
+
+export const markProjectInactive = project => {
+  return axios
+    .post(API.SCORE_CALCULATOR.v1.MARK_PROJECT_INACTIVE, { project })
+    .catch(err => {
+      // This should never happen
+      alert(err.response);
+    });
+};
