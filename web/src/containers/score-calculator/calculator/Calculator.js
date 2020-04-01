@@ -1,6 +1,8 @@
 /* eslint-disable camelcase */
 /* eslint-disable react/no-unused-state */
 import React, { Component } from "react";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.min.css";
 
 import { BUTTON_STATE } from "../../../components/Button";
 import ProjectInfo from "./ProjectInfo";
@@ -50,6 +52,7 @@ class Calculator extends Component {
       last_edited_at: null,
       is_active: false,
       buttonSave: BUTTON_STATE.STANDBY,
+      buttonIsActive: BUTTON_STATE.STANDBY,
     };
   }
 
@@ -151,6 +154,7 @@ class Calculator extends Component {
       last_edited_at,
       is_active,
       buttonSave,
+      buttonIsActive,
     } = this.state;
 
     return (
@@ -252,19 +256,28 @@ class Calculator extends Component {
                 }
               }}
               isActive={is_active}
-              toggleIsActive={() => {
+              toggleIsActive={async () => {
                 const { is_active, project } = this.state;
                 // If transitioning from active --> inactive, also trigger a save.
+                await this.setState({
+                  buttonIsActive: BUTTON_STATE.PROCESSING,
+                });
+
                 if (is_active) {
-                  API.markProjectInactive(project).then(() =>
-                    this.setState({ is_active: false })
-                  );
+                  API.markProjectInactive(project)
+                    .then(() => this.setState({ is_active: false }))
+                    .then(() => {
+                      this.setState({ buttonIsActive: BUTTON_STATE.STANDBY });
+                      toast.success(`${project} has been marked Inactive`);
+                    });
                 }
                 // Just flip state, no save
                 else {
-                  this.setState({ is_active: !is_active });
+                  await this.setState({ is_active: !is_active });
+                  this.setState({ buttonIsActive: BUTTON_STATE.STANDBY });
                 }
               }}
+              toggleState={buttonIsActive}
               paNumber={pa_number}
               paNumberOnChange={event => {
                 this.handleRecalculate(event, "pa_number", true);
@@ -447,6 +460,7 @@ class Calculator extends Component {
         >
           Save to Database
         </Button>
+        <ToastContainer />
       </>
     );
   }

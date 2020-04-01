@@ -1,18 +1,29 @@
 import React from "react";
+import { BUTTON_STATE } from "../../../components/Button";
 
-const IsActiveToggle = ({ isActive, toggleIsActive }) => {
+const IsActiveToggle = ({ isActive, toggleIsActive, toggleState, project }) => {
   return (
     <>
       <label className="label">Project State</label>
       <div className="field ">
-        <button
-          className={`button is-fullwidth ${
-            isActive ? "is-success" : "is-danger"
-          }`}
-          onClick={toggleIsActive}
-        >
-          <span>{isActive ? "Active" : "Inactive"}</span>
-        </button>
+        {project ? (
+          toggleState === BUTTON_STATE.PROCESSING ? (
+            <button className="button is-fullwidth is-loading" disabled />
+          ) : (
+            <button
+              className={`button is-fullwidth ${
+                isActive ? "is-success" : "is-danger"
+              }`}
+              onClick={toggleIsActive}
+            >
+              <span>{isActive ? "Active" : "Inactive"}</span>
+            </button>
+          )
+        ) : (
+          <button className={`button is-fullwidth`} disabled>
+            <span>No Open Project </span>
+          </button>
+        )}
       </div>
     </>
   );
