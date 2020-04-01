@@ -19,10 +19,6 @@ def fetch_project_data(request):
         # Add datetime data ommitted by Django's model_to_dict
         ret["last_edited_at"] = row.last_edited_at
 
-        from pprint import pprint
-
-        pprint(ret)
-
         return JsonResponse(data=ret)
     except ProjectTable.DoesNotExist:
         return JsonResponse(data={})
