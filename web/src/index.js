@@ -7,6 +7,6 @@ import App from "./containers/App";
 const isIE = /* @cc_on!@ */ false || !!document.documentMode;
 
 ReactDOM.render(
-  <>{isIE ? <UnsupportedBrowserMessage /> : <App />}</>,
+  <>{isIE ? <UnsupportedBrowserMessage appName="Tiering" /> : <App />}</>,
   document.getElementById("root")
 );
