@@ -31,7 +31,7 @@ class Calculator extends Component {
       annual_oi_annual_gross_margin_in_millions: null,
       opportunity_id: null,
       pa_number: null,
-      division: null,
+      division: "Mission Solutions",
       mp: null,
       contract_type: null,
       customer: null,
@@ -229,7 +229,7 @@ class Calculator extends Component {
                   this.setState({ project: null });
                   this.setState({
                     proj_description: null,
-                    sector: null,
+                    sector: "Electronic Warfare",
                     segment: "SAS",
                     project_type: PROJECT_TYPE.PROGRAM,
                     irad_current_fy_cost: null,
@@ -237,7 +237,7 @@ class Calculator extends Component {
                     annual_oi_annual_gross_margin_in_millions: null,
                     opportunity_id: null,
                     pa_number: null,
-                    division: null,
+                    division: "Mission Solutions",
                     mp: null,
                     proposed_tier: null,
                   });
