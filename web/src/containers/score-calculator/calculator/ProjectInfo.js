@@ -5,7 +5,6 @@ import { Select, VirtualizedSelect, InputField } from "./StyledComponents";
 import { PROJECT_TYPE } from "./CostFields";
 import { makeSelectOptions } from "../../../utils/fieldHelpers";
 import IsActiveToggle from "./IsActiveToggle";
-import DropdownOptions from "./resources/dropdowns.json";
 import SegmentSectorDivisionMapping from "./resources/segmentSectorDivisionMapping.json";
 
 const ProjectInfo = ({
@@ -37,7 +36,7 @@ const ProjectInfo = ({
   const sectors = (segment
     ? Object.keys(SegmentSectorDivisionMapping[segment])
     : () => {
-        let allSectors = Array();
+        const allSectors = Array();
         for (const segment in segments) {
           allSectors.push(Object.keys(SegmentSectorDivisionMapping[segment]));
         }
@@ -48,7 +47,7 @@ const ProjectInfo = ({
   const divisions = (sector && segment
     ? SegmentSectorDivisionMapping[segment][sector]
     : () => {
-        let allDivisions = Array();
+        const allDivisions = Array();
         for (const segment in segments) {
           allDivisions.push(SegmentSectorDivisionMapping[segment]);
         }
