@@ -31,7 +31,7 @@ class Calculator extends Component {
       annual_oi_annual_gross_margin_in_millions: null,
       opportunity_id: null,
       pa_number: null,
-      division: null,
+      division: "Mission Solutions",
       mp: null,
       contract_type: null,
       customer: null,
