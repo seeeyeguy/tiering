@@ -1,5 +1,6 @@
 import React from "react";
 import { BrowserRouter, Switch, Route, Redirect } from "react-router-dom";
+import styled from "styled-components";
 
 import "bulma/css/bulma.min.css";
 import "bulmaswatch/yeti/bulmaswatch.min.css";
@@ -20,6 +21,17 @@ import ScoreCalculator from "./score-calculator";
 // In case of the router not working in production when served by a webserver,
 // consider switching to HashRouter.
 
+const ProprietaryNotice = styled.div`
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  margin: 0.2em;
+  font-weight: bold;
+  color: black;
+  text-decoration: underline var(--color-vibrant-red);
+  background-color: #ffffffdd;
+`;
+
 function App() {
   return (
     <BrowserRouter>
@@ -33,6 +45,7 @@ function App() {
           <Route path="/score-calculator/" component={ScoreCalculator} />
         </Switch>
       </MainLayout>
+      <ProprietaryNotice>L3Harris Proprietary Information</ProprietaryNotice>
     </BrowserRouter>
   );
 }
