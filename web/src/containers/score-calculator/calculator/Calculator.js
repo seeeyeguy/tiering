@@ -87,6 +87,91 @@ class Calculator extends Component {
     return new Promise(resolve => setTimeout(resolve, ms));
   };
 
+  isSaveDisabled = state => {
+    const {
+      project,
+      pa_number,
+      opportunity_id,
+      sector,
+      segment,
+      project_type,
+      division,
+      annual_oi_annual_gross_margin_in_millions,
+      annual_revenue_in_millions,
+      contract_type,
+      customer,
+      dependency,
+      mr,
+      schedule,
+      irad_current_fy_cost,
+      strategic,
+      sub_k_sc,
+      technical,
+      last_edited_by,
+      proposed_tier,
+      proposed_tier_justification,
+    } = this.state;
+
+    for (const el of [
+      "project",
+      "sector",
+      "segment",
+      "project_type",
+      "division",
+      "contract_type",
+      "customer",
+      "dependency",
+      "mr",
+      "schedule",
+      "strategic",
+      "sub_k_sc",
+      "technical",
+      "last_edited_by",
+    ]) {
+      if (!state[el]) {
+        console.log(
+          `Disabling Save because non-nullable field [${el}] is null/falsey!`
+        );
+        return true;
+      }
+    }
+
+    if (!(pa_number || opportunity_id)) {
+      console.log(`Disabling Save because neither PA nor OppID given!`);
+      return true;
+    }
+
+    if (
+      project_type === PROJECT_TYPE.IRAD &&
+      Number.isNaN(parseFloat(irad_current_fy_cost))
+    ) {
+      console.log(
+        `Disabling Save because IRAD Cost (${irad_current_fy_cost}) invalid!`
+      );
+
+      return true;
+    } else if (
+      project_type === PROJECT_TYPE.PROGRAM &&
+      (Number.isNaN(parseFloat(annual_oi_annual_gross_margin_in_millions)) ||
+        Number.isNaN(parseFloat(annual_revenue_in_millions)))
+    ) {
+      console.log(`Disabling Save because Program Cost/Revenue invalid!
+      - annual_oi_annual_gross_margin_in_millions: ${annual_oi_annual_gross_margin_in_millions}
+      - annual_revenue_in_millions: ${annual_revenue_in_millions}`);
+      return true;
+    }
+
+    if (proposed_tier && !proposed_tier_justification) {
+      console.log(
+        `Disabling Save because Tier Proposed by no justification given!`
+      );
+      return true;
+    }
+
+    console.log(`Save Button valid!`);
+    return false;
+  };
+
   saveToDatabase = async () => {
     this.setState({
       buttonSave: BUTTON_STATE.PROCESSING,
@@ -102,7 +187,7 @@ class Calculator extends Component {
       this.setState({
         ...resp,
         last_editor: resp.last_edited_by,
-        last_edited_by: "",
+        last_edited_by: resp.last_edited_by,
       });
       return resp;
     });
@@ -425,36 +510,7 @@ class Calculator extends Component {
         </div>
         <Button
           style={{ fontSize: "1.3em" }}
-          disabled={
-            !Boolean(
-              project &&
-                Boolean(pa_number || opportunity_id) &&
-                sector &&
-                segment &&
-                project_type &&
-                DropdownOptions.division.includes(division) &&
-                ((project_type === PROJECT_TYPE.IRAD &&
-                  !Number.isNaN(parseFloat(irad_current_fy_cost))) ||
-                  (project_type === PROJECT_TYPE.PROGRAM &&
-                    !Number.isNaN(
-                      parseFloat(annual_oi_annual_gross_margin_in_millions)
-                    ) &&
-                    !Number.isNaN(parseFloat(annual_revenue_in_millions)))) &&
-                contract_type &&
-                customer &&
-                dependency &&
-                mr &&
-                schedule &&
-                strategic &&
-                sub_k_sc &&
-                technical &&
-                last_edited_by &&
-                Boolean(
-                  !proposed_tier ||
-                    (proposed_tier && proposed_tier_justification)
-                )
-            )
-          }
+          disabled={this.isSaveDisabled(this.state)}
           onClick={this.saveToDatabase}
           status={buttonSave}
         >
