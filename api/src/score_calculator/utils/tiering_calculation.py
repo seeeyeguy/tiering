@@ -1,4 +1,7 @@
 import math
+from datetime import datetime
+
+import reversion
 
 from tiering.utils.pmo_exception import PMOException
 from score_calculator.models.ProjectTable import ProjectTable
@@ -394,7 +397,15 @@ def calculate_tiering(project, save=False):
             if project.annual_oi_annual_gross_margin_in_millions is "":
                 project.annual_oi_annual_gross_margin_in_millions = None
 
-            project.save()
+            # Save using django-reversion revision block
+            # See following for more information: https://django-reversion.readthedocs.io/en/stable/api.html
+            with reversion.create_revision():
+                project.save()
+
+                reversion.set_comment(
+                    "Project edited by user '%s' at %s."
+                    % (project.last_edited_by, project.last_edited_at)
+                )
 
         return {
             "risk": project.risk,
