@@ -106,6 +106,7 @@ const ProjectInfo = ({
             title="Division"
             options={makeSelectOptions(divisions)}
             className={divisions.includes(division) ? "" : "is-invalid"}
+            maxMenuHeight={5000}
             value={
               division
                 ? {
