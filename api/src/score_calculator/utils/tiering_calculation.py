@@ -403,8 +403,8 @@ def calculate_tiering(project, save=False):
                 project.save()
 
                 reversion.set_comment(
-                    "Project edited by user '%s' at %s."
-                    % (project.last_edited_by, project.last_edited_at)
+                    "%s (%s)"
+                    % (project.last_edited_at, project.last_edited_by)
                 )
 
         return {
