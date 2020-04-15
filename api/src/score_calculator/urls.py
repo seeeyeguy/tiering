@@ -34,6 +34,9 @@ urlpatterns = [
     ),
     path_generator(
         "mark_project_inactive", views.mark_project_inactive, name="mark_project_inactive"
+    ),    
+    path_generator(
+        "fetch_revision_list", views.fetch_revision_list, name="fetch_revision_list"
     ),
 ]
 

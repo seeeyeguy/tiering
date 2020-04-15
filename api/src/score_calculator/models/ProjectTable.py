@@ -1,6 +1,8 @@
 from django.db import models
+import reversion
 
 
+@reversion.register()
 class ProjectTable(models.Model):
     opportunity_id = models.TextField(blank=True, null=True)
     contract_number = models.CharField(max_length=50, blank=True, null=True)
