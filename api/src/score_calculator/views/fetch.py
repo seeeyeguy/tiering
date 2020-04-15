@@ -17,6 +17,11 @@ from score_calculator.models.SummaryHelper import SummaryHelper
 
 
 def sort_tiering_options(elements):
+    """ Sorts the given list of strings by their leading integer.
+        Expects data like the follows:
+        * 1 - Very Reasonable
+        * 9 - Critical 
+        * 13 - Adverse """
     def compare(el1, el2):
         if el1 and not el2:
             return 1
@@ -47,6 +52,8 @@ def sort_tiering_options(elements):
 
 @csrf_exempt
 def fetch_project_data(request):
+    """ Get a single project, either by name (latest version) 
+        or by revision_id (specified revision) """
     data = json.load(request)
     project_name = data["project_name"]
 
@@ -76,6 +83,7 @@ def fetch_project_data(request):
 
 @csrf_exempt
 def get_dropdowns(request):
+    """ Returns a JSON repr of various dropdown lists used on the front end """
     return JsonResponse(
         {
             "projects": get_unique(ProjectTable, "proj_description"),
@@ -101,6 +109,7 @@ def get_dropdowns(request):
 
 @csrf_exempt
 def fetch_revision_list(request):
+    """ Get a list of revisions for a specific project """
     project_name = json.load(request)["project_name"]
 
     project = ProjectTable.objects.get(proj_description=project_name)
