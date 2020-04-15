@@ -1,10 +1,12 @@
+from datetime import datetime
 import json
 import os
 
-from django.forms.models import model_to_dict
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from rest_framework import status
+from django.forms.models import model_to_dict
+import reversion
 
 from score_calculator.models.ProjectTable import ProjectTable
 
@@ -16,7 +18,13 @@ def mark_project_inactive(request):
 
     if project.is_active:
         project.is_active = False
-        project.save()
+        with reversion.create_revision():
+            project.save()
+
+            reversion.set_comment(
+                "%s (%s)"
+                % (project.last_edited_at, project.last_edited_by)
+            )
 
         project_as_dict = model_to_dict(project)
         # Add datetime data ommitted by Django's model_to_dict
