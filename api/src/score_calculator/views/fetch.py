@@ -1,12 +1,19 @@
 import json
 from functools import cmp_to_key
 
+from django.forms.models import model_to_dict
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
+from reversion.models import Version
 
 from tiering.utils.tabletools import get_unique
 from score_calculator.models.ProjectTable import ProjectTable
 from score_calculator.models.SummaryHelper import SummaryHelper
+
+
+###################
+# Helper functions
+###################
 
 
 def sort_tiering_options(elements):
@@ -33,6 +40,40 @@ def sort_tiering_options(elements):
     return sorted(elements, key=cmp_to_key(compare))
 
 
+###################
+# View Endpoints
+###################
+
+
+@csrf_exempt
+def fetch_project_data(request):
+    data = json.load(request)
+    project_name = data["project_name"]
+
+    if "revision_id" in data:
+        revision = Version.objects.get(id=data["revision_id"])
+        project = revision.object
+
+        ret = model_to_dict(project)
+
+        # Add datetime data ommitted by Django's model_to_dict
+        ret["last_edited_at"] = project.last_edited_at
+
+        return JsonResponse(data=ret)
+
+    else:
+        try:
+            row = ProjectTable.objects.get(proj_description=project_name)
+            ret = model_to_dict(row)
+
+            # Add datetime data ommitted by Django's model_to_dict
+            ret["last_edited_at"] = row.last_edited_at
+
+            return JsonResponse(data=ret)
+        except ProjectTable.DoesNotExist:
+            return JsonResponse(data={})
+
+
 @csrf_exempt
 def get_dropdowns(request):
     return JsonResponse(
@@ -57,3 +98,16 @@ def get_dropdowns(request):
         }
     )
 
+
+@csrf_exempt
+def fetch_revision_list(request):
+    project_name = json.load(request)["project_name"]
+
+    project = ProjectTable.objects.get(proj_description=project_name)
+    revisions = Version.objects.get_for_object(project)
+
+    version_list = [
+        {"id": rev.id, "comment": rev.revision.comment} for rev in revisions
+    ]
+
+    return JsonResponse(data=version_list, safe=False)
