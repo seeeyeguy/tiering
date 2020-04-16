@@ -24,7 +24,7 @@ def helper_get_changed_in_daterange(start_date, end_date, new_only=False):
     """ Helper for datebound queries. Returns a list of programs
         that have changed over a date range and revision lists for
         each of them.
-        
+
         Pass in `True` for the optional paramerer `new_only` if you
         are only looking for programs created in this daterange. """
     all_revisions_in_range = Revision.objects.filter(
@@ -77,14 +77,14 @@ def helper_get_changed_in_daterange(start_date, end_date, new_only=False):
 @csrf_exempt
 def get_changed_in_daterange(request):
     """ Get programs which have changed over the specified date range
-        
+
         * Requires parameters `start_date` and `end_date` which define
           the daterange bound for the query. These dates must include
           Timezone information or the query will fail.
         * Also supports an optional parameter `new_only` to support
           querying for programs that were first added during the date
           range.
-          
+
         TODO: Validate incoming dates have Timezone info, throw error \
               or otherwise handle case that they do not appropriately """
 
