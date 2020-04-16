@@ -3,7 +3,7 @@
         "model": "score_calculator.projecttable",
         "pk": 1,
         "fields": {
-            "last_edited_at": "2020-01-01T00:00:00.000Z",
+            "last_edited_at": "2020-04-15T16:50:14.556Z",
             "last_edited_by": "Unknown",
             "is_active": true,
             "opportunity_id": null,
@@ -41,7 +41,7 @@
         "model": "score_calculator.projecttable",
         "pk": 2,
         "fields": {
-            "last_edited_at": "2020-01-01T00:00:00.000Z",
+            "last_edited_at": "2020-04-15T16:50:14.556Z",
             "last_edited_by": "Unknown",
             "is_active": false,
             "opportunity_id": null,
