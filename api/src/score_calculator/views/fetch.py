@@ -9,7 +9,7 @@ from reversion.models import Version
 from tiering.utils.tabletools import get_unique
 from score_calculator.models.ProjectTable import ProjectTable
 from score_calculator.models.SummaryHelper import SummaryHelper
-
+from score_calculator.utils.revisions import get_revisions_for_project
 
 ###################
 # Helper functions
@@ -113,10 +113,5 @@ def fetch_revision_list(request):
     project_name = json.load(request)["project_name"]
 
     project = ProjectTable.objects.get(proj_description=project_name)
-    revisions = Version.objects.get_for_object(project)
 
-    version_list = [
-        {"id": rev.id, "comment": rev.revision.comment} for rev in revisions
-    ]
-
-    return JsonResponse(data=version_list, safe=False)
+    return JsonResponse(data=get_revisions_for_project(project), safe=False)
