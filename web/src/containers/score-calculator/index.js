@@ -5,7 +5,8 @@ import { PageBackground } from "@pmo-common/react-components";
 import Calculator from "./calculator/Calculator";
 
 const StyledPageBackground = styled(PageBackground)`
-  background-color: var(--color-light-grey-light);
+  background-color: var(--color-light-grey-light) !important;
+
   padding: 1.25rem !important;
 `;
 

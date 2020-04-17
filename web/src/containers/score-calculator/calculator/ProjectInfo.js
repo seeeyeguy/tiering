@@ -1,7 +1,11 @@
 import React from "react";
 import { TitledBox, EqualColumns } from "@pmo-common/react-components";
 
-import { Select, VirtualizedSelect, InputField } from "./StyledComponents";
+import {
+  Select,
+  VirtualizedSelect,
+  InputField,
+} from "../../../components/StyledComponents";
 import { PROJECT_TYPE } from "./CostFields";
 import { makeSelectOptions } from "../../../utils/fieldHelpers";
 import IsActiveToggle from "./IsActiveToggle";
