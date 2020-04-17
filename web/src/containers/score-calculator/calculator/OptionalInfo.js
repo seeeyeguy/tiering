@@ -2,7 +2,7 @@ import React from "react";
 
 import { TitledBox } from "@pmo-common/react-components";
 
-import { Select, InputField } from "./StyledComponents";
+import { Select, InputField } from "../../../components/StyledComponents";
 import { makeSelectOptions } from "../../../utils/fieldHelpers";
 import DropdownOptions from "./resources/dropdowns.json";
 

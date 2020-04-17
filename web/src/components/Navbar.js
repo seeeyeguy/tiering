@@ -156,12 +156,19 @@ const Navbar = () => {
       </div>
       <div className="navbar-menu" ref={navBar.menu}>
         <div className="navbar-start">
-          <NavBarItem
+        <NavBarItem
             navBarBurger={navBar.hamburger}
             url="/score-calculator"
             key="Forms"
           >
             <Styled.NavLink>Score Calculator</Styled.NavLink>
+          </NavBarItem>
+          <NavBarItem
+            navBarBurger={navBar.hamburger}
+            url="/change-tracking"
+            key="ChangeTracking"
+          >
+            <Styled.NavLink>Change Tracking</Styled.NavLink>
           </NavBarItem>
 
           {/* Logo at the end */}
