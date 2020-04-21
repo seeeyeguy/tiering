@@ -1,5 +1,11 @@
+import logging
+import numpy as np
 import pandas as pd
 from xlsxwriter.utility import xl_rowcol_to_cell
+
+from reversion.models import Version
+
+LOGGER = logging.getLogger(__name__)
 
 
 def get_column_width(dfcol, columnName):
@@ -51,45 +57,80 @@ def apply_color_diff(dataframe, worksheet, workbook):
     highlighted.set_border(1)
     highlighted.set_bg_color("yellow")
 
-    previous_row = None
+    diff_column_blacklist = [
+        "last_edited_at",
+        "proj_description",
+        "last_edited_by",
+        "version_id",
+        "previous_version_id",
+    ]
 
-    diff_column_blacklist = ["last_edited_at", "proj_description", "last_edited_by"]
-
-    # We are disabling a pylint warning below because it's being stupid and
-    # not realizing that I verify previous_row is not None before
-    # subscripting.
+    cast_to_float_columns = ["annual_oi_annual_gross_margin_in_millions"]
 
     for index, row in dataframe.iterrows():
-        if (
-            previous_row is not None
-            # pylint: disable=unsubscriptable-object
-            and row[SAME_PROJECT_KEY] == previous_row[SAME_PROJECT_KEY]
-        ):
+        if not pd.isna(row["previous_version_id"]):
+            print(
+                f"Getting versions {row['version_id']} and {row['previous_version_id']} for comparison"
+            )
+            this_version = Version.objects.get(id=row["version_id"]).field_dict
+            previous_version = Version.objects.get(
+                id=row["previous_version_id"]
+            ).field_dict
+
             # Perform diff, highlight changes in previous_row (newer version)
             column_number = 0
             for column in dataframe.columns:
-                # pylint: disable=unsubscriptable-object
-                if pd.isna(row[column]) and pd.isna(previous_row[column]):
-                    # Skip diffing NaN to NaN
+                if column in diff_column_blacklist:
+                    column_number += 1
                     continue
 
+                if pd.isna(this_version[column]) and pd.isna(previous_version[column]):
+                    # Skip diffing NaN to NaN
+                    column_number += 1
+                    continue
+
+                current_value = this_version[column]
+                previous_value = previous_version[column]
+
+                if pd.isna(current_value) or current_value == "NaN":
+                    current_value = ""
+
+                if pd.isna(previous_value) or previous_value == "NaN":
+                    previous_value = ""
+
+                # TODO: Remove once these columns have been fixed in the DB
+                if column in cast_to_float_columns:
+                    try:
+                        current_value = float(current_value)
+                    except ValueError:
+                        LOGGER.warning(
+                            "Could not convert %s to float. Setting it to blank."
+                            % current_value
+                        )
+                        current_value = ""
+
+                    try:
+                        previous_value = float(previous_value)
+                    except ValueError:
+                        LOGGER.warning(
+                            "Could not convert %s to float. Setting it to blank."
+                            % previous_value
+                        )
+                        previous_value = ""
+
                 # pylint: disable=unsubscriptable-object
-                if (
-                    column not in diff_column_blacklist
-                    and row[column] != previous_row[column]
-                ):
-                    cell = xl_rowcol_to_cell(index, column_number)
-                    value = previous_row[column]
+                if current_value != previous_value:
+                    cell = xl_rowcol_to_cell(index + 1, column_number)
 
-                    print(
-                        f"Change in {cell} ({column}): {previous_row[column]} --> {row[column]} "
+                    LOGGER.info(
+                        f"Change in {cell} ({column}): {previous_value} --> {current_value}"
                     )
-                    worksheet.write(cell, value, highlighted)
+
+                    worksheet.write(cell, current_value, highlighted)
+                    worksheet.write_comment(
+                        cell, f"Previous Value:\n{previous_value}", {"font_size": 10}
+                    )
+
                 column_number += 1
-
-        # else do nothing
-
-        # Store this row so we can diff against it next iteration
-        previous_row = row
 
     return worksheet
