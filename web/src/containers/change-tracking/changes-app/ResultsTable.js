@@ -44,6 +44,7 @@ const StyledTable = styled.div`
       background-color: var(--color-light-grey-dark);
       border-left: 1px solid var(--color-light-grey-dark);
       border-right: 1px solid var(--color-light-grey-dark);
+      border-bottom: 1px solid var(--color-light-grey-dark);
     }
 
     /* Styles for all rows, and non-head cells */
@@ -110,9 +111,9 @@ const ResultsTable = ({ revisions }) => {
         <thead>
           <tr>
             <th>Program Name</th>
-            <th>Last Edit Date</th>
-            <th>Last Editor</th>
             <th>Final Tier</th>
+            <th>Last Editor</th>
+            <th>Last Edit Date</th>
           </tr>
         </thead>
         <tbody>
@@ -120,9 +121,9 @@ const ResultsTable = ({ revisions }) => {
             const thisProgram = revs.map(rev => (
               <tr>
                 <td>{program_name}</td>
-                <td>{moment(rev.last_edited_at).calendar()}</td>
-                <td>{rev.last_edited_by}</td>
                 <td>{rev.final_tier}</td>
+                <td>{rev.last_edited_by}</td>
+                <td>{moment(rev.last_edited_at).calendar()}</td>
               </tr>
             ));
 

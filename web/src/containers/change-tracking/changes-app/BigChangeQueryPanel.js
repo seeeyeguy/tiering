@@ -31,6 +31,7 @@ const RightEdgeWrapper = styled.div`
   bottom: 0;
   right: 0;
   color: var(--color-stealth);
+  cursor: pointer;
 
   &:hover {
     color: var(--color-data-blue);
@@ -68,8 +69,9 @@ const BigChangeQueryPanel = ({
       <ResultsTable revisions={revisions} />
       <BottomWrapper>
         <DownloadButton status={buttonStatus} />
-        <RightEdgeWrapper>
-          <FontAwesomeIcon icon={faChevronUp} onClick={onChevronClick} />
+        <RightEdgeWrapper onClick={onChevronClick}>
+          Go to Side-by-Side Diff View &nbsp;
+          <FontAwesomeIcon icon={faChevronUp} />
         </RightEdgeWrapper>
       </BottomWrapper>
     </TallTitledBox>
