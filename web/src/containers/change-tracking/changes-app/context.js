@@ -16,6 +16,12 @@ export const getOneMonthAgo = () => {
   return date;
 };
 
+export const getTomorrow = () => {
+  const date = new Date();
+  date.setDate(date.getDate() + 1);
+  return date;
+};
+
 export const defaultChangeQuery = {
   startDate: getOneMonthAgo(),
   endDate: new Date(),
@@ -29,24 +35,10 @@ export type ProviderState = {
   state: ChangeQuery,
   setState: obj => ChangeQuery,
 };
-const ChangeQueryContext = React.createContext<ProviderState>({
-  state: defaultChangeQuery,
-  setState: newState => {
-    console.log("Updating state!");
-    console.log(newState);
-    const newCQ = defaultChangeQuery;
-    newCQ.startDate = newState.startDate;
-    newCQ.endDate = newState.endDate;
-    newCQ.queryType = newState.queryType;
-    newCQ.revisions = newState.revisions;
-    newCQ.leftProject = newState.leftProject;
-    newCQ.rightProject = newState.rightProject;
-    return newCQ;
-  },
-});
+const ChangeQueryContext = React.createContext<ProviderState>({});
 
 export const useChangeQuery = () => {
-  const { state, setState } = React.useContext(ChangeQueryContext);
+  const [state, setState] = React.useContext(ChangeQueryContext);
 
   return [state, setState];
 };
@@ -55,7 +47,7 @@ export const ChangeQueryProvider = ({ children }: { children: React.Node }) => {
   const [state, setState] = React.useState<ChangeQuery>(defaultChangeQuery);
 
   return (
-    <ChangeQueryContext.Provider value={(state, setState)}>
+    <ChangeQueryContext.Provider value={[state, setState]}>
       {children}
     </ChangeQueryContext.Provider>
   );

@@ -7,19 +7,29 @@ import { TitledBox, Columns, Column } from "@pmo-common/react-components";
 
 import DateRangePicker from "../../../components/DateRangePicker";
 import SelectQueryType from "./SelectQueryType";
+import DownloadButton from "./DownloadButton";
+import ResultsTable from "./ResultsTable";
+import { BUTTON_STATE } from "../../../components/Button";
 
 const TallTitledBox = styled(TitledBox)`
-  min-height: 40rem;
+  min-height: 50rem;
   display: flex;
   flex-direction: column;
   flex-grow: 1;
   position: relative;
 `;
 
-const SwitchViewButton = styled.div`
+const BottomWrapper = styled.div`
   position: absolute;
   bottom: 1rem;
+  left: 1rem;
   right: 1rem;
+`;
+
+const RightEdgeWrapper = styled.div`
+  position: absolute;
+  bottom: 0;
+  right: 0;
   color: var(--color-stealth);
 
   &:hover {
@@ -29,13 +39,17 @@ const SwitchViewButton = styled.div`
 
 const BigChangeQueryPanel = ({
   startDate,
-  setStartDate,
   endDate,
-  setEndDate,
+  queryType,
   revisions,
+  setStartDate,
+  setEndDate,
+  setQueryType,
   setRevisions,
   onChevronClick,
 }) => {
+  const [buttonStatus, setButtonStatus] = React.useState(BUTTON_STATE.STANDBY);
+
   return (
     <TallTitledBox title="Project Change Tracking">
       <Columns>
@@ -48,18 +62,16 @@ const BigChangeQueryPanel = ({
           />
         </Column>
         <Column>
-          <SelectQueryType />
+          <SelectQueryType queryType={queryType} setQueryType={setQueryType} />
         </Column>
       </Columns>
-      <textarea
-        className="textarea"
-        value={JSON.stringify(revisions)}
-        style={{ width: "100%" }}
-        readonly
-      />
-      <SwitchViewButton>
-        <FontAwesomeIcon icon={faChevronUp} onClick={onChevronClick} />
-      </SwitchViewButton>
+      <ResultsTable revisions={revisions} />
+      <BottomWrapper>
+        <DownloadButton status={buttonStatus} />
+        <RightEdgeWrapper>
+          <FontAwesomeIcon icon={faChevronUp} onClick={onChevronClick} />
+        </RightEdgeWrapper>
+      </BottomWrapper>
     </TallTitledBox>
   );
 };

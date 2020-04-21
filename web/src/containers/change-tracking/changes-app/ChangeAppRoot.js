@@ -3,19 +3,13 @@ import moment from "moment";
 
 import BigChangeQueryPanel from "./BigChangeQueryPanel";
 import SmallChangeQueryPanel from "./SmallChangeQueryPanel";
-
-import { useChangeQuery, ChangeQueryProvider } from "./context";
+import { useChangeQuery } from "./context";
 import * as API from "./api";
 
 const ChangeAppRoot = () => {
-  const [state, setState] = useChangeQuery();
-  // setState(defaultChangeQuery);
-  console.log(state);
-
   const [pageIsBig, setPageIsBig] = useState(true);
 
-  // -- Props and functions for the below components --
-
+  const [state, setState] = useChangeQuery();
   const { startDate, endDate, queryType, revisions } = state;
 
   const setStartDate = date => {
@@ -28,38 +22,58 @@ const ChangeAppRoot = () => {
   };
 
   const setRevisions = revisions => {
-    console.log("Setting revisions!");
+    console.log(
+      `Setting revisions! Got ${Object.keys(revisions).length} results!`
+    );
     setState({ ...state, revisions });
   };
 
+  const setQueryType = queryType => {
+    console.log("Setting query type!");
+    setState({ ...state, queryType });
+  };
+
   React.useEffect(() => {
+    console.log("Getting revisions!");
     if (queryType === "ALL_CHANGED") {
-      API.getChangedInDateRange(state.startDate, state.endDate).then(data =>
+      API.getChangedInDateRange(startDate, endDate).then(data =>
         setRevisions(data)
       );
     } else if (queryType === "ONLY_NEW") {
-      API.getNewInDateRange(state.startDate, state.endDate).then(data =>
+      API.getNewInDateRange(startDate, endDate).then(data =>
         setRevisions(data)
       );
     }
-  }, [state.startDate, state.endDate, state.queryType]);
+  }, [startDate, endDate, queryType]);
 
   return (
-    <ChangeQueryProvider>
+    <>
       {pageIsBig ? (
         <BigChangeQueryPanel
-          startDate={state.startDate}
-          setStartDate={setStartDate}
-          endDate={state.endDate}
-          setEndDate={setEndDate}
+          startDate={startDate}
+          endDate={endDate}
+          queryType={queryType}
           revisions={revisions}
+          setStartDate={setStartDate}
+          setEndDate={setEndDate}
+          setQueryType={setQueryType}
           setRevisions={setRevisions}
           onChevronClick={() => setPageIsBig(false)}
         />
       ) : (
-        <SmallChangeQueryPanel onChevronClick={() => setPageIsBig(true)} />
+        <SmallChangeQueryPanel
+          startDate={startDate}
+          endDate={endDate}
+          queryType={queryType}
+          revisions={revisions}
+          setStartDate={setStartDate}
+          setEndDate={setEndDate}
+          setQueryType={setQueryType}
+          setRevisions={setRevisions}
+          onChevronClick={() => setPageIsBig(true)}
+        />
       )}
-    </ChangeQueryProvider>
+    </>
   );
 };
 

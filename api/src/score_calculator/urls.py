@@ -45,6 +45,11 @@ urlpatterns = [
         views.get_changed_in_daterange,
         name="get_changed_in_daterange",
     ),
+    path_generator(
+        "get_query_export",
+        views.get_query_export,
+        name="get_query_export",
+    ),
 ]
 
 
