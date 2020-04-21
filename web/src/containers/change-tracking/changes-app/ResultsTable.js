@@ -1,5 +1,6 @@
 import React from "react";
 import styled from "styled-components";
+import moment from "moment";
 
 const StyledTable = styled.div`
   --custom-header-height: 2rem;
@@ -109,7 +110,8 @@ const ResultsTable = ({ revisions }) => {
         <thead>
           <tr>
             <th>Program Name</th>
-            <th>Last Edit Date/Editor</th>
+            <th>Last Edit Date</th>
+            <th>Last Editor</th>
             <th>Final Tier</th>
           </tr>
         </thead>
@@ -118,7 +120,8 @@ const ResultsTable = ({ revisions }) => {
             const thisProgram = revs.map(rev => (
               <tr>
                 <td>{program_name}</td>
-                <td>{rev.comment}</td>
+                <td>{moment(rev.last_edited_at).calendar()}</td>
+                <td>{rev.last_edited_by}</td>
                 <td>{rev.final_tier}</td>
               </tr>
             ));

@@ -8,13 +8,20 @@ from score_calculator.models.ProjectTable import ProjectTable
 
 LOGGER = logging.getLogger(__name__)
 
+
 def convert_revision_to_json_serializable(rev):
     """ Converts a Revision object to a JSON serializable
         format expected by the Web UI """
 
-    final_tier = Version.objects.get(id=rev.id).object.final_tier
+    version_data = Version.objects.get(id=rev.id).field_dict
 
-    return {"id": rev.id, "comment": rev.comment, "final_tier": final_tier}
+    return {
+        "id": rev.id,
+        "comment": rev.comment,
+        "final_tier": version_data["final_tier"],
+        "last_edited_at": version_data["last_edited_at"],
+        "last_edited_by": version_data["last_edited_by"],
+    }
 
 
 def get_revisions_for_project(project):
@@ -88,7 +95,7 @@ def query_changes_in_daterange(start_date, end_date, new_only=False, MAX_N_RESUL
                 filtered_results[project_name] = all_projects_in_range[project_name]
 
                 len_results += len(all_projects_in_range[project_name])
-                
+
                 if MAX_N_RESULTS > 0:
                     if len_results >= MAX_N_RESULTS:
                         LOGGER.info(
