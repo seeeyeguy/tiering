@@ -100,10 +100,6 @@ def get_query_export(request):
     #
     # This means we're going to need to do a good bit of querying
     # and comparison.
-    from pprint import pprint
-
-    print("--- All Programs that have Changes ---")
-    pprint(list(results.keys()))
 
     all_revisions = []
     for key in results:
@@ -112,7 +108,38 @@ def get_query_export(request):
             # revision.id is lookup to Version
             # version.object is the row from ProjectTable
 
-            obj = Version.objects.get(revision_id=revision.id).field_dict
+            version = Version.objects.get(revision_id=revision.id)
+            obj = version.field_dict
+
+            # Add in the version id  & prev versionn id to simplify diff
+            # generation. This is not included in the final excel export
+            obj["version_id"] = version.id
+
+            # all_versions takes form like [1010, 1009, 1008, 1007, 308]
+            all_versions = [
+                v.id for v in Version.objects.filter(object_id=version.object.id)
+            ]
+
+            # obj["version_id"] should be in all_versions
+            if obj["version_id"] in all_versions:
+                # Previous version is the next index over from obj["version_id"]
+                # in all_versions
+                index = all_versions.index(obj["version_id"])
+
+                if index + 1 < len(all_versions):
+                    obj["previous_version_id"] = all_versions[index + 1]
+                else:
+                    # index was the last value in the list
+                    # --> this is the first version of the project
+                    obj["previous_version_id"] = None
+
+            else:
+                LOGGER.exception(
+                    "Something is very broken with project %s (%d)'s revision history: %s",
+                    obj["proj_description"],
+                    obj["version_id"],
+                    all_versions,
+                )
 
             all_revisions.append(obj)
 
@@ -153,9 +180,17 @@ def get_query_export(request):
         "strategic",
         "sub_k_sc",
         "technical",
+        "version_id",
+        "previous_version_id",
     ]
 
     pdf = pd.DataFrame(all_revisions)[reordered_columns]
+
+    # For some reason we have "NaN" in our data sometimes. Replace that with
+    # blanks. This is probably from the original data import.
+
+    pdf = pdf.replace("NaN", "")
+
 
     PREFIX = "%s_PROJECTS" % ("NEW" if new_only else "CHANGED")
 
@@ -170,10 +205,12 @@ def get_query_export(request):
         engine="xlsxwriter",
         options={"remove_timezone": True, "nan_inf_to_errors": True},
     )
-    # NaN --> empty string
-    pdf.fillna("", inplace=True)
 
-    pdf.to_excel(writer, sheet_name=PREFIX, index=False, na_rep="")
+    # Create an excel file out of the DF, but omit the version_id &
+    # previous_version_id columns
+    pdf.drop(["version_id", "previous_version_id"], axis=1).to_excel(
+        writer, sheet_name=PREFIX, index=False, na_rep=""
+    )
     workbook = writer.book
     worksheet = writer.sheets[PREFIX]
     worksheet = autofit_columns(pdf, worksheet, workbook)
