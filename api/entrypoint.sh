@@ -35,5 +35,6 @@ python manage.py loaddata score_calculator/models/fixtures/ProjectTable.json
 python manage.py loaddata score_calculator/models/fixtures/SummaryHelper.json
 
 python manage.py createinitialrevisions
+python manage.py runscript score_calculator.scripts.set_initial_created_to_past
 
 exec "$@"
