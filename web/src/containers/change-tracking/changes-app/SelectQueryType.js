@@ -2,14 +2,7 @@ import React from "react";
 import { Select } from "../../../components/StyledComponents";
 import { useChangeQuery } from "./context";
 
-const SelectQueryType = () => {
-  const [state, setState] = useChangeQuery();
-  const { queryType } = state;
-  const setQueryType = queryType => {
-    console.log("Setting query type!");
-    setState({ ...state, queryType });
-  };
-
+const SelectQueryType = ({ queryType, setQueryType }) => {
   return (
     <Select
       title={"Select Query Type"}

@@ -2,20 +2,32 @@ import React from "react";
 import styled from "styled-components";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faChevronDown } from "@fortawesome/free-solid-svg-icons";
-import { TitledBox } from "@pmo-common/react-components";
+import { TitledBox, Columns, Column } from "@pmo-common/react-components";
+
+import DateRangePicker from "../../../components/DateRangePicker";
+import SelectQueryType from "./SelectQueryType";
+import DownloadButton from "./DownloadButton";
+import { BUTTON_STATE } from "../../../components/Button";
 
 const ShortTitledBox = styled(TitledBox)`
-  height: 10rem;
+  height: 20rem;
   display: flex;
   flex-direction: column;
   flex-grow: 1;
   position: relative;
 `;
 
-const SwitchViewButton = styled.div`
+const BottomWrapper = styled.div`
   position: absolute;
   bottom: 1rem;
+  left: 1rem;
   right: 1rem;
+`;
+
+const RightEdgeWrapper = styled.div`
+  position: absolute;
+  bottom: 0;
+  right: 0;
   color: var(--color-stealth);
 
   &:hover {
@@ -23,12 +35,41 @@ const SwitchViewButton = styled.div`
   }
 `;
 
-const SmallChangeQueryPanel = ({ onChevronClick }) => {
+const SmallChangeQueryPanel = ({
+  startDate,
+  endDate,
+  queryType,
+  revisions,
+  setStartDate,
+  setEndDate,
+  setQueryType,
+  setRevisions,
+  onChevronClick,
+}) => {
+  const [buttonStatus, setButtonStatus] = React.useState(BUTTON_STATE.STANDBY);
+
   return (
     <ShortTitledBox title="Project Change Tracking">
-      <SwitchViewButton>
-        <FontAwesomeIcon icon={faChevronDown} onClick={onChevronClick} />
-      </SwitchViewButton>
+      <Columns>
+        <Column style={{ flexGrow: 0, minWidth: "33rem" }}>
+          <DateRangePicker
+            startDate={startDate}
+            setStartDate={setStartDate}
+            endDate={endDate}
+            setEndDate={setEndDate}
+          />
+        </Column>
+        <Column>
+          <SelectQueryType queryType={queryType} setQueryType={setQueryType} />
+        </Column>
+      </Columns>
+
+      <BottomWrapper>
+        <DownloadButton status={buttonStatus} />
+        <RightEdgeWrapper>
+          <FontAwesomeIcon icon={faChevronDown} onClick={onChevronClick} />
+        </RightEdgeWrapper>
+      </BottomWrapper>
     </ShortTitledBox>
   );
 };
