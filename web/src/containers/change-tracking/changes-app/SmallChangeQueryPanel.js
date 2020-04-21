@@ -29,6 +29,7 @@ const RightEdgeWrapper = styled.div`
   bottom: 0;
   right: 0;
   color: var(--color-stealth);
+  cursor: pointer;
 
   &:hover {
     color: var(--color-data-blue);
@@ -66,8 +67,9 @@ const SmallChangeQueryPanel = ({
 
       <BottomWrapper>
         <DownloadButton status={buttonStatus} />
-        <RightEdgeWrapper>
-          <FontAwesomeIcon icon={faChevronDown} onClick={onChevronClick} />
+        <RightEdgeWrapper onClick={onChevronClick}>
+          Go to Table View &nbsp;
+          <FontAwesomeIcon icon={faChevronDown} />
         </RightEdgeWrapper>
       </BottomWrapper>
     </ShortTitledBox>
