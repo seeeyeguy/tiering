@@ -59,15 +59,8 @@ def fetch_project_data(request):
 
     if "revision_id" in data:
         revision = Version.objects.get(id=data["revision_id"])
-        project = revision.object
 
-        ret = model_to_dict(project)
-
-        # Add datetime data ommitted by Django's model_to_dict
-        ret["last_edited_at"] = project.last_edited_at
-
-        return JsonResponse(data=ret)
-
+        return JsonResponse(data=revision.field_dict)
     else:
         try:
             row = ProjectTable.objects.get(proj_description=project_name)
