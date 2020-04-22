@@ -1,6 +1,7 @@
 import React from "react";
 import styled from "styled-components";
 import moment from "moment";
+import PulseLoader from "react-spinners/PulseLoader";
 
 const StyledTable = styled.div`
   --custom-header-height: 2rem;
@@ -86,7 +87,16 @@ const StyledTable = styled.div`
   }
 `;
 
-const ResultsTable = ({ revisions }) => {
+const Centered = styled.div`
+  position: relative;
+  top: 45%;
+  transform: translateY(-45%);
+  text-align: center;
+  color: var(--color-stealth);
+  font-size: 2em;
+`;
+
+const ResultsTable = ({ revisions, loading }) => {
   /*  revisions takes the form
       {
         "program_name": [
@@ -104,7 +114,6 @@ const ResultsTable = ({ revisions }) => {
       Columns: program_name, comment, final tier
   */
 
-  // console.log(results);
   return (
     <StyledTable>
       <table class="table">
@@ -117,34 +126,50 @@ const ResultsTable = ({ revisions }) => {
           </tr>
         </thead>
         <tbody>
-          {Object.entries(revisions).map(([program_name, revs]) => {
-            const thisProgram = revs.map(rev => (
-              <tr
-                onClick={() =>
-                  window.open(`/score-calculator/${rev.id}`, "_blank")
-                }
-                title="Click to open this version in a new tab"
-              >
-                <td>{program_name}</td>
-                <td>{rev.final_tier}</td>
-                <td>{rev.last_edited_by}</td>
-                <td>{moment(rev.last_edited_at).calendar()}</td>
-              </tr>
-            ));
+          {loading ? (
+            <Centered>
+              <div className="sweet-loading">
+                <PulseLoader
+                  size={25}
+                  margin={7}
+                  color={"var(--color-stealth-lighter)"}
+                  loading={true}
+                />
+              </div>
+            </Centered>
+          ) : Object.keys(revisions).length === 0 &&
+            revisions.constructor === Object ? (
+            <Centered>No results for query</Centered>
+          ) : (
+            Object.entries(revisions).map(([program_name, revs]) => {
+              const thisProgram = revs.map(rev => (
+                <tr
+                  onClick={() =>
+                    window.open(`/score-calculator/${rev.id}`, "_blank")
+                  }
+                  title="Click to open this version in a new tab"
+                >
+                  <td>{program_name}</td>
+                  <td>{rev.final_tier}</td>
+                  <td>{rev.last_edited_by}</td>
+                  <td>{moment(rev.last_edited_at).calendar()}</td>
+                </tr>
+              ));
 
-            return (
-              <>
-                {thisProgram}
-                <div
-                  style={{
-                    height: "1px",
-                    width: "100%",
-                    backgroundColor: "var(--color-light-grey-dark)",
-                  }}
-                ></div>
-              </>
-            );
-          })}
+              return (
+                <>
+                  {thisProgram}
+                  <div
+                    style={{
+                      height: "1px",
+                      width: "100%",
+                      backgroundColor: "var(--color-light-grey-dark)",
+                    }}
+                  ></div>
+                </>
+              );
+            })
+          )}
         </tbody>
       </table>
     </StyledTable>

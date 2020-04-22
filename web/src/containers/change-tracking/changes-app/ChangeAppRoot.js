@@ -11,6 +11,7 @@ const ChangeAppRoot = () => {
 
   const [state, setState] = useChangeQuery();
   const { startDate, endDate, queryType, revisions } = state;
+  const [revisionsLoading, setRevisionsLoading] = useState(true);
 
   const setStartDate = date => {
     console.log("Setting start date!");
@@ -35,14 +36,17 @@ const ChangeAppRoot = () => {
 
   React.useEffect(() => {
     console.log("Getting revisions!");
+    setRevisionsLoading(true);
     if (queryType === "ALL_CHANGED") {
-      API.getChangedInDateRange(startDate, endDate).then(data =>
-        setRevisions(data)
-      );
+      API.getChangedInDateRange(startDate, endDate).then(async data => {
+        await setRevisions(data);
+        setRevisionsLoading(false);
+      });
     } else if (queryType === "ONLY_NEW") {
-      API.getNewInDateRange(startDate, endDate).then(data =>
-        setRevisions(data)
-      );
+      API.getNewInDateRange(startDate, endDate).then(async data => {
+        await setRevisions(data);
+        setRevisionsLoading(false);
+      });
     }
   }, [startDate, endDate, queryType]);
 
@@ -57,7 +61,7 @@ const ChangeAppRoot = () => {
           setStartDate={setStartDate}
           setEndDate={setEndDate}
           setQueryType={setQueryType}
-          setRevisions={setRevisions}
+          revisionsLoading={revisionsLoading}
           onChevronClick={() => setPageIsBig(false)}
         />
       ) : (
@@ -69,7 +73,7 @@ const ChangeAppRoot = () => {
           setStartDate={setStartDate}
           setEndDate={setEndDate}
           setQueryType={setQueryType}
-          setRevisions={setRevisions}
+          revisionsLoading={revisionsLoading}
           onChevronClick={() => setPageIsBig(true)}
         />
       )}
