@@ -1,3 +1,4 @@
+import logging
 import json
 from functools import cmp_to_key
 
@@ -11,6 +12,9 @@ from score_calculator.models.ProjectTable import ProjectTable
 from score_calculator.models.SummaryHelper import SummaryHelper
 from score_calculator.utils.revisions import get_revisions_for_project
 
+LOGGER = logging.getLogger(__name__)
+
+
 ###################
 # Helper functions
 ###################
@@ -22,6 +26,7 @@ def sort_tiering_options(elements):
         * 1 - Very Reasonable
         * 9 - Critical 
         * 13 - Adverse """
+
     def compare(el1, el2):
         if el1 and not el2:
             return 1
@@ -53,21 +58,35 @@ def sort_tiering_options(elements):
 @csrf_exempt
 def fetch_project_data(request):
     """ Get a single project, either by name (latest version) 
-        or by revision_id (specified revision) """
+        or by version_id (specified version) """
     data = json.load(request)
-    project_name = data["project_name"]
 
-    if "revision_id" in data:
-        revision = Version.objects.get(id=data["revision_id"])
+    if "version_id" in data:
+        LOGGER.info(f"Load project version: {data['version_id']}")
+        version = Version.objects.get(id=data["version_id"])
 
-        return JsonResponse(data=revision.field_dict)
+        ret = version.field_dict
+        ret["version_id"] = version.id
+
+        return JsonResponse(data=ret)
     else:
+        project_name = data["project_name"]
+        LOGGER.info(f"Load project: {data['project_name']}")
         try:
             row = ProjectTable.objects.get(proj_description=project_name)
             ret = model_to_dict(row)
 
             # Add datetime data ommitted by Django's model_to_dict
             ret["last_edited_at"] = row.last_edited_at
+
+            # Add this version ID for URL bar persistence
+            # & feature completeness
+
+            # .first() actually means first in the results, which should
+            # be the most recent copy. Not super intuitive, I know.
+            version = Version.objects.get_for_object(row).first()
+
+            ret["version_id"] = version.id
 
             return JsonResponse(data=ret)
         except ProjectTable.DoesNotExist:

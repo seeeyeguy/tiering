@@ -41,10 +41,17 @@ function App() {
           <Route
             exact
             path="/"
-            component={() => <Redirect to="/score-calculator/" />}
+            component={() => <Redirect to="/score-calculator" />}
           />
-          <Route path="/score-calculator/" component={ScoreCalculator} />
-          <Route path="/change-tracking/" component={ChangeTracking} />
+          <Route
+            path="/score-calculator/:version_id"
+            // component={ScoreCalculator}
+            render={props => {
+              return <ScoreCalculator {...props.match.params} />;
+            }}
+          />
+          <Route path="/score-calculator" component={ScoreCalculator} />
+          <Route path="/change-tracking" component={ChangeTracking} />
         </Switch>
       </MainLayout>
       <ProprietaryNotice>L3Harris Proprietary Information</ProprietaryNotice>
