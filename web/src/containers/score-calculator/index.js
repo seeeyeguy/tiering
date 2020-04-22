@@ -10,10 +10,10 @@ const StyledPageBackground = styled(PageBackground)`
   padding: 1.25rem !important;
 `;
 
-export default function TieringLayout() {
+export default function TieringLayout(props) {
   return (
     <StyledPageBackground className="box no-box-shadow">
-      <Calculator />
+      <Calculator {...props} />
     </StyledPageBackground>
   );
 }
