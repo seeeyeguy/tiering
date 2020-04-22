@@ -73,7 +73,7 @@ const StyledTable = styled.div`
           border-color: var(--color-data-blue) !important;
         }
       }
-      /*
+
       &:hover {
         background-color: var(--color-light-grey) !important;
         color: var(--color-stealth) !important;
@@ -81,7 +81,7 @@ const StyledTable = styled.div`
         & > td {
           border-color: var(--color-light-grey-dark) !important;
         }
-      } */
+      }
     }
   }
 `;
@@ -119,7 +119,12 @@ const ResultsTable = ({ revisions }) => {
         <tbody>
           {Object.entries(revisions).map(([program_name, revs]) => {
             const thisProgram = revs.map(rev => (
-              <tr>
+              <tr
+                onClick={() =>
+                  window.open(`/score-calculator/${rev.id}`, "_blank")
+                }
+                title="Click to open this version in a new tab"
+              >
                 <td>{program_name}</td>
                 <td>{rev.final_tier}</td>
                 <td>{rev.last_edited_by}</td>
