@@ -46,7 +46,7 @@ const BigChangeQueryPanel = ({
   setStartDate,
   setEndDate,
   setQueryType,
-  setRevisions,
+  revisionsLoading,
   onChevronClick,
 }) => {
   const [buttonStatus, setButtonStatus] = React.useState(BUTTON_STATE.STANDBY);
@@ -66,7 +66,7 @@ const BigChangeQueryPanel = ({
           <SelectQueryType queryType={queryType} setQueryType={setQueryType} />
         </Column>
       </Columns>
-      <ResultsTable revisions={revisions} />
+      <ResultsTable revisions={revisions} loading={revisionsLoading} />
       <BottomWrapper>
         <DownloadButton status={buttonStatus} />
         <RightEdgeWrapper onClick={onChevronClick}>

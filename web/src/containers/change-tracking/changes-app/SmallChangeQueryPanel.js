@@ -44,7 +44,6 @@ const SmallChangeQueryPanel = ({
   setStartDate,
   setEndDate,
   setQueryType,
-  setRevisions,
   onChevronClick,
 }) => {
   const [buttonStatus, setButtonStatus] = React.useState(BUTTON_STATE.STANDBY);
