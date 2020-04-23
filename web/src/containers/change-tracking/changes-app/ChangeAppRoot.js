@@ -7,7 +7,7 @@ import { useChangeQuery } from "./context";
 import * as API from "./api";
 
 const ChangeAppRoot = () => {
-  const [pageIsBig, setPageIsBig] = useState(true);
+  const [pageIsBig, setPageIsBig] = useState(false);
 
   const [state, setState] = useChangeQuery();
   const { startDate, endDate, queryType, revisions } = state;
