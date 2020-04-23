@@ -5,7 +5,7 @@ import { Select, VirtualizedSelect, InputField } from "./StyledComponents";
 import { PROJECT_TYPE } from "./CostFields";
 import { makeSelectOptions } from "../../../utils/fieldHelpers";
 import IsActiveToggle from "./IsActiveToggle";
-import DropdownOptions from "./resources/dropdowns.json";
+import SegmentSectorDivisionMapping from "./resources/segmentSectorDivisionMapping.json";
 
 const ProjectInfo = ({
   project,
@@ -14,6 +14,7 @@ const ProjectInfo = ({
   projectType,
   isActive,
   toggleIsActive,
+  toggleState,
   paNumber,
   paNumberOnChange,
   opCrmID,
@@ -30,6 +31,30 @@ const ProjectInfo = ({
 }) => {
   const paOrOpIdValid = !project || opCrmID || paNumber;
 
+  const segments = Object.keys(SegmentSectorDivisionMapping).sort();
+
+  const sectors = (segment
+    ? Object.keys(SegmentSectorDivisionMapping[segment])
+    : () => {
+        const allSectors = Array();
+        for (const segment in segments) {
+          allSectors.push(Object.keys(SegmentSectorDivisionMapping[segment]));
+        }
+        return allSectors;
+      }
+  ).sort();
+
+  const divisions = (sector && segment
+    ? SegmentSectorDivisionMapping[segment][sector]
+    : () => {
+        const allDivisions = Array();
+        for (const segment in segments) {
+          allDivisions.push(SegmentSectorDivisionMapping[segment]);
+        }
+        return allDivisions;
+      }
+  ).sort();
+
   return (
     <TitledBox title="Project Identification">
       <div className="columns is-mobile">
@@ -41,11 +66,17 @@ const ProjectInfo = ({
             onChange={projectOnChange}
             ignoreAccents={false}
             title="Project Name"
+            hoverText={project || null}
             placeholder="Enter Project Name"
           />
         </div>
         <div className="column is-4">
-          <IsActiveToggle isActive={isActive} toggleIsActive={toggleIsActive} />
+          <IsActiveToggle
+            isActive={isActive}
+            toggleIsActive={toggleIsActive}
+            project={project}
+            toggleState={toggleState}
+          />
         </div>
       </div>
       <EqualColumns>
@@ -62,7 +93,8 @@ const ProjectInfo = ({
           <Select
             isClearable={false}
             title="Segment"
-            options={makeSelectOptions(DropdownOptions.segment)}
+            className={segments.includes(segment) ? "" : "is-invalid"}
+            options={makeSelectOptions(segments)}
             value={{
               label: segment,
               value: segment,
@@ -72,12 +104,9 @@ const ProjectInfo = ({
           <Select
             isClearable={false}
             title="Division"
-            options={makeSelectOptions(DropdownOptions.division)}
-            className={
-              !project || DropdownOptions.division.includes(division)
-                ? ""
-                : "is-invalid"
-            }
+            options={makeSelectOptions(divisions)}
+            className={divisions.includes(division) ? "" : "is-invalid"}
+            maxMenuHeight={5000}
             value={
               division
                 ? {
@@ -105,7 +134,8 @@ const ProjectInfo = ({
           <Select
             isClearable={false}
             title="Sector"
-            options={makeSelectOptions(DropdownOptions.sector)}
+            className={sectors.includes(sector) ? "" : "is-invalid"}
+            options={makeSelectOptions(sectors)}
             value={{
               label: sector,
               value: sector,

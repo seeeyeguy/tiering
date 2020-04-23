@@ -1,11 +1,13 @@
 from django.db import models
+import reversion
 
 
+@reversion.register()
 class ProjectTable(models.Model):
     opportunity_id = models.TextField(blank=True, null=True)
     contract_number = models.CharField(max_length=50, blank=True, null=True)
     pa_number = models.CharField(max_length=50, blank=True, null=True)
-    proj_description = models.TextField()
+    proj_description = models.CharField(max_length=256)
     segment = models.CharField(max_length=50)
     sector = models.TextField()
     division = models.TextField(blank=True, null=True)
@@ -68,3 +70,4 @@ class ProjectTable(models.Model):
         managed = True
         db_table = "tiering_projects_all_columns"
         app_label = "score_calculator"
+        unique_together = (("proj_description"),)

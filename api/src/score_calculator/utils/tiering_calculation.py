@@ -1,4 +1,7 @@
 import math
+from datetime import datetime
+
+import reversion
 
 from tiering.utils.pmo_exception import PMOException
 from score_calculator.models.ProjectTable import ProjectTable
@@ -368,6 +371,12 @@ def calculate_tiering(project, save=False):
             and int(project.calculated_tier) != int(project.override_tier)
         ):
             project.final_tier = int(project.override_tier)
+        elif (
+            project.proposed_tier is not None
+            and project.proposed_tier is not ""
+            and int(project.calculated_tier) != int(project.proposed_tier)
+        ):
+            project.final_tier = int(project.proposed_tier)
         else:
             project.final_tier = tier
 
@@ -379,16 +388,24 @@ def calculate_tiering(project, save=False):
             ):
                 project.irad_current_fy_cost = None
             if project.annual_revenue_in_millions is "" or (
-                project.annual_revenue_in_millions and math.isnan(
                 project.annual_revenue_in_millions
-            )):
+                and math.isnan(project.annual_revenue_in_millions)
+            ):
                 project.annual_revenue_in_millions = None
 
             # AOIAGMIM is currently String, ToDo: Make it Float
             if project.annual_oi_annual_gross_margin_in_millions is "":
                 project.annual_oi_annual_gross_margin_in_millions = None
 
-            project.save()
+            # Save using django-reversion revision block
+            # See following for more information: https://django-reversion.readthedocs.io/en/stable/api.html
+            with reversion.create_revision():
+                project.save()
+
+                reversion.set_comment(
+                    "%s (%s)"
+                    % (project.last_edited_at, project.last_edited_by)
+                )
 
         return {
             "risk": project.risk,
@@ -407,4 +424,3 @@ def calculate_tiering(project, save=False):
         "tier": None,
         "final_tier": None,
     }
-

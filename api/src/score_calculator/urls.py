@@ -32,6 +32,19 @@ urlpatterns = [
     path_generator(
         "validate_override", views.validate_override_password, name="validate_override"
     ),
+    path_generator(
+        "mark_project_inactive",
+        views.mark_project_inactive,
+        name="mark_project_inactive",
+    ),
+    path_generator(
+        "fetch_revision_list", views.fetch_revision_list, name="fetch_revision_list"
+    ),
+    path_generator(
+        "get_changed_in_daterange",
+        views.get_changed_in_daterange,
+        name="get_changed_in_daterange",
+    ),
 ]
 
 

@@ -1,0 +1,36 @@
+{
+  "SAS": {
+    "Electronic Warfare": [
+      "Electronic Defensive Solutions",
+      "Mission Solutions",
+      "Surveillance Solutions"
+    ],
+    "Intel & Cyber": [
+      "Intelligence and Cyber International",
+      "Strategic Missions",
+      "Tactical Missions"
+    ],
+    "Mission Avionics": [
+      "F-35 Avionics",
+      "Military Displays",
+      "Military Avionics",
+      "Release Sys & Antenna Prod"
+    ],
+    "Space Superiority & Geo Spatial": [
+      "Commercial Solutions",
+      "IPSA",
+      "Space Control",
+      "Space Domain Awareness"
+    ],
+    "Space Systems": [
+      "Exp Payloads",
+      "Imaging Systems",
+      "Mission Solutions",
+      "PNT",
+      "Space Antenna & Structs",
+      "Spectral Solutions",
+      "Telemetry & RF Products (San Diego)",
+      "Telemetry & RF Products (Bristol PA)"
+    ]
+  }
+}
