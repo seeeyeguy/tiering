@@ -118,7 +118,6 @@ def apply_color_diff(dataframe, worksheet, workbook):
                         )
                         previous_value = ""
 
-                # pylint: disable=unsubscriptable-object
                 if current_value != previous_value:
                     cell = xl_rowcol_to_cell(index + 1, column_number)
 
