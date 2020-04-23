@@ -8,6 +8,7 @@ WORKDIR ${APPDIR}
 
 RUN mkdir /root/.ssh
 COPY .bitbucket_ssh /root/.ssh/id_rsa
+RUN chmod 700 /root/.ssh/id_rsa
 
 RUN touch /root/.ssh/known_hosts
 RUN ssh-keyscan -p 7999 lnsvr0329.gcsd.harris.com >> /root/.ssh/known_hosts
