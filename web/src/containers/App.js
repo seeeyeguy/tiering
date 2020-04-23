@@ -45,7 +45,6 @@ function App() {
           />
           <Route
             path="/score-calculator/:version_id"
-            // component={ScoreCalculator}
             render={props => {
               return <ScoreCalculator {...props.match.params} />;
             }}
