@@ -7,7 +7,7 @@ import { useChangeQuery } from "./context";
 import * as API from "./api";
 
 const ChangeAppRoot = () => {
-  const [pageIsBig, setPageIsBig] = useState(false);
+  const [pageIsBig, setPageIsBig] = useState(true);
 
   const [state, setState] = useChangeQuery();
   const { startDate, endDate, queryType, revisions } = state;
@@ -15,10 +15,16 @@ const ChangeAppRoot = () => {
 
   const setStartDate = date => {
     console.log("Setting start date!");
+    date.setHours(0);
+    date.setMinutes(0);
+    date.setSeconds(0);
     setState({ ...state, startDate: date });
   };
   const setEndDate = date => {
     console.log("Setting end date!");
+    date.setHours(23);
+    date.setMinutes(59);
+    date.setSeconds(59);
     setState({ ...state, endDate: date });
   };
 
