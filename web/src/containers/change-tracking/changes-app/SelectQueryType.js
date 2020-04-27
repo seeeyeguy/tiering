@@ -16,6 +16,7 @@ const SelectQueryType = ({ queryType, setQueryType }) => {
         { label: "Only New Programs", value: "ONLY_NEW" },
       ]}
       onChange={event => setQueryType(event.value)}
+      isClearable={false}
     />
   );
 };

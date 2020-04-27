@@ -5,6 +5,7 @@ import {
   TitledBox as BaseTitledBox,
   SelectField,
   InputField as BaseInputField,
+  TextAreaField as BaseTextAreaField,
 } from "@pmo-common/react-components";
 
 // eslint-disable-next-line import/no-unresolved
@@ -45,6 +46,29 @@ export const StyledSelect = styled(SelectField)`
       background-color: var(--color-vibrant-red) !important;
     }
   }
+
+  &.is-warning {
+    div {
+      background-color: var(--color-highlight-lighter) !important;
+      border-color: var(--color-highlight) !important;
+      color: var(--color-warning) !important;
+    }
+
+    div[class*="option"] {
+      &:hover {
+        color: var(--color-warning) !important;
+        background-color: var(--color-highlight-lighter) !important;
+      }
+    }
+
+    svg {
+      color: var(--color-warning) !important;
+    }
+
+    span {
+      color: var(--color-warning) !important;
+    }
+  }
 `;
 
 export const Select = ({ children, ...rest }) => {
@@ -63,6 +87,31 @@ export const StyledInputField = styled(BaseInputField)`
 
     &::placeholder {
       color: var(--color-vibrant-red-lightest) !important;
+    }
+  }
+
+  &.is-warning {
+    background-color: var(--color-highlight-lighter) !important;
+    border-color: var(--color-highlight) !important;
+    color: var(--color-warning) !important;
+
+    &::placeholder {
+      color: var(--color-warning) !important;
+    }
+  }
+`;
+
+export const StyledTextAreaField = styled(BaseTextAreaField)`
+  resize: none !important;
+
+  &.is-warning {
+    background-color: var(--color-highlight-lighter) !important;
+    color: var(--color-warning) !important;
+
+    border-color: var(--color-highlight) !important;
+
+    &::placeholder {
+      color: var(--color-warning) !important;
     }
   }
 `;
@@ -94,6 +143,10 @@ const InvisibleTippyOverlay = styled.div`
 
 export const InputField = ({ className, ...rest }) => {
   return <StyledInputField className={`input ${className}`} {...rest} />;
+};
+
+export const TextAreaField = ({ className, ...rest }) => {
+  return <StyledTextAreaField className={`textarea ${className}`} {...rest} />;
 };
 
 function FieldWrapper({ title, isHorizontal = false, children }) {
