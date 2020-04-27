@@ -50,6 +50,11 @@ urlpatterns = [
         views.get_query_export,
         name="get_query_export",
     ),
+    path_generator(
+        "diff_versions",
+        views.diff_versions,
+        name="diff_versions",
+    ),
 ]
 
 

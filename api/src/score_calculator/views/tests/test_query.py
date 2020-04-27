@@ -7,7 +7,7 @@ from rest_framework.test import APITestCase
 from score_calculator.models.ProjectTable import ProjectTable
 
 
-class TestFetch(APITestCase):
+class TestQuery(APITestCase):
     """ Test the Fetch endpoints """
 
     fixtures = [
@@ -16,6 +16,7 @@ class TestFetch(APITestCase):
     ]
 
     QUERY_CHANGED_IN_DATERANGE = reverse("get_changed_in_daterange")
+    QUERY_GET_DIFFSET = reverse("diff_versions")
 
     #############################################
     # Tests that should pass below this block
@@ -84,7 +85,6 @@ class TestFetch(APITestCase):
 
         self.assertEqual(len(data), 0)
 
-
     def test_get_all_new(self):
         """ Test querying a fixture for only new programs over a date range """
 
@@ -105,3 +105,38 @@ class TestFetch(APITestCase):
         # Revisions fixture contains 1 program that is new
         # over this range of time
         self.assertEqual(len(data), 1)
+
+    def test_get_diffset(self):
+        """ Test expected use case for diff_versions endpoint """
+        resp = self.client.post(
+            self.QUERY_GET_DIFFSET, {"version_1": 2, "version_2": 3}, format="json"
+        )
+
+        data = json.loads(resp.content)
+
+        # At this time there should be several values changed.
+        # Content of `data` at time of authorship below:
+        # {
+        #   'diff_keys': [
+        #       'annual_revenue_in_millions',
+        #       'annual_oi_annual_gross_margin_in_millions',
+        #       'customer',
+        #       'technical',
+        #       'impact',
+        #       'risk',
+        #       'combined_score',
+        #       'last_edited_at'
+        #   ]
+        # }
+
+        self.assertGreater(len(data["diff_keys"]), 0)
+
+    def test_get_diffset_invalid(self):
+        """ Test user error case for diff_versions endpoint """
+
+        # 2 and 4 represent different Projects, thus diffing them is a user error
+        resp = self.client.post(
+            self.QUERY_GET_DIFFSET, {"version_1": 2, "version_2": 4}, format="json"
+        )
+
+        self.assertEquals(resp.status_code, 400)
