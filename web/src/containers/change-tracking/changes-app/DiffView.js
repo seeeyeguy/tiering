@@ -181,7 +181,7 @@ const DiffView = ({ state, diffs }) => {
         {SelectFactory("Proposed Tier", "proposed_tier", proposed_tier, diffs)}
         <TextAreaField
           title={"Reason for Tiering Proposal"}
-          value={proposed_tier_justification}
+          value={proposed_tier_justification || ""}
           className={
             diffs
               ? diffs.includes("proposed_tier_justification")

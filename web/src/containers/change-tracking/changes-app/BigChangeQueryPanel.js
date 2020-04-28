@@ -48,9 +48,9 @@ const BigChangeQueryPanel = ({
   setQueryType,
   revisionsLoading,
   onChevronClick,
+  buttonStatus,
+  downloadButtonOnClick,
 }) => {
-  const [buttonStatus, setButtonStatus] = React.useState(BUTTON_STATE.STANDBY);
-
   return (
     <TallTitledBox title="Project Change Tracking">
       <Columns>
@@ -68,7 +68,10 @@ const BigChangeQueryPanel = ({
       </Columns>
       <ResultsTable revisions={revisions} loading={revisionsLoading} />
       <BottomWrapper>
-        <DownloadButton status={buttonStatus} />
+        <DownloadButton
+          status={buttonStatus}
+          downloadButtonOnClick={downloadButtonOnClick}
+        />
         <RightEdgeWrapper onClick={onChevronClick}>
           Go to Side-by-Side Diff View &nbsp;
           <FontAwesomeIcon icon={faChevronUp} />

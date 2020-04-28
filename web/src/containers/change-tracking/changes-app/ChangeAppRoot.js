@@ -4,10 +4,12 @@ import moment from "moment";
 import BigChangeQueryPanel from "./BigChangeQueryPanel";
 import SmallChangeQueryPanel from "./SmallChangeQueryPanel";
 import { useChangeQuery } from "./context";
+import { BUTTON_STATE } from "../../../components/Button";
 import * as API from "./api";
 
-const ChangeAppRoot = () => {
-  const [pageIsBig, setPageIsBig] = useState(true);
+const sleep = ms => {
+  return new Promise(resolve => setTimeout(resolve, ms));
+};
 
 const ChangeAppRoot = ({ mode }) => {
   const [pageIsBig, setPageIsBig] = useState(
@@ -17,16 +19,15 @@ const ChangeAppRoot = ({ mode }) => {
   const [state, setState] = useChangeQuery();
   const { startDate, endDate, queryType, revisions } = state;
   const [revisionsLoading, setRevisionsLoading] = useState(true);
+  const [buttonStatus, setButtonStatus] = React.useState(BUTTON_STATE.STANDBY);
 
   const setStartDate = date => {
-    console.log("Setting start date!");
     date.setHours(0);
     date.setMinutes(0);
     date.setSeconds(0);
     setState({ ...state, startDate: date });
   };
   const setEndDate = date => {
-    console.log("Setting end date!");
     date.setHours(23);
     date.setMinutes(59);
     date.setSeconds(59);
@@ -61,6 +62,14 @@ const ChangeAppRoot = ({ mode }) => {
     }
   }, [startDate, endDate, queryType]);
 
+  const downloadButtonOnClick = async () => {
+    setButtonStatus(BUTTON_STATE.PROCESSING);
+    await API.getQueryExport(startDate, endDate, queryType === "ONLY_NEW");
+    setButtonStatus(BUTTON_STATE.DOWNLOAD_COMPLETE);
+    await sleep(2000);
+    setButtonStatus(BUTTON_STATE.STANDBY);
+  };
+
   return (
     <>
       {pageIsBig ? (
@@ -83,6 +92,7 @@ const ChangeAppRoot = ({ mode }) => {
             setPageIsBig(false);
           }}
           buttonStatus={buttonStatus}
+          downloadButtonOnClick={downloadButtonOnClick}
         />
       ) : (
         <SmallChangeQueryPanel
@@ -103,6 +113,8 @@ const ChangeAppRoot = ({ mode }) => {
             );
             setPageIsBig(true);
           }}
+          buttonStatus={buttonStatus}
+          downloadButtonOnClick={downloadButtonOnClick}
         />
       )}
     </>
