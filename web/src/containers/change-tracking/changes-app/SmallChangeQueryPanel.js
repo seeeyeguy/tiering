@@ -15,7 +15,6 @@ import DownloadButton from "./DownloadButton";
 import DiffControls from "./DiffControls";
 import DiffView from "./DiffView";
 import * as API from "./api";
-import { BUTTON_STATE } from "../../../components/Button";
 import { Select } from "../../../components/StyledComponents";
 
 const ShortTitledBox = styled(TitledBox)`
@@ -75,8 +74,6 @@ const EMPTY_PROJECT = {
   last_edited_by: null,
   last_edited_at: null,
   is_active: false,
-  buttonSave: BUTTON_STATE.STANDBY,
-  buttonIsActive: BUTTON_STATE.STANDBY,
 };
 
 const SmallChangeQueryPanel = ({
@@ -88,9 +85,9 @@ const SmallChangeQueryPanel = ({
   setEndDate,
   setQueryType,
   onChevronClick,
+  buttonStatus,
+  downloadButtonOnClick,
 }) => {
-  const [buttonStatus, setButtonStatus] = React.useState(BUTTON_STATE.STANDBY);
-
   // Variables for diff control
   const [selectedProgram, setSelectedProgram] = React.useState(null);
   const [leftRevision, setLeftRevision] = React.useState(null);
@@ -199,7 +196,10 @@ const SmallChangeQueryPanel = ({
           setRightRevision={setRightRevision}
         />
         <BottomWrapper>
-          <DownloadButton status={buttonStatus} />
+          <DownloadButton
+            status={buttonStatus}
+            downloadButtonOnClick={downloadButtonOnClick}
+          />
           <RightEdgeWrapper onClick={onChevronClick}>
             Go to Table View &nbsp;
             <FontAwesomeIcon icon={faChevronDown} />
