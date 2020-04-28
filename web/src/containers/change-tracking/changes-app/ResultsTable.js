@@ -103,7 +103,8 @@ const ResultsTable = ({ revisions, loading }) => {
           {
               "id": 123,
               "comment": "Some comment here",
-              "final_tier": 1
+              "final_tier": 1,
+              ...
           },
           ...
         ],
@@ -120,6 +121,8 @@ const ResultsTable = ({ revisions, loading }) => {
         <thead>
           <tr>
             <th>Program Name</th>
+            <th>Calculated Tier</th>
+            <th>Proposed Tier</th>
             <th>Final Tier</th>
             <th>Last Editor</th>
             <th>Last Edit Date</th>
@@ -150,6 +153,8 @@ const ResultsTable = ({ revisions, loading }) => {
                   title="Click to open this version in a new tab"
                 >
                   <td>{program_name}</td>
+                  <td>{rev.calculated_tier}</td>
+                  <td>{rev.proposed_tier}</td>
                   <td>{rev.final_tier}</td>
                   <td>{rev.last_edited_by}</td>
                   <td>{moment(rev.last_edited_at).calendar()}</td>

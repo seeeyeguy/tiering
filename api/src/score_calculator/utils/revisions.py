@@ -19,6 +19,8 @@ def convert_revision_to_json_serializable(rev):
         "id": rev.id,
         "comment": rev.comment,
         "final_tier": version_data["final_tier"],
+        "calculated_tier": version_data["calculated_tier"],
+        "proposed_tier": version_data["proposed_tier"],
         "last_edited_at": version_data["last_edited_at"],
         "last_edited_by": version_data["last_edited_by"],
     }
