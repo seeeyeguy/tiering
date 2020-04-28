@@ -34,6 +34,9 @@ python manage.py loaddata score_calculator/models/fixtures/SasRevenueRange.json
 python manage.py loaddata score_calculator/models/fixtures/ProjectTable.json
 python manage.py loaddata score_calculator/models/fixtures/SummaryHelper.json
 
+# Mark programs without PA inactive
+python manage.py runscript score_calculator.scripts.mark_without_pa_inactive
+
 python manage.py createinitialrevisions
 
 exec "$@"
