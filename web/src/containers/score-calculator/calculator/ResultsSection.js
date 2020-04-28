@@ -1,7 +1,10 @@
 import React from "react";
 import { EqualColumns } from "@pmo-common/react-components";
 
-import { VibrantTitledBox, InputField } from "./StyledComponents";
+import {
+  VibrantTitledBox,
+  InputField,
+} from "../../../components/StyledComponents";
 import Button from "../../../components/Button";
 
 const ResultsSection = ({ impact, risk, tier, finalTier }) => {

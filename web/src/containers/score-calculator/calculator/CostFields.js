@@ -1,7 +1,7 @@
 import React from "react";
 
 import { TitledBox } from "@pmo-common/react-components";
-import { InputField } from "./StyledComponents";
+import { InputField } from "../../../components/StyledComponents";
 
 export const PROJECT_TYPE = {
   IRAD: "IRAD",

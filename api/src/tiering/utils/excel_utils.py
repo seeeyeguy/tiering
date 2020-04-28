@@ -1,0 +1,135 @@
+import logging
+import numpy as np
+import pandas as pd
+from xlsxwriter.utility import xl_rowcol_to_cell
+
+from reversion.models import Version
+
+LOGGER = logging.getLogger(__name__)
+
+
+def get_column_width(dfcol, columnName):
+    """ Given a dataframe column, determine the widest field in it """
+    dfcol = dfcol.astype(str)
+    longest_value_len = dfcol.str.len().max()
+    name_len = len(columnName)
+    return longest_value_len if longest_value_len > name_len else name_len
+
+
+def autofit_columns(dataframe, worksheet, workbook, MAX_LEN=80):
+    """ Given a dataframe and XLSWriter vars, perform autofitting.
+        Also account for case where some columns are too wide, and
+        enable cell wrapping on those columns. """
+    wrap_format = workbook.add_format({"text_wrap": True})
+
+    i = 0
+
+    for column in dataframe.columns:
+        # Add a little buffer room to width
+        width = get_column_width(dataframe[column], column) + 5
+
+        if width > MAX_LEN:
+            worksheet.set_column(
+                first_col=i, last_col=i, width=MAX_LEN, cell_format=wrap_format
+            )
+
+        else:
+            worksheet.set_column(i, i, width)
+
+        i += 1
+
+    return worksheet
+
+
+def apply_color_diff(dataframe, worksheet, workbook):
+    """ Given a dataframe and it's respective XLSWriter worksheet
+        and workbook, perform a row-wise diff and highlight cells
+        where the value changed while the proj_description was 
+        held constant.
+        
+        Used to generate diff exports for Tiering's change tracking """
+
+    SAME_PROJECT_KEY = "proj_description"
+
+    # Declare highlighted format class
+    highlighted = workbook.add_format({"bold": True})
+    highlighted.set_pattern(1)  # solid fill
+    highlighted.set_border(1)
+    highlighted.set_bg_color("yellow")
+
+    diff_column_blacklist = [
+        "last_edited_at",
+        "proj_description",
+        "last_edited_by",
+        "version_id",
+        "previous_version_id",
+    ]
+
+    cast_to_float_columns = ["annual_oi_annual_gross_margin_in_millions"]
+
+    for index, row in dataframe.iterrows():
+        if not pd.isna(row["previous_version_id"]):
+            print(
+                f"Getting versions {row['version_id']} and {row['previous_version_id']} for comparison"
+            )
+            this_version = Version.objects.get(id=row["version_id"]).field_dict
+            previous_version = Version.objects.get(
+                id=row["previous_version_id"]
+            ).field_dict
+
+            # Perform diff, highlight changes in previous_row (newer version)
+            column_number = 0
+            for column in dataframe.columns:
+                if column in diff_column_blacklist:
+                    column_number += 1
+                    continue
+
+                if pd.isna(this_version[column]) and pd.isna(previous_version[column]):
+                    # Skip diffing NaN to NaN
+                    column_number += 1
+                    continue
+
+                current_value = this_version[column]
+                previous_value = previous_version[column]
+
+                if pd.isna(current_value) or current_value == "NaN":
+                    current_value = ""
+
+                if pd.isna(previous_value) or previous_value == "NaN":
+                    previous_value = ""
+
+                # TODO: Remove once these columns have been fixed in the DB
+                if column in cast_to_float_columns:
+                    try:
+                        current_value = float(current_value)
+                    except ValueError:
+                        LOGGER.warning(
+                            "Could not convert %s to float. Setting it to blank."
+                            % current_value
+                        )
+                        current_value = ""
+
+                    try:
+                        previous_value = float(previous_value)
+                    except ValueError:
+                        LOGGER.warning(
+                            "Could not convert %s to float. Setting it to blank."
+                            % previous_value
+                        )
+                        previous_value = ""
+
+                if current_value != previous_value:
+                    cell = xl_rowcol_to_cell(index + 1, column_number)
+
+                    LOGGER.info(
+                        f"Change in {cell} ({column}): {previous_value} --> {current_value}"
+                    )
+
+                    worksheet.write(cell, current_value, highlighted)
+                    worksheet.write_comment(
+                        cell, f"Previous Value:\n{previous_value}", {"font_size": 10}
+                    )
+
+                column_number += 1
+
+    return worksheet

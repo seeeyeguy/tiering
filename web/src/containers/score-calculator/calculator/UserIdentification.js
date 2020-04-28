@@ -2,7 +2,10 @@ import React from "react";
 import moment from "moment";
 import { TitledBox } from "@pmo-common/react-components";
 
-import { InputField, PulledRightItalics } from "./StyledComponents";
+import {
+  InputField,
+  PulledRightItalics,
+} from "../../../components/StyledComponents";
 
 const UserIdentification = ({
   user,

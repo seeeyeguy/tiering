@@ -1,7 +1,8 @@
 from datetime import datetime
 from dateutil.parser import parse
-import json
 from functools import cmp_to_key
+import json
+import logging
 
 from django.forms.models import model_to_dict
 from django.http import JsonResponse
@@ -12,66 +13,12 @@ from reversion.models import Version
 from tiering.utils.tabletools import get_unique
 from score_calculator.models.ProjectTable import ProjectTable
 from score_calculator.models.SummaryHelper import SummaryHelper
-from score_calculator.utils.revisions import convert_revision_to_json_serializable
+from score_calculator.utils.revisions import (
+    convert_revision_to_json_serializable,
+    query_changes_in_daterange,
+)
 
-
-###################
-# Helper functions
-###################
-
-
-def helper_get_changed_in_daterange(start_date, end_date, new_only=False):
-    """ Helper for datebound queries. Returns a list of programs
-        that have changed over a date range and revision lists for
-        each of them.
-
-        Pass in `True` for the optional paramerer `new_only` if you
-        are only looking for programs created in this daterange. """
-    all_revisions_in_range = Revision.objects.filter(
-        date_created__range=(start_date, end_date)
-    )
-
-    # Will take the form
-    # {
-    #   project_name: {revisions: [a, b, c]},
-    #   ...
-    # }
-    all_projects_in_range = {}
-
-    for revision in all_revisions_in_range:
-        project_name = Version.objects.get(id=revision.id).object.proj_description
-
-        # Handle initialization case when we have not yet seen this project
-        if project_name not in all_projects_in_range.keys():
-            all_projects_in_range[project_name] = []
-
-        # Append this revision to its project
-        all_projects_in_range[project_name].append(revision)
-
-    if new_only:
-        filtered_results = {}
-        for project_name in all_projects_in_range:
-            # Verify that this project wasn't created before `start_date`
-            is_new = True
-            project = ProjectTable.objects.get(proj_description=project_name)
-            all_project_versions = Version.objects.get_for_object(project)
-
-            for version in all_project_versions:
-                if version.revision.date_created < start_date:
-                    is_new = False
-                    break
-
-            if is_new:
-                filtered_results[project_name] = all_projects_in_range[project_name]
-
-        return filtered_results
-    else:
-        return all_projects_in_range
-
-
-###################
-# View Endpoints
-###################
+LOGGER = logging.getLogger(__name__)
 
 
 @csrf_exempt
@@ -97,6 +44,13 @@ def get_changed_in_daterange(request):
     if "new_only" in data and data["new_only"]:
         new_only = True
 
+    LOGGER.info(
+        "Get changes in date range:\n  - [%s --> %s] \n  - [new only = %s]",
+        start_date,
+        end_date,
+        new_only,
+    )
+
     # results takes the form
     # {
     #   "project_name": [<Revision>, <Revision>, <Revision>],
@@ -105,7 +59,7 @@ def get_changed_in_daterange(request):
     # We must transform the Revision objects into something
     # json-serializable before returning them
 
-    results = helper_get_changed_in_daterange(start_date, end_date, new_only)
+    results = query_changes_in_daterange(start_date, end_date, new_only)
 
     results_serializable = {}
 
