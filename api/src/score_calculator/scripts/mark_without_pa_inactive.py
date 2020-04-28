@@ -13,6 +13,7 @@ def run():
         project.is_active = False
         project.save()
 
+    all_projects = ProjectTable.objects.all()
     without_pa = all_projects.filter(pa_number=None, is_active=True)
 
     print("|\n--- After Marking Inactive ---")
