@@ -50,6 +50,12 @@ function App() {
             }}
           />
           <Route path="/score-calculator" component={ScoreCalculator} />
+          <Route
+            path="/change-tracking/:mode"
+            render={props => {
+              return <ChangeTracking {...props.match.params} />;
+            }}
+          />
           <Route path="/change-tracking" component={ChangeTracking} />
         </Switch>
       </MainLayout>

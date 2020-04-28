@@ -9,6 +9,11 @@ import * as API from "./api";
 const ChangeAppRoot = () => {
   const [pageIsBig, setPageIsBig] = useState(true);
 
+const ChangeAppRoot = ({ mode }) => {
+  const [pageIsBig, setPageIsBig] = useState(
+    mode ? (mode === "table-view" ? true : false) : true
+  );
+
   const [state, setState] = useChangeQuery();
   const { startDate, endDate, queryType, revisions } = state;
   const [revisionsLoading, setRevisionsLoading] = useState(true);
@@ -68,7 +73,16 @@ const ChangeAppRoot = () => {
           setEndDate={setEndDate}
           setQueryType={setQueryType}
           revisionsLoading={revisionsLoading}
-          onChevronClick={() => setPageIsBig(false)}
+          onChevronClick={() => {
+            // eslint-disable-next-line no-restricted-globals
+            history.pushState(
+              { mode: "diff-view" },
+              "Tiering",
+              `/change-tracking/diff-view`
+            );
+            setPageIsBig(false);
+          }}
+          buttonStatus={buttonStatus}
         />
       ) : (
         <SmallChangeQueryPanel
@@ -80,7 +94,15 @@ const ChangeAppRoot = () => {
           setEndDate={setEndDate}
           setQueryType={setQueryType}
           revisionsLoading={revisionsLoading}
-          onChevronClick={() => setPageIsBig(true)}
+          onChevronClick={() => {
+            // eslint-disable-next-line no-restricted-globals
+            history.pushState(
+              { mode: "table-view" },
+              "Tiering",
+              `/change-tracking/table-view`
+            );
+            setPageIsBig(true);
+          }}
         />
       )}
     </>
