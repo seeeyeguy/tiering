@@ -48,6 +48,7 @@ class Calculator extends Component {
       last_edited_by: null,
       last_edited_at: null,
       is_active: false,
+      modalVisible: false,
       buttonSave: BUTTON_STATE.STANDBY,
       buttonIsActive: BUTTON_STATE.STANDBY,
     };
@@ -226,6 +227,7 @@ class Calculator extends Component {
       project,
       projects,
       pa_number,
+      pa_numbers,
       sector,
       segment,
       project_type,
@@ -264,6 +266,7 @@ class Calculator extends Component {
       is_active,
       buttonSave,
       buttonIsActive,
+      modalVisible,
     } = this.state;
 
     const { version_id } = this.props;
@@ -401,6 +404,7 @@ class Calculator extends Component {
               }}
               toggleState={buttonIsActive}
               paNumber={pa_number}
+              paNumbers={pa_numbers}
               paNumberOnChange={event => {
                 this.handleRecalculate(event, "pa_number", true);
               }}
@@ -424,6 +428,8 @@ class Calculator extends Component {
               divisionOnChange={opt => this.setState({ division: opt.value })}
               majorProgram={mp}
               majorProgramOnChange={e => this.setState({ mp: e.target.value })}
+              modalVisible={modalVisible}
+              setModalVisible={x => this.setState({ modalVisible: x })}
             />
             <CostField
               project={project}
