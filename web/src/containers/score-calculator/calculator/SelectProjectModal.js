@@ -4,6 +4,7 @@ import moment from "moment";
 import { EqualColumns } from "@pmo-common/react-components";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faExclamationTriangle } from "@fortawesome/free-solid-svg-icons";
+import { DebounceInput } from "react-debounce-input";
 
 import {
   Select,
@@ -62,10 +63,12 @@ const SelectProjectModal = ({
 }) => {
   const query = searchTerm ? { [searchType]: searchTerm } : {};
   const [results, setResults] = React.useState([]);
+  const [nResults, setNResults] = React.useState(0);
 
   React.useEffect(() => {
     API.searchProjects(query).then(data => {
       setResults(data.projects);
+      setNResults(data.nResults);
     });
   }, [searchType, searchTerm]);
 
@@ -99,6 +102,7 @@ const SelectProjectModal = ({
             />
             <InputField
               title="Search Term"
+              debounce={true}
               onChange={event => setSearchTerm(event.target.value)}
             />
           </EqualColumns>
@@ -136,9 +140,18 @@ const SelectProjectModal = ({
           </StyledTable>
         </Section>
         {/* Instructions for user */}
-        <section className="modal-card-body has-text-centered">
+        <section
+          className="modal-card-body has-text-centered"
+          style={{ paddingTop: 0 }}
+        >
           <label className="subtitle is-6">
-            Above results limited to first 100. Click a row to open that project
+            {results.length !== nResults
+              ? `Displaying First ${results.length} Results / ${nResults} Total.`
+              : `${results.length} Results`}
+          </label>
+          <br />
+          <label className="subtitle is-5">
+            Click a row to open that project
           </label>
         </section>
         <footer className="modal-card-foot">
