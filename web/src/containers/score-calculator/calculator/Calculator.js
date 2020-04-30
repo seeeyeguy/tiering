@@ -148,8 +148,8 @@ class Calculator extends Component {
       }
     }
 
-    if (!(pa_number || opportunity_id)) {
-      console.log(`Disabling Save because neither PA nor OppID given!`);
+    if (!pa_number) {
+      console.log(`Disabling Save because PA (required) is blank!`);
       return true;
     }
 

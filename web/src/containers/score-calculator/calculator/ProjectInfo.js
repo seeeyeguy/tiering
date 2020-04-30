@@ -52,7 +52,7 @@ const ProjectInfo = ({
   modalVisible,
   setModalVisible,
 }) => {
-  const paOrOpIdValid = !project || opCrmID || paNumber;
+  const paValid = !project || paNumber;
 
   const segments = Object.keys(SegmentSectorDivisionMapping).sort();
 
@@ -124,10 +124,8 @@ const ProjectInfo = ({
       <EqualColumns>
         <>
           <InputField
-            className={paOrOpIdValid ? "" : "is-invalid"}
-            placeholder={
-              paOrOpIdValid ? "" : "Either PA or Opportunity ID is required"
-            }
+            className={paValid ? "" : "is-invalid"}
+            placeholder={paValid ? "" : "PA is required"}
             title="PA Number"
             value={paNumber || ""}
             onChange={paNumberOnChange}
@@ -166,10 +164,6 @@ const ProjectInfo = ({
         <>
           <InputField
             title="Opportunity / CRM ID"
-            className={paOrOpIdValid ? "" : "is-invalid"}
-            placeholder={
-              paOrOpIdValid ? "" : "Either PA or Opportunity ID is required"
-            }
             value={opCrmID || ""}
             onChange={opCrmIDOnChange}
           />
