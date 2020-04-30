@@ -176,9 +176,9 @@ class TestQuery(APITestCase):
     def test_get_diffset_invalid(self):
         """ Test user error case for diff_versions endpoint """
 
-        # 2 and 4 represent different Projects, thus diffing them is a user error
+        # 1 and 4 represent different Projects, thus diffing them is a user error
         resp = self.client.post(
-            self.QUERY_GET_DIFFSET, {"version_1": 2, "version_2": 4}, format="json"
+            self.QUERY_GET_DIFFSET, {"version_1": 1, "version_2": 4}, format="json"
         )
 
-        self.assertEquals(resp.status_code, 400)
+        self.assertEqual(resp.status_code, 400)
