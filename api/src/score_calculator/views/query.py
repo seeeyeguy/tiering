@@ -85,9 +85,28 @@ def diff_versions(request):
     dict_1 = Version.objects.get(id=version_1).field_dict
     dict_2 = Version.objects.get(id=version_2).field_dict
 
+    LOGGER.info(
+        "Generating diff between %s [%d] and %s [%d]...",
+        dict_1["proj_description"],
+        version_1,
+        dict_2["proj_description"],
+        version_2,
+    )
+
     # Verify we're comparing two versions of the _same_ project
     if dict_1["proj_description"] != dict_2["proj_description"]:
-        return HttpResponse("Cannot diff two different projects!", 400)
+        LOGGER.warn(
+            "%s and %s are not the same project!\n - Returning error, status 400",
+            dict_1["proj_description"],
+            dict_2["proj_description"],
+        )
+        return HttpResponse("Cannot diff two different projects!", status=400)
+    else:
+        LOGGER.info(
+            "%s and %s are same project, proceeding with diff",
+            dict_1["proj_description"],
+            dict_2["proj_description"],
+        )
 
     diff_keys = []
     for key in dict_1:
