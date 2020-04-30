@@ -17,6 +17,7 @@ class TestQuery(APITestCase):
 
     QUERY_CHANGED_IN_DATERANGE = reverse("get_changed_in_daterange")
     QUERY_GET_DIFFSET = reverse("diff_versions")
+    QUERY_SEARCH = reverse("search_projects")
 
     #############################################
     # Tests that should pass below this block
@@ -130,6 +131,47 @@ class TestQuery(APITestCase):
         # }
 
         self.assertGreater(len(data["diff_keys"]), 0)
+
+    def test_search_single_param(self):
+        """ Test expected use case for search_projects endpoint using single query param """
+
+        # Test search by PA
+        resp = self.client.post(self.QUERY_SEARCH, {"pa_number": "61"}, format="json")
+
+        data = json.loads(resp.content)
+
+        self.assertEqual(resp.status_code, 200)
+        self.assertGreaterEqual(len(data["projects"]), 1)
+
+        # Test search by Program Name
+        resp = self.client.post(
+            self.QUERY_SEARCH, {"proj_description": "leg"}, format="json"
+        )
+
+        data = json.loads(resp.content)
+
+        self.assertEqual(resp.status_code, 200)
+        self.assertGreaterEqual(len(data["projects"]), 1)
+
+    def test_search_multi_param(self):
+        """ Test expected use case for search_projects endpoint using multiple query params """
+
+        # Test search by PA & Project Name
+        resp = self.client.post(
+            self.QUERY_SEARCH,
+            {"pa_number": "6", "proj_description": "leg"},
+            format="json",
+        )
+
+        data = json.loads(resp.content)
+
+        self.assertEqual(resp.status_code, 200)
+        self.assertGreaterEqual(len(data["projects"]), 1)
+
+    #############################################
+    # Tests that should fail* below this block
+    # *fail _gracefully_
+    #############################################
 
     def test_get_diffset_invalid(self):
         """ Test user error case for diff_versions endpoint """
