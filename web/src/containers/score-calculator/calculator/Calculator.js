@@ -227,7 +227,6 @@ class Calculator extends Component {
       project,
       projects,
       pa_number,
-      pa_numbers,
       sector,
       segment,
       project_type,
@@ -404,7 +403,6 @@ class Calculator extends Component {
               }}
               toggleState={buttonIsActive}
               paNumber={pa_number}
-              paNumbers={pa_numbers}
               paNumberOnChange={event => {
                 this.handleRecalculate(event, "pa_number", true);
               }}

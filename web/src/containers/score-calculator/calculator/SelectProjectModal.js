@@ -1,5 +1,6 @@
 import React from "react";
 import styled from "styled-components";
+import moment from "moment";
 import { EqualColumns } from "@pmo-common/react-components";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faExclamationTriangle } from "@fortawesome/free-solid-svg-icons";
@@ -10,6 +11,7 @@ import {
   StyledTable,
 } from "../../../components/StyledComponents";
 import { makeSelectOptions } from "../../../utils/fieldHelpers";
+import * as API from "./api";
 
 const ModalHeader = styled.header`
   align-content: center;
@@ -35,19 +37,45 @@ const Modal = styled.div`
   min-width: 60rem;
 `;
 
+const varNamesToHumanLegible = {
+  pa_number: "PA Number",
+  proj_description: "Project Name",
+  calculated_tier: "Calculated Tier",
+  final_tier: "Final Tier",
+  last_edited_by: "Last Edited By",
+};
+
+const selectOptions = Object.keys(varNamesToHumanLegible).map(key => ({
+  label: varNamesToHumanLegible[key],
+  value: key,
+}));
+
 const SelectProjectModal = ({
   visible,
   onRowClick,
   buttonCancelAction,
-  bulmaColor = "success",
+  searchType,
+  setSearchType,
+  searchTerm,
+  setSearchTerm,
+  setProject,
 }) => {
+  const query = searchTerm ? { [searchType]: searchTerm } : {};
+  const [results, setResults] = React.useState([]);
+
+  React.useEffect(() => {
+    API.searchProjects(query).then(data => {
+      setResults(data.projects);
+    });
+  }, [searchType, searchTerm]);
+
   return (
     <div className={`modal ${visible ? "is-active" : ""}`}>
       <div className="modal-background"></div>
       <Modal className="modal-card">
         <ModalHeader className="modal-card-head">
           <p class="modal-card-title">
-            <label>Search for Project</label>
+            <label>Search Projects</label>
           </p>
 
           <button
@@ -60,15 +88,19 @@ const SelectProjectModal = ({
           {/* Searching Controls */}
           <EqualColumns>
             <Select
-              title="Search in Column"
-              options={makeSelectOptions([
-                "PA Number",
-                "Project Name",
-                "Calculated Tier",
-                "Final Tier",
-              ])}
+              title="Search by Column"
+              options={selectOptions}
+              value={{
+                label: varNamesToHumanLegible[searchType],
+                value: searchType,
+              }}
+              isClearable={false}
+              onChange={event => setSearchType(event.value)}
             />
-            <InputField title="Search Term" />
+            <InputField
+              title="Search Term"
+              onChange={event => setSearchTerm(event.target.value)}
+            />
           </EqualColumns>
           {/* Results Table */}
           <StyledTable>
@@ -76,21 +108,37 @@ const SelectProjectModal = ({
               <thead>
                 <tr>
                   <th>Program Name</th>
+                  <th>PA Number</th>
                   <th>Calculated Tier</th>
-                  <th>Proposed Tier</th>
                   <th>Final Tier</th>
                   <th>Last Editor</th>
                   <th>Last Edit Date</th>
                 </tr>
               </thead>
-              <tbody></tbody>
+              <tbody>
+                {results.map(row => (
+                  <tr
+                    onClick={() => {
+                      setProject({ value: row.proj_description });
+                      buttonCancelAction();
+                    }}
+                  >
+                    <td>{row.proj_description}</td>
+                    <td>{row.pa_number}</td>
+                    <td>{row.calculated_tier}</td>
+                    <td>{row.final_tier}</td>
+                    <td>{row.last_edited_by}</td>
+                    <td>{moment(row.last_edited_at).calendar()}</td>
+                  </tr>
+                ))}
+              </tbody>
             </table>
           </StyledTable>
         </Section>
         {/* Instructions for user */}
         <section className="modal-card-body has-text-centered">
           <label className="subtitle is-6">
-            Click a row to open that project
+            Above results limited to first 100. Click a row to open that project
           </label>
         </section>
         <footer className="modal-card-foot">

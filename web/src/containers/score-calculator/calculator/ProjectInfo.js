@@ -37,7 +37,6 @@ const ProjectInfo = ({
   toggleIsActive,
   toggleState,
   paNumber,
-  paNumbers,
   paNumberOnChange,
   opCrmID,
   opCrmIDOnChange,
@@ -56,6 +55,9 @@ const ProjectInfo = ({
   const paOrOpIdValid = !project || opCrmID || paNumber;
 
   const segments = Object.keys(SegmentSectorDivisionMapping).sort();
+
+  const [searchType, setSearchType] = React.useState("pa_number");
+  const [searchTerm, setSearchTerm] = React.useState("");
 
   const sectors = (segment
     ? Object.keys(SegmentSectorDivisionMapping[segment])
@@ -90,6 +92,11 @@ const ProjectInfo = ({
         visible={modalVisible}
         onRowClick={null}
         buttonCancelAction={() => setModalVisible(false)}
+        searchType={searchType}
+        setSearchType={type => setSearchType(type)}
+        searchTerm={searchTerm}
+        setSearchTerm={term => setSearchTerm(term)}
+        setProject={projectOnChange}
       />
       {/* Rest of page/original component */}
       <div className="columns is-mobile">

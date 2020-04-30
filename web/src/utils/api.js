@@ -6,6 +6,7 @@ const api = {
       DROPDOWN_OPTIONS: "/score_calculator/v1/dropdown_options",
       VALIDATE_OVERRIDE_PASSWORD: "/score_calculator/v1/validate_override",
       MARK_PROJECT_INACTIVE: "/score_calculator/v1/mark_project_inactive",
+      SEARCH_PROJECTS: "/score_calculator/v1/search_projects",
     },
   },
   CHANGE_TRACKING: {
