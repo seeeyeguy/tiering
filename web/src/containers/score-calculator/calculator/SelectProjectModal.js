@@ -72,6 +72,21 @@ const SelectProjectModal = ({
     });
   }, [searchType, searchTerm]);
 
+  // Escape key closes modal
+  const escFunction = React.useCallback(event => {
+    if (event.keyCode === 27) {
+      buttonCancelAction();
+    }
+  }, []);
+
+  React.useEffect(() => {
+    document.addEventListener("keydown", escFunction, false);
+
+    return () => {
+      document.removeEventListener("keydown", escFunction, false);
+    };
+  }, []);
+
   return (
     <div className={`modal ${visible ? "is-active" : ""}`}>
       <div className="modal-background"></div>
