@@ -126,6 +126,7 @@ def search_projects(request):
 
     # Convert to JSON serializable format
     ret = []
+    n_results = len(projects)
 
     for project in projects:
         project_dict = model_to_dict(project)
@@ -139,7 +140,7 @@ def search_projects(request):
         if len(ret) == 100:
             break
 
-    return JsonResponse(data={"projects": ret})
+    return JsonResponse(data={"projects": ret, "nResults": n_results})
 
 
 @csrf_exempt
