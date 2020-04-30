@@ -3,6 +3,9 @@ import { saveAs } from "file-saver";
 
 import API from "../../../utils/api";
 
+// Just doing this to keep all API calls for this app in one place
+export { loadProjectDataByVersion } from "../../score-calculator/calculator/api";
+
 export const getChangedInDateRange = (startDate, endDate, onlyNew = false) => {
   return axios
     .post(API.CHANGE_TRACKING.v1.GET_CHANGED, {
@@ -43,5 +46,19 @@ export const getQueryExport = (startDate, endDate, onlyNew) => {
     })
     .catch(err => {
       console.log(err);
+    });
+};
+
+export const getDiffByIDs = (version_1, version_2) => {
+  return axios
+    .post(API.CHANGE_TRACKING.v1.DIFF_VERSIONS_BY_ID, {
+      version_1: version_1,
+      version_2: version_2,
+    })
+    .then(resp => resp.data)
+    .then(resp => {
+      console.log(` - Diff Versions: [${version_1}, ${version_2}] - `);
+      console.log(resp);
+      return resp;
     });
 };

@@ -5,7 +5,7 @@ import json
 import logging
 
 from django.forms.models import model_to_dict
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponse
 from django.views.decorators.csrf import csrf_exempt
 from reversion.models import Revision
 from reversion.models import Version
@@ -69,3 +69,29 @@ def get_changed_in_daterange(request):
         ]
 
     return JsonResponse(data=results_serializable)
+
+
+@csrf_exempt
+def diff_versions(request):
+    """ Given two versions of the same Project, version_1 and version_2, 
+        generate a list of columns which have been changed. 
+        
+        Used to inform the side-by-side diff UI what to highlight. """
+
+    data = json.load(request)
+    version_1 = data["version_1"]
+    version_2 = data["version_2"]
+
+    dict_1 = Version.objects.get(id=version_1).field_dict
+    dict_2 = Version.objects.get(id=version_2).field_dict
+
+    # Verify we're comparing two versions of the _same_ project
+    if dict_1["proj_description"] != dict_2["proj_description"]:
+        return HttpResponse("Cannot diff two different projects!", 400)
+
+    diff_keys = []
+    for key in dict_1:
+        if dict_1[key] != dict_2[key]:
+            diff_keys.append(key)
+
+    return JsonResponse(data={"diff_keys": diff_keys})
