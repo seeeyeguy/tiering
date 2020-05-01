@@ -129,7 +129,7 @@ elif MODE == "test":
             "ENGINE": "sql_server.pyodbc",
             "NAME": os.getenv("DB_NAME", "master"),
             "USER": os.getenv("DB_USER", "SA"),
-            "PASSWORD": "mssql",
+            "PASSWORD": os.getenv("DB_PASSWORD", "mssql"),,
             "HOST": os.getenv("DB_HOST", "database"),
             "PORT": os.getenv("PORT_DB", "database"),
             "TEST": {"NAME": "test_django"},
