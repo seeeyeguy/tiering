@@ -1,0 +1,42 @@
+version: "3.7"
+services:
+    # Django API Server
+    api:
+        build:
+            context: ./api/
+            dockerfile: Dockerfile.production
+        ports:
+            - ${PORT_API}:8080
+        restart: unless-stopped
+        environment:
+            - REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-bundle.crt
+            - MODE=dev
+            - DB_HOST=${DB_HOST}
+            - DB_PASSWORD=${DB_PASSWORD}
+            - PORT_DB=${PORT_DB}
+            - DB_USER=${DB_USER}
+            - DB_NAME=${DB_NAME}
+            - SECRET_KEY=${SECRET_KEY}
+            - TIERING_OVERRIDE_PASSWORD
+
+    # Web Production Config
+    web:
+        build:
+            context: ./web/
+            dockerfile: Dockerfile.fakeprod
+        depends_on:
+            - api
+        ports:
+            - ${PORT_WEB}:80
+        restart: unless-stopped
+
+    # MSSQL
+    database:
+        image: mcr.microsoft.com/mssql/server:2017-CU8-ubuntu
+        restart: unless-stopped
+        environment:
+            SA_PASSWORD: ${DB_PASSWORD}
+            ALLOW_IP_RANGE: 0.0.0.0/0
+            ACCEPT_EULA: Y
+        ports:
+            - ${PORT_DB}:1433
