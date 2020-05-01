@@ -28,8 +28,6 @@ if DEBUG:
     ALLOWED_HOSTS = ["*"]
     SECRET_KEY = "jp!0@xo8x6en*qqiy_ehn^%vif%ypr%oyq6t&6(iho4b25ze5)"
 
-TEST_RUNNER = "teamcity.django.TeamcityDjangoRunner"
-
 # Application definition
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -120,19 +118,6 @@ if MODE == "dev":
             "PASSWORD": os.getenv("DB_PASSWORD", "mssql"),
             "HOST": "database",
             "PORT": "1433",
-            "TEST": {"NAME": "test_django"},
-            "OPTIONS": {"driver": "ODBC Driver 17 for SQL Server"},
-        }
-    }
-elif MODE == "test":
-    DATABASES = {
-        "default": {
-            "ENGINE": "sql_server.pyodbc",
-            "NAME": os.getenv("DB_NAME", "master"),
-            "USER": os.getenv("DB_USER", "SA"),
-            "PASSWORD": os.getenv("DB_PASSWORD", "mssql"),
-            "HOST": os.getenv("DB_HOST", "database"),
-            "PORT": os.getenv("PORT_DB", "database"),
             "TEST": {"NAME": "test_django"},
             "OPTIONS": {"driver": "ODBC Driver 17 for SQL Server"},
         }
