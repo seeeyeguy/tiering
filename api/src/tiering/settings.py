@@ -28,6 +28,8 @@ if DEBUG:
     ALLOWED_HOSTS = ["*"]
     SECRET_KEY = "jp!0@xo8x6en*qqiy_ehn^%vif%ypr%oyq6t&6(iho4b25ze5)"
 
+TEST_RUNNER = "teamcity.django.TeamcityDjangoRunner"
+
 # Application definition
 INSTALLED_APPS = [
     "django.contrib.admin",
