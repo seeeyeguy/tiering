@@ -17,7 +17,7 @@ services:
     build:
       context: ./api/
       dockerfile: Dockerfile.test
-    command: python manage.py test
+    command: python manage.py runserver 0.0.0.0:8080
     depends_on:
       - database
     environment:
