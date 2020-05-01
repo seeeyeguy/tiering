@@ -12,5 +12,4 @@ echo "Database started"
 python manage.py migrate
 
 
-
 exec "$@"
