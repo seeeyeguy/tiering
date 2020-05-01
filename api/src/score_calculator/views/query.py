@@ -115,6 +115,7 @@ def diff_versions(request):
 
     return JsonResponse(data={"diff_keys": diff_keys})
 
+
 @csrf_exempt
 def search_projects(request):
     """ Searches for projects that match given input using AND filter 
@@ -163,4 +164,3 @@ def search_projects(request):
             break
 
     return JsonResponse(data={"projects": ret, "nResults": n_results})
-
