@@ -36,6 +36,7 @@ class TestQuery(APITestCase):
         )
 
         self.assertEqual(resp.status_code, status.HTTP_200_OK)
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
 
         data = json.loads(resp.content)
 
