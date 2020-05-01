@@ -50,6 +50,9 @@ class TestFetch(APITestCase):
         # data should be dict repr of a Tiering Row
         # --> we shouldn't get any errors if we try to convert
         #     it back to a Tiering Project model
+        if "version_id" in data:
+            del data["version_id"]
+
         project = ProjectTable(**data)
 
     def test_fetch_revision_list(self):
