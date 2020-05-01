@@ -11,7 +11,6 @@ echo "Database started"
 # Apply migrations, data will be loaded by tests
 python manage.py migrate
 
-# run tests
-pytest
+
 
 exec "$@"
