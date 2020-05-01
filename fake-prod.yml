@@ -4,7 +4,7 @@ services:
     api:
         build:
             context: ./api/
-            dockerfile: Dockerfile.production
+            dockerfile: Dockerfile.fakeprod
         ports:
             - ${PORT_API}:8080
         restart: unless-stopped
@@ -23,7 +23,7 @@ services:
     web:
         build:
             context: ./web/
-            dockerfile: Dockerfile.fakeprod
+            dockerfile: Dockerfile.production
         depends_on:
             - api
         ports:
