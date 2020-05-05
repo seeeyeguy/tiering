@@ -97,3 +97,14 @@ export const markProjectInactive = project => {
       console.log(`${project} is already inactive`);
     });
 };
+
+export const searchProjects = query => {
+  return axios
+    .post(API.SCORE_CALCULATOR.v1.SEARCH_PROJECTS, query)
+    .then(resp => resp.data)
+    .then(resp => {
+      console.log(`- Search results for ${JSON.stringify(query)} -`);
+      console.log(resp);
+      return resp;
+    });
+};

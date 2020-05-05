@@ -85,9 +85,28 @@ def diff_versions(request):
     dict_1 = Version.objects.get(id=version_1).field_dict
     dict_2 = Version.objects.get(id=version_2).field_dict
 
+    LOGGER.info(
+        "Generating diff between %s [%d] and %s [%d]...",
+        dict_1["proj_description"],
+        version_1,
+        dict_2["proj_description"],
+        version_2,
+    )
+
     # Verify we're comparing two versions of the _same_ project
-    if dict_1["proj_description"] != dict_2["proj_description"]:
-        return HttpResponse("Cannot diff two different projects!", 400)
+    if dict_1["proj_description"] == dict_2["proj_description"]:
+        LOGGER.info(
+            "%s and %s are same project, proceeding with diff",
+            dict_1["proj_description"],
+            dict_2["proj_description"],
+        )
+    else:
+        LOGGER.warn(
+            "%s and %s are not the same project!\n - Returning error, status 400",
+            dict_1["proj_description"],
+            dict_2["proj_description"],
+        )
+        return HttpResponse("Cannot diff two different projects!", status=400)
 
     diff_keys = []
     for key in dict_1:
@@ -95,3 +114,53 @@ def diff_versions(request):
             diff_keys.append(key)
 
     return JsonResponse(data={"diff_keys": diff_keys})
+
+@csrf_exempt
+def search_projects(request):
+    """ Searches for projects that match given input using AND filter 
+				behavior. Assumes desired search type is String Contains """
+
+    data = json.load(request)
+    LOGGER.info(f"Search projects, query: {data}")
+    # Start with everything
+    projects = ProjectTable.objects.order_by("proj_description")
+
+    # Filter by all given parameters
+    if "pa_number" in data:
+        projects = projects.filter(pa_number__contains=data["pa_number"])
+        LOGGER.info(f"Filtered by PA, # results: {len(projects)}")
+
+    if "proj_description" in data:
+        projects = projects.filter(proj_description__contains=data["proj_description"])
+        LOGGER.info(f"Filtered by Name, # results: {len(projects)}")
+
+    if "calculated_tier" in data:
+        projects = projects.filter(calculated_tier__contains=data["calculated_tier"])
+        LOGGER.info(f"Filtered by Calc'd Tier, # results: {len(projects)}")
+
+    if "final_tier" in data:
+        projects = projects.filter(final_tier__contains=data["final_tier"])
+        LOGGER.info(f"Filtered by Final Tier, # results: {len(projects)}")
+
+    if "last_edited_by" in data:
+        projects = projects.filter(last_edited_by__contains=data["last_edited_by"])
+        LOGGER.info(f"Filtered by Last Editor, # results: {len(projects)}")
+
+    # Convert to JSON serializable format
+    ret = []
+    n_results = len(projects)
+
+    for project in projects:
+        project_dict = model_to_dict(project)
+        project_dict["last_edited_at"] = project.last_edited_at
+
+        version = Version.objects.get_for_object(project).first()
+        project_dict["version_id"] = version.id
+
+        ret.append(project_dict)
+
+        if len(ret) == 100:
+            break
+
+    return JsonResponse(data={"projects": ret, "nResults": n_results})
+

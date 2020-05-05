@@ -11,6 +11,90 @@ import {
 // eslint-disable-next-line import/no-unresolved
 import VirtualizedSelectField from "react-select-virtualized";
 
+export const StyledTable = styled.div`
+  --custom-header-height: 2rem;
+
+  flex-grow: 1;
+  margin-bottom: 5rem;
+
+  table {
+    display: block;
+    height: 100%;
+    position: relative;
+    background-color: var(--color-light-grey) !important;
+    flex-grow: 1;
+
+    /* Style the thead and any head cells */
+    & > thead {
+      border-right: 0.4em solid var(--color-stealth-light) !important;
+
+      th {
+        border-color: var(--color-stealth-light) !important;
+        background-color: var(--color-stealth-light);
+        color: var(--color-light-grey) !important;
+        height: var(--custom-header-height) !important;
+        padding: 0.5em;
+        padding-left: 0.85em;
+        color: white !important;
+      }
+    }
+
+    /* Styles for the body */
+    & > tbody {
+      height: 30em;
+      display: block;
+      overflow-y: auto;
+      overflow-x: visible;
+      position: absolute;
+      top: var(--custom-header-height);
+      right: 0;
+      left: 0;
+      bottom: 0;
+      background-color: var(--color-light-grey-dark);
+      border-left: 1px solid var(--color-light-grey-dark);
+      border-right: 1px solid var(--color-light-grey-dark);
+      border-bottom: 1px solid var(--color-light-grey-dark);
+    }
+
+    /* Styles for all rows, and non-head cells */
+    tr {
+      display: table;
+      table-layout: fixed;
+      width: 100%;
+      background-color: white;
+      font-size: 0.85em;
+      background-color: var(--color-white);
+
+      &.is-selected {
+        background-color: var(--color-data-blue) !important;
+        color: var(--color-stealth) !important;
+
+        & > td {
+          border-color: var(--color-data-blue) !important;
+        }
+      }
+
+      &:hover.is-selected {
+        background-color: var(--color-data-blue-light) !important;
+        color: var(--color-stealth) !important;
+
+        & > td {
+          border-color: var(--color-data-blue) !important;
+        }
+      }
+
+      &:hover {
+        background-color: var(--color-light-grey) !important;
+        color: var(--color-stealth) !important;
+
+        & > td {
+          border-color: var(--color-light-grey-dark) !important;
+        }
+      }
+    }
+  }
+`;
+
 export const PulledRightItalics = styled.div`
   padding-top: 0.2em;
   font-style: italic;
