@@ -21,7 +21,6 @@ from score_calculator import views
 
 urlpatterns = [
     # Endpoints go here
-    path("", views.index, name="tiering"),
     path_generator(
         "fetch_project_data", views.fetch_project_data, name="fetch_project_data"
     ),
