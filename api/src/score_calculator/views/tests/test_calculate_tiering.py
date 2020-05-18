@@ -11,6 +11,7 @@ class TestUpdate(APITestCase):
 
     CALCULATE_URL = reverse("calculate_tiering")
     fixtures = [
+        "score_calculator/views/tests/fixtures/projects.json",
         "score_calculator/models/fixtures/AsCostRange.json",
         "score_calculator/models/fixtures/AsOiRange.json",
         "score_calculator/models/fixtures/AsRevenueRange.json",
@@ -31,6 +32,149 @@ class TestUpdate(APITestCase):
             Result values are derived from what the endpoint returns today
             (2020/05/15) and operate under the assumption that the Tiering
             Calculation is currently correct. """
+
+        args = {
+            "last_edited_at": "2020-04-15T16:50:14.556Z",
+            "last_edited_by": "Unknown",
+            "is_active": True,
+            "opportunity_id": None,
+            "contract_number": "CN005293",
+            "pa_number": "6C27",
+            "proj_description": "Legend 2",
+            "segment": "SAS",
+            "sector": "Electronic Warfare",
+            "division": "Defensive Solutions",
+            "mp": "SOA",
+            "project_type": "Pgm",
+            "fy19_cost_score": 0.0,
+            "annual_revenue_in_millions": 43.185,
+            "fy19_rev_score": 13.5,
+            "annual_oi_annual_gross_margin_in_millions": 4.409,
+            "fy19_oi_score": 5.0,
+            "contract_type": "9 - Fixed Price (or IRAD)",
+            "customer": "4 - Fairly Reasonable",
+            "schedule": "9 - No Slack",
+            "technical": "6 - New Technology",
+            "dependency": "4 - Some",
+            "sub_k_sc": "4 - Potential Supply Issues",
+            "mr": "6 - Little MR",
+            "strategic": "6 - Important",
+            "impact": 10.0,
+            "risk": 8.3511,
+            "combined_score": 9,
+            "proposed_tier": None,
+            "proposed_tier_justification": "Write some justification here",
+            "override_tier": None,
+        }
+
+        resp = self.client.post(self.CALCULATE_URL, args, format="json")
+
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+
+        data = json.loads(resp.content)
+
+        self.assertEqual(data["risk"], 8.3511)
+        self.assertEqual(data["impact"], 10.1)
+        self.assertEqual(data["combined_score"], 9)
+        self.assertEqual(data["tier"], 1)
+        self.assertEqual(data["final_tier"], 1)
+
+    def test_calculation_results_irad(self):
+        """ Test Calculate Endpoint using a test IR&D
+            Result values are derived from what the endpoint returns today
+            (2020/05/15) and operate under the assumption that the Tiering
+            Calculation is currently correct. """
+
+        args = {
+            "last_edited_at": "2020-04-15T16:50:14.556Z",
+            "last_edited_by": "Unknown",
+            "is_active": True,
+            "opportunity_id": None,
+            "contract_number": "CN005293",
+            "pa_number": "6C27",
+            "proj_description": "Legend",
+            "segment": "SAS",
+            "sector": "Electronic Warfare",
+            "division": "Defensive Solutions",
+            "mp": "SOA",
+            "project_type": "Irad",
+            "irad_current_fy_cost": "10.2",
+            "fy19_cost_score": 0.0,
+            "fy19_rev_score": 13.5,
+            "fy19_oi_score": 5.0,
+            "contract_type": "9 - Fixed Price (or IRAD)",
+            "customer": "4 - Fairly Reasonable",
+            "schedule": "9 - No Slack",
+            "technical": "6 - New Technology",
+            "dependency": "4 - Some",
+            "sub_k_sc": "4 - Potential Supply Issues",
+            "mr": "6 - Little MR",
+            "strategic": "6 - Important",
+            "impact": 10.0,
+            "risk": 8.3511,
+            "combined_score": 9,
+            "proposed_tier": None,
+            "proposed_tier_justification": "Write some justification here",
+            "override_tier": None,
+        }
+
+        resp = self.client.post(self.CALCULATE_URL, args, format="json")
+
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+
+        data = json.loads(resp.content)
+
+        self.assertEqual(data["risk"], 8.3511)
+        self.assertEqual(data["impact"], 1.5)
+        self.assertEqual(data["combined_score"], 5)
+        self.assertEqual(data["tier"], 2)
+        self.assertEqual(data["final_tier"], 2)
+
+    def test_save_new(self):
+        """ Test saving a valid, new program """
+
+        args = {
+            "last_edited_at": "2020-04-15T16:50:14.556Z",
+            "last_edited_by": "Unknown",
+            "is_active": True,
+            "opportunity_id": None,
+            "contract_number": "CN005293",
+            "pa_number": "6C27",
+            "proj_description": "Antares",
+            "segment": "SAS",
+            "sector": "Electronic Warfare",
+            "division": "Defensive Solutions",
+            "mp": "SOA",
+            "project_type": "Pgm",
+            "irad_current_fy_cost": None,
+            "fy19_cost_score": 0.0,
+            "annual_revenue_in_millions": 43.185,
+            "fy19_rev_score": 13.5,
+            "annual_oi_annual_gross_margin_in_millions": 4.409,
+            "fy19_oi_score": 5.0,
+            "contract_type": "9 - Fixed Price (or IRAD)",
+            "customer": "4 - Fairly Reasonable",
+            "schedule": "9 - No Slack",
+            "technical": "6 - New Technology",
+            "dependency": "4 - Some",
+            "sub_k_sc": "4 - Potential Supply Issues",
+            "mr": "6 - Little MR",
+            "strategic": "6 - Important",
+            "impact": 10.0,
+            "risk": 8.3511,
+            "combined_score": 9,
+            "proposed_tier": 2,
+            "proposed_tier_justification": "Write some justification here",
+            "override_tier": None,
+            "save": True,
+        }
+
+        resp = self.client.post(self.CALCULATE_URL, args, format="json")
+
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+
+    def test_save_existing(self):
+        """ Test saving a valid, existing program """
 
         args = {
             "last_edited_at": "2020-04-15T16:50:14.556Z",
@@ -62,21 +206,17 @@ class TestUpdate(APITestCase):
             "impact": 10.0,
             "risk": 8.3511,
             "combined_score": 9,
-            "proposed_tier": None,
+            "proposed_tier": 2,
+            "proposed_tier_justification": "Write some justification here",
             "override_tier": None,
+            "save": True,
         }
 
         resp = self.client.post(self.CALCULATE_URL, args, format="json")
 
         self.assertEqual(resp.status_code, status.HTTP_200_OK)
 
-        data = json.loads(resp.content)
-        
-        self.assertEqual(data["risk"], 8.3511)
-        self.assertEqual(data["impact"], 10.1)
-        self.assertEqual(data["combined_score"], 9)
-        self.assertEqual(data["tier"], 1)
-        self.assertEqual(data["final_tier"], 1)
+
 
     def test_propose_tier(self):
         """ Test Proposing a Tier
@@ -114,6 +254,7 @@ class TestUpdate(APITestCase):
             "risk": 8.3511,
             "combined_score": 9,
             "proposed_tier": 3,
+            "proposed_tier_justification": "Write some justification here",
             "override_tier": None,
         }
 
@@ -122,9 +263,8 @@ class TestUpdate(APITestCase):
         self.assertEqual(resp.status_code, status.HTTP_200_OK)
 
         data = json.loads(resp.content)
-        
-        self.assertEqual(data["final_tier"], 3)
 
+        self.assertEqual(data["final_tier"], 3)
 
     def test_override_tier(self):
         """ Test Overriding a Tier """
@@ -160,6 +300,7 @@ class TestUpdate(APITestCase):
             "risk": 8.3511,
             "combined_score": 9,
             "proposed_tier": 3,
+            "proposed_tier_justification": "Write some justification here",
             "override_tier": 4,
         }
 
@@ -168,5 +309,5 @@ class TestUpdate(APITestCase):
         self.assertEqual(resp.status_code, status.HTTP_200_OK)
 
         data = json.loads(resp.content)
-        
+
         self.assertEqual(data["final_tier"], 4)
