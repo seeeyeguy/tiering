@@ -1,0 +1,47 @@
+from dateutil.parser import parse
+
+from django.test import TestCase
+
+from score_calculator.utils.revisions import query_changes_in_daterange
+
+
+class TestRevisionsUtils(TestCase):
+    """ Test functions in score_calculator.utils.revisions """
+
+    fixtures = [
+        "score_calculator/views/tests/fixtures/projects.json",
+        "score_calculator/views/tests/fixtures/reversion.json",
+    ]
+
+    def test_change_query_limit_results(self):
+        """ Test the datebound change query using the option to limit 
+            the number of returned results.
+            
+            This does not verify content of the results, only that
+            results are appropriately limited when the limit parameter
+            is used. """
+
+        results = query_changes_in_daterange(
+            parse("2019-01-01T16:31:44.939Z"),
+            parse("2021-01-01T16:31:44.939Z"),
+            MAX_N_RESULTS=1,
+        )
+
+        self.assertLessEqual(len(results), 1)
+
+    def test_change_query_new_only_limit_results(self):
+        """ Test the datebound new projects query using the option to limit 
+            the number of returned results.
+            
+            This does not verify content of the results, only that
+            results are appropriately limited when the limit parameter
+            is used. """
+
+        results = query_changes_in_daterange(
+            parse("2019-01-01T16:31:44.939Z"),
+            parse("2021-01-01T16:31:44.939Z"),
+            new_only=True,
+            MAX_N_RESULTS=1,
+        )
+
+        self.assertLessEqual(len(results), 1)

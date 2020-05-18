@@ -101,7 +101,7 @@ def diff_versions(request):
             dict_2["proj_description"],
         )
     else:
-        LOGGER.warn(
+        LOGGER.warning(
             "%s and %s are not the same project!\n - Returning error, status 400",
             dict_1["proj_description"],
             dict_2["proj_description"],

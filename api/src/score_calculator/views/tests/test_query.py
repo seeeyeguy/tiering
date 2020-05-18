@@ -159,7 +159,13 @@ class TestQuery(APITestCase):
         # Test search by PA & Project Name
         resp = self.client.post(
             self.QUERY_SEARCH,
-            {"pa_number": "6", "proj_description": "leg"},
+            {
+                "pa_number": "6",
+                "proj_description": "leg",
+                "calculated_tier": "1",
+                "final_tier": "1",
+                "last_edited_by": "Unk",
+            },
             format="json",
         )
 
