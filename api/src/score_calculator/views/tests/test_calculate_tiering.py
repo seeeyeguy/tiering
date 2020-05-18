@@ -41,7 +41,7 @@ class TestUpdate(APITestCase):
             "contract_number": "CN005293",
             "pa_number": "6C27",
             "proj_description": "Legend 2",
-            "segment": "SAS",
+            "segment": "CS",
             "sector": "Electronic Warfare",
             "division": "Defensive Solutions",
             "mp": "SOA",
@@ -93,7 +93,7 @@ class TestUpdate(APITestCase):
             "contract_number": "CN005293",
             "pa_number": "6C27",
             "proj_description": "Legend",
-            "segment": "SAS",
+            "segment": "IMS",
             "sector": "Electronic Warfare",
             "division": "Defensive Solutions",
             "mp": "SOA",
@@ -125,10 +125,10 @@ class TestUpdate(APITestCase):
         data = json.loads(resp.content)
 
         self.assertEqual(data["risk"], 8.3511)
-        self.assertEqual(data["impact"], 1.5)
-        self.assertEqual(data["combined_score"], 5)
-        self.assertEqual(data["tier"], 2)
-        self.assertEqual(data["final_tier"], 2)
+        self.assertEqual(data["impact"], 9)
+        self.assertEqual(data["combined_score"], 9)
+        self.assertEqual(data["tier"], 1)
+        self.assertEqual(data["final_tier"], 1)
 
     def test_save_new(self):
         """ Test saving a valid, new program """
@@ -141,7 +141,7 @@ class TestUpdate(APITestCase):
             "contract_number": "CN005293",
             "pa_number": "6C27",
             "proj_description": "Antares",
-            "segment": "SAS",
+            "segment": "AS",
             "sector": "Electronic Warfare",
             "division": "Defensive Solutions",
             "mp": "SOA",
@@ -215,8 +215,6 @@ class TestUpdate(APITestCase):
         resp = self.client.post(self.CALCULATE_URL, args, format="json")
 
         self.assertEqual(resp.status_code, status.HTTP_200_OK)
-
-
 
     def test_propose_tier(self):
         """ Test Proposing a Tier
