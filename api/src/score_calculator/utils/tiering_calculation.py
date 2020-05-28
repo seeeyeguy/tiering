@@ -24,115 +24,59 @@ from score_calculator.models.SasOiRange import SasOiRange
 from score_calculator.models.SasRevenueRange import SasRevenueRange
 
 
-def get_weight_contract_type(project, compare_with_given=False):
+def get_weight_contract_type(project):
     weight_contract_type = SummaryHelper.objects.get(
         contract_type=project.contract_type
     ).weight
 
-    if compare_with_given and weight_contract_type != project.contract_type_hidden:
-        raise PMOException(
-            message="Derived Contract Type Weight not equal to given value: %g != %g"
-            % (weight_contract_type, project.contract_type_hidden),
-            status=500,
-        )
-
     return weight_contract_type
 
 
-def get_weight_customer(project, compare_with_given=False):
+def get_weight_customer(project):
     weight_customer = SummaryHelper.objects.get(customer=project.customer).weight
-
-    if compare_with_given and weight_customer != project.customer_hidden:
-        raise PMOException(
-            message="Derived Customer Weight not equal to given value: %g != %g"
-            % (weight_customer, project.customer_hidden),
-            status=500,
-        )
 
     return weight_customer
 
 
-def get_weight_schedule(project, compare_with_given=False):
+def get_weight_schedule(project):
     weight_schedule = SummaryHelper.objects.get(schedule=project.schedule).weight
-
-    if compare_with_given and weight_schedule != project.schedule_hidden:
-        raise PMOException(
-            message="Derived Customer Weight not equal to given value: %g != %g"
-            % (weight_schedule, project.schedule_hidden),
-            status=500,
-        )
 
     return weight_schedule
 
 
-def get_weight_technical(project, compare_with_given=False):
+def get_weight_technical(project):
     weight_technical = SummaryHelper.objects.get(technical=project.technical).weight
-
-    if compare_with_given and weight_technical != project.technical_hidden:
-        raise PMOException(
-            message="Derived Customer Weight not equal to given value: %g != %g"
-            % (weight_technical, project.technical_hidden),
-            status=500,
-        )
 
     return weight_technical
 
 
-def get_weight_dependency(project, compare_with_given=False):
+def get_weight_dependency(project):
     weight_dependency = SummaryHelper.objects.get(dependency=project.dependency).weight
-
-    if compare_with_given and weight_dependency != project.dependency_hidden:
-        raise PMOException(
-            message="Derived Customer Weight not equal to given value: %g != %g"
-            % (weight_dependency, project.dependency_hidden),
-            status=500,
-        )
 
     return weight_dependency
 
 
-def get_weight_sub_k_sc(project, compare_with_given=False):
+def get_weight_sub_k_sc(project):
     weight_sub_k_sc = SummaryHelper.objects.get(
         sub_k_suppply_chain=project.sub_k_sc
     ).weight
 
-    if compare_with_given and weight_sub_k_sc != project.sub_k_sc_hidden:
-        raise PMOException(
-            message="Derived Customer Weight not equal to given value: %g != %g"
-            % (weight_sub_k_sc, project.sub_k_sc_hidden),
-            status=500,
-        )
-
     return weight_sub_k_sc
 
 
-def get_weight_mr(project, compare_with_given=False):
+def get_weight_mr(project):
     weight_mr = SummaryHelper.objects.get(management_reserve=project.mr).weight
-
-    if compare_with_given and weight_mr != project.mr_hidden:
-        raise PMOException(
-            message="Derived Customer Weight not equal to given value: %g != %g"
-            % (weight_mr, project.mr_hidden),
-            status=500,
-        )
 
     return weight_mr
 
 
-def get_weight_strategic(project, compare_with_given=False):
+def get_weight_strategic(project):
     weight_strategic = SummaryHelper.objects.get(strategic=project.strategic).weight
-
-    if compare_with_given and weight_strategic != project.strategic_hidden:
-        raise PMOException(
-            message="Derived Customer Weight not equal to given value: %g != %g"
-            % (weight_strategic, project.strategic_hidden),
-            status=500,
-        )
 
     return weight_strategic
 
 
-def calculate_irad_cost_score(project, compare_with_given=False):
+def calculate_irad_cost_score(project):
     cost = project.irad_current_fy_cost
 
     cost = float(cost) if float(cost) < 999999 else 999998
@@ -166,17 +110,10 @@ def calculate_irad_cost_score(project, compare_with_given=False):
     except Exception as e:
         raise e
 
-    if compare_with_given and score != project.fy19_cost_score:
-        raise PMOException(
-            message="Derived Cost Score not equal to given value: %g != %g"
-            % (score, project.fy19_cost_score),
-            status=500,
-        )
-
     return score
 
 
-def calculate_program_cost_score(project, compare_with_given=False):
+def calculate_program_cost_score(project):
     revenue = project.annual_revenue_in_millions
     oi = project.annual_oi_annual_gross_margin_in_millions
 
@@ -229,38 +166,6 @@ def calculate_program_cost_score(project, compare_with_given=False):
             )
     except Exception as e:
         raise e
-
-    if compare_with_given and revenue_score != project.fy19_rev_score:
-        print(
-            "Derived Revenue Score not equal to given value: %g != %g"
-            % (revenue_score, project.fy19_rev_score)
-        )
-        print("\tProgram: %s" % project)
-        print("\tSegment: %s" % project.segment)
-        print("\tRevenue: %s" % revenue)
-        print("\tOI: %s" % oi)
-
-        raise PMOException(
-            message="Derived Revenue Score not equal to given value: %g != %g"
-            % (revenue_score, project.fy19_rev_score),
-            status=500,
-        )
-
-    if compare_with_given and oi_score != project.fy19_oi_score:
-        print(
-            "Derived OI Score not equal to given value: %g != %g"
-            % (oi_score, project.fy19_oi_score)
-        )
-        print("\tProgram: %s" % project)
-        print("\tSegment: %s" % project.segment)
-        print("\tRevenue: %s" % revenue)
-        print("\tOI: %s" % oi)
-
-        raise PMOException(
-            message="Derived OI Score not equal to given value: %g != %g"
-            % (oi_score, project.fy19_oi_score),
-            status=500,
-        )
 
     return (0.6 * revenue_score) + (0.4 * oi_score)
 
@@ -403,8 +308,7 @@ def calculate_tiering(project, save=False):
                 project.save()
 
                 reversion.set_comment(
-                    "%s (%s)"
-                    % (project.last_edited_at, project.last_edited_by)
+                    "%s (%s)" % (project.last_edited_at, project.last_edited_by)
                 )
 
         return {

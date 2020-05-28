@@ -6,6 +6,15 @@ const api = {
       DROPDOWN_OPTIONS: "/score_calculator/v1/dropdown_options",
       VALIDATE_OVERRIDE_PASSWORD: "/score_calculator/v1/validate_override",
       MARK_PROJECT_INACTIVE: "/score_calculator/v1/mark_project_inactive",
+      SEARCH_PROJECTS: "/score_calculator/v1/search_projects",
+    },
+  },
+  CHANGE_TRACKING: {
+    v1: {
+      FETCH_REVISION_LIST: "/score_calculator/v1/fetch_revision_list",
+      GET_CHANGED: "/score_calculator/v1/get_changed_in_daterange",
+      GET_QUERY_EXPORT: "/score_calculator/v1/get_query_export",
+      DIFF_VERSIONS_BY_ID: "/score_calculator/v1/diff_versions",
     },
   },
 };

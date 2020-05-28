@@ -1,0 +1,32 @@
+FROM python:3.6
+
+ARG APPDIR=/app/
+ENV PYTHONPATH ${APPDIR}
+ENV PYTHONUNBUFFERED 1
+
+# Support for MSSQL ODBC
+RUN apt-get update && apt-get install -my wget gnupg apt-transport-https ca-certificates curl
+RUN curl https://packages.microsoft.com/keys/microsoft.asc | apt-key add -
+RUN curl https://packages.microsoft.com/config/debian/9/prod.list > /etc/apt/sources.list.d/mssql-release.list
+
+ADD requirements.txt .
+ADD requirements.dev.txt .
+RUN buildDeps="gcc python-dev libssl-dev libsasl2-dev libldap2-dev" && \
+    apt-get clean all && \
+    apt-get update && \
+    apt-get dist-upgrade -y && \
+    ACCEPT_EULA=Y apt-get install -y msodbcsql17 && \
+    apt-get install --fix-missing -y $buildDeps netcat gcc unixodbc-dev
+
+RUN pip install --upgrade pip && \
+    pip install -r requirements.txt && \
+    pip install -r requirements.dev.txt && \
+    apt-get remove -y $buildDeps && \
+    apt-get -y autoremove
+
+ADD src/ ${APPDIR}
+WORKDIR ${APPDIR}
+
+COPY entrypoint-test.sh /entrypoint.sh
+RUN chmod 777 /entrypoint.sh
+ENTRYPOINT [ "/entrypoint.sh" ]

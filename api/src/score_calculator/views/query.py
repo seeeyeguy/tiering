@@ -1,10 +1,11 @@
 from datetime import datetime
 from dateutil.parser import parse
-import json
 from functools import cmp_to_key
+import json
+import logging
 
 from django.forms.models import model_to_dict
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponse
 from django.views.decorators.csrf import csrf_exempt
 from reversion.models import Revision
 from reversion.models import Version
@@ -12,66 +13,12 @@ from reversion.models import Version
 from tiering.utils.tabletools import get_unique
 from score_calculator.models.ProjectTable import ProjectTable
 from score_calculator.models.SummaryHelper import SummaryHelper
-from score_calculator.utils.revisions import convert_revision_to_json_serializable
+from score_calculator.utils.revisions import (
+    convert_revision_to_json_serializable,
+    query_changes_in_daterange,
+)
 
-
-###################
-# Helper functions
-###################
-
-
-def helper_get_changed_in_daterange(start_date, end_date, new_only=False):
-    """ Helper for datebound queries. Returns a list of programs
-        that have changed over a date range and revision lists for
-        each of them.
-
-        Pass in `True` for the optional paramerer `new_only` if you
-        are only looking for programs created in this daterange. """
-    all_revisions_in_range = Revision.objects.filter(
-        date_created__range=(start_date, end_date)
-    )
-
-    # Will take the form
-    # {
-    #   project_name: {revisions: [a, b, c]},
-    #   ...
-    # }
-    all_projects_in_range = {}
-
-    for revision in all_revisions_in_range:
-        project_name = Version.objects.get(id=revision.id).object.proj_description
-
-        # Handle initialization case when we have not yet seen this project
-        if project_name not in all_projects_in_range.keys():
-            all_projects_in_range[project_name] = []
-
-        # Append this revision to its project
-        all_projects_in_range[project_name].append(revision)
-
-    if new_only:
-        filtered_results = {}
-        for project_name in all_projects_in_range:
-            # Verify that this project wasn't created before `start_date`
-            is_new = True
-            project = ProjectTable.objects.get(proj_description=project_name)
-            all_project_versions = Version.objects.get_for_object(project)
-
-            for version in all_project_versions:
-                if version.revision.date_created < start_date:
-                    is_new = False
-                    break
-
-            if is_new:
-                filtered_results[project_name] = all_projects_in_range[project_name]
-
-        return filtered_results
-    else:
-        return all_projects_in_range
-
-
-###################
-# View Endpoints
-###################
+LOGGER = logging.getLogger(__name__)
 
 
 @csrf_exempt
@@ -97,6 +44,13 @@ def get_changed_in_daterange(request):
     if "new_only" in data and data["new_only"]:
         new_only = True
 
+    LOGGER.info(
+        "Get changes in date range:\n  - [%s --> %s] \n  - [new only = %s]",
+        start_date,
+        end_date,
+        new_only,
+    )
+
     # results takes the form
     # {
     #   "project_name": [<Revision>, <Revision>, <Revision>],
@@ -105,7 +59,7 @@ def get_changed_in_daterange(request):
     # We must transform the Revision objects into something
     # json-serializable before returning them
 
-    results = helper_get_changed_in_daterange(start_date, end_date, new_only)
+    results = query_changes_in_daterange(start_date, end_date, new_only)
 
     results_serializable = {}
 
@@ -115,3 +69,98 @@ def get_changed_in_daterange(request):
         ]
 
     return JsonResponse(data=results_serializable)
+
+
+@csrf_exempt
+def diff_versions(request):
+    """ Given two versions of the same Project, version_1 and version_2, 
+        generate a list of columns which have been changed. 
+        
+        Used to inform the side-by-side diff UI what to highlight. """
+
+    data = json.load(request)
+    version_1 = data["version_1"]
+    version_2 = data["version_2"]
+
+    dict_1 = Version.objects.get(id=version_1).field_dict
+    dict_2 = Version.objects.get(id=version_2).field_dict
+
+    LOGGER.info(
+        "Generating diff between %s [%d] and %s [%d]...",
+        dict_1["proj_description"],
+        version_1,
+        dict_2["proj_description"],
+        version_2,
+    )
+
+    # Verify we're comparing two versions of the _same_ project
+    if dict_1["proj_description"] == dict_2["proj_description"]:
+        LOGGER.info(
+            "%s and %s are same project, proceeding with diff",
+            dict_1["proj_description"],
+            dict_2["proj_description"],
+        )
+    else:
+        LOGGER.warning(
+            "%s and %s are not the same project!\n - Returning error, status 400",
+            dict_1["proj_description"],
+            dict_2["proj_description"],
+        )
+        return HttpResponse("Cannot diff two different projects!", status=400)
+
+    diff_keys = []
+    for key in dict_1:
+        if dict_1[key] != dict_2[key]:
+            diff_keys.append(key)
+
+    return JsonResponse(data={"diff_keys": diff_keys})
+
+
+@csrf_exempt
+def search_projects(request):
+    """ Searches for projects that match given input using AND filter 
+				behavior. Assumes desired search type is String Contains """
+
+    data = json.load(request)
+    LOGGER.info(f"Search projects, query: {data}")
+    # Start with everything
+    projects = ProjectTable.objects.order_by("proj_description")
+
+    # Filter by all given parameters
+    if "pa_number" in data:
+        projects = projects.filter(pa_number__contains=data["pa_number"])
+        LOGGER.info(f"Filtered by PA, # results: {len(projects)}")
+
+    if "proj_description" in data:
+        projects = projects.filter(proj_description__contains=data["proj_description"])
+        LOGGER.info(f"Filtered by Name, # results: {len(projects)}")
+
+    if "calculated_tier" in data:
+        projects = projects.filter(calculated_tier__contains=data["calculated_tier"])
+        LOGGER.info(f"Filtered by Calc'd Tier, # results: {len(projects)}")
+
+    if "final_tier" in data:
+        projects = projects.filter(final_tier__contains=data["final_tier"])
+        LOGGER.info(f"Filtered by Final Tier, # results: {len(projects)}")
+
+    if "last_edited_by" in data:
+        projects = projects.filter(last_edited_by__contains=data["last_edited_by"])
+        LOGGER.info(f"Filtered by Last Editor, # results: {len(projects)}")
+
+    # Convert to JSON serializable format
+    ret = []
+    n_results = len(projects)
+
+    for project in projects:
+        project_dict = model_to_dict(project)
+        project_dict["last_edited_at"] = project.last_edited_at
+
+        version = Version.objects.get_for_object(project).first()
+        project_dict["version_id"] = version.id
+
+        ret.append(project_dict)
+
+        if len(ret) == 100:
+            break
+
+    return JsonResponse(data={"projects": ret, "nResults": n_results})

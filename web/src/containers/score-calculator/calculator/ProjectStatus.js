@@ -1,7 +1,7 @@
 /* eslint-disable camelcase */
 import React from "react";
 import { EqualColumns, TitledBox } from "@pmo-common/react-components";
-import { Select } from "./StyledComponents";
+import { Select } from "../../../components/StyledComponents";
 import { makeSelectOptions } from "../../../utils/fieldHelpers";
 
 const StatusSelect = ({ title, value, project, optionsArr, ...rest }) => {

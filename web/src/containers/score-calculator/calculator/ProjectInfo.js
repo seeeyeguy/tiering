@@ -1,11 +1,32 @@
 import React from "react";
+import styled from "styled-components";
 import { TitledBox, EqualColumns } from "@pmo-common/react-components";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faSearch } from "@fortawesome/free-solid-svg-icons";
 
-import { Select, VirtualizedSelect, InputField } from "./StyledComponents";
+import {
+  Select,
+  VirtualizedSelect,
+  InputField,
+} from "../../../components/StyledComponents";
 import { PROJECT_TYPE } from "./CostFields";
 import { makeSelectOptions } from "../../../utils/fieldHelpers";
 import IsActiveToggle from "./IsActiveToggle";
 import SegmentSectorDivisionMapping from "./resources/segmentSectorDivisionMapping.json";
+import SelectProjectModal from "./SelectProjectModal";
+
+const TopRightHoverable = styled.div`
+  position: absolute;
+  top: 1rem;
+  right: 1.5rem;
+  color: var(--color-stealth);
+  font-weight: bold;
+
+  &:hover {
+    color: var(--color-data-blue);
+    cursor: pointer;
+  }
+`;
 
 const ProjectInfo = ({
   project,
@@ -28,10 +49,15 @@ const ProjectInfo = ({
   divisionOnChange,
   majorProgram,
   majorProgramOnChange,
+  modalVisible,
+  setModalVisible,
 }) => {
-  const paOrOpIdValid = !project || opCrmID || paNumber;
+  const paValid = !project || paNumber;
 
   const segments = Object.keys(SegmentSectorDivisionMapping).sort();
+
+  const [searchType, setSearchType] = React.useState("pa_number");
+  const [searchTerm, setSearchTerm] = React.useState("");
 
   const sectors = (segment
     ? Object.keys(SegmentSectorDivisionMapping[segment])
@@ -56,7 +82,23 @@ const ProjectInfo = ({
   ).sort();
 
   return (
-    <TitledBox title="Project Identification">
+    <TitledBox title="Project Identification" style={{ position: "relative" }}>
+      {/* Controls to open Modal */}
+      <TopRightHoverable onClick={() => setModalVisible(true)}>
+        Search Projects... <FontAwesomeIcon icon={faSearch} />
+      </TopRightHoverable>
+      {/* Select Project Modal */}
+      <SelectProjectModal
+        visible={modalVisible}
+        onRowClick={null}
+        buttonCancelAction={() => setModalVisible(false)}
+        searchType={searchType}
+        setSearchType={type => setSearchType(type)}
+        searchTerm={searchTerm}
+        setSearchTerm={term => setSearchTerm(term)}
+        setProject={projectOnChange}
+      />
+      {/* Rest of page/original component */}
       <div className="columns is-mobile">
         <div className="column">
           <VirtualizedSelect
@@ -82,10 +124,8 @@ const ProjectInfo = ({
       <EqualColumns>
         <>
           <InputField
-            className={paOrOpIdValid ? "" : "is-invalid"}
-            placeholder={
-              paOrOpIdValid ? "" : "Either PA or Opportunity ID is required"
-            }
+            className={paValid ? "" : "is-invalid"}
+            placeholder={paValid ? "" : "PA is required"}
             title="PA Number"
             value={paNumber || ""}
             onChange={paNumberOnChange}
@@ -124,10 +164,6 @@ const ProjectInfo = ({
         <>
           <InputField
             title="Opportunity / CRM ID"
-            className={paOrOpIdValid ? "" : "is-invalid"}
-            placeholder={
-              paOrOpIdValid ? "" : "Either PA or Opportunity ID is required"
-            }
             value={opCrmID || ""}
             onChange={opCrmIDOnChange}
           />

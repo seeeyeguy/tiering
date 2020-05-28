@@ -4,16 +4,13 @@ import React, { Component } from "react";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.min.css";
 
-import { BUTTON_STATE } from "../../../components/Button";
+import Button, { BUTTON_STATE } from "../../../components/Button";
 import ProjectInfo from "./ProjectInfo";
 import CostField, { PROJECT_TYPE } from "./CostFields";
-import OptionalInfo from "./OptionalInfo";
 import ProjectStatus from "./ProjectStatus";
 import Overrides from "./Overrides";
 import ResultsSection from "./ResultsSection";
 import UserIdentification from "./UserIdentification";
-import DropdownOptions from "./resources/dropdowns.json";
-import Button from "../../../components/Button";
 
 import * as API from "./api";
 
@@ -51,12 +48,14 @@ class Calculator extends Component {
       last_edited_by: null,
       last_edited_at: null,
       is_active: false,
+      modalVisible: false,
       buttonSave: BUTTON_STATE.STANDBY,
       buttonIsActive: BUTTON_STATE.STANDBY,
     };
   }
 
   componentDidMount = () => {
+    const { version_id } = this.props;
     API.loadDropdownOptions().then(resp =>
       this.setState({
         ...resp,
@@ -70,6 +69,19 @@ class Calculator extends Component {
         technical: resp.technicals.slice(-1)[0],
       })
     );
+
+    if (version_id) {
+      console.log(` --- Load Progject Version ${version_id} ---`);
+      API.loadProjectDataByVersion(version_id).then(resp => {
+        this.setState({
+          ...resp,
+          last_edited_by: "",
+          last_editor: resp.last_edited_by,
+          project: resp.proj_description,
+        });
+        return resp;
+      });
+    }
   };
 
   handleRecalculate = (event, stateVar, isInput = false) => {
@@ -136,8 +148,8 @@ class Calculator extends Component {
       }
     }
 
-    if (!(pa_number || opportunity_id)) {
-      console.log(`Disabling Save because neither PA nor OppID given!`);
+    if (!pa_number) {
+      console.log(`Disabling Save because PA (required) is blank!`);
       return true;
     }
 
@@ -150,7 +162,8 @@ class Calculator extends Component {
       );
 
       return true;
-    } else if (
+    }
+    if (
       project_type === PROJECT_TYPE.PROGRAM &&
       (Number.isNaN(parseFloat(annual_oi_annual_gross_margin_in_millions)) ||
         Number.isNaN(parseFloat(annual_revenue_in_millions)))
@@ -177,18 +190,30 @@ class Calculator extends Component {
       buttonSave: BUTTON_STATE.PROCESSING,
     });
     const { state } = this;
+    const { version_id } = this.props;
     API.saveTiering(state);
     await this.sleep(1000);
     this.setState({
       buttonSave: BUTTON_STATE.SAVED,
     });
     // Reload to render new values
-    API.loadProjectData(this.state.proj_description).then(resp => {
+    API.loadProjectData(state.proj_description).then(resp => {
       this.setState({
         ...resp,
         last_editor: resp.last_edited_by,
         last_edited_by: resp.last_edited_by,
       });
+
+      // Update version_id in URL bar if it has changed
+      if (version_id !== resp.version_id) {
+        // eslint-disable-next-line no-restricted-globals
+        history.pushState(
+          { version_id: resp.version_id },
+          "Tiering",
+          `/score-calculator/${resp.version_id}`
+        );
+      }
+
       return resp;
     });
     await this.sleep(1500);
@@ -240,7 +265,10 @@ class Calculator extends Component {
       is_active,
       buttonSave,
       buttonIsActive,
+      modalVisible,
     } = this.state;
+
+    const { version_id } = this.props;
 
     return (
       <>
@@ -259,6 +287,17 @@ class Calculator extends Component {
                         last_editor: resp.last_edited_by,
                         last_edited_by: "",
                       });
+
+                      // Update version_id in URL bar if it has changed
+                      if (version_id !== resp.version_id) {
+                        // eslint-disable-next-line no-restricted-globals
+                        history.pushState(
+                          { version_id: resp.version_id },
+                          "Tiering",
+                          `/score-calculator/${resp.version_id}`
+                        );
+                      }
+
                       return resp;
                     })
                     .then(resp => {
@@ -387,6 +426,8 @@ class Calculator extends Component {
               divisionOnChange={opt => this.setState({ division: opt.value })}
               majorProgram={mp}
               majorProgramOnChange={e => this.setState({ mp: e.target.value })}
+              modalVisible={modalVisible}
+              setModalVisible={x => this.setState({ modalVisible: x })}
             />
             <CostField
               project={project}

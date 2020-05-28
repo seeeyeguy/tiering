@@ -26,6 +26,19 @@ export const loadProjectData = project => {
     });
 };
 
+export const loadProjectDataByVersion = version_id => {
+  return axios
+    .post(API.SCORE_CALCULATOR.v1.FETCH_PROJECT_DATA, {
+      version_id: version_id,
+    })
+    .then(resp => resp.data)
+    .then(resp => {
+      console.log(`- Project Data for [${version_id}] -`);
+      console.log(resp);
+      return resp;
+    });
+};
+
 export const calculateTiering = state => {
   const filteredState = Object.keys(state)
     .filter(key => validApiKeys.calculateTiering.includes(key))
@@ -82,5 +95,16 @@ export const markProjectInactive = project => {
     .post(API.SCORE_CALCULATOR.v1.MARK_PROJECT_INACTIVE, { project })
     .catch(err => {
       console.log(`${project} is already inactive`);
+    });
+};
+
+export const searchProjects = query => {
+  return axios
+    .post(API.SCORE_CALCULATOR.v1.SEARCH_PROJECTS, query)
+    .then(resp => resp.data)
+    .then(resp => {
+      console.log(`- Search results for ${JSON.stringify(query)} -`);
+      console.log(resp);
+      return resp;
     });
 };

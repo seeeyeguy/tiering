@@ -25,6 +25,13 @@ def calculate_tiering(request):
     elif data["annual_revenue_in_millions"] is not None:
         data["annual_revenue_in_millions"] = float(data["annual_revenue_in_millions"])
 
+    if "annual_oi_annual_gross_margin_in_millions" not in data:
+        data["annual_oi_annual_gross_margin_in_millions"] = None
+    elif data["annual_oi_annual_gross_margin_in_millions"] is not None:
+        data["annual_oi_annual_gross_margin_in_millions"] = float(
+            data["annual_oi_annual_gross_margin_in_millions"]
+        )
+
     try:
         # Get if already exists
         project = ProjectTable.objects.get(proj_description=data["proj_description"])

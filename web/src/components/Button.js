@@ -1,13 +1,14 @@
 import React from "react";
 import styled from "styled-components";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faCheck } from "@fortawesome/free-solid-svg-icons";
+import { faCheck, faFileDownload } from "@fortawesome/free-solid-svg-icons";
 
 export const BUTTON_STATE = Object.freeze({
   PROCESSING: 0,
   SAVED: 1,
   UNDO_COMPLETE: 2,
   STANDBY: 3,
+  DOWNLOAD_COMPLETE: 4,
 });
 
 const StyledButton = styled.button`
@@ -46,6 +47,17 @@ const Button = ({ children, status, ...rest }) => {
         <StyledButton className="button is-primary" {...rest} disabled>
           <FontAwesomeIcon icon={faCheck} style={{ marginRight: "0.5rem" }} />
           Reset Successful
+        </StyledButton>
+      );
+
+    case BUTTON_STATE.DOWNLOAD_COMPLETE:
+      return (
+        <StyledButton className="button is-success" {...rest} disabled>
+          <FontAwesomeIcon
+            icon={faFileDownload}
+            style={{ marginRight: "0.5rem" }}
+          />
+          File Downloading
         </StyledButton>
       );
 

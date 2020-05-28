@@ -21,7 +21,6 @@ from score_calculator import views
 
 urlpatterns = [
     # Endpoints go here
-    path("", views.index, name="tiering"),
     path_generator(
         "fetch_project_data", views.fetch_project_data, name="fetch_project_data"
     ),
@@ -45,6 +44,9 @@ urlpatterns = [
         views.get_changed_in_daterange,
         name="get_changed_in_daterange",
     ),
+    path_generator("get_query_export", views.get_query_export, name="get_query_export"),
+    path_generator("diff_versions", views.diff_versions, name="diff_versions"),
+    path_generator("search_projects", views.search_projects, name="search_projects"),
 ]
 
 

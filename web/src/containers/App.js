@@ -11,6 +11,7 @@ import "../styles/colors.css";
 
 import MainLayout from "../components/MainLayout";
 import ScoreCalculator from "./score-calculator";
+import ChangeTracking from "./change-tracking";
 
 // Based on preliminary research, it seems like we need to use <BrowserRouter>
 // instead of <HashRouter>. See the following links:
@@ -40,9 +41,22 @@ function App() {
           <Route
             exact
             path="/"
-            component={() => <Redirect to="/score-calculator/" />}
+            component={() => <Redirect to="/score-calculator" />}
           />
-          <Route path="/score-calculator/" component={ScoreCalculator} />
+          <Route
+            path="/score-calculator/:version_id"
+            render={props => {
+              return <ScoreCalculator {...props.match.params} />;
+            }}
+          />
+          <Route path="/score-calculator" component={ScoreCalculator} />
+          <Route
+            path="/change-tracking/:mode"
+            render={props => {
+              return <ChangeTracking {...props.match.params} />;
+            }}
+          />
+          <Route path="/change-tracking" component={ChangeTracking} />
         </Switch>
       </MainLayout>
       <ProprietaryNotice>L3Harris Proprietary Information</ProprietaryNotice>
