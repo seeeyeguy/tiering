@@ -2,12 +2,7 @@ import React from "react";
 import styled from "styled-components";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faChevronDown } from "@fortawesome/free-solid-svg-icons";
-import {
-  TitledBox,
-  Columns,
-  Column,
-  EqualColumns,
-} from "@pmo-common/react-components";
+import { TitledBox } from "@pmo-common/react-components";
 
 import DateRangePicker from "../../../components/DateRangePicker";
 import SelectQueryType from "./SelectQueryType";
@@ -168,22 +163,22 @@ const SmallChangeQueryPanel = ({
     <>
       <ShortTitledBox title="Project Change Tracking">
         {/* Query Controls */}
-        <Columns>
-          <Column style={{ flexGrow: 0, minWidth: "33rem" }}>
+        <div className="columns">
+          <div className="column is-6">
             <DateRangePicker
               startDate={startDate}
               setStartDate={setStartDate}
               endDate={endDate}
               setEndDate={setEndDate}
             />
-          </Column>
-          <Column>
+          </div>
+          <div className="column is-6">
             <SelectQueryType
               queryType={queryType}
               setQueryType={setQueryType}
             />
-          </Column>
-        </Columns>
+          </div>
+        </div>
         {/* Diff View Controls */}
         <DiffControls
           programs={programs}
