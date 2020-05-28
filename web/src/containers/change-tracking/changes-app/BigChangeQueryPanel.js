@@ -3,7 +3,7 @@ import styled from "styled-components";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faChevronUp } from "@fortawesome/free-solid-svg-icons";
 
-import { TitledBox, Columns, Column } from "@pmo-common/react-components";
+import { TitledBox } from "@pmo-common/react-components";
 
 import DateRangePicker from "../../../components/DateRangePicker";
 import SelectQueryType from "./SelectQueryType";
@@ -53,19 +53,19 @@ const BigChangeQueryPanel = ({
 }) => {
   return (
     <TallTitledBox title="Project Change Tracking">
-      <Columns>
-        <Column style={{ flexGrow: 0, minWidth: "33rem" }}>
+      <div className="columns">
+        <div className="column is-6">
           <DateRangePicker
             startDate={startDate}
             setStartDate={setStartDate}
             endDate={endDate}
             setEndDate={setEndDate}
           />
-        </Column>
-        <Column>
+        </div>
+        <div className="column is-6">
           <SelectQueryType queryType={queryType} setQueryType={setQueryType} />
-        </Column>
-      </Columns>
+        </div>
+      </div>
       <ResultsTable revisions={revisions} loading={revisionsLoading} />
       <BottomWrapper>
         <DownloadButton
