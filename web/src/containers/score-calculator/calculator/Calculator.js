@@ -382,6 +382,12 @@ class Calculator extends Component {
                     division: "Mission Solutions",
                     mp: null,
                     proposed_tier: null,
+                    proposed_tier_justification: null,
+                    override_tier: null,
+                    impact: null,
+                    risk: null,
+                    calculated_tier: null,
+                    final_tier: null,
                   });
                   API.loadDropdownOptions().then(resp =>
                     this.setState({
@@ -394,6 +400,13 @@ class Calculator extends Component {
                       sub_k_sc: resp.subkscs.slice(-1)[0],
                       technical: resp.technicals.slice(-1)[0],
                     })
+                  );
+
+                  // eslint-disable-next-line no-restricted-globals
+                  history.pushState(
+                    { version_id: "" },
+                    "Tiering",
+                    `/score-calculator/`
                   );
                 }
               }}
