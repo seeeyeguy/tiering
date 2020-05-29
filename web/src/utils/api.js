@@ -1,4 +1,9 @@
 const api = {
+  TIERING: {
+    v1: {
+      GET_MODE: "/tiering/v1/get_mode",
+    },
+  },
   SCORE_CALCULATOR: {
     v1: {
       FETCH_PROJECT_DATA: "/score_calculator/v1/fetch_project_data",
