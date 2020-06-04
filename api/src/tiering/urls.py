@@ -16,7 +16,11 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 
+from tiering import views
+
+ 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("score_calculator/", include("score_calculator.urls")),
+    path("tiering/v1/get_mode", views.get_mode, name="get_mode"),
 ]
