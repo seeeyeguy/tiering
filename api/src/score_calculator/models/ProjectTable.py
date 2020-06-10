@@ -2,6 +2,10 @@ from django.db import models
 import reversion
 
 
+SOURCE_USER_ENTERED = "User-Entered"
+SOURCE_PIMT = "PIMT"
+
+
 @reversion.register()
 class ProjectTable(models.Model):
     opportunity_id = models.TextField(blank=True, null=True)
@@ -38,6 +42,7 @@ class ProjectTable(models.Model):
     last_edited_by = models.CharField(max_length=128)
     last_edited_at = models.DateTimeField(auto_now=True)
     is_active = models.BooleanField()
+    original_source = models.CharField(max_length=20)
 
     def __str__(self):
         program_name_short = (
@@ -70,4 +75,3 @@ class ProjectTable(models.Model):
         managed = True
         db_table = "tiering_projects_all_columns"
         app_label = "score_calculator"
-        unique_together = (("proj_description"),)

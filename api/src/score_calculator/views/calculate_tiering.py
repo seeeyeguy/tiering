@@ -3,7 +3,7 @@ import json
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 
-from score_calculator.models.ProjectTable import ProjectTable
+from score_calculator.models.ProjectTable import ProjectTable, SOURCE_USER_ENTERED
 import score_calculator.utils.tiering_calculation as tiering_calculator
 
 
@@ -62,6 +62,7 @@ def calculate_tiering(request):
         project.override_tier = data["override_tier"]
         project.last_edited_by = data["last_edited_by"]
         project.is_active = data["is_active"]
+        project.original_source = data["original_source"] or SOURCE_USER_ENTERED
 
     except ProjectTable.DoesNotExist:
         if "save" in data:
