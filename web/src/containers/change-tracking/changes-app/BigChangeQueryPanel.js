@@ -7,6 +7,7 @@ import { TitledBox } from "@pmo-common/react-components";
 
 import DateRangePicker from "../../../components/DateRangePicker";
 import SelectQueryType from "./SelectQueryType";
+import SelectSourceType from "./Source";
 import DownloadButton from "./DownloadButton";
 import ResultsTable from "./ResultsTable";
 import { BUTTON_STATE } from "../../../components/Button";
@@ -62,8 +63,11 @@ const BigChangeQueryPanel = ({
             setEndDate={setEndDate}
           />
         </div>
-        <div className="column is-6">
+        <div className="column is-3">
           <SelectQueryType queryType={queryType} setQueryType={setQueryType} />
+        </div>
+        <div className="column is-3">
+          <SelectSourceType queryType={queryType} setQueryType={setQueryType} />
         </div>
       </div>
       <ResultsTable revisions={revisions} loading={revisionsLoading} />
