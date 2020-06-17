@@ -131,9 +131,13 @@ def calculate_program_cost_score(project):
                 .weight
             )
 
-            oi_score = float(
-                SasOiRange.objects.filter(low__lt=oi).filter(high__gte=oi)[0].weight
-            )
+            if oi == 0:
+                oi_score = float(SasOiRange.objects.filter(low=oi)[0].weight)
+            else:
+                oi_score = float(
+                    SasOiRange.objects.filter(low__lt=oi).filter(high__gte=oi)[0].weight
+                )
+
         elif project.segment.lower() == "cs":
             revenue_score = float(
                 SasRevenueRange.objects.filter(low__lt=revenue)
