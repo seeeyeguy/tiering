@@ -36,8 +36,10 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django_cron",
     "django_extensions",
     "rest_framework",
+    "reversion",
     "tiering",
     "score_calculator",
 ]
@@ -180,6 +182,12 @@ LOGGING = {
         "": {"handlers": ["console"], "level": os.getenv("DJANGO_LOG_LEVEL", "INFO")},
     },
 }
+
+# Cron Jobs
+CRON_CLASSES = [
+    "tiering.cron.PIMIngest",
+]
+
 
 
 # Internationalization

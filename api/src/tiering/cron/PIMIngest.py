@@ -114,7 +114,9 @@ def run():
                 ProjectTable(
                     proj_description=result["project_name"],
                     pa_number=result["project_id"],
-                    project_type=("IRAD" if result["contract_type"] is "IRAD" else "Pgm"),
+                    project_type=(
+                        "IRAD" if result["contract_type"] is "IRAD" else "Pgm"
+                    ),
                     mp=result["major_project"],
                     segment=result["segment"],
                     sector=result["sector"],
@@ -135,7 +137,9 @@ def run():
         for project in projects:
             with reversion.create_revision():
                 project.save()
-                reversion.set_comment("%s (%s)" % (project.last_edited_at, project.last_edited_by))
+                reversion.set_comment(
+                    "%s (%s)" % (project.last_edited_at, project.last_edited_by)
+                )
 
         # Insert into Ingest Logging Table
         IngestLog.objects.create(
