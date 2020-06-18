@@ -36,7 +36,6 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    "django_cron",
     "django_extensions",
     "rest_framework",
     "reversion",
@@ -121,7 +120,16 @@ if MODE == "dev":
             "PORT": "1433",
             "TEST": {"NAME": "test_django"},
             "OPTIONS": {"driver": "ODBC Driver 17 for SQL Server"},
-        }
+        },
+        "gcs_dwh": {
+            "ENGINE": "sql_server.pyodbc",
+            "NAME": "GCS_DWH",
+            "USER": "svc-pmo",
+            "PASSWORD": "R4diM64Kl20KQ6GM9CEq",
+            "HOST": "gssqldw2.gs.myharris.net",
+            "PORT": "1433",
+            "OPTIONS": {"driver": "ODBC Driver 17 for SQL Server"},
+        },
     }
 
 else:  # Assume "prod"
@@ -182,12 +190,6 @@ LOGGING = {
         "": {"handlers": ["console"], "level": os.getenv("DJANGO_LOG_LEVEL", "INFO")},
     },
 }
-
-# Cron Jobs
-CRON_CLASSES = [
-    "tiering.cron.PIMIngest",
-]
-
 
 
 # Internationalization

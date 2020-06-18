@@ -70,10 +70,10 @@ def fetch_project_data(request):
 
         return JsonResponse(data=ret)
     else:
-        project_name = data["project_name"]
-        LOGGER.info(f"Load project: {data['project_name']}")
+        project_id = data["project_id"]
+        LOGGER.info(f"Load project: {data['project_id']}")
         try:
-            row = ProjectTable.objects.get(proj_description=project_name)
+            row = ProjectTable.objects.get(id=project_id)
             ret = model_to_dict(row)
 
             # Add datetime data ommitted by Django's model_to_dict

@@ -33,10 +33,17 @@ def calculate_tiering(request):
         )
 
     try:
+        print("--- Incoming project (dict) ---")
+        print(data)
+        print("-------------------------------")
         # Get if already exists
-        project = ProjectTable.objects.get(proj_description=data["proj_description"])
+        project = ProjectTable.objects.get(id=data["project"])
+
+        data["id"] = data["project"]
+        del data["project"]
 
         # Update Fields
+        project.proj_description = data["proj_description"]
         project.sector = data["sector"]
         project.project_type = data["project_type"]
         project.segment = data["segment"]
@@ -62,11 +69,18 @@ def calculate_tiering(request):
         project.override_tier = data["override_tier"]
         project.last_edited_by = data["last_edited_by"]
         project.is_active = data["is_active"]
-        project.original_source = data["original_source"] or SOURCE_USER_ENTERED
+        project.original_source = (
+            data["original_source"]
+            if "original_source" in data
+            else SOURCE_USER_ENTERED
+        )
 
     except ProjectTable.DoesNotExist:
         if "save" in data:
             del data["save"]
+
+        if "project" in data:
+            del data["project"]
 
         # Else create new
         project = ProjectTable(**data)

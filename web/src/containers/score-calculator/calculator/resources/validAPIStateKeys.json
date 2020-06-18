@@ -2,6 +2,7 @@
   "calculateTiering": [
     "opportunity_id",
     "contract_number",
+    "project",
     "pa_number",
     "proj_description",
     "segment",

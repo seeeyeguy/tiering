@@ -59,6 +59,7 @@ const SelectProjectModal = ({
   searchTerm,
   setSearchTerm,
   setProject,
+  projectLastEditedTime,
 }) => {
   const query = searchTerm ? { [searchType]: searchTerm } : {};
   const [results, setResults] = React.useState([]);
@@ -69,7 +70,7 @@ const SelectProjectModal = ({
       setResults(data.projects);
       setNResults(data.nResults);
     });
-  }, [searchType, searchTerm]);
+  }, [searchType, searchTerm, projectLastEditedTime]);
 
   // Escape key closes modal
   const escFunction = React.useCallback(event => {
@@ -137,7 +138,7 @@ const SelectProjectModal = ({
                 {results.map(row => (
                   <tr
                     onClick={() => {
-                      setProject({ value: row.proj_description });
+                      setProject(row.id);
                       buttonCancelAction();
                     }}
                   >

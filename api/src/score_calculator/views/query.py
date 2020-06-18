@@ -124,7 +124,7 @@ def search_projects(request):
     data = json.load(request)
     LOGGER.info(f"Search projects, query: {data}")
     # Start with everything
-    projects = ProjectTable.objects.order_by("proj_description")
+    projects = ProjectTable.objects.order_by("-last_edited_at")
 
     # Filter by all given parameters
     if "pa_number" in data:

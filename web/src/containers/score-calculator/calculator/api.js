@@ -17,7 +17,7 @@ export const loadDropdownOptions = () => {
 
 export const loadProjectData = project => {
   return axios
-    .post(API.SCORE_CALCULATOR.v1.FETCH_PROJECT_DATA, { project_name: project })
+    .post(API.SCORE_CALCULATOR.v1.FETCH_PROJECT_DATA, { project_id: project })
     .then(resp => resp.data)
     .then(resp => {
       console.log(`- Project Data for [${project}] -`);
@@ -64,6 +64,9 @@ export const saveTiering = state => {
       obj[key] = state[key];
       return obj;
     }, {});
+
+  console.log(`- Saving Tiering for [${filteredState.project}] -`);
+  console.log(filteredState);
 
   return axios
     .post(API.SCORE_CALCULATOR.v1.CALCULATE_TIERING, {

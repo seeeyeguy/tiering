@@ -22,7 +22,7 @@ VALID_CONTRACT_TYPES = [
 ]  # Contract types we want to ingest PIM rows for. Case insensitive.
 
 # PIM endpoints
-PIM_DEPLOYMENT = "http://uspby1lnhdped02.gcsd.harris.com:3200"
+PIM_DEPLOYMENT = "http://uspby1lnhdped02.gcsd.harris.com:3500"
 PIM_DATE_QUERY_URL = f"{PIM_DEPLOYMENT}/PIM/projects/date_modified_in_range"
 GET_PROJECT_NAME_URL_TEMPLATE = (
     f"{PIM_DEPLOYMENT}/PIM/project_ids/by_projectid/%s/project_name/"
@@ -61,7 +61,6 @@ def run():
             {
                 "start_date": start_date.strftime("%Y/%m/%d"),
                 "end_date": end_date.strftime("%Y/%m/%d"),
-                "limit": 500,
             }
         ),
     )

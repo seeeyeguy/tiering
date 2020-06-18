@@ -189,8 +189,7 @@ def calculate_tiering(project, save=False):
 
     # Verify we have values for all required fields
     if not (
-        project.proj_description
-        and project.contract_type
+        project.contract_type
         and project.customer
         and project.schedule
         and project.technical

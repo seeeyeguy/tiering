@@ -31,6 +31,9 @@ const TopRightHoverable = styled.div`
 const ProjectInfo = ({
   project,
   projects,
+  projectName,
+  projectLastEditedTime,
+  projectNameOnChange,
   projectOnChange,
   projectType,
   isActive,
@@ -70,16 +73,16 @@ const ProjectInfo = ({
       }
   ).sort();
 
-  const divisions = (sector && segment
-    ? SegmentSectorDivisionMapping[segment][sector]
-    : () => {
-        const allDivisions = Array();
-        for (const segment in segments) {
-          allDivisions.push(SegmentSectorDivisionMapping[segment]);
-        }
-        return allDivisions;
-      }
-  ).sort();
+  const divisions =
+    (sector && segment
+      ? SegmentSectorDivisionMapping[segment][sector]
+      : () => {
+          const allDivisions = Array();
+          for (const segment in segments) {
+            allDivisions.push(SegmentSectorDivisionMapping[segment]);
+          }
+          return allDivisions;
+        }) || [];
 
   return (
     <TitledBox title="Project Identification" style={{ position: "relative" }}>
@@ -97,19 +100,16 @@ const ProjectInfo = ({
         searchTerm={searchTerm}
         setSearchTerm={term => setSearchTerm(term)}
         setProject={projectOnChange}
+        projectLastEditedTime={projectLastEditedTime}
       />
       {/* Rest of page/original component */}
       <div className="columns is-mobile">
         <div className="column">
-          <VirtualizedSelect
-            creatable
-            value={project ? { label: project, project } : null}
-            options={makeSelectOptions(projects)}
-            onChange={projectOnChange}
-            ignoreAccents={false}
+          <InputField
             title="Project Name"
-            hoverText={project || null}
-            placeholder="Enter Project Name"
+            value={projectName || ""}
+            onChange={e => projectNameOnChange(e.target.value)}
+            debounce={true}
           />
         </div>
         <div className="column is-4">

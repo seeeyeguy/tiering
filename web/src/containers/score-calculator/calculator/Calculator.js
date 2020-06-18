@@ -72,15 +72,20 @@ class Calculator extends Component {
 
     if (version_id) {
       console.log(` --- Load Progject Version ${version_id} ---`);
-      API.loadProjectDataByVersion(version_id).then(resp => {
-        this.setState({
-          ...resp,
-          last_edited_by: "",
-          last_editor: resp.last_edited_by,
-          project: resp.proj_description,
+      API.loadProjectDataByVersion(version_id)
+        .then(resp => {
+          this.setState({
+            ...resp,
+            project: resp.id,
+            last_edited_by: "",
+            last_editor: resp.last_edited_by,
+          });
+          return resp;
+        })
+        .then(() => {
+          console.log("Loaded Project!");
+          console.log(this.state);
         });
-        return resp;
-      });
     }
   };
 
@@ -197,9 +202,10 @@ class Calculator extends Component {
       buttonSave: BUTTON_STATE.SAVED,
     });
     // Reload to render new values
-    API.loadProjectData(state.proj_description).then(resp => {
+    API.loadProjectData(state.project).then(resp => {
       this.setState({
         ...resp,
+        project: resp.id,
         last_editor: resp.last_edited_by,
         last_edited_by: resp.last_edited_by,
       });
@@ -226,6 +232,7 @@ class Calculator extends Component {
     const {
       project,
       projects,
+      proj_description,
       pa_number,
       sector,
       segment,
@@ -277,12 +284,18 @@ class Calculator extends Component {
             <ProjectInfo
               project={project}
               projects={projects}
+              projectName={proj_description}
+              projectLastEditedTime={last_edited_at}
+              projectNameOnChange={newName =>
+                this.setState({ proj_description: newName })
+              }
               projectOnChange={opt => {
                 if (opt !== null) {
-                  this.setState({ project: opt.value });
-                  API.loadProjectData(opt.value)
+                  this.setState({ project: opt });
+                  API.loadProjectData(opt)
                     .then(resp => {
                       this.setState({
+                        project: null,
                         proj_description: null,
                         sector: "Electronic Warfare",
                         segment: "SAS",
@@ -302,6 +315,7 @@ class Calculator extends Component {
                         calculated_tier: null,
                         final_tier: null,
                         ...resp,
+                        project: resp.id,
                         last_editor: resp.last_edited_by,
                         last_edited_by: "",
                       });
