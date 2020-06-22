@@ -11,6 +11,7 @@ import ProjectStatus from "./ProjectStatus";
 import Overrides from "./Overrides";
 import ResultsSection from "./ResultsSection";
 import UserIdentification from "./UserIdentification";
+import SelectSaveActionModal from "./SelectSaveActionModal";
 
 import * as API from "./api";
 
@@ -20,6 +21,9 @@ class Calculator extends Component {
 
     this.state = {
       proj_description: null,
+      oldName: null,
+      projectNameEdited: false,
+      saveModalVisible: false,
       sector: "Electronic Warfare",
       segment: "SAS",
       project_type: PROJECT_TYPE.PROGRAM,
@@ -78,6 +82,8 @@ class Calculator extends Component {
             ...resp,
             project: resp.id,
             last_edited_by: "",
+            oldName: resp.proj_description,
+            project_name_edited: false,
             last_editor: resp.last_edited_by,
           });
           return resp;
@@ -190,42 +196,107 @@ class Calculator extends Component {
     return false;
   };
 
-  saveToDatabase = async () => {
+  saveToDatabase = async (forceNewProject = false) => {
     this.setState({
       buttonSave: BUTTON_STATE.PROCESSING,
     });
     const { state } = this;
     const { version_id } = this.props;
-    API.saveTiering(state);
-    await this.sleep(1000);
-    this.setState({
-      buttonSave: BUTTON_STATE.SAVED,
-    });
-    // Reload to render new values
-    API.loadProjectData(state.project).then(resp => {
-      this.setState({
-        ...resp,
-        project: resp.id,
-        last_editor: resp.last_edited_by,
-        last_edited_by: resp.last_edited_by,
-      });
-
-      // Update version_id in URL bar if it has changed
-      if (version_id !== resp.version_id) {
+    if (forceNewProject) {
+      const new_id = API.saveAsNewTiering(state).then(resp => {
+        console.log("!!! Save response: ");
+        console.log(resp);
+        this.setState({ project: resp.id });
         // eslint-disable-next-line no-restricted-globals
         history.pushState(
-          { version_id: resp.version_id },
+          { version_id: resp.id },
           "Tiering",
-          `/score-calculator/${resp.version_id}`
+          `/score-calculator/${resp.id}`
         );
-      }
 
-      return resp;
-    });
+        return resp.id
+      });
+
+      await this.sleep(1000);
+      this.setState({
+        buttonSave: BUTTON_STATE.SAVED,
+      });
+
+      // Reload to render new values
+      API.loadProjectData(new_id).then(resp => {
+        this.setState({
+          ...resp,
+          project: resp.id,
+          last_editor: resp.last_edited_by,
+          last_edited_by: resp.last_edited_by,
+        });
+
+        // Update version_id in URL bar if it has changed
+        if (version_id !== resp.version_id) {
+          // eslint-disable-next-line no-restricted-globals
+          history.pushState(
+            { version_id: resp.version_id },
+            "Tiering",
+            `/score-calculator/${resp.version_id}`
+          );
+        }
+
+        return resp;
+      });
+    } else {
+      API.saveTiering(state);
+
+      await this.sleep(1000);
+      this.setState({
+        buttonSave: BUTTON_STATE.SAVED,
+      });
+
+      // Reload to render new values
+      API.loadProjectData(state.project).then(resp => {
+        this.setState({
+          ...resp,
+          project: resp.id,
+          last_editor: resp.last_edited_by,
+          last_edited_by: resp.last_edited_by,
+        });
+
+        // Update version_id in URL bar if it has changed
+        if (version_id !== resp.version_id) {
+          // eslint-disable-next-line no-restricted-globals
+          history.pushState(
+            { version_id: resp.version_id },
+            "Tiering",
+            `/score-calculator/${resp.version_id}`
+          );
+        }
+
+        return resp;
+      });
+    }
+
     await this.sleep(1500);
     this.setState({
       buttonSave: BUTTON_STATE.STANDBY,
     });
+  };
+
+  onSaveClicked = () => {
+    const { projectNameEdited } = this.state;
+
+    if (projectNameEdited) {
+      this.setState({ saveModalVisible: true });
+    } else {
+      this.saveToDatabase();
+    }
+  };
+
+  handleSaving = () => {
+    const { project_name_edited } = this.state;
+    if (project_name_edited) {
+      // Display Modal to determine behavior
+    } else {
+      this.saveToDatabase();
+    }
   };
 
   render() {
@@ -233,6 +304,9 @@ class Calculator extends Component {
       project,
       projects,
       proj_description,
+      projectNameEdited,
+      saveModalVisible,
+      oldName,
       pa_number,
       sector,
       segment,
@@ -286,9 +360,16 @@ class Calculator extends Component {
               projects={projects}
               projectName={proj_description}
               projectLastEditedTime={last_edited_at}
-              projectNameOnChange={newName =>
-                this.setState({ proj_description: newName })
-              }
+              projectNameOnChange={newName => {
+                if (proj_description && newName && newName !== oldName) {
+                  this.setState({
+                    projectNameEdited: true,
+                    proj_description: newName,
+                  });
+                } else {
+                  this.setState({ proj_description: newName });
+                }
+              }}
               projectOnChange={opt => {
                 if (opt !== null) {
                   this.setState({ project: opt });
@@ -297,6 +378,7 @@ class Calculator extends Component {
                       this.setState({
                         project: null,
                         proj_description: null,
+                        project_name_edited: false,
                         sector: "Electronic Warfare",
                         segment: "SAS",
                         project_type: PROJECT_TYPE.PROGRAM,
@@ -315,6 +397,7 @@ class Calculator extends Component {
                         calculated_tier: null,
                         final_tier: null,
                         ...resp,
+                        oldName: resp.proj_description,
                         project: resp.id,
                         last_editor: resp.last_edited_by,
                         last_edited_by: "",
@@ -597,12 +680,28 @@ class Calculator extends Component {
         <Button
           style={{ fontSize: "1.3em" }}
           disabled={this.isSaveDisabled(this.state)}
-          onClick={this.saveToDatabase}
+          onClick={this.onSaveClicked}
           status={buttonSave}
         >
           Save to Database
         </Button>
         <ToastContainer />
+        {/* Passing `true` to saveToDatabase forces API to create a 
+            new row rather than editing the existing one.      */}
+        <SelectSaveActionModal
+          visible={saveModalVisible}
+          newName={proj_description}
+          oldName={oldName}
+          buttonCancelAction={() => this.setState({ saveModalVisible: false })}
+          buttonSaveAction={() => {
+            this.saveToDatabase();
+            this.setState({ saveModalVisible: false });
+          }}
+          buttonCreateAction={() => {
+            this.saveToDatabase(true);
+            this.setState({ saveModalVisible: false });
+          }}
+        />
       </>
     );
   }

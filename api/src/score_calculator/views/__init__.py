@@ -4,3 +4,4 @@ from score_calculator.views.validate_override import *
 from score_calculator.views.update import mark_project_inactive
 from score_calculator.views.query import *
 from score_calculator.views.export import *
+from score_calculator.views.create import create_partial_project

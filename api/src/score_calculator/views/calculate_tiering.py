@@ -15,6 +15,14 @@ def calculate_tiering(request):
     if "save" in data:
         save = True
 
+    save_as_new = False
+    if "create_new" in data:
+        save_as_new = True
+
+        del data["create_new"]
+        del data["save"]
+        del data["project"]
+
     if "irad_current_fy_cost" not in data:
         data["irad_current_fy_cost"] = None
     elif data["irad_current_fy_cost"] is not None:
@@ -32,57 +40,62 @@ def calculate_tiering(request):
             data["annual_oi_annual_gross_margin_in_millions"]
         )
 
-    try:
-        print("--- Incoming project (dict) ---")
-        print(data)
-        print("-------------------------------")
-        # Get if already exists
-        project = ProjectTable.objects.get(id=data["project"])
+    if not save_as_new:
+        try:
+            print("--- Incoming project (dict) ---")
+            print(data)
+            print("-------------------------------")
+            # Get if already exists
+            project = ProjectTable.objects.get(id=data["project"])
 
-        data["id"] = data["project"]
-        del data["project"]
-
-        # Update Fields
-        project.proj_description = data["proj_description"]
-        project.sector = data["sector"]
-        project.project_type = data["project_type"]
-        project.segment = data["segment"]
-        project.irad_current_fy_cost = data["irad_current_fy_cost"]
-        project.annual_revenue_in_millions = data["annual_revenue_in_millions"]
-        project.annual_oi_annual_gross_margin_in_millions = data[
-            "annual_oi_annual_gross_margin_in_millions"
-        ]
-        project.opportunity_id = data["opportunity_id"]
-        project.pa_number = data["pa_number"]
-        project.division = data["division"]
-        project.mp = data["mp"]
-        project.contract_type = data["contract_type"]
-        project.customer = data["customer"]
-        project.dependency = data["dependency"]
-        project.mr = data["mr"]
-        project.schedule = data["schedule"]
-        project.strategic = data["strategic"]
-        project.sub_k_sc = data["sub_k_sc"]
-        project.technical = data["technical"]
-        project.proposed_tier = data["proposed_tier"]
-        project.proposed_tier_justification = data["proposed_tier_justification"]
-        project.override_tier = data["override_tier"]
-        project.last_edited_by = data["last_edited_by"]
-        project.is_active = data["is_active"]
-        project.original_source = (
-            data["original_source"]
-            if "original_source" in data
-            else SOURCE_USER_ENTERED
-        )
-
-    except ProjectTable.DoesNotExist:
-        if "save" in data:
-            del data["save"]
-
-        if "project" in data:
+            data["id"] = data["project"]
             del data["project"]
 
-        # Else create new
+            # Update Fields
+            project.proj_description = data["proj_description"]
+            project.sector = data["sector"]
+            project.project_type = data["project_type"]
+            project.segment = data["segment"]
+            project.irad_current_fy_cost = data["irad_current_fy_cost"]
+            project.annual_revenue_in_millions = data["annual_revenue_in_millions"]
+            project.annual_oi_annual_gross_margin_in_millions = data[
+                "annual_oi_annual_gross_margin_in_millions"
+            ]
+            project.opportunity_id = data["opportunity_id"]
+            project.pa_number = data["pa_number"]
+            project.division = data["division"]
+            project.mp = data["mp"]
+            project.contract_type = data["contract_type"]
+            project.customer = data["customer"]
+            project.dependency = data["dependency"]
+            project.mr = data["mr"]
+            project.schedule = data["schedule"]
+            project.strategic = data["strategic"]
+            project.sub_k_sc = data["sub_k_sc"]
+            project.technical = data["technical"]
+            project.proposed_tier = data["proposed_tier"]
+            project.proposed_tier_justification = data["proposed_tier_justification"]
+            project.override_tier = data["override_tier"]
+            project.last_edited_by = data["last_edited_by"]
+            project.is_active = data["is_active"]
+            project.original_source = (
+                data["original_source"]
+                if "original_source" in data
+                else SOURCE_USER_ENTERED
+            )
+
+        except ProjectTable.DoesNotExist:
+            if "save" in data:
+                del data["save"]
+
+            if "project" in data:
+                del data["project"]
+
+            # Else create new
+            save_as_new = True
+
+    if save_as_new:
+        # Ensure this is a __new__ project
         project = ProjectTable(**data)
 
     results = tiering_calculator.calculate_tiering(project, save=save)

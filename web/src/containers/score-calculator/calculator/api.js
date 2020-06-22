@@ -80,6 +80,52 @@ export const saveTiering = state => {
     });
 };
 
+export const saveAsNewTiering = state => {
+  const filteredState = Object.keys(state)
+    .filter(key => validApiKeys.calculateTiering.includes(key))
+    .reduce((obj, key) => {
+      obj[key] = state[key];
+      return obj;
+    }, {});
+
+  console.log(`- Saving Tiering for [${filteredState.project}] -`);
+  console.log(filteredState);
+
+  return axios
+    .post(API.SCORE_CALCULATOR.v1.CALCULATE_TIERING, {
+      ...filteredState,
+      save: true,
+      create_new: true,
+    })
+    .then(resp => resp.data)
+    .then(resp => {
+      console.log(`- Saved Tiering for [${state.project}] -`);
+      return resp;
+    });
+};
+
+export const createNewProject = state => {
+  const filteredState = Object.keys(state)
+    .filter(key => validApiKeys.calculateTiering.includes(key))
+    .reduce((obj, key) => {
+      obj[key] = state[key];
+      return obj;
+    }, {});
+
+  console.log(`- Create New Project: [${filteredState.proj_description}] -`);
+  console.log(filteredState);
+
+  return axios
+    .post(API.SCORE_CALCULATOR.v1.CREATE_PARIAL_PROJECT, {
+      ...filteredState,
+    })
+    .then(resp => resp.data)
+    .then(resp => {
+      console.log(`- Create New Project: [${state.proj_description}] -`);
+      return resp;
+    });
+};
+
 export const validateOverride = password => {
   return axios
     .post(API.SCORE_CALCULATOR.v1.VALIDATE_OVERRIDE_PASSWORD, { password })

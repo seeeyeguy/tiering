@@ -2,7 +2,7 @@ import React from "react";
 import styled from "styled-components";
 import { TitledBox, EqualColumns } from "@pmo-common/react-components";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faSearch } from "@fortawesome/free-solid-svg-icons";
+import { faSearch, faPlus } from "@fortawesome/free-solid-svg-icons";
 
 import {
   Select,
@@ -14,6 +14,8 @@ import { makeSelectOptions } from "../../../utils/fieldHelpers";
 import IsActiveToggle from "./IsActiveToggle";
 import SegmentSectorDivisionMapping from "./resources/segmentSectorDivisionMapping.json";
 import SelectProjectModal from "./SelectProjectModal";
+import CreateNewProjectModal from "./CreateNewProjectModal";
+import * as API from "./api";
 
 const TopRightHoverable = styled.div`
   position: absolute;
@@ -21,10 +23,14 @@ const TopRightHoverable = styled.div`
   right: 1.5rem;
   color: var(--color-stealth);
   font-weight: bold;
+  label {
+    color: var(--color-stealth-lighter);
+    font-weight: bold;
+    white-space: nowrap;
 
-  &:hover {
-    color: var(--color-data-blue);
-    cursor: pointer;
+    &:hover {
+      color: var(--color-data-blue);
+    }
   }
 `;
 
@@ -55,6 +61,11 @@ const ProjectInfo = ({
   modalVisible,
   setModalVisible,
 }) => {
+  const [newProjectModalVisible, setNewProjectModalVisible] = React.useState(
+    false
+  );
+  const [newProjectName, setNewProjectName] = React.useState("");
+
   const paValid = !project || paNumber;
 
   const segments = Object.keys(SegmentSectorDivisionMapping).sort();
@@ -87,8 +98,14 @@ const ProjectInfo = ({
   return (
     <TitledBox title="Project Identification" style={{ position: "relative" }}>
       {/* Controls to open Modal */}
-      <TopRightHoverable onClick={() => setModalVisible(true)}>
-        Search Projects... <FontAwesomeIcon icon={faSearch} />
+      <TopRightHoverable>
+        <label onClick={() => setNewProjectModalVisible(true)}>
+          Create <FontAwesomeIcon icon={faPlus} />
+        </label>{" "}
+        |{" "}
+        <label onClick={() => setModalVisible(true)}>
+          Search <FontAwesomeIcon icon={faSearch} />
+        </label>
       </TopRightHoverable>
       {/* Select Project Modal */}
       <SelectProjectModal
@@ -101,6 +118,19 @@ const ProjectInfo = ({
         setSearchTerm={term => setSearchTerm(term)}
         setProject={projectOnChange}
         projectLastEditedTime={projectLastEditedTime}
+      />
+      {/* New Project Modal */}
+      <CreateNewProjectModal
+        visible={newProjectModalVisible}
+        projectName={newProjectName}
+        setProjectName={e => setNewProjectName(e.target.value)}
+        buttonCancelAction={() => setNewProjectModalVisible(false)}
+        buttonCreateAction={() => {
+          API.createNewProject({
+            proj_description: projectName,
+          });
+          setNewProjectModalVisible(false);
+        }}
       />
       {/* Rest of page/original component */}
       <div className="columns is-mobile">

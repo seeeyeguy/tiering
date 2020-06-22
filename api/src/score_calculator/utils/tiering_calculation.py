@@ -315,7 +315,8 @@ def calculate_tiering(project, save=False):
                 )
 
         return {
-            "risk": project.risk,
+                    "id": project.id,
+"risk": project.risk,
             "impact": project.impact,
             "combined_score": combined_score,
             "tier": project.calculated_tier,
@@ -325,6 +326,7 @@ def calculate_tiering(project, save=False):
         print("Program was invalid!")
 
     return {
+        "id": None,
         "risk": None,
         "impact": None,
         "combined_score": None,
