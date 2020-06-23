@@ -64,21 +64,21 @@ def fetch_project_data(request):
     # To load a project by version_id, it will load the most recent change and
     # therefore the URL will contain the ID of the latest change. To avoid this,
     # the page is loaded with the most recent change but then is loaded with its
-    # project description, which will seem like it was loaded by searching by 
-    # project name instead of the version ID.
+    # ID, which will seem like it was loaded by searching by ID instead of the 
+    # version ID.
     if "version_id" in data:
         # Loads page with most recent change by version ID
         LOGGER.info(f"Load project version: {data['version_id']}")
         version = Version.objects.get(id=data["version_id"])
 
         ret = version.field_dict
-        # Obtains Project Name from the most recent change
-        project_name = ret['proj_description']
-        # Reloads page using acquired Project Name
-        LOGGER.info(f"Load project: {ret['proj_description']}")
+        # Obtains ID from the most recent change
+        id = ret['id']
+        # Reloads page using acquired ID
+        LOGGER.info(f"Load project: {ret['id']}")
         
         try:
-            row = ProjectTable.objects.get(proj_description=project_name)
+            row = ProjectTable.objects.get(id=id)
             ret = model_to_dict(row)
 
             # Add datetime data ommitted by Django's model_to_dict
@@ -109,11 +109,7 @@ def fetch_project_data(request):
             # Add this version ID for URL bar persistence
             # & feature completeness
 
-            # .first() actually means first in the results, which should
-            # be the most recent copy. Not super intuitive, I know.
-            version = Version.objects.get_for_object(row).first()
-
-            ret["version_id"] = version.id
+            ret["version_id"] = row.id
 
             return JsonResponse(data=ret)
         except ProjectTable.DoesNotExist:
