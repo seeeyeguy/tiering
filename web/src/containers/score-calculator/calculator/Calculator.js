@@ -59,14 +59,14 @@ class Calculator extends Component {
     API.loadDropdownOptions().then(resp =>
       this.setState({
         ...resp,
-        contract_type: resp.contract_types.slice(-1)[0],
-        customer: resp.customers.slice(-1)[0],
-        dependency: resp.dependencies.slice(-1)[0],
-        mr: resp.mrs.slice(-1)[0],
-        schedule: resp.schedules.slice(-1)[0],
-        strategic: resp.strategics.slice(-1)[0],
-        sub_k_sc: resp.subkscs.slice(-1)[0],
-        technical: resp.technicals.slice(-1)[0],
+        contract_type: resp.contract_types[0],
+        customer: resp.customers[0],
+        dependency: resp.dependencies[0],
+        mr: resp.mrs[0],
+        schedule: resp.schedules[0],
+        strategic: resp.strategics[0],
+        sub_k_sc: resp.subkscs[0],
+        technical: resp.technicals[0],
       })
     );
 
@@ -210,7 +210,7 @@ class Calculator extends Component {
         history.pushState(
           { version_id: resp.version_id },
           "Tiering",
-          `/score-calculator/${resp.version_id}`
+          `/score-calculator/${resp.id}` //The URL will have the original version ID
         );
       }
 
@@ -312,7 +312,7 @@ class Calculator extends Component {
                         history.pushState(
                           { version_id: resp.version_id },
                           "Tiering",
-                          `/score-calculator/${resp.version_id}`
+                          `/score-calculator/${resp.id}` // The URL will have the original version ID
                         );
                       }
 
@@ -328,14 +328,14 @@ class Calculator extends Component {
                           this.setState({
                             ...resp,
                             // Set all dropdowns to highest value
-                            contract_type: resp.contract_types.slice(-1)[0],
-                            customer: resp.customers.slice(-1)[0],
-                            dependency: resp.dependencies.slice(-1)[0],
-                            mr: resp.mrs.slice(-1)[0],
-                            schedule: resp.schedules.slice(-1)[0],
-                            strategic: resp.strategics.slice(-1)[0],
-                            sub_k_sc: resp.subkscs.slice(-1)[0],
-                            technical: resp.technicals.slice(-1)[0],
+                            contract_type: resp.contract_types[0],
+                            customer: resp.customers[0],
+                            dependency: resp.dependencies[0],
+                            mr: resp.mrs[0],
+                            schedule: resp.schedules[0],
+                            strategic: resp.strategics[0],
+                            sub_k_sc: resp.subkscs[0],
+                            technical: resp.technicals[0],
                             // Set project description back to it's new value
                             // (API will return null for this on new project)
                             proj_description: opt.value,
@@ -391,14 +391,14 @@ class Calculator extends Component {
                   });
                   API.loadDropdownOptions().then(resp =>
                     this.setState({
-                      contract_type: resp.contract_types.slice(-1)[0],
-                      customer: resp.customers.slice(-1)[0],
-                      dependency: resp.dependencies.slice(-1)[0],
-                      mr: resp.mrs.slice(-1)[0],
-                      schedule: resp.schedules.slice(-1)[0],
-                      strategic: resp.strategics.slice(-1)[0],
-                      sub_k_sc: resp.subkscs.slice(-1)[0],
-                      technical: resp.technicals.slice(-1)[0],
+                      contract_type: resp.contract_types[0],
+                      customer: resp.customers[0],
+                      dependency: resp.dependencies[0],
+                      mr: resp.mrs[0],
+                      schedule: resp.schedules[0],
+                      strategic: resp.strategics[0],
+                      sub_k_sc: resp.subkscs[0],
+                      technical: resp.technicals[0],
                     })
                   );
 
