@@ -60,8 +60,7 @@ const ProjectInfo = ({
   majorProgramOnChange,
   modalVisible,
   setModalVisible,
-  //   sectors, setSectors,
-  //   divisions, setDivisions
+  loadProject,
 }) => {
   const [newProjectModalVisible, setNewProjectModalVisible] = React.useState(
     false
@@ -98,7 +97,7 @@ const ProjectInfo = ({
       {/* Controls to open Modal */}
       <TopRightHoverable>
         <label onClick={() => setNewProjectModalVisible(true)}>
-          Create <FontAwesomeIcon icon={faPlus} />
+          Create New <FontAwesomeIcon icon={faPlus} />
         </label>{" "}
         |{" "}
         <label onClick={() => setModalVisible(true)}>
@@ -126,6 +125,8 @@ const ProjectInfo = ({
         buttonCreateAction={() => {
           API.createNewProject({
             proj_description: newProjectName,
+          }).then(resp => {
+            loadProject(resp.id);
           });
           setNewProjectModalVisible(false);
         }}
@@ -135,9 +136,11 @@ const ProjectInfo = ({
         <div className="column">
           <InputField
             title="Project Name"
+            className={project && !projectName ? "is-invalid" : ""}
             value={projectName || ""}
             onChange={e => projectNameOnChange(e.target.value)}
             debounce={true}
+            disabled={!project}
           />
         </div>
         <div className="column is-4">
@@ -157,6 +160,8 @@ const ProjectInfo = ({
             title="PA Number"
             value={paNumber || ""}
             onChange={paNumberOnChange}
+            debounce={true}
+            disabled={!project}
           />
           <Select
             isClearable={false}
@@ -168,6 +173,7 @@ const ProjectInfo = ({
               value: segment,
             }}
             onChange={segmentOnChange}
+            isDisabled={!project}
           />
           <Select
             isClearable={false}
@@ -189,6 +195,7 @@ const ProjectInfo = ({
                   }
             }
             onChange={divisionOnChange}
+            isDisabled={!project}
           />
         </>
         <>
@@ -196,7 +203,8 @@ const ProjectInfo = ({
             title="Opportunity / CRM ID"
             value={opCrmID || ""}
             onChange={opCrmIDOnChange}
-          />
+            disabled={!project}
+            />
           <Select
             isClearable={false}
             title="Sector"
@@ -207,13 +215,15 @@ const ProjectInfo = ({
               value: sector,
             }}
             onChange={sectorOnChange}
-          />
+            isDisabled={!project}
+            />
 
           <InputField
             title="Major Program"
             value={majorProgram || ""}
             onChange={majorProgramOnChange}
-          />
+            disabled={!project}
+            />
         </>
       </EqualColumns>
       <Select
@@ -229,6 +239,7 @@ const ProjectInfo = ({
           { label: "Program", value: PROJECT_TYPE.PROGRAM },
           { label: "IR&D", value: PROJECT_TYPE.IRAD },
         ]}
+        isDisabled={!project}
       />
     </TitledBox>
   );

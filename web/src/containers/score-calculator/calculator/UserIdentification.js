@@ -21,6 +21,7 @@ const UserIdentification = ({
         placeholder="Who are you?"
         value={user}
         onChange={userOnChange}
+        disabled={!project}
       />
 
       {project ? (

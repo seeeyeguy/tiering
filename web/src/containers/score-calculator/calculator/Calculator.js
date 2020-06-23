@@ -113,6 +113,7 @@ class Calculator extends Component {
   isSaveDisabled = state => {
     const {
       project,
+      proj_description,
       pa_number,
       opportunity_id,
       sector,
@@ -137,6 +138,7 @@ class Calculator extends Component {
 
     for (const el of [
       "project",
+      "proj_description",
       "sector",
       "segment",
       "project_type",
@@ -214,7 +216,7 @@ class Calculator extends Component {
           `/score-calculator/${resp.id}`
         );
 
-        return resp.id
+        return resp.id;
       });
 
       await this.sleep(1000);
@@ -359,6 +361,28 @@ class Calculator extends Component {
               project={project}
               projects={projects}
               projectName={proj_description}
+              loadProject={project_id => {
+                API.loadProjectData(project_id).then(resp => {
+                  this.setState({
+                    ...resp,
+                    project: resp.id,
+                    last_editor: resp.last_edited_by,
+                    last_edited_by: resp.last_edited_by,
+                  });
+
+                  // Update version_id in URL bar if it has changed
+                  if (version_id !== resp.version_id) {
+                    // eslint-disable-next-line no-restricted-globals
+                    history.pushState(
+                      { version_id: resp.version_id },
+                      "Tiering",
+                      `/score-calculator/${resp.version_id}`
+                    );
+                  }
+
+                  return resp;
+                });
+              }}
               projectLastEditedTime={last_edited_at}
               projectNameOnChange={newName => {
                 if (proj_description && newName && newName !== oldName) {

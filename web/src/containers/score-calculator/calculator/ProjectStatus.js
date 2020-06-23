@@ -56,6 +56,7 @@ const ProjectStatus = ({
             project={project}
             optionsArr={contractTypes}
             onChange={contractTypeOnChange}
+            isDisabled={!project}
           />
           <StatusSelect
             title="Customer"
@@ -63,6 +64,7 @@ const ProjectStatus = ({
             project={project}
             optionsArr={customers}
             onChange={customerOnChange}
+            isDisabled={!project}
           />
           <StatusSelect
             title="Schedule"
@@ -70,6 +72,7 @@ const ProjectStatus = ({
             project={project}
             optionsArr={schedules}
             onChange={scheduleOnChange}
+            isDisabled={!project}
           />
           <StatusSelect
             title="Technical"
@@ -77,6 +80,7 @@ const ProjectStatus = ({
             project={project}
             optionsArr={technicals}
             onChange={technicalOnChange}
+            isDisabled={!project}
           />
         </>
         <>
@@ -86,6 +90,7 @@ const ProjectStatus = ({
             project={project}
             optionsArr={dependencies}
             onChange={dependencyOnChange}
+            isDisabled={!project}
           />
 
           <StatusSelect
@@ -94,6 +99,7 @@ const ProjectStatus = ({
             project={project}
             optionsArr={sub_k_scs}
             onChange={sub_k_scOnChange}
+            isDisabled={!project}
           />
 
           <StatusSelect
@@ -102,6 +108,7 @@ const ProjectStatus = ({
             project={project}
             optionsArr={mrs}
             onChange={mrOnChange}
+            isDisabled={!project}
           />
 
           <StatusSelect
@@ -110,6 +117,7 @@ const ProjectStatus = ({
             project={project}
             optionsArr={strategics}
             onChange={strategicOnChange}
+            isDisabled={!project}
           />
         </>
       </EqualColumns>

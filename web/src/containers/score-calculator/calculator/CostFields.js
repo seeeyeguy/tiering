@@ -32,6 +32,7 @@ const CostFields = ({
           step="0.1"
           value={iradCost || ""}
           onChange={iradCostOnChange}
+          disabled={!project}
         />
       ) : (
         <>
@@ -47,6 +48,7 @@ const CostFields = ({
             step="0.1"
             value={programRevenue || ""}
             onChange={programRevenueOnChange}
+            disabled={!project}
           />
           <InputField
             title="Annual OI/Gross Margin (Millions of Dollars)"
@@ -59,6 +61,7 @@ const CostFields = ({
             step="0.1"
             value={programOI || ""}
             onChange={programOIOnChange}
+            disabled={!project}
           />
         </>
       )}
