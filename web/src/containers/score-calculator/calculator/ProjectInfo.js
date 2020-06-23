@@ -60,6 +60,8 @@ const ProjectInfo = ({
   majorProgramOnChange,
   modalVisible,
   setModalVisible,
+  //   sectors, setSectors,
+  //   divisions, setDivisions
 }) => {
   const [newProjectModalVisible, setNewProjectModalVisible] = React.useState(
     false
@@ -73,27 +75,23 @@ const ProjectInfo = ({
   const [searchType, setSearchType] = React.useState("pa_number");
   const [searchTerm, setSearchTerm] = React.useState("");
 
-  const sectors = (segment
-    ? Object.keys(SegmentSectorDivisionMapping[segment])
-    : () => {
-        const allSectors = Array();
-        for (const segment in segments) {
-          allSectors.push(Object.keys(SegmentSectorDivisionMapping[segment]));
-        }
-        return allSectors;
-      }
-  ).sort();
+  const [sectors, setSectors] = React.useState([]);
+  const [divisions, setDivisions] = React.useState([]);
 
-  const divisions =
-    (sector && segment
-      ? SegmentSectorDivisionMapping[segment][sector]
-      : () => {
-          const allDivisions = Array();
-          for (const segment in segments) {
-            allDivisions.push(SegmentSectorDivisionMapping[segment]);
-          }
-          return allDivisions;
-        }) || [];
+  React.useEffect(() => {
+    if (
+      segment &&
+      Object.keys(SegmentSectorDivisionMapping[segment]) !== sectors
+    ) {
+      setSectors(Object.keys(SegmentSectorDivisionMapping[segment]));
+    }
+  }, [segment]);
+
+  React.useEffect(() => {
+    if (sector && SegmentSectorDivisionMapping[segment][sector] !== divisions) {
+      setDivisions(SegmentSectorDivisionMapping[segment][sector]);
+    }
+  }, [sector]);
 
   return (
     <TitledBox title="Project Identification" style={{ position: "relative" }}>
@@ -127,7 +125,7 @@ const ProjectInfo = ({
         buttonCancelAction={() => setNewProjectModalVisible(false)}
         buttonCreateAction={() => {
           API.createNewProject({
-            proj_description: projectName,
+            proj_description: newProjectName,
           });
           setNewProjectModalVisible(false);
         }}
@@ -175,7 +173,9 @@ const ProjectInfo = ({
             isClearable={false}
             title="Division"
             options={makeSelectOptions(divisions)}
-            className={divisions.includes(division) ? "" : "is-invalid"}
+            className={
+              divisions && divisions.includes(division) ? "" : "is-invalid"
+            }
             maxMenuHeight={5000}
             value={
               division
@@ -200,7 +200,7 @@ const ProjectInfo = ({
           <Select
             isClearable={false}
             title="Sector"
-            className={sectors.includes(sector) ? "" : "is-invalid"}
+            className={sectors && sectors.includes(sector) ? "" : "is-invalid"}
             options={makeSelectOptions(sectors)}
             value={{
               label: sector,
