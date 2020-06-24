@@ -65,7 +65,7 @@ def get_changed_in_daterange(request):
     # We must transform the Revision objects into something
     # json-serializable before returning them
 
-    results = query_changes_in_daterange(start_date, end_date, new_only, source, name)
+    results = query_changes_in_daterange(start_date, end_date, new_only, source)
 
     results_serializable = {}
 
