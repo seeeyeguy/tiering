@@ -47,6 +47,9 @@ def get_changed_in_daterange(request):
     if "source" in data and data["source"]:
         source = True    
 
+    if "name" in data and data["name"]:
+        source =  data["name"]      
+
     LOGGER.info(
         "Get changes in date range:\n  - [%s --> %s] \n  - [new only = %s]",
         start_date,
@@ -62,7 +65,7 @@ def get_changed_in_daterange(request):
     # We must transform the Revision objects into something
     # json-serializable before returning them
 
-    results = query_changes_in_daterange(start_date, end_date, new_only, source)
+    results = query_changes_in_daterange(start_date, end_date, new_only, source, name)
 
     results_serializable = {}
 

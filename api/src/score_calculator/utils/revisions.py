@@ -36,7 +36,7 @@ def get_revisions_for_project(project):
     ]
 
 
-def query_changes_in_daterange(start_date, end_date, new_only=False, source=False, MAX_N_RESULTS=300):
+def query_changes_in_daterange(start_date, end_date, new_only=False, source=False,name ="", MAX_N_RESULTS=300):
     """ Helper for datebound queries. Returns a list of programs
         that have changed over a date range and revision lists for
         each of them.
@@ -46,14 +46,21 @@ def query_changes_in_daterange(start_date, end_date, new_only=False, source=Fals
         
         Pass in 0 or a negative number for MAX_N_RESULTS to disable 
         limiting result count """
-    if source == True:
+    if source & name == "":
         #Source is PIM only 
         all_revisions_in_range = Revision.objects.filter(
         date_created__range=(start_date, end_date),last_edited_by="PIM_Automated_Ingest")
 
-    all_revisions_in_range = Revision.objects.filter(
-        date_created__range=(start_date, end_date)
-    )
+    elif not source & name != "":
+        #Source is User only
+        all_revisions_in_range = Revision.objects.filter(
+        date_created__range=(start_date, end_date),last_edited_by=name)
+
+    else: 
+        # Source is PIM and User
+        all_revisions_in_range = Revision.objects.filter(
+            date_created__range=(start_date, end_date)
+        )
 
     # Will take the form
     # {
