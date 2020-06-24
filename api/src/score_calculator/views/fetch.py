@@ -62,10 +62,7 @@ def fetch_project_data(request):
     data = json.load(request)
 
     # To load a project by version_id, it will load the most recent change and
-    # therefore the URL will contain the ID of the latest change. To avoid this,
-    # the page is loaded with the most recent change but then is loaded with its
-    # ID, which will seem like it was loaded by searching by ID instead of the 
-    # version ID.
+    # therefore the URL will contain the ID of the latest change
     if "version_id" in data:
         # Loads page with most recent change by version ID
         LOGGER.info(f"Load project version: {data['version_id']}")
