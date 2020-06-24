@@ -36,7 +36,7 @@ def get_revisions_for_project(project):
     ]
 
 
-def query_changes_in_daterange(start_date, end_date, new_only=False, source, MAX_N_RESULTS=300):
+def query_changes_in_daterange(start_date, end_date, new_only=False, source= "ALL", MAX_N_RESULTS=300):
     """ Helper for datebound queries. Returns a list of programs
         that have changed over a date range and revision lists for
         each of them.

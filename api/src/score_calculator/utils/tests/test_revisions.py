@@ -41,6 +41,7 @@ class TestRevisionsUtils(TestCase):
             parse("2019-01-01T16:31:44.939Z"),
             parse("2021-01-01T16:31:44.939Z"),
             new_only=True,
+            source= "ALL",
             MAX_N_RESULTS=1,
         )
 
