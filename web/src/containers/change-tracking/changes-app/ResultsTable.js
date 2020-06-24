@@ -68,7 +68,7 @@ const ResultsTable = ({ revisions, loading }) => {
                   onClick={() =>
                     window.open(`/score-calculator/${rev.id}`, "_blank")
                   }
-                  title="Click to open this version in a new tab"
+                  title="Click to open most recent version of this Project in a new tab"
                 >
                   <td>{program_name}</td>
                   <td>{rev.calculated_tier}</td>

@@ -210,7 +210,7 @@ class Calculator extends Component {
         history.pushState(
           { version_id: resp.version_id },
           "Tiering",
-          `/score-calculator/${resp.version_id}`
+          `/score-calculator/${resp.id}` //The URL will have the original version ID
         );
       }
 
@@ -312,7 +312,7 @@ class Calculator extends Component {
                         history.pushState(
                           { version_id: resp.version_id },
                           "Tiering",
-                          `/score-calculator/${resp.version_id}`
+                          `/score-calculator/${resp.id}` // The URL will have the original version ID
                         );
                       }
 

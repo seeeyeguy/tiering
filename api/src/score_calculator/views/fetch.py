@@ -61,19 +61,21 @@ def fetch_project_data(request):
         or by version_id (specified version) """
     data = json.load(request)
 
+    # To load a project by version_id, it will load the most recent change and
+    # therefore the URL will contain the ID of the latest change
     if "version_id" in data:
+        # Loads page with most recent change by version ID
         LOGGER.info(f"Load project version: {data['version_id']}")
         version = Version.objects.get(id=data["version_id"])
 
         ret = version.field_dict
-        ret["version_id"] = version.id
-
-        return JsonResponse(data=ret)
-    else:
-        project_name = data["project_name"]
-        LOGGER.info(f"Load project: {data['project_name']}")
+        # Obtains ID from the most recent change
+        id = ret['id']
+        # Reloads page using acquired ID
+        LOGGER.info(f"Load project: {ret['id']}")
+        
         try:
-            row = ProjectTable.objects.get(proj_description=project_name)
+            row = ProjectTable.objects.get(id=id)
             ret = model_to_dict(row)
 
             # Add datetime data ommitted by Django's model_to_dict
@@ -87,6 +89,24 @@ def fetch_project_data(request):
             version = Version.objects.get_for_object(row).first()
 
             ret["version_id"] = version.id
+
+            return JsonResponse(data=ret)
+        except ProjectTable.DoesNotExist:
+            return JsonResponse(data={})
+    else:
+        project_name = data["project_name"]
+        LOGGER.info(f"Load project: {data['project_name']}")
+        try:
+            row = ProjectTable.objects.get(proj_description=project_name)
+            ret = model_to_dict(row)
+
+            # Add datetime data ommitted by Django's model_to_dict
+            ret["last_edited_at"] = row.last_edited_at
+
+            # Add this version ID for URL bar persistence
+            # & feature completeness
+
+            ret["version_id"] = row.id
 
             return JsonResponse(data=ret)
         except ProjectTable.DoesNotExist:
