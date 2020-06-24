@@ -45,6 +45,7 @@ const ProjectStatus = ({
   technical,
   technicals,
   technicalOnChange,
+  forceCreateNew,
 }) => {
   return (
     <TitledBox title="Project Status">
@@ -56,7 +57,7 @@ const ProjectStatus = ({
             project={project}
             optionsArr={contractTypes}
             onChange={contractTypeOnChange}
-            isDisabled={!project}
+            isdisabled={!(project || forceCreateNew)}
           />
           <StatusSelect
             title="Customer"
@@ -64,7 +65,7 @@ const ProjectStatus = ({
             project={project}
             optionsArr={customers}
             onChange={customerOnChange}
-            isDisabled={!project}
+            isdisabled={!(project || forceCreateNew)}
           />
           <StatusSelect
             title="Schedule"
@@ -72,7 +73,7 @@ const ProjectStatus = ({
             project={project}
             optionsArr={schedules}
             onChange={scheduleOnChange}
-            isDisabled={!project}
+            isdisabled={!(project || forceCreateNew)}
           />
           <StatusSelect
             title="Technical"
@@ -80,7 +81,7 @@ const ProjectStatus = ({
             project={project}
             optionsArr={technicals}
             onChange={technicalOnChange}
-            isDisabled={!project}
+            isdisabled={!(project || forceCreateNew)}
           />
         </>
         <>
@@ -90,7 +91,7 @@ const ProjectStatus = ({
             project={project}
             optionsArr={dependencies}
             onChange={dependencyOnChange}
-            isDisabled={!project}
+            isdisabled={!(project || forceCreateNew)}
           />
 
           <StatusSelect
@@ -99,7 +100,7 @@ const ProjectStatus = ({
             project={project}
             optionsArr={sub_k_scs}
             onChange={sub_k_scOnChange}
-            isDisabled={!project}
+            isdisabled={!(project || forceCreateNew)}
           />
 
           <StatusSelect
@@ -108,7 +109,7 @@ const ProjectStatus = ({
             project={project}
             optionsArr={mrs}
             onChange={mrOnChange}
-            isDisabled={!project}
+            isdisabled={!(project || forceCreateNew)}
           />
 
           <StatusSelect
@@ -117,7 +118,7 @@ const ProjectStatus = ({
             project={project}
             optionsArr={strategics}
             onChange={strategicOnChange}
-            isDisabled={!project}
+            isdisabled={!(project || forceCreateNew)}
           />
         </>
       </EqualColumns>

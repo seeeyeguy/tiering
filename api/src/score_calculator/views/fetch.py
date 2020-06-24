@@ -3,7 +3,7 @@ import json
 from functools import cmp_to_key
 
 from django.forms.models import model_to_dict
-from django.http import JsonResponse
+from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from reversion.models import Version
 
@@ -69,6 +69,34 @@ def fetch_project_data(request):
         ret["version_id"] = version.id
 
         return JsonResponse(data=ret)
+    elif "proj_description" in data and "pa_number" in data:
+        try:
+            filtered = ProjectTable.objects.filter(
+                proj_description=data["proj_description"]
+            ).filter(pa_number=data["pa_number"])
+            if len(filtered) > 1:
+                return HttpResponse(
+                    "Multiple projects have that PA/Name combination! This should not happen!",
+                    status=500,
+                )
+            elif len(filtered) == 0:
+                return HttpResponse(
+                    "No projects have that PA/Name combination", status=400
+                )
+
+            row = filtered[0]
+
+            ret = model_to_dict(row)
+
+            # Add datetime data ommitted by Django's model_to_dict
+            ret["last_edited_at"] = row.last_edited_at
+
+            ret["version_id"] = row.id
+
+            return JsonResponse(data=ret)
+        except ProjectTable.DoesNotExist:
+            return JsonResponse(data={})
+
     else:
         project_id = data["project_id"]
         LOGGER.info(f"Load project: {data['project_id']}")

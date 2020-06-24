@@ -38,6 +38,7 @@ const ProjectInfo = ({
   project,
   projects,
   projectName,
+  forceCreateNew,
   projectLastEditedTime,
   projectNameOnChange,
   projectOnChange,
@@ -60,12 +61,12 @@ const ProjectInfo = ({
   majorProgramOnChange,
   modalVisible,
   setModalVisible,
-  loadProject,
+  initializeNewProject,
+  loadProjectByNameAndPA,
 }) => {
   const [newProjectModalVisible, setNewProjectModalVisible] = React.useState(
     false
   );
-  const [newProjectName, setNewProjectName] = React.useState("");
 
   const paValid = !project || paNumber;
 
@@ -119,17 +120,9 @@ const ProjectInfo = ({
       {/* New Project Modal */}
       <CreateNewProjectModal
         visible={newProjectModalVisible}
-        projectName={newProjectName}
-        setProjectName={e => setNewProjectName(e.target.value)}
         buttonCancelAction={() => setNewProjectModalVisible(false)}
-        buttonCreateAction={() => {
-          API.createNewProject({
-            proj_description: newProjectName,
-          }).then(resp => {
-            loadProject(resp.id);
-          });
-          setNewProjectModalVisible(false);
-        }}
+        initializeNewProject={initializeNewProject}
+        loadProjectByNameAndPA={loadProjectByNameAndPA}
       />
       {/* Rest of page/original component */}
       <div className="columns is-mobile">
@@ -140,7 +133,7 @@ const ProjectInfo = ({
             value={projectName || ""}
             onChange={e => projectNameOnChange(e.target.value)}
             debounce={true}
-            disabled={!project}
+            disabled={!(project || forceCreateNew)}
           />
         </div>
         <div className="column is-4">
@@ -149,6 +142,7 @@ const ProjectInfo = ({
             toggleIsActive={toggleIsActive}
             project={project}
             toggleState={toggleState}
+            forceCreateNew={forceCreateNew}
           />
         </div>
       </div>
@@ -161,7 +155,7 @@ const ProjectInfo = ({
             value={paNumber || ""}
             onChange={paNumberOnChange}
             debounce={true}
-            disabled={!project}
+            disabled={!(project || forceCreateNew)}
           />
           <Select
             isClearable={false}
@@ -173,7 +167,7 @@ const ProjectInfo = ({
               value: segment,
             }}
             onChange={segmentOnChange}
-            isDisabled={!project}
+            isdisabled={!(project || forceCreateNew)}
           />
           <Select
             isClearable={false}
@@ -195,7 +189,7 @@ const ProjectInfo = ({
                   }
             }
             onChange={divisionOnChange}
-            isDisabled={!project}
+            isdisabled={!(project || forceCreateNew)}
           />
         </>
         <>
@@ -203,8 +197,8 @@ const ProjectInfo = ({
             title="Opportunity / CRM ID"
             value={opCrmID || ""}
             onChange={opCrmIDOnChange}
-            disabled={!project}
-            />
+            disabled={!(project || forceCreateNew)}
+          />
           <Select
             isClearable={false}
             title="Sector"
@@ -215,15 +209,15 @@ const ProjectInfo = ({
               value: sector,
             }}
             onChange={sectorOnChange}
-            isDisabled={!project}
-            />
+            isdisabled={!(project || forceCreateNew)}
+          />
 
           <InputField
             title="Major Program"
             value={majorProgram || ""}
             onChange={majorProgramOnChange}
-            disabled={!project}
-            />
+            disabled={!(project || forceCreateNew)}
+          />
         </>
       </EqualColumns>
       <Select
@@ -239,7 +233,7 @@ const ProjectInfo = ({
           { label: "Program", value: PROJECT_TYPE.PROGRAM },
           { label: "IR&D", value: PROJECT_TYPE.IRAD },
         ]}
-        isDisabled={!project}
+        isdisabled={!(project || forceCreateNew)}
       />
     </TitledBox>
   );

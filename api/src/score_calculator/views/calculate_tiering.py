@@ -14,14 +14,16 @@ def calculate_tiering(request):
 
     if "save" in data:
         save = True
+        del data["save"]
 
     save_as_new = False
-    if "create_new" in data:
+    if "forceCreateNew" in data:
         save_as_new = True
 
-        del data["create_new"]
-        del data["save"]
-        del data["project"]
+        del data["forceCreateNew"]
+
+        if "project" in data:
+            del data["project"]
 
     if "irad_current_fy_cost" not in data:
         data["irad_current_fy_cost"] = None
@@ -98,6 +100,8 @@ def calculate_tiering(request):
         # Ensure this is a __new__ project
         project = ProjectTable(**data)
 
-    results = tiering_calculator.calculate_tiering(project, save=save)
+    results = tiering_calculator.calculate_tiering(
+        project, save=save, save_as_new=save_as_new
+    )
 
     return JsonResponse(results)

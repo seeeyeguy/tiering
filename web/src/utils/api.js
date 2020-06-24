@@ -12,7 +12,7 @@ const api = {
       VALIDATE_OVERRIDE_PASSWORD: "/score_calculator/v1/validate_override",
       MARK_PROJECT_INACTIVE: "/score_calculator/v1/mark_project_inactive",
       SEARCH_PROJECTS: "/score_calculator/v1/search_projects",
-      CREATE_PARIAL_PROJECT: "/score_calculator/v1/create_partial_project",
+      VALIDATE_PARIAL_PROJECT: "/score_calculator/v1/validate_partial_project",
     },
   },
   CHANGE_TRACKING: {

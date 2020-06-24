@@ -174,7 +174,7 @@ def calculate_program_cost_score(project):
     return (0.6 * revenue_score) + (0.4 * oi_score)
 
 
-def calculate_tiering(project, save=False):
+def calculate_tiering(project, save=False, save_as_new=False):
     is_valid = True
 
     if project.project_type.lower() == "irad" and project.irad_current_fy_cost is None:
@@ -308,15 +308,22 @@ def calculate_tiering(project, save=False):
             # Save using django-reversion revision block
             # See following for more information: https://django-reversion.readthedocs.io/en/stable/api.html
             with reversion.create_revision():
-                project.save()
+                if save_as_new:
+                    # Force Django to perform an Insert rather than an update
+                    project.save(force_insert=True)
+                    print(f"Saved new project! ID is now '{project.id}'")
+
+                else:
+                    # Allow Django to determine insert vs update itself
+                    project.save()
 
                 reversion.set_comment(
                     "%s (%s)" % (project.last_edited_at, project.last_edited_by)
                 )
 
         return {
-                    "id": project.id,
-"risk": project.risk,
+            "id": project.id,
+            "risk": project.risk,
             "impact": project.impact,
             "combined_score": combined_score,
             "tier": project.calculated_tier,

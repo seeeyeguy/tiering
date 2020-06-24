@@ -17,6 +17,7 @@ const CostFields = ({
   programRevenueOnChange,
   programOI,
   programOIOnChange,
+  forceCreateNew,
 }) => {
   return (
     <TitledBox title="Project Cost/Revenue">
@@ -32,7 +33,7 @@ const CostFields = ({
           step="0.1"
           value={iradCost || ""}
           onChange={iradCostOnChange}
-          disabled={!project}
+          disabled={!(project || forceCreateNew)}
         />
       ) : (
         <>
@@ -48,7 +49,7 @@ const CostFields = ({
             step="0.1"
             value={programRevenue || ""}
             onChange={programRevenueOnChange}
-            disabled={!project}
+            disabled={!(project || forceCreateNew)}
           />
           <InputField
             title="Annual OI/Gross Margin (Millions of Dollars)"
@@ -61,7 +62,7 @@ const CostFields = ({
             step="0.1"
             value={programOI || ""}
             onChange={programOIOnChange}
-            disabled={!project}
+            disabled={!(project || forceCreateNew)}
           />
         </>
       )}

@@ -6,13 +6,14 @@ const IsActiveToggle = ({
   toggleIsActive,
   toggleState,
   project,
+  forceCreateNew,
   ...rest
 }) => {
   return (
     <>
       <label className="label">Project State</label>
       <div className="field ">
-        {project ? (
+        {project || forceCreateNew ? (
           toggleState === BUTTON_STATE.PROCESSING ? (
             <button
               className="button is-fullwidth is-loading"

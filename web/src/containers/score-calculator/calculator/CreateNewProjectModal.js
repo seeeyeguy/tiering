@@ -23,7 +23,7 @@ const TextEmphasis = styled.label`
 `;
 
 const Modal = styled.div`
-  min-width: 60rem;
+  min-width: 45rem;
 `;
 
 const varNamesToHumanLegible = {
@@ -41,10 +41,9 @@ const selectOptions = Object.keys(varNamesToHumanLegible).map(key => ({
 
 const CreateNewProjectModal = ({
   visible,
-  projectName,
-  setProjectName,
   buttonCancelAction,
-  buttonCreateAction,
+  initializeNewProject,
+  loadProjectByNameAndPA,
 }) => {
   // Escape key closes modal
   const escFunction = React.useCallback(event => {
@@ -61,6 +60,39 @@ const CreateNewProjectModal = ({
     };
   }, []);
 
+  const [projectName, setProjectName] = React.useState("");
+  const [paNumber, setPaNumber] = React.useState("");
+  const [createClickable, setCreateClickable] = React.useState(false);
+  const [showRedirectButton, setShowRedirectButton] = React.useState(false);
+  const [warningText, setWarningText] = React.useState("");
+
+  React.useEffect(() => {
+    API.validatePartialProject({
+      project_name: projectName,
+      pa_number: paNumber,
+    }).then(resp => {
+      setShowRedirectButton(false);
+      if (resp.status === 200) {
+        setCreateClickable(true);
+        setWarningText("");
+      } else if (resp.status === 300) {
+        // Case PA or Name already in use, but not in this combo.
+        // Confirm but allow.
+        setCreateClickable(true);
+        setWarningText(`Warning: ${resp.data}`);
+      } else if (resp.status === 409) {
+        // Case user wants to create something that already exists.
+        setCreateClickable(false);
+        setWarningText(`Error: ${resp.data}`);
+        // Also need to display button to open existing project
+        setShowRedirectButton(true);
+      } else {
+        setCreateClickable(false);
+        setWarningText(`Error: ${resp.data}`);
+      }
+    });
+  }, [projectName, paNumber]);
+
   return (
     <div className={`modal ${visible ? "is-active" : ""}`}>
       <div className="modal-background"></div>
@@ -76,16 +108,24 @@ const CreateNewProjectModal = ({
             onClick={buttonCancelAction}
           />
         </ModalHeader>
-        <section
-          className="modal-card-body has-text-centered"
-          style={{ paddingTop: 0 }}
-        >
+        <section className="modal-card-body">
           <InputField
             title="Project Name"
             debounce={true}
             value={projectName}
-            onChange={setProjectName}
+            onChange={e => setProjectName(e.target.value)}
           />
+          <InputField
+            title="PA Number"
+            debounce={true}
+            value={paNumber}
+            onChange={e => setPaNumber(e.target.value)}
+          />
+          {warningText ? (
+            <div className="is-fullwidth has-text-centered">
+              <TextEmphasis>{warningText}</TextEmphasis>
+            </div>
+          ) : null}
         </section>
         <footer className="modal-card-foot">
           {/* Cancel button, simply closes the modal without actually making any API calls */}
@@ -100,12 +140,34 @@ const CreateNewProjectModal = ({
               </button>
             </div>
             <div className="column is-6">
-              <button
-                className="button is-fullwidth is-info"
-                onClick={buttonCreateAction}
-              >
-                Create
-              </button>
+              {showRedirectButton ? (
+                <button
+                  className="button is-fullwidth is-success"
+                  onClick={() => {
+                    loadProjectByNameAndPA(projectName, paNumber);
+                    buttonCancelAction();
+                  }}
+                >
+                  Open Existing Project
+                </button>
+              ) : (
+                <button
+                  className="button is-fullwidth is-info"
+                  onClick={() => {
+                    initializeNewProject(projectName, paNumber);
+                    buttonCancelAction();
+                    // eslint-disable-next-line no-restricted-globals
+                    history.pushState(
+                      { version_id: null },
+                      "Tiering",
+                      `/score-calculator/`
+                    );
+                  }}
+                  disabled={!createClickable}
+                >
+                  Create
+                </button>
+              )}
             </div>
           </div>
         </footer>

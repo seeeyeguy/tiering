@@ -55,6 +55,7 @@ class Calculator extends Component {
       modalVisible: false,
       buttonSave: BUTTON_STATE.STANDBY,
       buttonIsActive: BUTTON_STATE.STANDBY,
+      forceCreateNew: false,
     };
   }
 
@@ -85,6 +86,7 @@ class Calculator extends Component {
             oldName: resp.proj_description,
             project_name_edited: false,
             last_editor: resp.last_edited_by,
+            forceCreateNew: false,
           });
           return resp;
         })
@@ -113,6 +115,7 @@ class Calculator extends Component {
   isSaveDisabled = state => {
     const {
       project,
+      forceCreateNew,
       proj_description,
       pa_number,
       opportunity_id,
@@ -136,8 +139,12 @@ class Calculator extends Component {
       proposed_tier_justification,
     } = this.state;
 
+    if (!(project || forceCreateNew)) {
+      console.log(`Disabling Save neither project nor forceCreateNew set!`);
+      return true;
+    }
+
     for (const el of [
-      "project",
       "proj_description",
       "sector",
       "segment",
@@ -246,7 +253,19 @@ class Calculator extends Component {
         return resp;
       });
     } else {
-      API.saveTiering(state);
+      await API.saveTiering(state).then(resp => {
+        const { project } = this.state;
+        this.setState({ project: resp.id, forceCreateNew: false });
+        // // Update version_id in URL bar if it has changed
+        // if (project !== resp.id) {
+        //   // eslint-disable-next-line no-restricted-globals
+        //   history.pushState(
+        //     { version_id: resp.id },
+        //     "Tiering",
+        //     `/score-calculator/${resp.id}`
+        //   );
+        // }
+      });
 
       await this.sleep(1000);
       this.setState({
@@ -260,6 +279,7 @@ class Calculator extends Component {
           project: resp.id,
           last_editor: resp.last_edited_by,
           last_edited_by: resp.last_edited_by,
+          forceCreateNew: false,
         });
 
         // Update version_id in URL bar if it has changed
@@ -349,6 +369,7 @@ class Calculator extends Component {
       buttonSave,
       buttonIsActive,
       modalVisible,
+      forceCreateNew,
     } = this.state;
 
     const { version_id } = this.props;
@@ -361,13 +382,58 @@ class Calculator extends Component {
               project={project}
               projects={projects}
               projectName={proj_description}
-              loadProject={project_id => {
-                API.loadProjectData(project_id).then(resp => {
+              forceCreateNew={forceCreateNew}
+              initializeNewProject={(name, pa) => {
+                this.setState({
+                  proj_description: name,
+                  pa_number: pa,
+                  forceCreateNew: true,
+                  is_active: true,
+                  // Set all dropdowns to highest value
+                  contract_type: contract_types.slice(-1)[0],
+                  customer: customers.slice(-1)[0],
+                  dependency: dependencies.slice(-1)[0],
+                  mr: mrs.slice(-1)[0],
+                  schedule: schedules.slice(-1)[0],
+                  strategic: strategics.slice(-1)[0],
+                  sub_k_sc: subkscs.slice(-1)[0],
+                  technical: technicals.slice(-1)[0],
+                  // Set results & other fields no null/defaults
+                  segment: "SAS",
+                  sector: "Electronic Warfare",
+                  division: "Mission Solutions",
+                  project_type: PROJECT_TYPE.PROGRAM,
+                  proposed_tier: null,
+                  proposed_tier_justification: null,
+                  override_tier: null,
+                  impact: null,
+                  risk: null,
+                  calculated_tier: null,
+                  final_tier: null,
+                  last_edited_by: null,
+                  last_edited_at: null,
+                  irad_current_fy_cost: null,
+                  annual_revenue_in_millions: null,
+                  annual_oi_annual_gross_margin_in_millions: null,
+                  opportunity_id: null,
+                  mp: null,
+                  // Set other page controls to defaults
+                  oldName: null,
+                  projectNameEdited: false,
+                  saveModalVisible: false,
+                  modalVisible: false,
+                  buttonSave: BUTTON_STATE.STANDBY,
+                  buttonIsActive: BUTTON_STATE.STANDBY,
+                });
+              }}
+              loadProjectByNameAndPA={(name, pa) => {
+                API.loadProjectDataByNameAndPA(name, pa).then(resp => {
                   this.setState({
                     ...resp,
                     project: resp.id,
                     last_editor: resp.last_edited_by,
                     last_edited_by: resp.last_edited_by,
+                    forceCreateNew: false,
                   });
 
                   // Update version_id in URL bar if it has changed
@@ -425,6 +491,7 @@ class Calculator extends Component {
                         project: resp.id,
                         last_editor: resp.last_edited_by,
                         last_edited_by: "",
+                        forceCreateNew: false,
                       });
 
                       // Update version_id in URL bar if it has changed
@@ -509,6 +576,7 @@ class Calculator extends Component {
                     risk: null,
                     calculated_tier: null,
                     final_tier: null,
+                    forceCreateNew: false,
                   });
                   API.loadDropdownOptions().then(resp =>
                     this.setState({
@@ -604,6 +672,7 @@ class Calculator extends Component {
                   true
                 );
               }}
+              forceCreateNew={forceCreateNew}
             />
 
             <UserIdentification
@@ -614,6 +683,7 @@ class Calculator extends Component {
               project={project}
               lastEditor={last_editor}
               lastEditedAt={last_edited_at}
+              forceCreateNew={forceCreateNew}
             />
           </div>
           <div className="column" style={{ flexGrow: 10 }}>
@@ -668,6 +738,7 @@ class Calculator extends Component {
               technicalOnChange={e => {
                 this.handleRecalculate(e, "technical");
               }}
+              forceCreateNew={forceCreateNew}
             />
             <ResultsSection
               impact={impact}

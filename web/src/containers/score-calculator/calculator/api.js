@@ -26,6 +26,20 @@ export const loadProjectData = project => {
     });
 };
 
+export const loadProjectDataByNameAndPA = (name, pa) => {
+  return axios
+    .post(API.SCORE_CALCULATOR.v1.FETCH_PROJECT_DATA, {
+      proj_description: name,
+      pa_number: pa,
+    })
+    .then(resp => resp.data)
+    .then(resp => {
+      console.log(`- Project Data for [${name} (${pa})] -`);
+      console.log(resp);
+      return resp;
+    });
+};
+
 export const loadProjectDataByVersion = version_id => {
   return axios
     .post(API.SCORE_CALCULATOR.v1.FETCH_PROJECT_DATA, {
@@ -76,6 +90,7 @@ export const saveTiering = state => {
     .then(resp => resp.data)
     .then(resp => {
       console.log(`- Saved Tiering for [${state.project}] -`);
+      console.log(resp);
       return resp;
     });
 };
@@ -88,7 +103,7 @@ export const saveAsNewTiering = state => {
       return obj;
     }, {});
 
-  console.log(`- Saving Tiering for [${filteredState.project}] -`);
+  console.log(`- Saving NEW Tiering for [${filteredState.project}] -`);
   console.log(filteredState);
 
   return axios
@@ -99,29 +114,8 @@ export const saveAsNewTiering = state => {
     })
     .then(resp => resp.data)
     .then(resp => {
-      console.log(`- Saved Tiering for [${state.project}] -`);
-      return resp;
-    });
-};
-
-export const createNewProject = state => {
-  const filteredState = Object.keys(state)
-    .filter(key => validApiKeys.calculateTiering.includes(key))
-    .reduce((obj, key) => {
-      obj[key] = state[key];
-      return obj;
-    }, {});
-
-  console.log(`- Create New Project: [${filteredState.proj_description}] -`);
-  console.log(filteredState);
-
-  return axios
-    .post(API.SCORE_CALCULATOR.v1.CREATE_PARIAL_PROJECT, {
-      ...filteredState,
-    })
-    .then(resp => resp.data)
-    .then(resp => {
-      console.log(`- Create New Project: [${state.proj_description}] -`);
+      console.log(`- Saved NEW Tiering for [${state.project}] -`);
+      console.log(resp);
       return resp;
     });
 };
@@ -155,5 +149,18 @@ export const searchProjects = query => {
       console.log(`- Search results for ${JSON.stringify(query)} -`);
       console.log(resp);
       return resp;
+    });
+};
+
+export const validatePartialProject = state => {
+  return axios
+    .post(API.SCORE_CALCULATOR.v1.VALIDATE_PARIAL_PROJECT, state)
+    .then(resp => {
+      console.log(resp);
+      return resp;
+    })
+    .catch(err => {
+      console.log(err.response);
+      return err.response;
     });
 };
