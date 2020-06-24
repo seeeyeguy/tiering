@@ -60,19 +60,28 @@ def fetch_project_data(request):
     """ Get a single project, either by name (latest version) 
         or by version_id (specified version) """
     data = json.load(request)
+    LOGGER.info(f"Request data: {data}")
 
     # To load a project by version_id, it will load the most recent change and
     # therefore the URL will contain the ID of the latest change
-    if "version_id" in data:
-        # Loads page with most recent change by version ID
-        LOGGER.info(f"Load project version: {data['version_id']}")
-        version = Version.objects.get(id=data["version_id"])
+    if "project_id" in data:
+        # Obtains ID from the most recent change
+        project_id = data["project_id"]
+        LOGGER.info(f"Load project: {project_id}")
 
-        ret = version.field_dict
+        try:
+            row = ProjectTable.objects.get(id=project_id)
+            ret = model_to_dict(row)
 
-        ret["version_id"] = version.id
+            # Add datetime data ommitted by Django's model_to_dict
+            ret["last_edited_at"] = row.last_edited_at
 
-        return JsonResponse(data=ret)
+            ret["project_id"] = row.id
+
+            return JsonResponse(data=ret)
+        except ProjectTable.DoesNotExist:
+            return JsonResponse(data={})
+
     elif "proj_description" in data and "pa_number" in data:
         try:
             filtered = ProjectTable.objects.filter(
@@ -101,49 +110,8 @@ def fetch_project_data(request):
         except ProjectTable.DoesNotExist:
             return JsonResponse(data={})
 
-    else:
-        # Obtains ID from the most recent change
-        project_id = ret['id']
-        LOGGER.info(f"Load project: {project_id}")
-
-        
-        try:
-            row = ProjectTable.objects.get(id=project_id)
-            ret = model_to_dict(row)
-
-            # Add datetime data ommitted by Django's model_to_dict
-            ret["last_edited_at"] = row.last_edited_at
-
-            # Add this version ID for URL bar persistence
-            # & feature completeness
-
-            # .first() actually means first in the results, which should
-            # be the most recent copy. Not super intuitive, I know.
-            version = Version.objects.get_for_object(row).first()
-
-            ret["version_id"] = version.id
-
-            return JsonResponse(data=ret)
-        except ProjectTable.DoesNotExist:
-            return JsonResponse(data={})
-    else:
-        project_name = data["project_name"]
-        LOGGER.info(f"Load project: {data['project_name']}")
-        try:
-            row = ProjectTable.objects.get(proj_description=project_name)
-            ret = model_to_dict(row)
-
-            # Add datetime data ommitted by Django's model_to_dict
-            ret["last_edited_at"] = row.last_edited_at
-
-            # Add this version ID for URL bar persistence
-            # & feature completeness
-
-            ret["version_id"] = row.id
-
-            return JsonResponse(data=ret)
-        except ProjectTable.DoesNotExist:
-            return JsonResponse(data={})
+    # Todo: is there an else?
+    return HttpResponse(status=500)
 
 
 @csrf_exempt

@@ -158,7 +158,7 @@ const CreateNewProjectModal = ({
                     buttonCancelAction();
                     // eslint-disable-next-line no-restricted-globals
                     history.pushState(
-                      { version_id: null },
+                      { project_id: null },
                       "Tiering",
                       `/score-calculator/`
                     );

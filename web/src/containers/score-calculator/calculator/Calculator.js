@@ -60,7 +60,7 @@ class Calculator extends Component {
   }
 
   componentDidMount = () => {
-    const { version_id } = this.props;
+    const { project_id } = this.props;
     API.loadDropdownOptions().then(resp =>
       this.setState({
         ...resp,
@@ -75,9 +75,9 @@ class Calculator extends Component {
       })
     );
 
-    if (version_id) {
-      console.log(` --- Load Progject Version ${version_id} ---`);
-      API.loadProjectDataByVersion(version_id)
+    if (project_id) {
+      console.log(` --- Load Progject Version ${project_id} ---`);
+      API.loadProjectDataByVersion(project_id)
         .then(resp => {
           this.setState({
             ...resp,
@@ -210,7 +210,7 @@ class Calculator extends Component {
       buttonSave: BUTTON_STATE.PROCESSING,
     });
     const { state } = this;
-    const { version_id } = this.props;
+    const { project_id } = this.props;
     if (forceNewProject) {
       const new_id = API.saveAsNewTiering(state).then(resp => {
         console.log("!!! Save response: ");
@@ -218,7 +218,7 @@ class Calculator extends Component {
         this.setState({ project: resp.id });
         // eslint-disable-next-line no-restricted-globals
         history.pushState(
-          { version_id: resp.id },
+          { project_id: resp.id },
           "Tiering",
           `/score-calculator/${resp.id}`
         );
@@ -235,64 +235,55 @@ class Calculator extends Component {
       API.loadProjectData(new_id).then(resp => {
         this.setState({
           ...resp,
-          project: resp.id,
+          project: resp.project_id,
           last_editor: resp.last_edited_by,
           last_edited_by: resp.last_edited_by,
         });
 
-        // Update version_id in URL bar if it has changed
-        if (version_id !== resp.version_id) {
+        // Update project_id in URL bar if it has changed
+        if (project_id !== resp.project_id) {
           // eslint-disable-next-line no-restricted-globals
           history.pushState(
-            { version_id: resp.version_id },
+            { project_id: resp.project_id },
             "Tiering",
-            `/score-calculator/${resp.version_id}`
+            `/score-calculator/${resp.project_id}`
           );
         }
 
         return resp;
       });
     } else {
-      await API.saveTiering(state).then(resp => {
+      await API.saveTiering(state).then(async resp => {
         const { project } = this.state;
         this.setState({ project: resp.id, forceCreateNew: false });
-        // // Update version_id in URL bar if it has changed
-        // if (project !== resp.id) {
-        //   // eslint-disable-next-line no-restricted-globals
-        //   history.pushState(
-        //     { version_id: resp.id },
-        //     "Tiering",
-        //     `/score-calculator/${resp.id}`
-        //   );
-        // }
-      });
 
-      await this.sleep(1000);
-      this.setState({
-        buttonSave: BUTTON_STATE.SAVED,
-      });
-
-      // Reload to render new values
-      API.loadProjectData(state.project).then(resp => {
+        await this.sleep(1000);
         this.setState({
-          ...resp,
-          project: resp.id,
-          last_editor: resp.last_edited_by,
-          last_edited_by: resp.last_edited_by,
-          forceCreateNew: false,
+          buttonSave: BUTTON_STATE.SAVED,
         });
 
-        // Update version_id in URL bar if it has changed
-        if (version_id !== resp.version_id) {
-          // eslint-disable-next-line no-restricted-globals
-          history.pushState(
-            { version_id: resp.version_id },
-            "Tiering",
-            `/score-calculator/${resp.version_id}`
-          );
-        }
+        // Reload to render new values
+        API.loadProjectData(resp.id).then(resp => {
+          this.setState({
+            ...resp,
+            project: resp.id,
+            last_editor: resp.last_edited_by,
+            last_edited_by: resp.last_edited_by,
+            forceCreateNew: false,
+          });
 
-        return resp;
+          // Update project_id in URL bar if it has changed
+          if (project_id !== resp.project_id) {
+            // eslint-disable-next-line no-restricted-globals
+            history.pushState(
+              { project_id: resp.project_id },
+              "Tiering",
+              `/score-calculator/${resp.project_id}`
+            );
+          }
+
+          return resp;
+        });
       });
     }
 
@@ -372,7 +363,7 @@ class Calculator extends Component {
       forceCreateNew,
     } = this.state;
 
-    const { version_id } = this.props;
+    const { project_id } = this.props;
 
     return (
       <>
@@ -436,13 +427,13 @@ class Calculator extends Component {
                     forceCreateNew: false,
                   });
 
-                  // Update version_id in URL bar if it has changed
-                  if (version_id !== resp.version_id) {
+                  // Update project_id in URL bar if it has changed
+                  if (project_id !== resp.project_id) {
                     // eslint-disable-next-line no-restricted-globals
                     history.pushState(
-                      { version_id: resp.version_id },
+                      { project_id: resp.project_id },
                       "Tiering",
-                      `/score-calculator/${resp.version_id}`
+                      `/score-calculator/${resp.project_id}`
                     );
                   }
 
@@ -494,11 +485,11 @@ class Calculator extends Component {
                         forceCreateNew: false,
                       });
 
-                      // Update version_id in URL bar if it has changed
-                      if (version_id !== resp.version_id) {
+                      // Update project_id in URL bar if it has changed
+                      if (project_id !== resp.project_id) {
                         // eslint-disable-next-line no-restricted-globals
                         history.pushState(
-                          { version_id: resp.version_id },
+                          { project_id: resp.project_id },
                           "Tiering",
                           `/score-calculator/${resp.id}` // The URL will have the original version ID
                         );
@@ -593,7 +584,7 @@ class Calculator extends Component {
 
                   // eslint-disable-next-line no-restricted-globals
                   history.pushState(
-                    { version_id: "" },
+                    { project_id: "" },
                     "Tiering",
                     `/score-calculator/`
                   );

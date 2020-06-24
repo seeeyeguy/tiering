@@ -16,6 +16,7 @@ export const loadDropdownOptions = () => {
 };
 
 export const loadProjectData = project => {
+  console.log(`- API.js: Load Project Data for [${project}] -`);
   return axios
     .post(API.SCORE_CALCULATOR.v1.FETCH_PROJECT_DATA, { project_id: project })
     .then(resp => resp.data)
@@ -40,14 +41,14 @@ export const loadProjectDataByNameAndPA = (name, pa) => {
     });
 };
 
-export const loadProjectDataByVersion = version_id => {
+export const loadProjectDataByVersion = project_id => {
   return axios
     .post(API.SCORE_CALCULATOR.v1.FETCH_PROJECT_DATA, {
-      version_id: version_id,
+      project_id: project_id,
     })
     .then(resp => resp.data)
     .then(resp => {
-      console.log(`- Project Data for [${version_id}] -`);
+      console.log(`- Project Data for [${project_id}] -`);
       console.log(resp);
       return resp;
     });

@@ -13,10 +13,11 @@ def convert_revision_to_json_serializable(rev):
     """ Converts a Revision object to a JSON serializable
         format expected by the Web UI """
 
-    version_data = Version.objects.get(id=rev.id).field_dict
+    version = Version.objects.get(id=rev.id)
+    version_data = version.field_dict
 
     return {
-        "id": rev.id,
+        "id": version.object.id,
         "comment": rev.comment,
         "final_tier": version_data["final_tier"],
         "calculated_tier": version_data["calculated_tier"],
