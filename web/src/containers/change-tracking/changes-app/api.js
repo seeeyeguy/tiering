@@ -6,12 +6,18 @@ import API from "../../../utils/api";
 // Just doing this to keep all API calls for this app in one place
 export { loadProjectDataByVersion } from "../../score-calculator/calculator/api";
 
-export const getChangedInDateRange = (startDate, endDate, onlyNew = false) => {
+export const getChangedInDateRange = (
+  startDate,
+  endDate,
+  onlyNew = false,
+  source = "ALL"
+) => {
   return axios
     .post(API.CHANGE_TRACKING.v1.GET_CHANGED, {
       start_date: startDate,
       end_date: endDate,
       new_only: onlyNew,
+      source: source,
     })
     .then(resp => resp.data)
     .then(resp => {
@@ -25,7 +31,7 @@ export const getNewInDateRange = (startDate, endDate) => {
   return getChangedInDateRange(startDate, endDate, true);
 };
 
-export const getQueryExport = (startDate, endDate, onlyNew) => {
+export const getQueryExport = (startDate, endDate, onlyNew, source) => {
   return axios
     .get(API.CHANGE_TRACKING.v1.GET_QUERY_EXPORT, {
       responseType: "blob",
@@ -33,6 +39,7 @@ export const getQueryExport = (startDate, endDate, onlyNew) => {
         start_date: startDate,
         end_date: endDate,
         new_only: onlyNew,
+        source: source,
       },
     })
     .then(resp => {
