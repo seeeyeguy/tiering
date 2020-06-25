@@ -18,7 +18,9 @@ def convert_revision_to_json_serializable(rev):
 
     return {
         "id": version.object.id,
+        "version_id": version.id,
         "comment": rev.comment,
+        "project_name": version_data["proj_description"],
         "final_tier": version_data["final_tier"],
         "calculated_tier": version_data["calculated_tier"],
         "proposed_tier": version_data["proposed_tier"],
@@ -61,14 +63,18 @@ def query_changes_in_daterange(start_date, end_date, new_only=False, MAX_N_RESUL
     len_results = 0
 
     for revision in all_revisions_in_range:
-        project_name = Version.objects.get(id=revision.id).object.proj_description
+        project = Version.objects.get(id=revision.id).object
+        project_id = f"{project.proj_description} ({project.pa_number})"
+        if project.proj_description is None:
+            project_id = f"<Unnamed> ({project.pa_number})"
+
 
         # Handle initialization case when we have not yet seen this project
-        if project_name not in all_projects_in_range.keys():
-            all_projects_in_range[project_name] = []
+        if project_id not in all_projects_in_range.keys():
+            all_projects_in_range[project_id] = []
 
         # Append this revision to its project
-        all_projects_in_range[project_name].append(revision)
+        all_projects_in_range[project_id].append(revision)
 
         len_results += 1
 
@@ -83,10 +89,10 @@ def query_changes_in_daterange(start_date, end_date, new_only=False, MAX_N_RESUL
     if new_only:
         len_results = 0
         filtered_results = {}
-        for project_name in all_projects_in_range:
+        for project_id in all_projects_in_range:
             # Verify that this project wasn't created before `start_date`
             is_new = True
-            project = ProjectTable.objects.get(proj_description=project_name)
+            project = ProjectTable.objects.get(id=project_id)
             all_project_versions = Version.objects.get_for_object(project)
 
             for version in all_project_versions:
@@ -95,9 +101,9 @@ def query_changes_in_daterange(start_date, end_date, new_only=False, MAX_N_RESUL
                     break
 
             if is_new:
-                filtered_results[project_name] = all_projects_in_range[project_name]
+                filtered_results[project_id] = all_projects_in_range[project_id]
 
-                len_results += len(all_projects_in_range[project_name])
+                len_results += len(all_projects_in_range[project_id])
 
                 if MAX_N_RESULTS > 0:
                     if len_results >= MAX_N_RESULTS:

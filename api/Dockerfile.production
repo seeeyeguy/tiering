@@ -22,6 +22,10 @@ RUN pip install --upgrade pip && \
     apt-get remove -y $buildDeps && \
     apt-get -y autoremove
 
+COPY pim_ingest.cron /etc/cron.d/pim_ingest.cron
+RUN chmod 0644 /etc/cron.d/pim_ingest.cron
+RUN crontab /etc/cron.d/pim_ingest.cron
+
 ADD src/ ${APPDIR}
 WORKDIR ${APPDIR}
 

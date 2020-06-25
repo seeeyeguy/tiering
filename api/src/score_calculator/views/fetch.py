@@ -62,9 +62,18 @@ def fetch_project_data(request):
     data = json.load(request)
     LOGGER.info(f"Request data: {data}")
 
-    # To load a project by version_id, it will load the most recent change and
-    # therefore the URL will contain the ID of the latest change
-    if "project_id" in data:
+    # Load a specific version of a project
+    if "version_id" in data:
+        LOGGER.info(f"Load project version: {data['version_id']}")
+        version = Version.objects.get(id=data["version_id"])
+
+        ret = version.field_dict
+        ret["version_id"] = version.id
+
+        return JsonResponse(data=ret)
+
+    # Load the latest version of a project
+    elif "project_id" in data:
         # Obtains ID from the most recent change
         project_id = data["project_id"]
         LOGGER.info(f"Load project: {project_id}")
@@ -104,7 +113,7 @@ def fetch_project_data(request):
             # Add datetime data ommitted by Django's model_to_dict
             ret["last_edited_at"] = row.last_edited_at
 
-            ret["version_id"] = row.id
+            ret["project_id"] = row.id
 
             return JsonResponse(data=ret)
         except ProjectTable.DoesNotExist:

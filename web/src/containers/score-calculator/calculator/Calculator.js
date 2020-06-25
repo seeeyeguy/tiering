@@ -76,8 +76,8 @@ class Calculator extends Component {
     );
 
     if (project_id) {
-      console.log(` --- Load Progject Version ${project_id} ---`);
-      API.loadProjectDataByVersion(project_id)
+      console.log(` --- Load Project ${project_id} ---`);
+      API.loadProjectData(project_id)
         .then(resp => {
           this.setState({
             ...resp,
@@ -442,13 +442,21 @@ class Calculator extends Component {
               }}
               projectLastEditedTime={last_edited_at}
               projectNameOnChange={newName => {
-                if (proj_description && newName && newName !== oldName) {
+                if (
+                  proj_description &&
+                  newName &&
+                  oldName &&
+                  newName !== oldName
+                ) {
                   this.setState({
                     projectNameEdited: true,
                     proj_description: newName,
                   });
                 } else {
-                  this.setState({ proj_description: newName });
+                  this.setState({
+                    proj_description: newName,
+                    projectNameEdited: false,
+                  });
                 }
               }}
               projectOnChange={opt => {

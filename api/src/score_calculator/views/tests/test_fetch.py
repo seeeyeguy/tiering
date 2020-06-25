@@ -41,7 +41,7 @@ class TestFetch(APITestCase):
 
         resp = self.client.post(
             self.FETCH_PROJECT_DATA,
-            {"project_name": "Legend", "version_id": 1},
+            {"project_name": "Legend", "project_id": 1},
             format="json",
         )
 
@@ -52,8 +52,8 @@ class TestFetch(APITestCase):
         # data should be dict repr of a Tiering Row
         # --> we shouldn't get any errors if we try to convert
         #     it back to a Tiering Project model
-        if "version_id" in data:
-            del data["version_id"]
+        if "project_id" in data:
+            del data["project_id"]
 
         project = ProjectTable(**data)
 

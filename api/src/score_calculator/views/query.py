@@ -81,6 +81,9 @@ def diff_versions(request):
     data = json.load(request)
     version_1 = data["version_1"]
     version_2 = data["version_2"]
+    LOGGER.info(
+        f"Want diff between versions {version_1} and {version_2}...",
+    )
 
     dict_1 = Version.objects.get(id=version_1).field_dict
     dict_2 = Version.objects.get(id=version_2).field_dict

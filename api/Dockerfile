@@ -23,6 +23,10 @@ ADD requirements.txt requirements.dev.txt ${APPDIR}
 RUN pip install --upgrade pip && \
     pip install -r requirements.txt -r requirements.dev.txt
 
+COPY pim_ingest.cron /etc/cron.d/pim_ingest.cron
+RUN chmod 0644 /etc/cron.d/pim_ingest.cron
+RUN crontab /etc/cron.d/pim_ingest.cron
+
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod 777 /entrypoint.sh
 ENTRYPOINT [ "/entrypoint.sh" ]

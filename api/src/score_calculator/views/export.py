@@ -191,7 +191,6 @@ def get_query_export(request):
 
     pdf = pdf.replace("NaN", "")
 
-
     PREFIX = "%s_PROJECTS" % ("NEW" if new_only else "CHANGED")
 
     TMP_FILE_NAME = "/tmp/%s_%s_TO_%s.xls" % (

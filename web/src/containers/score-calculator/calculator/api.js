@@ -44,7 +44,7 @@ export const loadProjectDataByNameAndPA = (name, pa) => {
 export const loadProjectDataByVersion = project_id => {
   return axios
     .post(API.SCORE_CALCULATOR.v1.FETCH_PROJECT_DATA, {
-      project_id: project_id,
+      version_id: project_id,
     })
     .then(resp => resp.data)
     .then(resp => {

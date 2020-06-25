@@ -17,7 +17,7 @@ def calculate_tiering(request):
         del data["save"]
 
     save_as_new = False
-    if "forceCreateNew" in data:
+    if "forceCreateNew" in data and data["forceCreateNew"]:
         save_as_new = True
 
         del data["forceCreateNew"]
