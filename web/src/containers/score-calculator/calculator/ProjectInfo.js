@@ -59,15 +59,13 @@ const ProjectInfo = ({
   divisionOnChange,
   majorProgram,
   majorProgramOnChange,
-  modalVisible,
-  setModalVisible,
+  searchProjectsModalVisible,
+  setSearchProjectsModalVisible,
   initializeNewProject,
   loadProjectByNameAndPA,
+  newProjectModalVisible,
+  setNewProjectModalVisible,
 }) => {
-  const [newProjectModalVisible, setNewProjectModalVisible] = React.useState(
-    false
-  );
-
   const paValid = !project || paNumber;
 
   const segments = Object.keys(SegmentSectorDivisionMapping).sort();
@@ -101,15 +99,15 @@ const ProjectInfo = ({
           Create New <FontAwesomeIcon icon={faPlus} />
         </label>{" "}
         |{" "}
-        <label onClick={() => setModalVisible(true)}>
+        <label onClick={() => setSearchProjectsModalVisible(true)}>
           Search <FontAwesomeIcon icon={faSearch} />
         </label>
       </TopRightHoverable>
       {/* Select Project Modal */}
       <SelectProjectModal
-        visible={modalVisible}
+        visible={searchProjectsModalVisible}
         onRowClick={null}
-        buttonCancelAction={() => setModalVisible(false)}
+        buttonCancelAction={() => setSearchProjectsModalVisible(false)}
         searchType={searchType}
         setSearchType={type => setSearchType(type)}
         searchTerm={searchTerm}
