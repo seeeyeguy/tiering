@@ -17,7 +17,7 @@ const ChangeAppRoot = ({ mode }) => {
   );
 
   const [state, setState] = useChangeQuery();
-  const { startDate, endDate, queryType, revisions } = state;
+  const { startDate, endDate, queryType, source, revisions } = state;
   const [revisionsLoading, setRevisionsLoading] = useState(true);
   const [buttonStatus, setButtonStatus] = React.useState(BUTTON_STATE.STANDBY);
 
@@ -60,11 +60,32 @@ const ChangeAppRoot = ({ mode }) => {
         setRevisionsLoading(false);
       });
     }
-  }, [startDate, endDate, queryType]);
+  }, [startDate, endDate, queryType, source]);
+
+  React.useEffect(() => {
+    console.log("Getting revisions!");
+    setRevisionsLoading(true);
+    if (queryType === "ALL") {
+      API.getChangedInDateRange(startDate, endDate).then(async data => {
+        await setRevisions(data);
+        setRevisionsLoading(false);
+      });
+    } else if (queryType === "USER") {
+      API.getNewInDateRange(startDate, endDate).then(async data => {
+        await setRevisions(data);
+        setRevisionsLoading(false);
+      });
+    }
+  }, [startDate, endDate, queryType, source]);
 
   const downloadButtonOnClick = async () => {
     setButtonStatus(BUTTON_STATE.PROCESSING);
-    await API.getQueryExport(startDate, endDate, queryType === "ONLY_NEW");
+    await API.getQueryExport(
+      startDate,
+      endDate,
+      queryType === "ONLY_NEW",
+      source
+    );
     setButtonStatus(BUTTON_STATE.DOWNLOAD_COMPLETE);
     await sleep(2000);
     setButtonStatus(BUTTON_STATE.STANDBY);
