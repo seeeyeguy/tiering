@@ -4,18 +4,13 @@ import { TitledBox, EqualColumns } from "@pmo-common/react-components";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faSearch, faPlus } from "@fortawesome/free-solid-svg-icons";
 
-import {
-  Select,
-  VirtualizedSelect,
-  InputField,
-} from "../../../components/StyledComponents";
+import { Select, InputField } from "../../../components/StyledComponents";
 import { PROJECT_TYPE } from "./CostFields";
 import { makeSelectOptions } from "../../../utils/fieldHelpers";
 import IsActiveToggle from "./IsActiveToggle";
 import SegmentSectorDivisionMapping from "./resources/segmentSectorDivisionMapping.json";
 import SelectProjectModal from "./SelectProjectModal";
 import CreateNewProjectModal from "./CreateNewProjectModal";
-import * as API from "./api";
 
 const TopRightHoverable = styled.div`
   position: absolute;
@@ -83,12 +78,14 @@ const ProjectInfo = ({
     ) {
       setSectors(Object.keys(SegmentSectorDivisionMapping[segment]));
     }
+    // eslint-disable-next-line
   }, [segment]);
 
   React.useEffect(() => {
     if (sector && SegmentSectorDivisionMapping[segment][sector] !== divisions) {
       setDivisions(SegmentSectorDivisionMapping[segment][sector]);
     }
+    // eslint-disable-next-line
   }, [sector]);
 
   return (

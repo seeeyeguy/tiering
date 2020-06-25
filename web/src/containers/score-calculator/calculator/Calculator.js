@@ -123,25 +123,11 @@ class Calculator extends Component {
     const {
       project,
       forceCreateNew,
-      proj_description,
       pa_number,
-      opportunity_id,
-      sector,
-      segment,
       project_type,
-      division,
       annual_oi_annual_gross_margin_in_millions,
       annual_revenue_in_millions,
-      contract_type,
-      customer,
-      dependency,
-      mr,
-      schedule,
       irad_current_fy_cost,
-      strategic,
-      sub_k_sc,
-      technical,
-      last_edited_by,
       proposed_tier,
       proposed_tier_justification,
     } = this.state;
@@ -261,7 +247,6 @@ class Calculator extends Component {
       });
     } else {
       await API.saveTiering(state).then(async resp => {
-        const { project } = this.state;
         this.setState({ project: resp.id, forceCreateNew: false });
 
         await this.sleep(1000);
@@ -324,7 +309,6 @@ class Calculator extends Component {
       project,
       projects,
       proj_description,
-      projectNameEdited,
       saveModalVisible,
       oldName,
       pa_number,
@@ -474,7 +458,6 @@ class Calculator extends Component {
                   API.loadProjectData(opt)
                     .then(resp => {
                       this.setState({
-                        project: null,
                         proj_description: null,
                         project_name_edited: false,
                         sector: "Electronic Warfare",

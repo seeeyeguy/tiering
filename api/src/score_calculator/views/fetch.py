@@ -24,7 +24,7 @@ def sort_tiering_options(elements):
     """ Sorts the given list of strings by their leading integer.
         Expects data like the follows:
         * 1 - Very Reasonable
-        * 9 - Critical 
+        * 9 - Critical
         * 13 - Adverse """
 
     def compare(el1, el2):
@@ -57,7 +57,7 @@ def sort_tiering_options(elements):
 
 @csrf_exempt
 def fetch_project_data(request):
-    """ Get a single project, either by name (latest version) 
+    """ Get a single project, either by name (latest version)
         or by version_id (specified version) """
     data = json.load(request)
     LOGGER.info(f"Request data: {data}")

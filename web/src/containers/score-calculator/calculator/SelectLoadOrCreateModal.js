@@ -1,17 +1,8 @@
 import React from "react";
 import styled from "styled-components";
-import moment from "moment";
 import { EqualColumns } from "@pmo-common/react-components";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faSearch, faPlus } from "@fortawesome/free-solid-svg-icons";
-
-import {
-  Select,
-  InputField,
-  StyledTable,
-} from "../../../components/StyledComponents";
-import { makeSelectOptions } from "../../../utils/fieldHelpers";
-import * as API from "./api";
 
 const ModalHeader = styled.header`
   align-content: center;
@@ -21,16 +12,6 @@ const ModalHeader = styled.header`
       padding-left: 0.5em;
     }
   }
-`;
-
-const TextEmphasis = styled.label`
-  text-decoration: underline;
-  text-decoration-color: var(--color-vibrant-red);
-  font-weight: bold;
-`;
-
-const Section = styled.section`
-  min-height: 40rem;
 `;
 
 const Modal = styled.div`

@@ -1,9 +1,7 @@
 import React from "react";
 import styled from "styled-components";
-import moment from "moment";
 
 import { InputField } from "../../../components/StyledComponents";
-import { makeSelectOptions } from "../../../utils/fieldHelpers";
 import * as API from "./api";
 
 const ModalHeader = styled.header`
@@ -25,19 +23,6 @@ const TextEmphasis = styled.label`
 const Modal = styled.div`
   min-width: 45rem;
 `;
-
-const varNamesToHumanLegible = {
-  pa_number: "PA Number",
-  proj_description: "Project Name",
-  calculated_tier: "Calculated Tier",
-  final_tier: "Final Tier",
-  last_edited_by: "Last Edited By",
-};
-
-const selectOptions = Object.keys(varNamesToHumanLegible).map(key => ({
-  label: varNamesToHumanLegible[key],
-  value: key,
-}));
 
 const CreateNewProjectModal = ({
   visible,

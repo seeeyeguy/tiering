@@ -45,9 +45,9 @@ def query_changes_in_daterange(start_date, end_date, new_only=False, MAX_N_RESUL
         each of them.
 
         Pass in `True` for the optional paramerer `new_only` if you
-        are only looking for programs created in this daterange. 
+        are only looking for programs created in this daterange.
         
-        Pass in 0 or a negative number for MAX_N_RESULTS to disable 
+        Pass in 0 or a negative number for MAX_N_RESULTS to disable
         limiting result count """
     all_revisions_in_range = Revision.objects.filter(
         date_created__range=(start_date, end_date)
@@ -67,7 +67,6 @@ def query_changes_in_daterange(start_date, end_date, new_only=False, MAX_N_RESUL
         project_id = f"{project.proj_description} ({project.pa_number})"
         if project.proj_description is None:
             project_id = f"<Unnamed> ({project.pa_number})"
-
 
         # Handle initialization case when we have not yet seen this project
         if project_id not in all_projects_in_range.keys():

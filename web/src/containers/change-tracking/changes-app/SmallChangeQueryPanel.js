@@ -10,7 +10,6 @@ import DownloadButton from "./DownloadButton";
 import DiffControls from "./DiffControls";
 import DiffView from "./DiffView";
 import * as API from "./api";
-import { Select } from "../../../components/StyledComponents";
 
 const ShortTitledBox = styled(TitledBox)`
   height: 22.5rem;

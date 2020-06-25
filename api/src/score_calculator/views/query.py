@@ -1,6 +1,4 @@
-from datetime import datetime
 from dateutil.parser import parse
-from functools import cmp_to_key
 import json
 import logging
 
@@ -73,9 +71,9 @@ def get_changed_in_daterange(request):
 
 @csrf_exempt
 def diff_versions(request):
-    """ Given two versions of the same Project, version_1 and version_2, 
-        generate a list of columns which have been changed. 
-        
+    """ Given two versions of the same Project, version_1 and version_2,
+        generate a list of columns which have been changed.
+
         Used to inform the side-by-side diff UI what to highlight. """
 
     data = json.load(request)
@@ -121,8 +119,8 @@ def diff_versions(request):
 
 @csrf_exempt
 def search_projects(request):
-    """ Searches for projects that match given input using AND filter 
-				behavior. Assumes desired search type is String Contains """
+    """ Searches for projects that match given input using AND filter
+        behavior. Assumes desired search type is String Contains """
 
     data = json.load(request)
     LOGGER.info(f"Search projects, query: {data}")
