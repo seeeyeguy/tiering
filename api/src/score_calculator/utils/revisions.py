@@ -91,7 +91,7 @@ def query_changes_in_daterange(start_date, end_date, new_only=False, MAX_N_RESUL
         for project_id in all_projects_in_range:
             # Verify that this project wasn't created before `start_date`
             is_new = True
-            project = ProjectTable.objects.get(id=project_id)
+            project = Version.objects.get(id=revision.id).object
             all_project_versions = Version.objects.get_for_object(project)
 
             for version in all_project_versions:
