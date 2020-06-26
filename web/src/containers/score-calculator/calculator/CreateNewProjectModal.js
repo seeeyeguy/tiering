@@ -53,7 +53,7 @@ const CreateNewProjectModal = ({
 
   React.useEffect(() => {
     API.validatePartialProject({
-      project_name: projectName,
+      proj_description: projectName,
       pa_number: paNumber,
     }).then(resp => {
       setShowRedirectButton(false);

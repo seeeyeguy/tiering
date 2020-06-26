@@ -70,7 +70,7 @@ const ResultsTable = ({ revisions, loading }) => {
                   }
                   title="Click to open most recent version of this Project in a new tab"
                 >
-                  <td>{rev.project_name}</td>
+                  <td>{rev.proj_description}</td>
                   <td>{rev.calculated_tier}</td>
                   <td>{rev.proposed_tier}</td>
                   <td>{rev.final_tier}</td>

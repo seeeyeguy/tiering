@@ -40,7 +40,7 @@ def validate_partial_project(request):
     LOGGER.info("Verify data can be used to make new project:")
     LOGGER.info(data)
 
-    name = data["project_name"]
+    name = data["proj_description"]
     pa = data["pa_number"]
 
     # Case either option blank

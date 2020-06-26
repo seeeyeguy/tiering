@@ -51,7 +51,7 @@ def get_changed_in_daterange(request):
 
     # results takes the form
     # {
-    #   "project_name": [<Revision>, <Revision>, <Revision>],
+    #   "proj_description": [<Revision>, <Revision>, <Revision>],
     #   ...
     # }
     # We must transform the Revision objects into something
@@ -79,9 +79,7 @@ def diff_versions(request):
     data = json.load(request)
     version_1 = data["version_1"]
     version_2 = data["version_2"]
-    LOGGER.info(
-        f"Want diff between versions {version_1} and {version_2}...",
-    )
+    LOGGER.info(f"Want diff between versions {version_1} and {version_2}...")
 
     dict_1 = Version.objects.get(id=version_1).field_dict
     dict_2 = Version.objects.get(id=version_2).field_dict
@@ -157,7 +155,9 @@ def search_projects(request):
         project_dict["last_edited_at"] = project.last_edited_at
 
         version = Version.objects.get_for_object(project).first()
-        project_dict["version_id"] = version.id
+
+        if version:
+            project_dict["version_id"] = version.id
 
         ret.append(project_dict)
 

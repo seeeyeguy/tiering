@@ -20,7 +20,7 @@ def convert_revision_to_json_serializable(rev):
         "id": version.object.id,
         "version_id": version.id,
         "comment": rev.comment,
-        "project_name": version_data["proj_description"],
+        "proj_description": version_data["proj_description"],
         "final_tier": version_data["final_tier"],
         "calculated_tier": version_data["calculated_tier"],
         "proposed_tier": version_data["proposed_tier"],
@@ -44,7 +44,7 @@ def query_changes_in_daterange(start_date, end_date, new_only=False, MAX_N_RESUL
         that have changed over a date range and revision lists for
         each of them.
 
-        Pass in `True` for the optional paramerer `new_only` if you
+        Pass in `True` for the optional parameter `new_only` if you
         are only looking for programs created in this daterange.
         
         Pass in 0 or a negative number for MAX_N_RESULTS to disable
@@ -55,7 +55,7 @@ def query_changes_in_daterange(start_date, end_date, new_only=False, MAX_N_RESUL
 
     # Will take the form
     # {
-    #   project_name: {revisions: [a, b, c]},
+    #   proj_description: {revisions: [a, b, c]},
     #   ...
     # }
     all_projects_in_range = {}

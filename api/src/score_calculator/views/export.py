@@ -86,7 +86,7 @@ def get_query_export(request):
 
     # results takes the form
     # {
-    #   "project_name": [<Revision>, <Revision>, <Revision>],
+    #   "proj_description": [<Revision>, <Revision>, <Revision>],
     #   ...
     # }
     # We want to do
@@ -103,7 +103,7 @@ def get_query_export(request):
 
     all_revisions = []
     for key in results:
-        # "project_name": [<Revision>, <Revision>, <Revision>],
+        # "proj_description": [<Revision>, <Revision>, <Revision>],
         for revision in results[key]:
             # revision.id is lookup to Version
             # version.object is the row from ProjectTable

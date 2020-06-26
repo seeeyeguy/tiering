@@ -152,8 +152,8 @@ def get_dropdowns(request):
 @csrf_exempt
 def fetch_revision_list(request):
     """ Get a list of revisions for a specific project """
-    project_name = json.load(request)["project_name"]
+    project_id = json.load(request)["project_id"]
 
-    project = ProjectTable.objects.get(proj_description=project_name)
+    project = ProjectTable.objects.get(id=project_id)
 
     return JsonResponse(data=get_revisions_for_project(project), safe=False)
