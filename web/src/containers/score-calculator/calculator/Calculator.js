@@ -592,7 +592,7 @@ class Calculator extends Component {
               }}
               isActive={is_active}
               toggleIsActive={async () => {
-                const { is_active, project } = this.state;
+                const { is_active, project, proj_description, pa_number } = this.state;
                 // If transitioning from active --> inactive, also trigger a save.
                 await this.setState({
                   buttonIsActive: BUTTON_STATE.PROCESSING,
@@ -603,7 +603,7 @@ class Calculator extends Component {
                     .then(() => this.setState({ is_active: false }))
                     .then(() => {
                       this.setState({ buttonIsActive: BUTTON_STATE.STANDBY });
-                      toast.success(`${project} has been marked Inactive`);
+                      toast.success(`${proj_description} (${pa_number}) has been marked Inactive`);
                     });
                 }
                 // Just flip state, no save
