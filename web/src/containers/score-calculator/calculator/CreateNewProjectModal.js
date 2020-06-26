@@ -141,6 +141,8 @@ const CreateNewProjectModal = ({
                   onClick={() => {
                     initializeNewProject(projectName, paNumber);
                     buttonCancelAction();
+                    setProjectName("");
+                    setPaNumber("");
                     // eslint-disable-next-line no-restricted-globals
                     history.pushState(
                       { project_id: null },
