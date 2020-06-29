@@ -1,5 +1,5 @@
 """
-- This email.py file is used to send emails to whoever made the change in a tiering system
+- This send_email.py file is used to send emails to program managers whenever a change is made in the tiering system
 """
 
 import smtplib
@@ -10,7 +10,7 @@ from email.mime.multipart import MIMEMultipart
 
 def SendEmail(project):
     """
-    - SendEmail function is used to send email to program managers if there was any changes made in tiering app
+    - SendEmail function is used to send email to program managers if any change is made in tiering system
     - Param:
         - project = Model object which should have all the fields of the model ProjecTable
     """
