@@ -82,7 +82,7 @@ def get_query_export(request):
         new_only,
     )
 
-    results = query_changes_in_daterange(start_date, end_date, new_only)
+    results = query_changes_in_daterange(start_date, end_date, source, new_only)
 
     # results takes the form
     # {
