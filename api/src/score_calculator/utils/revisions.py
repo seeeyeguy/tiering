@@ -39,16 +39,20 @@ def get_revisions_for_project(project):
     ]
 
 
-def query_changes_in_daterange(start_date, end_date, new_only=False, MAX_N_RESULTS=300):
+def query_changes_in_daterange(
+    start_date, end_date, new_only=False, source="ALL", MAX_N_RESULTS=300
+):
     """ Helper for datebound queries. Returns a list of programs
         that have changed over a date range and revision lists for
         each of them.
 
         Pass in `True` for the optional parameter `new_only` if you
         are only looking for programs created in this daterange.
-        
+
         Pass in 0 or a negative number for MAX_N_RESULTS to disable
+
         limiting result count """
+
     all_revisions_in_range = Revision.objects.filter(
         date_created__range=(start_date, end_date)
     )
@@ -58,6 +62,7 @@ def query_changes_in_daterange(start_date, end_date, new_only=False, MAX_N_RESUL
     #   proj_description: {revisions: [a, b, c]},
     #   ...
     # }
+
     all_projects_in_range = {}
 
     len_results = 0
@@ -67,6 +72,17 @@ def query_changes_in_daterange(start_date, end_date, new_only=False, MAX_N_RESUL
         project_id = f"{project.proj_description} ({project.pa_number})"
         if project.proj_description is None:
             project_id = f"<Unnamed> ({project.pa_number})"
+
+        revision_data = Version.objects.get(id=revision.id).field_dict
+        last_edited_by = revision_data["last_edited_by"]
+
+        if source != "ALL":
+
+            if source == "PIM" and last_edited_by != "PIM Automated Ingest":
+                continue
+
+            elif source == "USER" and last_edited_by == "PIM Automated Ingest":
+                continue
 
         # Handle initialization case when we have not yet seen this project
         if project_id not in all_projects_in_range.keys():
@@ -84,7 +100,6 @@ def query_changes_in_daterange(start_date, end_date, new_only=False, MAX_N_RESUL
                     len_results,
                 )
                 break
-
     if new_only:
         len_results = 0
         filtered_results = {}
