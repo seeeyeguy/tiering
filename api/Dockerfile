@@ -16,7 +16,13 @@ RUN apt-get clean all && \
     apt-get update && \
     apt-get dist-upgrade -y && \
     apt-get autoremove && \
+    # ACCEPT_EULA=Y apt-get install -y mssql-tools && \
     ACCEPT_EULA=Y apt-get install -y msodbcsql17 && \
+    # apt-get install -y tdsodbc && \
+    # echo 'export PATH="$PATH:/opt/mssql-tools/bin"' >> ~/.bash_profile && \
+    # echo 'export PATH="$PATH:/opt/mssql-tools/bin"' >> ~/.bashrc && \
+    # source ~/.bashrc && \
+    sed -i "s/\(CipherString *= *\).*/\1DEFAULT@SECLEVEL=1 /" "/etc/ssl/openssl.cnf" && \
     apt-get install --fix-missing -y sudo unixodbc-dev netcat zip unzip libsasl2-dev libldap2-dev
 
 ADD requirements.txt requirements.dev.txt ${APPDIR}

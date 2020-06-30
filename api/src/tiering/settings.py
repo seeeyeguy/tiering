@@ -120,7 +120,17 @@ if MODE == "dev":
             "PORT": "1433",
             "TEST": {"NAME": "test_django"},
             "OPTIONS": {"driver": "ODBC Driver 17 for SQL Server"},
-        }
+        },
+        "gcsdwh": {
+            "ENGINE": "sql_server.pyodbc",
+            "NAME": "GCS_DWH",
+            "USER": os.getenv("GCS_DW_USER"),
+            "PASSWORD": os.getenv("GCS_DW_PASSWORD"),
+            "HOST": "158.147.78.86",
+            # "HOST": os.getenv("GCS_DW_HOST"),
+            "PORT": "",
+            "OPTIONS": {"driver": "ODBC Driver 17 for SQL Server"},
+        },
     }
 
 else:  # Assume "prod"
@@ -134,8 +144,20 @@ else:  # Assume "prod"
             "PORT": "1433",
             "TEST": {"NAME": "test_django"},
             "OPTIONS": {"driver": "ODBC Driver 17 for SQL Server"},
-        }
+        },
+        "gcsdwh": {
+            "ENGINE": "sql_server.pyodbc",
+            "NAME": "GCS_DWH",
+            "USER": os.getenv("GCS_DW_USER"),
+            "PASSWORD": os.getenv("GCS_DW_PASSWORD"),
+            "HOST": "158.147.78.86",
+            # "HOST": os.getenv("GCS_DW_HOST"),
+            "PORT": "",
+            "OPTIONS": {"driver": "ODBC Driver 17 for SQL Server"},
+        },
     }
+
+DATABASE_ROUTERS = ["tiering.routers.external.ReadOnlyRouter"]
 
 # Password validation
 # https://docs.djangoproject.com/en/2.1/ref/settings/#auth-password-validators
