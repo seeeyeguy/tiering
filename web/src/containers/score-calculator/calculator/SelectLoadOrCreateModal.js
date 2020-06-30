@@ -76,7 +76,8 @@ const SelectLoadOrCreateModal = ({
                 actionCancel();
               }}
             >
-              Search Projects&nbsp;&nbsp; <FontAwesomeIcon icon={faSearch} />
+              Search Existing Projects&nbsp;&nbsp;{" "}
+              <FontAwesomeIcon icon={faSearch} />
             </Button>
           </EqualColumns>
         </section>

@@ -160,7 +160,6 @@ const SmallChangeQueryPanel = ({
       ? []
       : Object.keys(revisions);
 
-  console.log(programs);
   return (
     <>
       <ShortTitledBox title="Project Change Tracking">

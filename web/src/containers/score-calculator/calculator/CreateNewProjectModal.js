@@ -18,6 +18,7 @@ const TextEmphasis = styled.label`
   text-decoration: underline;
   text-decoration-color: var(--color-vibrant-red);
   font-weight: bold;
+  font-size: 2em;
 `;
 
 const Modal = styled.div`
