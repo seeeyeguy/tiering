@@ -42,18 +42,19 @@ def get_changed_in_daterange(request):
 
     new_only = False
     source = "ALL"
+
     if "new_only" in data and data["new_only"]:
         new_only = True
 
     if "source" in data and data["source"]:
-        source = data["source"]       
+        source = data["source"]
 
     LOGGER.info(
-        "Get changes in date range:\n  - [%s --> %s] \n  - [new only = %s] , source: %s",
+        "Get changes in date range:\n  - [%s --> %s] \n  - [new only = %s] , [source = %s]",
         start_date,
         end_date,
         new_only,
-        source
+        source,
     )
 
     # results takes the form

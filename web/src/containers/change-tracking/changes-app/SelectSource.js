@@ -1,16 +1,15 @@
 import React from "react";
 import { Select } from "../../../components/StyledComponents";
-import { useChangeQuery } from "./context";
 
-const SelectSourceType = ({ queryType, setQueryType }) => {
+const SelectSource = ({ source, setSource }) => {
   return (
     <Select
       title={"Source"}
       value={
         //last_edited_by
-        queryType === "ALL"
+        source === "ALL"
           ? { label: "Show PIM and User Entered", value: "ALL" }
-          : queryType === "USER"
+          : source === "USER"
           ? { label: "Show only User Entered", value: "USER" }
           : { label: "Show only PIM", value: "PIM" }
       }
@@ -19,10 +18,10 @@ const SelectSourceType = ({ queryType, setQueryType }) => {
         { label: "Show only User Entered", value: "USER" },
         { label: "Show only PIM", value: "PIM" },
       ]}
-      onChange={event => setQueryType(event.value)}
+      onChange={event => setSource(event.value)}
       isClearable={false}
     />
   );
 };
 
-export default SelectSourceType;
+export default SelectSource;

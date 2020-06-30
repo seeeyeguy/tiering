@@ -46,32 +46,22 @@ const ChangeAppRoot = ({ mode }) => {
     setState({ ...state, queryType });
   };
 
+  const setSource = source => {
+    console.log("Setting source!");
+    setState({ ...state, source });
+  };
+
   React.useEffect(() => {
     console.log("Getting revisions!");
+
     setRevisionsLoading(true);
     if (queryType === "ALL_CHANGED") {
-      API.getChangedInDateRange(startDate, endDate).then(async data => {
+      API.getChangedInDateRange(startDate, endDate, source).then(async data => {
         await setRevisions(data);
         setRevisionsLoading(false);
       });
     } else if (queryType === "ONLY_NEW") {
-      API.getNewInDateRange(startDate, endDate).then(async data => {
-        await setRevisions(data);
-        setRevisionsLoading(false);
-      });
-    }
-  }, [startDate, endDate, queryType, source]);
-
-  React.useEffect(() => {
-    console.log("Getting revisions!");
-    setRevisionsLoading(true);
-    if (queryType === "ALL") {
-      API.getChangedInDateRange(startDate, endDate).then(async data => {
-        await setRevisions(data);
-        setRevisionsLoading(false);
-      });
-    } else if (queryType === "USER") {
-      API.getNewInDateRange(startDate, endDate).then(async data => {
+      API.getNewInDateRange(startDate, endDate, source).then(async data => {
         await setRevisions(data);
         setRevisionsLoading(false);
       });
@@ -98,7 +88,9 @@ const ChangeAppRoot = ({ mode }) => {
           startDate={startDate}
           endDate={endDate}
           queryType={queryType}
+          source={source}
           revisions={revisions}
+          setSource={setSource}
           setStartDate={setStartDate}
           setEndDate={setEndDate}
           setQueryType={setQueryType}
@@ -120,7 +112,9 @@ const ChangeAppRoot = ({ mode }) => {
           startDate={startDate}
           endDate={endDate}
           queryType={queryType}
+          source={source}
           revisions={revisions}
+          setSource={setSource}
           setStartDate={setStartDate}
           setEndDate={setEndDate}
           setQueryType={setQueryType}

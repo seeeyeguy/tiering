@@ -9,8 +9,8 @@ export { loadProjectDataByVersion } from "../../score-calculator/calculator/api"
 export const getChangedInDateRange = (
   startDate,
   endDate,
-  onlyNew = false,
-  source = "ALL"
+  source = "ALL",
+  onlyNew = false
 ) => {
   return axios
     .post(API.CHANGE_TRACKING.v1.GET_CHANGED, {
@@ -27,8 +27,8 @@ export const getChangedInDateRange = (
     });
 };
 
-export const getNewInDateRange = (startDate, endDate) => {
-  return getChangedInDateRange(startDate, endDate, true);
+export const getNewInDateRange = (startDate, endDate, source) => {
+  return getChangedInDateRange(startDate, endDate, source, true);
 };
 
 export const getQueryExport = (startDate, endDate, onlyNew, source) => {
