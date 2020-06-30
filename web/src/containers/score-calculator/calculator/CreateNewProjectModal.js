@@ -31,6 +31,12 @@ const CreateNewProjectModal = ({
   initializeNewProject,
   loadProjectByNameAndPA,
 }) => {
+  const [projectName, setProjectName] = React.useState("");
+  const [paNumber, setPaNumber] = React.useState("");
+  const [createClickable, setCreateClickable] = React.useState(false);
+  const [showRedirectButton, setShowRedirectButton] = React.useState(false);
+  const [warningText, setWarningText] = React.useState("");
+
   // Escape key closes modal
   const escFunction = React.useCallback(event => {
     if (event.keyCode === 27) {
@@ -46,12 +52,7 @@ const CreateNewProjectModal = ({
     };
   }, []);
 
-  const [projectName, setProjectName] = React.useState("");
-  const [paNumber, setPaNumber] = React.useState("");
-  const [createClickable, setCreateClickable] = React.useState(false);
-  const [showRedirectButton, setShowRedirectButton] = React.useState(false);
-  const [warningText, setWarningText] = React.useState("");
-
+  // Hook to update message to user/available actions.
   React.useEffect(() => {
     API.validatePartialProject({
       proj_description: projectName,
