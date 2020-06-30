@@ -4,7 +4,7 @@ import { Select } from "../../../components/StyledComponents";
 const SelectSource = ({ source, setSource }) => {
   return (
     <Select
-      title={"Source"}
+      title="Source"
       value={
         //last_edited_by
         source === "ALL"
