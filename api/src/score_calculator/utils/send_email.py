@@ -6,7 +6,7 @@ import smtplib
 
 from email.mime.text import MIMEText
 
-from types import SimpleNamespace
+# from types import SimpleNamespace
 from email.mime.multipart import MIMEMultipart
 
 
@@ -68,15 +68,3 @@ def SendEmail(project, use_case):
 
     with smtplib.SMTP(SERVER, PORT) as server:
         server.sendmail(FROM, TO, message.as_string())
-
-
-d = {
-    "id": "5",
-    "proj_description": "Some IRAD",
-    "last_edited_by": "Chhewang Sherpa",
-    "last_edited_at": "today",
-}
-
-project = SimpleNamespace(**d)
-SendEmail(project, "update")
-SendEmail(project, "ingest")
