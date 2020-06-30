@@ -54,7 +54,7 @@ const BigChangeQueryPanel = ({
   downloadButtonOnClick,
 }) => {
   return (
-    <TallTitledBox title="Project Change">
+    <TallTitledBox title="Project Change Tracking">
       <div className="columns">
         <div className="column is-6">
           <DateRangePicker
