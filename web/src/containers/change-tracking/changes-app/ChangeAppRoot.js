@@ -38,17 +38,17 @@ const ChangeAppRoot = ({ mode }) => {
     console.log(
       `Setting revisions! Got ${Object.keys(revisions).length} results!`
     );
-    setState({ ...state, revisions });
+    setState({ ...state, revisions: revisions });
   };
 
   const setQueryType = queryType => {
     console.log("Setting query type!");
-    setState({ ...state, queryType });
+    setState({ ...state, queryType: queryType });
   };
 
   const setSource = source => {
     console.log("Setting source!");
-    setState({ ...state, source });
+    setState({ ...state, source: source });
   };
 
   React.useEffect(() => {
