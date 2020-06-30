@@ -57,6 +57,17 @@ def query_changes_in_daterange(
         date_created__range=(start_date, end_date)
     )
 
+    if source != "ALL":
+        if source == "PIM":
+            all_revisions_in_range = all_revisions_in_range.filter(
+                comment__icontains="PIM Automated Ingest"
+            )
+
+        elif source == "USER":
+            all_revisions_in_range = all_revisions_in_range.exclude(
+                comment__icontains="PIM Automated Ingest"
+            )
+
     # Will take the form
     # {
     #   proj_description: {revisions: [a, b, c]},
@@ -75,14 +86,6 @@ def query_changes_in_daterange(
 
         revision_data = Version.objects.get(id=revision.id).field_dict
         last_edited_by = revision_data["last_edited_by"]
-
-        if source != "ALL":
-
-            if source == "PIM" and last_edited_by != "PIM Automated Ingest":
-                continue
-
-            elif source == "USER" and last_edited_by == "PIM Automated Ingest":
-                continue
 
         # Handle initialization case when we have not yet seen this project
         if project_id not in all_projects_in_range.keys():
