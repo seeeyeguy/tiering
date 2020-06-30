@@ -51,9 +51,7 @@ def validate_partial_project(request):
 
     matchingName = ProjectTable.objects.filter(proj_description=name)
     matchingPA = ProjectTable.objects.filter(pa_number=pa)
-    matchingNameAndPA = ProjectTable.objects.filter(proj_description=name).filter(
-        pa_number=pa
-    )
+    matchingNameAndPA = ProjectTable.objects.filter(proj_description=name, pa_number=pa)
 
     # Case never-before-seen Name & PA (gold star!)
     if len(matchingName) == 0 and len(matchingPA) == 0 and len(matchingNameAndPA) == 0:

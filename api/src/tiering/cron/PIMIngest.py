@@ -106,7 +106,7 @@ def run():
         if "ProjectName" in project_name:
             result["project_name"] = project_name["ProjectName"]["project_name"]
 
-        if len(ProjectTable.objects.filter(pa_number=result["project_id"])) == 0:
+        if ProjectTable.objects.filter(pa_number=result["project_id"]).count() == 0:
             # print(result)
 
             projects.append(

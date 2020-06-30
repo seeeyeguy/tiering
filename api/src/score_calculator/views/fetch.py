@@ -94,8 +94,9 @@ def fetch_project_data(request):
     elif "proj_description" in data and "pa_number" in data:
         try:
             filtered = ProjectTable.objects.filter(
-                proj_description=data["proj_description"]
-            ).filter(pa_number=data["pa_number"])
+                proj_description=data["proj_description"],
+                pa_number=data["pa_number"]
+            )
             if len(filtered) > 1:
                 return HttpResponse(
                     "Multiple projects have that PA/Name combination! This should not happen!",
