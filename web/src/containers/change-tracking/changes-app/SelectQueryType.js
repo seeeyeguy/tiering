@@ -1,6 +1,5 @@
 import React from "react";
 import { Select } from "../../../components/StyledComponents";
-import { useChangeQuery } from "./context";
 
 const SelectQueryType = ({ queryType, setQueryType }) => {
   return (

@@ -35,16 +35,20 @@ def get_revisions_for_project(project):
         convert_revision_to_json_serializable(version.revision) for version in versions
     ]
 
-def query_changes_in_daterange(start_date, end_date, new_only=False, MAX_N_RESULTS=300):
+
+def query_changes_in_daterange(
+    start_date, end_date, new_only=False, source="ALL", MAX_N_RESULTS=300
+):
     """ Helper for datebound queries. Returns a list of programs
         that have changed over a date range and revision lists for
         each of them.
 
         Pass in `True` for the optional paramerer `new_only` if you
-        are only looking for programs created in this daterange. 
-        
+        are only looking for programs created in this daterange.
+
         Pass in 0 or a negative number for MAX_N_RESULTS to disable 
         limiting result count """
+
     all_revisions_in_range = Revision.objects.filter(
         date_created__range=(start_date, end_date)
     )
@@ -54,12 +58,23 @@ def query_changes_in_daterange(start_date, end_date, new_only=False, MAX_N_RESUL
     #   project_name: {revisions: [a, b, c]},
     #   ...
     # }
+
     all_projects_in_range = {}
 
     len_results = 0
 
     for revision in all_revisions_in_range:
-        project_name = Version.objects.get(id=revision.id).object.proj_description
+        revision_data = Version.objects.get(id=revision.id).field_dict
+        project_name = revision_data["proj_description"]
+        last_edited_by = revision_data["last_edited_by"]
+
+        if source != "ALL":
+
+            if source == "PIM" and last_edited_by != "PIM Automated Ingest":
+                continue
+
+            elif source == "USER" and last_edited_by == "PIM Automated Ingest":
+                continue
 
         # Handle initialization case when we have not yet seen this project
         if project_name not in all_projects_in_range.keys():
@@ -77,7 +92,6 @@ def query_changes_in_daterange(start_date, end_date, new_only=False, MAX_N_RESUL
                     len_results,
                 )
                 break
-
     if new_only:
         len_results = 0
         filtered_results = {}
