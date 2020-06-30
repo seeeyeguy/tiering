@@ -35,7 +35,6 @@ def get_revisions_for_project(project):
         convert_revision_to_json_serializable(version.revision) for version in versions
     ]
 
-
 def query_changes_in_daterange(start_date, end_date, new_only=False, MAX_N_RESULTS=300):
     """ Helper for datebound queries. Returns a list of programs
         that have changed over a date range and revision lists for
