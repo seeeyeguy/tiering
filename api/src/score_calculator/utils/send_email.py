@@ -3,7 +3,7 @@
 """
 
 import smtplib
-from datetime import datetime
+
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 
@@ -19,36 +19,31 @@ def SendEmail(project):
     PORT = 25
     FROM = "SAS_Offer_Mgmt@L3Harris.com"
     # Project Manager name goes here
-    TO = []  # must be a list
+    TO = ["chhewang.sherpa@l3harris.com"]  # must be a list
 
     message = MIMEMultipart("alternative")
-    message["Subject"] = "There has been a change made to a tier program"
+
     message["From"] = FROM
     message["To"] = ", ".join(TO)
+    message[
+        "Subject"
+    ] = f"Notification of changes to {project.proj_description} in Tiering system"
 
-    url = f"site/pmo/score_calculator/{project.id}"
+    url = f"http://uspby1lnhdped04.gcsd.harris.com:40000/score-calculator/{project.id}"
 
-    # HTML email template
-    message = f"""\
-            <html>
-            <body>
-            <p>
-                Hello,
-                <br>
-                <br>
-                There was a change made in the Tiering system for {project.proj_description}
-                by {project.last_edited_by} on {project.last_edited_at}. <br>
-                <a href={url}>Here</a> is the link to see that change.
-                If you are not the manager for this project then please contact Russell Flamm (Russell.Flamm@l3harris.com)
-                <br>
-                <br>
-                Thanks
-            </p>
-            """
+    # Plain text email template
+    text = f"""\
+    Hello,
 
-    email_message = MIMEText(html, "html")
+    There was a change made in Tiering system for {project.proj_description}
+    by {project.last_edited_by} on {project.last_edited_at}. You can see the change at {url}.
+    If you are not the manager for this project then please contact Russell Flamm (Russell.Flamm@l3harris.com)
+
+    Thank you
+        """
+
+    email_message = MIMEText(text, "plain")
     message.attach(email_message)
 
     with smtplib.SMTP(SERVER, PORT) as server:
         server.sendmail(FROM, TO, message.as_string())
-
