@@ -6,7 +6,7 @@ import smtplib
 
 from email.mime.text import MIMEText
 
-# from types import SimpleNamespace
+from types import SimpleNamespace
 from email.mime.multipart import MIMEMultipart
 
 
@@ -39,9 +39,10 @@ def SendEmail(project, use_case):
         text = f"""\
     Hello,
 
-    There was a change made in Tiering system for "{project.proj_description}"
-    by {project.last_edited_by} on {project.last_edited_at}. You can see the change at {url}.
-    If you are not the manager for this project then please contact Russell Flamm (Russell.Flamm@l3harris.com)
+    There was a change made in Tiering system for the project "{project.proj_description}"
+    by {project.last_edited_by} on {project.last_edited_at}. You can view this project at the following URL:
+        {url}
+    If you are not the manager for this project then please email {FROM}
 
     Thank you
         """
@@ -54,9 +55,10 @@ def SendEmail(project, use_case):
         text = f"""\
     Hello,
 
-    Your program "{project.proj_description}" was added to tiering on {project.last_edited_at}. 
-    To view your program, please reger to this link at {url}.
-    If you are not the manager for this project then please contact Russell Flamm (Russell.Flamm@l3harris.com)
+    Your program "{project.proj_description}" was added to Tiering on {project.last_edited_at}. 
+    You can view this project at the following URL:
+        {url}
+    If you are not the manager for this project then please email {FROM}
 
     Thank you
         """
@@ -67,3 +69,14 @@ def SendEmail(project, use_case):
     with smtplib.SMTP(SERVER, PORT) as server:
         server.sendmail(FROM, TO, message.as_string())
 
+
+d = {
+    "id": "5",
+    "proj_description": "Some IRAD",
+    "last_edited_by": "Chhewang Sherpa",
+    "last_edited_at": "today",
+}
+
+project = SimpleNamespace(**d)
+SendEmail(project, "update")
+SendEmail(project, "ingest")
