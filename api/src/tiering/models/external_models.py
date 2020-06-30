@@ -6,7 +6,7 @@ class ExternalModel(models.Model):
 
     class Meta:
         managed = False
-        abstract = True
+        abstract = True  # automatically set to False when subclassed
 
 
 class GCSDWHModel(ExternalModel):
@@ -19,6 +19,12 @@ class GCSDWHModel(ExternalModel):
 class FCSTSIModel(ExternalModel):
     """A class for read-only data housed in ForecastSI (FCSTSI) data warehouse."""
 
+    class Meta(ExternalModel.Meta):
+        app_label = "fcstsi"
+
 
 class QDWModel(ExternalModel):
     """A class for read-only data housed in Quality Data Warehouse (QDW)."""
+
+    class Meta(ExternalModel.Meta):
+        app_label = "qdw"
