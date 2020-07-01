@@ -205,46 +205,53 @@ class Calculator extends Component {
     const { state } = this;
     const { project_id } = this.props;
     if (forceNewProject) {
-      const new_id = API.saveAsNewTiering(state).then(resp => {
-        console.log("!!! Save response: ");
-        console.log(resp);
-        this.setState({ project: resp.id });
-        // eslint-disable-next-line no-restricted-globals
-        history.pushState(
-          { project_id: resp.id },
-          "Tiering",
-          `/score-calculator/${resp.id}`
-        );
-
-        return resp.id;
-      });
-
-      await this.sleep(1000);
-      this.setState({
-        buttonSave: BUTTON_STATE.SAVED,
-      });
-
-      // Reload to render new values
-      API.loadProjectData(new_id).then(resp => {
-        this.setState({
-          ...resp,
-          project: resp.project_id,
-          last_editor: resp.last_edited_by,
-          last_edited_by: resp.last_edited_by,
-        });
-
-        // Update project_id in URL bar if it has changed
-        if (project_id !== resp.project_id) {
+      API.saveAsNewTiering(state)
+        .then(resp => {
+          console.log("!!! Save response: ");
+          console.log(resp);
+          this.setState({ project: resp.id });
           // eslint-disable-next-line no-restricted-globals
           history.pushState(
-            { project_id: resp.project_id },
+            { project_id: resp.id },
             "Tiering",
-            `/score-calculator/${resp.project_id}`
+            `/score-calculator/${resp.id}`
           );
-        }
 
-        return resp;
-      });
+          return resp.id;
+        })
+        .then(async new_id => {
+          await this.sleep(1000);
+          this.setState({
+            buttonSave: BUTTON_STATE.SAVED,
+          });
+
+          // Reload to render new values
+          await API.loadProjectData(new_id).then(resp => {
+            this.setState({
+              ...resp,
+              project: resp.project_id,
+              last_editor: resp.last_edited_by,
+              last_edited_by: resp.last_edited_by,
+            });
+
+            // Update project_id in URL bar if it has changed
+            if (project_id !== resp.project_id) {
+              // eslint-disable-next-line no-restricted-globals
+              history.pushState(
+                { project_id: resp.project_id },
+                "Tiering",
+                `/score-calculator/${resp.project_id}`
+              );
+            }
+
+            return resp;
+          });
+
+          await this.sleep(1500);
+          this.setState({
+            buttonSave: BUTTON_STATE.STANDBY,
+          });
+        });
     } else {
       await API.saveTiering(state).then(async resp => {
         this.setState({ project: resp.id, forceCreateNew: false });
@@ -277,12 +284,13 @@ class Calculator extends Component {
           return resp;
         });
       });
-    }
 
-    await this.sleep(1500);
-    this.setState({
-      buttonSave: BUTTON_STATE.STANDBY,
-    });
+      await this.sleep(1500);
+      this.setState({
+        buttonSave: BUTTON_STATE.STANDBY,
+      });
+  
+    }
   };
 
   onSaveClicked = () => {
