@@ -129,6 +129,7 @@ if MODE == "dev":
             "HOST": os.getenv("GCS_DW_HOST"),
             "PORT": "",
             "OPTIONS": {"driver": "ODBC Driver 17 for SQL Server"},
+            "TEST": {"MIRROR": "default"},
         },
     }
 
@@ -152,18 +153,12 @@ else:  # Assume "prod"
             "HOST": os.getenv("GCS_DW_HOST"),
             "PORT": "",
             "OPTIONS": {"driver": "ODBC Driver 17 for SQL Server"},
+            "TEST": {"MIRROR": "default"},
         },
     }
 
 DATABASE_ROUTERS = ["tiering.routers.external.ReadOnlyRouter"]
 
-# The following method would need to be changed if a view or formal test ever
-# relied on accessing the external read-only DBs. It's probably better to not
-# create such dependencies in the first place due to the wonkiness of Django's
-# automated testing and our lack or write privileges, so this will suffice.
-if "test" in sys.argv:
-    DATABASE_ROUTERS = []
-    DATABASES.pop("gcsdwh")
 
 # Password validation
 # https://docs.djangoproject.com/en/2.1/ref/settings/#auth-password-validators
