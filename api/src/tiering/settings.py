@@ -210,3 +210,8 @@ STATIC_ROOT = os.path.join(PROJECT_ROOT, "static")
 LOGIN_REDIRECT_URL = "/tiering"
 
 TEMP_DIR = "/tmp"
+
+# Email smtp server information
+SERVER = "smtp.harris.com"
+PORT = 25
+FROM = "SAS_Offer_Mgmt@L3Harris.com"

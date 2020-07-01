@@ -6,6 +6,7 @@ import smtplib
 
 from email.mime.text import MIMEText
 
+from tiering.settings import SERVER, FROM, PORT
 from types import SimpleNamespace
 from email.mime.multipart import MIMEMultipart
 
@@ -14,15 +15,12 @@ def SendEmail(project, use_case):
     """
     - SendEmail function is used to send email to program managers if any change is made in tiering system
     - Param:
-        - project = Model object which should have all the fields of the model ProjecTable
+        - project = Model object which should have all the fields of the model ProjectTable
         - use_case = String variable that chooses different templates depending on the use case
     """
-    # Email smtp server information
-    SERVER = "smtp.harris.com"
-    PORT = 25
-    FROM = "SAS_Offer_Mgmt@L3Harris.com"
+
     # Project Manager name goes here
-    TO = []  # must be a list
+    TO = ["Chhewang.Sherpa@l3harris.com"]  # must be a list
 
     message = MIMEMultipart("alternative")
     message["From"] = FROM
@@ -65,6 +63,9 @@ def SendEmail(project, use_case):
 
     Thank you
         """
+    else:
+        print("Use case not valid")
+        raise ValueError
 
     email_message = MIMEText(text, "plain")
     message.attach(email_message)
