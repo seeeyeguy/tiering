@@ -19,8 +19,8 @@ def SendEmail(project, use_case):
         - use_case = String variable that chooses different templates depending on the use case
     """
 
-    # Project Manager name goes here
-    TO = ["Chhewang.Sherpa@l3harris.com"]  # must be a list
+    # Project Manager name goes here values that will get returned from Derek's function will go in here
+    TO = []  # must be a list
 
     message = MIMEMultipart("alternative")
     message["From"] = FROM
