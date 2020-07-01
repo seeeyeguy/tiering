@@ -16,6 +16,7 @@ RUN buildDeps="gcc python-dev libssl-dev libsasl2-dev libldap2-dev" && \
     apt-get update && \
     apt-get dist-upgrade -y && \
     ACCEPT_EULA=Y apt-get install -y msodbcsql17 && \
+    sed -i "s/\(CipherString *= *\).*/\1DEFAULT@SECLEVEL=1 /" "/etc/ssl/openssl.cnf" && \
     apt-get install --fix-missing -y $buildDeps netcat gcc unixodbc-dev
 
 RUN pip install --upgrade pip && \
