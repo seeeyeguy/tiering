@@ -1,30 +1,29 @@
-"""
-- This send_email.py file is used to send emails to program managers whenever a change is made in the tiering system
-"""
-
 import smtplib
-
 from email.mime.text import MIMEText
-
-from tiering.settings import SERVER, FROM, PORT
-from types import SimpleNamespace
 from email.mime.multipart import MIMEMultipart
+from tiering.settings import SERVER, FROM, PORT
+from tiering.utils.email_utils import get_program_manager_email_list as getpm
 
 
-def SendEmail(project, use_case):
+def SendEmail(project, use_case="update"):
     """
-    - SendEmail function is used to send email to program managers if any change is made in tiering system
-    - Param:
-        - project = Model object which should have all the fields of the model ProjectTable
-        - use_case = String variable that chooses different templates depending on the use case
+    SendEmail function is used to send email to program managers if any change
+    is made in tiering system
+    Param:
+        - project:  Model object with all the fields of the model ProjectTable
+        - use_case: String variable that chooses different templates depending
+                    on the use case. Possible values are "update" (default) or
+                    "ingest".
     """
 
-    # Project Manager name goes here values that will get returned from Derek's function will go in here
-    TO = []  # must be a list
+    TO = getpm(project.pa_number)
+    # Stakeholders requested a no-op if project manager is not specified in map
+    if not TO:
+        return
 
     message = MIMEMultipart("alternative")
     message["From"] = FROM
-    message["To"] = ", ".join(TO)
+    message["To"] = TO
 
     url = f"http://uspby1lnhdped04.gcsd.harris.com:40000/score-calculator/{project.id}"
 
