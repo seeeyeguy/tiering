@@ -25,6 +25,8 @@ class ReadOnlyRouter:
 
     def allow_migrate(self, db, app_label, model_name=None, **hints):
         """Only migrate the default (local) DB."""
+        # @TODO: fix this app_label in a way that allows tiering to use two
+        # DBs (external and internal) seamlessly and w/o crashing everything
         if app_label == "support":
             return False
         return db == "default"
