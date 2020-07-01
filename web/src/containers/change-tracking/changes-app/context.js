@@ -5,6 +5,7 @@ export type ChangeQuery = {
   startDate: Date,
   endDate: Date,
   queryType: string,
+  source: string,
   revisions: Object,
   leftProject: int,
   rightProject: int,
@@ -31,6 +32,7 @@ export const defaultChangeQuery = {
   startDate: getOneMonthAgo(),
   endDate: getMidnight(),
   queryType: "ALL_CHANGED",
+  source: "ALL",
   revisions: {},
   leftProject: null,
   rightProject: null,
@@ -40,6 +42,7 @@ export type ProviderState = {
   state: ChangeQuery,
   setState: obj => ChangeQuery,
 };
+
 const ChangeQueryContext = React.createContext<ProviderState>({});
 
 export const useChangeQuery = () => {

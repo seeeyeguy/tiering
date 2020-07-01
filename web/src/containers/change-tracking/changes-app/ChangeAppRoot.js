@@ -17,7 +17,7 @@ const ChangeAppRoot = ({ mode }) => {
   );
 
   const [state, setState] = useChangeQuery();
-  const { startDate, endDate, queryType, revisions } = state;
+  const { startDate, endDate, queryType, source, revisions } = state;
   const [revisionsLoading, setRevisionsLoading] = useState(true);
   const [buttonStatus, setButtonStatus] = React.useState(BUTTON_STATE.STANDBY);
 
@@ -38,33 +38,44 @@ const ChangeAppRoot = ({ mode }) => {
     console.log(
       `Setting revisions! Got ${Object.keys(revisions).length} results!`
     );
-    setState({ ...state, revisions });
+    setState({ ...state, revisions: revisions });
   };
 
   const setQueryType = queryType => {
     console.log("Setting query type!");
-    setState({ ...state, queryType });
+    setState({ ...state, queryType: queryType });
+  };
+
+  const setSource = source => {
+    console.log("Setting source!");
+    setState({ ...state, source: source });
   };
 
   React.useEffect(() => {
     console.log("Getting revisions!");
+
     setRevisionsLoading(true);
     if (queryType === "ALL_CHANGED") {
-      API.getChangedInDateRange(startDate, endDate).then(async data => {
+      API.getChangedInDateRange(startDate, endDate, source).then(async data => {
         await setRevisions(data);
         setRevisionsLoading(false);
       });
     } else if (queryType === "ONLY_NEW") {
-      API.getNewInDateRange(startDate, endDate).then(async data => {
+      API.getNewInDateRange(startDate, endDate, source).then(async data => {
         await setRevisions(data);
         setRevisionsLoading(false);
       });
     }
-  }, [startDate, endDate, queryType]);
+  }, [startDate, endDate, queryType, source]);
 
   const downloadButtonOnClick = async () => {
     setButtonStatus(BUTTON_STATE.PROCESSING);
-    await API.getQueryExport(startDate, endDate, queryType === "ONLY_NEW");
+    await API.getQueryExport(
+      startDate,
+      endDate,
+      queryType === "ONLY_NEW",
+      source
+    );
     setButtonStatus(BUTTON_STATE.DOWNLOAD_COMPLETE);
     await sleep(2000);
     setButtonStatus(BUTTON_STATE.STANDBY);
@@ -77,7 +88,9 @@ const ChangeAppRoot = ({ mode }) => {
           startDate={startDate}
           endDate={endDate}
           queryType={queryType}
+          source={source}
           revisions={revisions}
+          setSource={setSource}
           setStartDate={setStartDate}
           setEndDate={setEndDate}
           setQueryType={setQueryType}
@@ -99,7 +112,9 @@ const ChangeAppRoot = ({ mode }) => {
           startDate={startDate}
           endDate={endDate}
           queryType={queryType}
+          source={source}
           revisions={revisions}
+          setSource={setSource}
           setStartDate={setStartDate}
           setEndDate={setEndDate}
           setQueryType={setQueryType}

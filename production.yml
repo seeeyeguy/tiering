@@ -1,6 +1,5 @@
 version: "3.7"
 services:
-
   # Django API Server
   api:
     build:
@@ -19,6 +18,9 @@ services:
       - DB_NAME=${DB_NAME}
       - SECRET_KEY=${SECRET_KEY}
       - TIERING_OVERRIDE_PASSWORD
+      - GCS_DW_HOST=${GCS_DW_HOST}
+      - GCS_DW_USER=${GCS_DW_USER}
+      - GCS_DW_PASSWORD=${GCS_DW_PASSWORD}
 
   # Web Production Config
   web:
@@ -30,4 +32,3 @@ services:
     ports:
       - ${PORT_WEB}:80
     restart: unless-stopped
-

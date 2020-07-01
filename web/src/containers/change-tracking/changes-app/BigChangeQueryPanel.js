@@ -7,9 +7,9 @@ import { TitledBox } from "@pmo-common/react-components";
 
 import DateRangePicker from "../../../components/DateRangePicker";
 import SelectQueryType from "./SelectQueryType";
+import SelectSource from "./SelectSource";
 import DownloadButton from "./DownloadButton";
 import ResultsTable from "./ResultsTable";
-import { BUTTON_STATE } from "../../../components/Button";
 
 const TallTitledBox = styled(TitledBox)`
   min-height: 50rem;
@@ -42,7 +42,9 @@ const BigChangeQueryPanel = ({
   startDate,
   endDate,
   queryType,
+  source,
   revisions,
+  setSource,
   setStartDate,
   setEndDate,
   setQueryType,
@@ -62,8 +64,11 @@ const BigChangeQueryPanel = ({
             setEndDate={setEndDate}
           />
         </div>
-        <div className="column is-6">
+        <div className="column is-3">
           <SelectQueryType queryType={queryType} setQueryType={setQueryType} />
+        </div>
+        <div className="column is-3">
+          <SelectSource source={source} setSource={setSource} />
         </div>
       </div>
       <ResultsTable revisions={revisions} loading={revisionsLoading} />

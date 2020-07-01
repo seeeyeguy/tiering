@@ -2,15 +2,11 @@ import React from "react";
 import styled from "styled-components";
 import moment from "moment";
 import { EqualColumns } from "@pmo-common/react-components";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faExclamationTriangle } from "@fortawesome/free-solid-svg-icons";
-
 import {
   Select,
   InputField,
   StyledTable,
 } from "../../../components/StyledComponents";
-import { makeSelectOptions } from "../../../utils/fieldHelpers";
 import * as API from "./api";
 
 const ModalHeader = styled.header`
@@ -21,12 +17,6 @@ const ModalHeader = styled.header`
       padding-left: 0.5em;
     }
   }
-`;
-
-const TextEmphasis = styled.label`
-  text-decoration: underline;
-  text-decoration-color: var(--color-vibrant-red);
-  font-weight: bold;
 `;
 
 const Section = styled.section`
@@ -52,13 +42,13 @@ const selectOptions = Object.keys(varNamesToHumanLegible).map(key => ({
 
 const SelectProjectModal = ({
   visible,
-  onRowClick,
   buttonCancelAction,
   searchType,
   setSearchType,
   searchTerm,
   setSearchTerm,
   setProject,
+  projectLastEditedTime,
 }) => {
   const query = searchTerm ? { [searchType]: searchTerm } : {};
   const [results, setResults] = React.useState([]);
@@ -69,7 +59,7 @@ const SelectProjectModal = ({
       setResults(data.projects);
       setNResults(data.nResults);
     });
-  }, [searchType, searchTerm]);
+  }, [searchType, searchTerm, projectLastEditedTime]);
 
   // Escape key closes modal
   const escFunction = React.useCallback(event => {
@@ -137,7 +127,7 @@ const SelectProjectModal = ({
                 {results.map(row => (
                   <tr
                     onClick={() => {
-                      setProject({ value: row.proj_description });
+                      setProject(row.id);
                       buttonCancelAction();
                     }}
                   >

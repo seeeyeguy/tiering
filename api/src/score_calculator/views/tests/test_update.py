@@ -19,9 +19,7 @@ class TestUpdate(APITestCase):
     def test_mark_active_program_inactive(self):
         """ Test marking an active program as inactive """
 
-        resp = self.client.post(
-            self.MARK_INACTIVE_URL, {"project": "Legend"}, format="json"
-        )
+        resp = self.client.post(self.MARK_INACTIVE_URL, {"project": "1"}, format="json")
 
         self.assertEqual(resp.status_code, status.HTTP_200_OK)
 
@@ -35,8 +33,6 @@ class TestUpdate(APITestCase):
     def test_mark_inactive_program_inactive(self):
         """ Test marking an inactive program as inactive (should fail) """
 
-        resp = self.client.post(
-            self.MARK_INACTIVE_URL, {"project": "Alexandria"}, format="json"
-        )
+        resp = self.client.post(self.MARK_INACTIVE_URL, {"project": "2"}, format="json")
 
         self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)
