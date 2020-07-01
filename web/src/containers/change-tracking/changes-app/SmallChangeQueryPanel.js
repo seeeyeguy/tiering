@@ -6,11 +6,11 @@ import { TitledBox } from "@pmo-common/react-components";
 
 import DateRangePicker from "../../../components/DateRangePicker";
 import SelectQueryType from "./SelectQueryType";
+import SelectSource from "./SelectSource";
 import DownloadButton from "./DownloadButton";
 import DiffControls from "./DiffControls";
 import DiffView from "./DiffView";
 import * as API from "./api";
-import { Select } from "../../../components/StyledComponents";
 
 const ShortTitledBox = styled(TitledBox)`
   height: 22.5rem;
@@ -75,7 +75,9 @@ const SmallChangeQueryPanel = ({
   startDate,
   endDate,
   queryType,
+  source,
   revisions,
+  setSource,
   setStartDate,
   setEndDate,
   setQueryType,
@@ -109,11 +111,11 @@ const SmallChangeQueryPanel = ({
       Object.keys(revisions).length > 0 &&
       revisions.constructor === Object
     ) {
-      const validIDs = revisions[selectedProgram].map(obj => obj.id);
+      const validIDs = revisions[selectedProgram].map(obj => obj.version_id);
 
       if (
         !leftRevision ||
-        (leftRevision && !validIDs.includes(leftRevision.id))
+        (leftRevision && !validIDs.includes(leftRevision.version_id))
       ) {
         const newRevision =
           revisions[selectedProgram].length > 1
@@ -124,7 +126,7 @@ const SmallChangeQueryPanel = ({
 
       if (
         !rightRevision ||
-        (rightRevision && !validIDs.includes(rightRevision.id))
+        (rightRevision && !validIDs.includes(rightRevision.version_id))
       ) {
         setRightRevision(revisions[selectedProgram][0]);
       }
@@ -133,21 +135,23 @@ const SmallChangeQueryPanel = ({
 
   React.useEffect(() => {
     if (leftRevision) {
-      API.loadProjectDataByVersion(leftRevision.id).then(data =>
+      API.loadProjectDataByVersion(leftRevision.version_id).then(data =>
         setLeftRevisionView(data)
       );
     } else setLeftRevisionView(EMPTY_PROJECT);
 
     if (rightRevision) {
-      API.loadProjectDataByVersion(rightRevision.id).then(data =>
+      API.loadProjectDataByVersion(rightRevision.version_id).then(data =>
         setRightRevisionView(data)
       );
     } else setRightRevisionView(EMPTY_PROJECT);
 
     if (leftRevision && rightRevision) {
-      API.getDiffByIDs(leftRevision.id, rightRevision.id).then(data => {
-        data ? setDiffs(data["diff_keys"]) : setDiffs([]);
-      });
+      API.getDiffByIDs(leftRevision.version_id, rightRevision.version_id).then(
+        data => {
+          data ? setDiffs(data.diff_keys) : setDiffs([]);
+        }
+      );
     }
   }, [leftRevision, rightRevision]);
 
@@ -172,11 +176,14 @@ const SmallChangeQueryPanel = ({
               setEndDate={setEndDate}
             />
           </div>
-          <div className="column is-6">
+          <div className="column is-3">
             <SelectQueryType
               queryType={queryType}
               setQueryType={setQueryType}
             />
+          </div>
+          <div className="column is-3">
+            <SelectSource source={source} setSource={setSource} />
           </div>
         </div>
         {/* Diff View Controls */}
@@ -203,7 +210,9 @@ const SmallChangeQueryPanel = ({
       </ShortTitledBox>
 
       {/* Warning message when diffing vs self */}
-      {leftRevision && rightRevision && leftRevision.id === rightRevision.id ? (
+      {leftRevision &&
+      rightRevision &&
+      leftRevision.version_id === rightRevision.version_id ? (
         <div
           className="has-text-centered"
           style={{
@@ -221,11 +230,11 @@ const SmallChangeQueryPanel = ({
       )}
 
       {/* Diff View */}
-      <div class="columns is-mobile">
-        <div class="column is-6">
+      <div className="columns is-mobile">
+        <div className="column is-6">
           <DiffView state={leftRevisionView} />
         </div>
-        <div class="column is-6">
+        <div className="column is-6">
           <DiffView state={rightRevisionView} diffs={diffs} />
         </div>
       </div>

@@ -1,0 +1,2820 @@
+[
+    {
+        "model": "contenttypes.contenttype",
+        "pk": 1,
+        "fields": { "app_label": "admin", "model": "logentry" }
+    },
+    {
+        "model": "contenttypes.contenttype",
+        "pk": 2,
+        "fields": { "app_label": "auth", "model": "permission" }
+    },
+    {
+        "model": "contenttypes.contenttype",
+        "pk": 3,
+        "fields": { "app_label": "auth", "model": "group" }
+    },
+    {
+        "model": "contenttypes.contenttype",
+        "pk": 4,
+        "fields": { "app_label": "auth", "model": "user" }
+    },
+    {
+        "model": "contenttypes.contenttype",
+        "pk": 5,
+        "fields": { "app_label": "contenttypes", "model": "contenttype" }
+    },
+    {
+        "model": "contenttypes.contenttype",
+        "pk": 6,
+        "fields": { "app_label": "sessions", "model": "session" }
+    },
+    {
+        "model": "contenttypes.contenttype",
+        "pk": 7,
+        "fields": { "app_label": "reversion", "model": "revision" }
+    },
+    {
+        "model": "contenttypes.contenttype",
+        "pk": 8,
+        "fields": { "app_label": "reversion", "model": "version" }
+    },
+    {
+        "model": "contenttypes.contenttype",
+        "pk": 9,
+        "fields": { "app_label": "tiering", "model": "ingestlog" }
+    },
+    {
+        "model": "contenttypes.contenttype",
+        "pk": 10,
+        "fields": { "app_label": "score_calculator", "model": "projecttable" }
+    },
+    {
+        "model": "contenttypes.contenttype",
+        "pk": 11,
+        "fields": { "app_label": "score_calculator", "model": "summaryhelper" }
+    },
+    {
+        "model": "contenttypes.contenttype",
+        "pk": 12,
+        "fields": { "app_label": "score_calculator", "model": "cscostrange" }
+    },
+    {
+        "model": "contenttypes.contenttype",
+        "pk": 13,
+        "fields": { "app_label": "score_calculator", "model": "csoirange" }
+    },
+    {
+        "model": "contenttypes.contenttype",
+        "pk": 14,
+        "fields": { "app_label": "score_calculator", "model": "csrevenuerange" }
+    },
+    {
+        "model": "contenttypes.contenttype",
+        "pk": 15,
+        "fields": { "app_label": "score_calculator", "model": "imscostrange" }
+    },
+    {
+        "model": "contenttypes.contenttype",
+        "pk": 16,
+        "fields": { "app_label": "score_calculator", "model": "imsoirange" }
+    },
+    {
+        "model": "contenttypes.contenttype",
+        "pk": 17,
+        "fields": {
+            "app_label": "score_calculator",
+            "model": "imsrevenuerange"
+        }
+    },
+    {
+        "model": "contenttypes.contenttype",
+        "pk": 18,
+        "fields": { "app_label": "score_calculator", "model": "sascostrange" }
+    },
+    {
+        "model": "contenttypes.contenttype",
+        "pk": 19,
+        "fields": { "app_label": "score_calculator", "model": "sasoirange" }
+    },
+    {
+        "model": "contenttypes.contenttype",
+        "pk": 20,
+        "fields": {
+            "app_label": "score_calculator",
+            "model": "sasrevenuerange"
+        }
+    },
+    {
+        "model": "contenttypes.contenttype",
+        "pk": 21,
+        "fields": { "app_label": "score_calculator", "model": "ascostrange" }
+    },
+    {
+        "model": "contenttypes.contenttype",
+        "pk": 22,
+        "fields": { "app_label": "score_calculator", "model": "asoirange" }
+    },
+    {
+        "model": "contenttypes.contenttype",
+        "pk": 23,
+        "fields": { "app_label": "score_calculator", "model": "asrevenuerange" }
+    },
+    {
+        "model": "reversion.version",
+        "pk": 1,
+        "fields": {
+            "revision": 1,
+            "object_id": "1",
+            "content_type": 10,
+            "db": "default",
+            "format": "json",
+            "serialized_data": "[{\"model\": \"score_calculator.projecttable\", \"pk\": 1, \"fields\": {\"opportunity_id\": null, \"contract_number\": null, \"pa_number\": \"10AD\", \"proj_description\": \"Zarovich\", \"segment\": \"SAS\", \"sector\": \"Electronic Warfare\", \"division\": \"Mission Solutions\", \"mp\": null, \"project_type\": \"Pgm\", \"irad_current_fy_cost\": null, \"fy19_cost_score\": null, \"annual_revenue_in_millions\": 10.0, \"fy19_rev_score\": null, \"annual_oi_annual_gross_margin_in_millions\": 2.3, \"fy19_oi_score\": null, \"contract_type\": \"4 - CPFF\", \"customer\": \"9 - Very Difficult\", \"schedule\": \"6 - Little Slack\", \"technical\": \"4 - Proven but Little Harris Experience\", \"dependency\": \"9 - Major Effort\", \"sub_k_sc\": \"4 - Potential Supply Issues\", \"mr\": \"9 - No MR\", \"strategic\": \"9 - Critical\", \"impact\": 1.5, \"risk\": 6.875100000000001, \"combined_score\": 4, \"calculated_tier\": 3, \"proposed_tier\": null, \"proposed_tier_justification\": null, \"override_tier\": null, \"final_tier\": 3, \"last_edited_by\": \"Steven\", \"last_edited_at\": \"2020-06-26T18:07:25.019Z\", \"is_active\": true, \"original_source\": \"\"}}]",
+            "object_repr": "Zarovich (10AD) [Steven @ 2020-06-26 18:07:25.019254+00:00]"
+        }
+    },
+    {
+        "model": "reversion.version",
+        "pk": 2,
+        "fields": {
+            "revision": 2,
+            "object_id": "1",
+            "content_type": 10,
+            "db": "default",
+            "format": "json",
+            "serialized_data": "[{\"model\": \"score_calculator.projecttable\", \"pk\": 1, \"fields\": {\"opportunity_id\": null, \"contract_number\": null, \"pa_number\": \"10AD\", \"proj_description\": \"Zarovich\", \"segment\": \"SAS\", \"sector\": \"Electronic Warfare\", \"division\": \"Mission Solutions\", \"mp\": null, \"project_type\": \"Pgm\", \"irad_current_fy_cost\": null, \"fy19_cost_score\": null, \"annual_revenue_in_millions\": 10.0, \"fy19_rev_score\": null, \"annual_oi_annual_gross_margin_in_millions\": 2.3, \"fy19_oi_score\": null, \"contract_type\": \"4 - CPFF\", \"customer\": \"9 - Very Difficult\", \"schedule\": \"6 - Little Slack\", \"technical\": \"4 - Proven but Little Harris Experience\", \"dependency\": \"9 - Major Effort\", \"sub_k_sc\": \"4 - Potential Supply Issues\", \"mr\": \"9 - No MR\", \"strategic\": \"9 - Critical\", \"impact\": 1.5, \"risk\": 6.875100000000001, \"combined_score\": 4, \"calculated_tier\": 3, \"proposed_tier\": 2, \"proposed_tier_justification\": \"Scope of the effort includes an increased element of risk that is not captured in the model\", \"override_tier\": null, \"final_tier\": 2, \"last_edited_by\": \"Steven\", \"last_edited_at\": \"2020-06-26T18:07:34.546Z\", \"is_active\": true, \"original_source\": \"User-Entered\"}}]",
+            "object_repr": "Zarovich (10AD) [Steven @ 2020-06-26 18:07:34.546860+00:00]"
+        }
+    },
+    {
+        "model": "reversion.version",
+        "pk": 3,
+        "fields": {
+            "revision": 3,
+            "object_id": "1",
+            "content_type": 10,
+            "db": "default",
+            "format": "json",
+            "serialized_data": "[{\"model\": \"score_calculator.projecttable\", \"pk\": 1, \"fields\": {\"opportunity_id\": null, \"contract_number\": null, \"pa_number\": \"10AD\", \"proj_description\": \"Zarovich\", \"segment\": \"SAS\", \"sector\": \"Electronic Warfare\", \"division\": \"Mission Solutions\", \"mp\": null, \"project_type\": \"Pgm\", \"irad_current_fy_cost\": null, \"fy19_cost_score\": null, \"annual_revenue_in_millions\": 10.0, \"fy19_rev_score\": null, \"annual_oi_annual_gross_margin_in_millions\": 2.3, \"fy19_oi_score\": null, \"contract_type\": \"4 - CPFF\", \"customer\": \"9 - Very Difficult\", \"schedule\": \"6 - Little Slack\", \"technical\": \"4 - Proven but Little Harris Experience\", \"dependency\": \"9 - Major Effort\", \"sub_k_sc\": \"4 - Potential Supply Issues\", \"mr\": \"9 - No MR\", \"strategic\": \"9 - Critical\", \"impact\": 1.5, \"risk\": 6.875100000000001, \"combined_score\": 4, \"calculated_tier\": 3, \"proposed_tier\": 2, \"proposed_tier_justification\": \"Scope of the effort includes an increased element of risk that is not captured in the model\", \"override_tier\": 1, \"final_tier\": 1, \"last_edited_by\": \"Steven\", \"last_edited_at\": \"2020-06-26T18:07:44.316Z\", \"is_active\": true, \"original_source\": \"User-Entered\"}}]",
+            "object_repr": "Zarovich (10AD) [Steven @ 2020-06-26 18:07:44.316425+00:00]"
+        }
+    },
+    {
+        "model": "reversion.version",
+        "pk": 4,
+        "fields": {
+            "revision": 4,
+            "object_id": "1",
+            "content_type": 10,
+            "db": "default",
+            "format": "json",
+            "serialized_data": "[{\"model\": \"score_calculator.projecttable\", \"pk\": 1, \"fields\": {\"opportunity_id\": null, \"contract_number\": null, \"pa_number\": \"10AD\", \"proj_description\": \"Zarovich\", \"segment\": \"SAS\", \"sector\": \"Electronic Warfare\", \"division\": \"Mission Solutions\", \"mp\": null, \"project_type\": \"Pgm\", \"irad_current_fy_cost\": null, \"fy19_cost_score\": null, \"annual_revenue_in_millions\": 10.0, \"fy19_rev_score\": null, \"annual_oi_annual_gross_margin_in_millions\": \"2.3\", \"fy19_oi_score\": null, \"contract_type\": \"4 - CPFF\", \"customer\": \"9 - Very Difficult\", \"schedule\": \"6 - Little Slack\", \"technical\": \"4 - Proven but Little Harris Experience\", \"dependency\": \"9 - Major Effort\", \"sub_k_sc\": \"4 - Potential Supply Issues\", \"mr\": \"9 - No MR\", \"strategic\": \"9 - Critical\", \"impact\": 1.5, \"risk\": 6.875100000000001, \"combined_score\": 4, \"calculated_tier\": 3, \"proposed_tier\": 2, \"proposed_tier_justification\": \"Scope of the effort includes an increased element of risk that is not captured in the model\", \"override_tier\": 1, \"final_tier\": 1, \"last_edited_by\": \"Steven\", \"last_edited_at\": \"2020-06-26T18:07:47.704Z\", \"is_active\": false, \"original_source\": \"User-Entered\"}}]",
+            "object_repr": "Zarovich (10AD) [Steven @ 2020-06-26 18:07:47.704868+00:00]"
+        }
+    },
+    {
+        "model": "reversion.version",
+        "pk": 5,
+        "fields": {
+            "revision": 5,
+            "object_id": "2",
+            "content_type": 10,
+            "db": "default",
+            "format": "json",
+            "serialized_data": "[{\"model\": \"score_calculator.projecttable\", \"pk\": 2, \"fields\": {\"opportunity_id\": null, \"contract_number\": null, \"pa_number\": \"07MM\", \"proj_description\": \"Mordekainen\", \"segment\": \"SAS\", \"sector\": \"Electronic Warfare\", \"division\": \"Mission Solutions\", \"mp\": null, \"project_type\": \"IRAD\", \"irad_current_fy_cost\": 2.3, \"fy19_cost_score\": null, \"annual_revenue_in_millions\": null, \"fy19_rev_score\": null, \"annual_oi_annual_gross_margin_in_millions\": null, \"fy19_oi_score\": null, \"contract_type\": \"1 - T&M\", \"customer\": \"4 - Fairly Reasonable\", \"schedule\": \"4 - Adequate Slack\", \"technical\": \"9 - Never Been Done Before\", \"dependency\": \"6 - Significant\", \"sub_k_sc\": \"9 - Small Business Sole Source Dependence / Larger Sub-K Content\", \"mr\": \"9 - No MR\", \"strategic\": \"9 - Critical\", \"impact\": 0.25, \"risk\": 9.0226, \"combined_score\": 5, \"calculated_tier\": 2, \"proposed_tier\": null, \"proposed_tier_justification\": null, \"override_tier\": null, \"final_tier\": 2, \"last_edited_by\": \"Steven\", \"last_edited_at\": \"2020-06-26T18:08:52.933Z\", \"is_active\": true, \"original_source\": \"\"}}]",
+            "object_repr": "Mordekainen (07MM) [Steven @ 2020-06-26 18:08:52.933931+00:00]"
+        }
+    },
+    {
+        "model": "reversion.version",
+        "pk": 6,
+        "fields": {
+            "revision": 6,
+            "object_id": "2",
+            "content_type": 10,
+            "db": "default",
+            "format": "json",
+            "serialized_data": "[{\"model\": \"score_calculator.projecttable\", \"pk\": 2, \"fields\": {\"opportunity_id\": null, \"contract_number\": null, \"pa_number\": \"07MM\", \"proj_description\": \"Mordekainen\", \"segment\": \"SAS\", \"sector\": \"Electronic Warfare\", \"division\": \"Mission Solutions\", \"mp\": null, \"project_type\": \"IRAD\", \"irad_current_fy_cost\": 2.3, \"fy19_cost_score\": null, \"annual_revenue_in_millions\": null, \"fy19_rev_score\": null, \"annual_oi_annual_gross_margin_in_millions\": null, \"fy19_oi_score\": null, \"contract_type\": \"1 - T&M\", \"customer\": \"4 - Fairly Reasonable\", \"schedule\": \"4 - Adequate Slack\", \"technical\": \"9 - Never Been Done Before\", \"dependency\": \"6 - Significant\", \"sub_k_sc\": \"9 - Small Business Sole Source Dependence / Larger Sub-K Content\", \"mr\": \"9 - No MR\", \"strategic\": \"9 - Critical\", \"impact\": 0.25, \"risk\": 9.0226, \"combined_score\": 5, \"calculated_tier\": 2, \"proposed_tier\": null, \"proposed_tier_justification\": null, \"override_tier\": null, \"final_tier\": 2, \"last_edited_by\": \"Steven\", \"last_edited_at\": \"2020-06-26T18:08:56.636Z\", \"is_active\": false, \"original_source\": \"\"}}]",
+            "object_repr": "Mordekainen (07MM) [Steven @ 2020-06-26 18:08:56.636363+00:00]"
+        }
+    },
+    {
+        "model": "reversion.version",
+        "pk": 7,
+        "fields": {
+            "revision": 7,
+            "object_id": "2",
+            "content_type": 10,
+            "db": "default",
+            "format": "json",
+            "serialized_data": "[{\"model\": \"score_calculator.projecttable\", \"pk\": 2, \"fields\": {\"opportunity_id\": null, \"contract_number\": null, \"pa_number\": \"07MM\", \"proj_description\": \"Mordekainen\", \"segment\": \"SAS\", \"sector\": \"Electronic Warfare\", \"division\": \"Mission Solutions\", \"mp\": null, \"project_type\": \"IRAD\", \"irad_current_fy_cost\": 2.3, \"fy19_cost_score\": null, \"annual_revenue_in_millions\": null, \"fy19_rev_score\": null, \"annual_oi_annual_gross_margin_in_millions\": null, \"fy19_oi_score\": null, \"contract_type\": \"1 - T&M\", \"customer\": \"4 - Fairly Reasonable\", \"schedule\": \"4 - Adequate Slack\", \"technical\": \"9 - Never Been Done Before\", \"dependency\": \"6 - Significant\", \"sub_k_sc\": \"9 - Small Business Sole Source Dependence / Larger Sub-K Content\", \"mr\": \"9 - No MR\", \"strategic\": \"9 - Critical\", \"impact\": 0.25, \"risk\": 9.0226, \"combined_score\": 5, \"calculated_tier\": 2, \"proposed_tier\": 4, \"proposed_tier_justification\": \"Customer involvement/visibility is not represented by the model\", \"override_tier\": null, \"final_tier\": 4, \"last_edited_by\": \"Steven\", \"last_edited_at\": \"2020-06-26T18:09:02.023Z\", \"is_active\": false, \"original_source\": \"User-Entered\"}}]",
+            "object_repr": "Mordekainen (07MM) [Steven @ 2020-06-26 18:09:02.023187+00:00]"
+        }
+    },
+    {
+        "model": "reversion.version",
+        "pk": 8,
+        "fields": {
+            "revision": 8,
+            "object_id": "3",
+            "content_type": 10,
+            "db": "default",
+            "format": "json",
+            "serialized_data": "[{\"model\": \"score_calculator.projecttable\", \"pk\": 3, \"fields\": {\"opportunity_id\": null, \"contract_number\": null, \"pa_number\": \"05YS\", \"proj_description\": \"Wachter\", \"segment\": \"SAS\", \"sector\": \"Mission Avionics\", \"division\": \"Release Sys & Antenna Prod\", \"mp\": null, \"project_type\": \"Pgm\", \"irad_current_fy_cost\": null, \"fy19_cost_score\": null, \"annual_revenue_in_millions\": 1.1, \"fy19_rev_score\": null, \"annual_oi_annual_gross_margin_in_millions\": 5.3, \"fy19_oi_score\": null, \"contract_type\": \"9 - Fixed Price (or IRAD)\", \"customer\": \"9 - Very Difficult\", \"schedule\": \"6 - Little Slack\", \"technical\": \"6 - New Technology\", \"dependency\": \"9 - Major Effort\", \"sub_k_sc\": \"4 - Potential Supply Issues\", \"mr\": \"9 - No MR\", \"strategic\": \"4 - Some\", \"impact\": 2.95, \"risk\": 9.885660000000001, \"combined_score\": 6, \"calculated_tier\": 2, \"proposed_tier\": null, \"proposed_tier_justification\": null, \"override_tier\": null, \"final_tier\": 2, \"last_edited_by\": \"Steven\", \"last_edited_at\": \"2020-06-26T18:09:42.996Z\", \"is_active\": true, \"original_source\": \"\"}}]",
+            "object_repr": "Wachter (05YS) [Steven @ 2020-06-26 18:09:42.996676+00:00]"
+        }
+    },
+    {
+        "model": "reversion.version",
+        "pk": 9,
+        "fields": {
+            "revision": 9,
+            "object_id": "3",
+            "content_type": 10,
+            "db": "default",
+            "format": "json",
+            "serialized_data": "[{\"model\": \"score_calculator.projecttable\", \"pk\": 3, \"fields\": {\"opportunity_id\": null, \"contract_number\": null, \"pa_number\": \"05YS\", \"proj_description\": \"Wachter\", \"segment\": \"SAS\", \"sector\": \"Mission Avionics\", \"division\": \"Release Sys & Antenna Prod\", \"mp\": null, \"project_type\": \"Pgm\", \"irad_current_fy_cost\": null, \"fy19_cost_score\": null, \"annual_revenue_in_millions\": 1.1, \"fy19_rev_score\": null, \"annual_oi_annual_gross_margin_in_millions\": 5.3, \"fy19_oi_score\": null, \"contract_type\": \"4 - CPFF\", \"customer\": \"9 - Very Difficult\", \"schedule\": \"6 - Little Slack\", \"technical\": \"1 - Proven with Significant Harris Experience\", \"dependency\": \"9 - Major Effort\", \"sub_k_sc\": \"1 - No Concerns\", \"mr\": \"9 - No MR\", \"strategic\": \"4 - Some\", \"impact\": 2.95, \"risk\": 5.177600000000001, \"combined_score\": 4, \"calculated_tier\": 3, \"proposed_tier\": null, \"proposed_tier_justification\": null, \"override_tier\": null, \"final_tier\": 3, \"last_edited_by\": \"Steven\", \"last_edited_at\": \"2020-06-26T18:09:54.916Z\", \"is_active\": true, \"original_source\": \"User-Entered\"}}]",
+            "object_repr": "Wachter (05YS) [Steven @ 2020-06-26 18:09:54.916332+00:00]"
+        }
+    },
+    {
+        "model": "score_calculator.imsrevenuerange",
+        "pk": 1,
+        "fields": {
+            "weight": 0.0,
+            "score": 0,
+            "low": -999999999.0,
+            "high": 1.0,
+            "revenue_range": "Under 1M"
+        }
+    },
+    {
+        "model": "score_calculator.imsrevenuerange",
+        "pk": 2,
+        "fields": {
+            "weight": 0.25,
+            "score": 1,
+            "low": 1.0,
+            "high": 5.0,
+            "revenue_range": ">1 - 5M"
+        }
+    },
+    {
+        "model": "score_calculator.imsrevenuerange",
+        "pk": 3,
+        "fields": {
+            "weight": 0.5,
+            "score": 2,
+            "low": 5.0,
+            "high": 8.0,
+            "revenue_range": ">5 - 8M"
+        }
+    },
+    {
+        "model": "score_calculator.imsrevenuerange",
+        "pk": 4,
+        "fields": {
+            "weight": 1.5,
+            "score": 3,
+            "low": 8.0,
+            "high": 12.0,
+            "revenue_range": ">8 - 12M"
+        }
+    },
+    {
+        "model": "score_calculator.imsrevenuerange",
+        "pk": 5,
+        "fields": {
+            "weight": 3.0,
+            "score": 4,
+            "low": 12.0,
+            "high": 17.0,
+            "revenue_range": ">12 - 17M"
+        }
+    },
+    {
+        "model": "score_calculator.imsrevenuerange",
+        "pk": 6,
+        "fields": {
+            "weight": 5.0,
+            "score": 5,
+            "low": 17.0,
+            "high": 18.0,
+            "revenue_range": ">17 - 18M"
+        }
+    },
+    {
+        "model": "score_calculator.imsrevenuerange",
+        "pk": 7,
+        "fields": {
+            "weight": 7.0,
+            "score": 6,
+            "low": 18.0,
+            "high": 20.0,
+            "revenue_range": ">18 - 20M"
+        }
+    },
+    {
+        "model": "score_calculator.imsrevenuerange",
+        "pk": 8,
+        "fields": {
+            "weight": 9.0,
+            "score": 7,
+            "low": 20.0,
+            "high": 25.0,
+            "revenue_range": ">20 - 25M"
+        }
+    },
+    {
+        "model": "score_calculator.imsrevenuerange",
+        "pk": 9,
+        "fields": {
+            "weight": 12.0,
+            "score": 8,
+            "low": 25.0,
+            "high": 30.0,
+            "revenue_range": ">25 - 30M"
+        }
+    },
+    {
+        "model": "score_calculator.imsrevenuerange",
+        "pk": 10,
+        "fields": {
+            "weight": 13.5,
+            "score": 9,
+            "low": 30.0,
+            "high": 50.0,
+            "revenue_range": ">30M - 50M"
+        }
+    },
+    {
+        "model": "score_calculator.imsrevenuerange",
+        "pk": 11,
+        "fields": {
+            "weight": 15.0,
+            "score": 10,
+            "low": 50.0,
+            "high": 999999999.0,
+            "revenue_range": ">50M"
+        }
+    },
+    {
+        "model": "score_calculator.imscostrange",
+        "pk": 1,
+        "fields": {
+            "weight": 0.0,
+            "score": 0,
+            "low": -1.0,
+            "high": 1.0,
+            "cost_range": "Under 1M"
+        }
+    },
+    {
+        "model": "score_calculator.imscostrange",
+        "pk": 2,
+        "fields": {
+            "weight": 0.25,
+            "score": 1,
+            "low": 1.0,
+            "high": 1.5,
+            "cost_range": ">1 - 1.5M"
+        }
+    },
+    {
+        "model": "score_calculator.imscostrange",
+        "pk": 3,
+        "fields": {
+            "weight": 0.5,
+            "score": 2,
+            "low": 1.5,
+            "high": 2.5,
+            "cost_range": ">1.5 - 2.5M"
+        }
+    },
+    {
+        "model": "score_calculator.imscostrange",
+        "pk": 4,
+        "fields": {
+            "weight": 1.5,
+            "score": 3,
+            "low": 2.5,
+            "high": 4.0,
+            "cost_range": ">2.5 - 4M"
+        }
+    },
+    {
+        "model": "score_calculator.imscostrange",
+        "pk": 5,
+        "fields": {
+            "weight": 3.0,
+            "score": 4,
+            "low": 4.0,
+            "high": 6.0,
+            "cost_range": ">4 - 6M"
+        }
+    },
+    {
+        "model": "score_calculator.imscostrange",
+        "pk": 6,
+        "fields": {
+            "weight": 5.0,
+            "score": 5,
+            "low": 6.0,
+            "high": 8.0,
+            "cost_range": ">6 - 8M"
+        }
+    },
+    {
+        "model": "score_calculator.imscostrange",
+        "pk": 7,
+        "fields": {
+            "weight": 7.0,
+            "score": 6,
+            "low": 8.0,
+            "high": 10.0,
+            "cost_range": ">8 - 10M"
+        }
+    },
+    {
+        "model": "score_calculator.imscostrange",
+        "pk": 8,
+        "fields": {
+            "weight": 9.0,
+            "score": 7,
+            "low": 10.0,
+            "high": 15.0,
+            "cost_range": ">10 - 15M"
+        }
+    },
+    {
+        "model": "score_calculator.imscostrange",
+        "pk": 9,
+        "fields": {
+            "weight": 12.0,
+            "score": 8,
+            "low": 15.0,
+            "high": 30.0,
+            "cost_range": ">15 - 30M"
+        }
+    },
+    {
+        "model": "score_calculator.imscostrange",
+        "pk": 10,
+        "fields": {
+            "weight": 13.5,
+            "score": 9,
+            "low": 30.0,
+            "high": 50.0,
+            "cost_range": ">30M - 50M"
+        }
+    },
+    {
+        "model": "score_calculator.imscostrange",
+        "pk": 11,
+        "fields": {
+            "weight": 15.0,
+            "score": 10,
+            "low": 50.0,
+            "high": 999999999.0,
+            "cost_range": ">50M"
+        }
+    },
+    {
+        "model": "score_calculator.asoirange",
+        "pk": 1,
+        "fields": {
+            "weight": 0.0,
+            "score": 0,
+            "low": 0.0,
+            "high": 0.0,
+            "oi_range": "0"
+        }
+    },
+    {
+        "model": "score_calculator.asoirange",
+        "pk": 2,
+        "fields": {
+            "weight": 0.25,
+            "score": 1,
+            "low": 0.0,
+            "high": 0.0,
+            "oi_range": "0"
+        }
+    },
+    {
+        "model": "score_calculator.asoirange",
+        "pk": 3,
+        "fields": {
+            "weight": 0.5,
+            "score": 2,
+            "low": 0.0,
+            "high": 0.25,
+            "oi_range": "<0 - 250K"
+        }
+    },
+    {
+        "model": "score_calculator.asoirange",
+        "pk": 4,
+        "fields": {
+            "weight": 1.5,
+            "score": 3,
+            "low": 0.25,
+            "high": 0.5,
+            "oi_range": ">250K-500K"
+        }
+    },
+    {
+        "model": "score_calculator.asoirange",
+        "pk": 5,
+        "fields": {
+            "weight": 3.0,
+            "score": 4,
+            "low": 0.5,
+            "high": 1.0,
+            "oi_range": ">500K - 1M"
+        }
+    },
+    {
+        "model": "score_calculator.asoirange",
+        "pk": 6,
+        "fields": {
+            "weight": 5.0,
+            "score": 5,
+            "low": 1.0,
+            "high": 1.5,
+            "oi_range": ">1M - 1.5M"
+        }
+    },
+    {
+        "model": "score_calculator.asoirange",
+        "pk": 7,
+        "fields": {
+            "weight": 7.0,
+            "score": 6,
+            "low": 1.5,
+            "high": 2.0,
+            "oi_range": ">1.5M - 2M"
+        }
+    },
+    {
+        "model": "score_calculator.asoirange",
+        "pk": 8,
+        "fields": {
+            "weight": 9.0,
+            "score": 7,
+            "low": 2.0,
+            "high": 2.5,
+            "oi_range": ">2M - 2.5M"
+        }
+    },
+    {
+        "model": "score_calculator.asoirange",
+        "pk": 9,
+        "fields": {
+            "weight": 12.0,
+            "score": 8,
+            "low": -999999999.0,
+            "high": 0.0,
+            "oi_range": "<0k (neg. OI)"
+        }
+    },
+    {
+        "model": "score_calculator.asoirange",
+        "pk": 10,
+        "fields": {
+            "weight": 13.5,
+            "score": 9,
+            "low": 2.5,
+            "high": 7.0,
+            "oi_range": ">2.5M - 7M"
+        }
+    },
+    {
+        "model": "score_calculator.asoirange",
+        "pk": 11,
+        "fields": {
+            "weight": 15.0,
+            "score": 10,
+            "low": 7.0,
+            "high": 999999999.0,
+            "oi_range": ">7M"
+        }
+    },
+    {
+        "model": "score_calculator.summaryhelper",
+        "pk": 2,
+        "fields": {
+            "weight": 0.25,
+            "score": 1,
+            "contract_type_hidden": "T&M",
+            "contract_type": "1 - T&M",
+            "customer_hidden": "Very Reasonable",
+            "customer": "1 - Very Reasonable",
+            "schedule_hidden": "Significant Slack",
+            "schedule": "1 - Significant Slack",
+            "technical_hidden": "Proven with Significant Harris Experience",
+            "technical": "1 - Proven with Significant Harris Experience",
+            "dependency_hidden": "Little to None",
+            "dependency": "1 - Little to None",
+            "sub_k_supply_chain_hidden": "No Concerns",
+            "sub_k_suppply_chain": "1 - No Concerns",
+            "management_reserve_hidden": "Significant MR",
+            "management_reserve": "1 - Significant MR",
+            "strategic_hidden": "None",
+            "strategic": "1 - None"
+        }
+    },
+    {
+        "model": "score_calculator.summaryhelper",
+        "pk": 5,
+        "fields": {
+            "weight": 3.0,
+            "score": 4,
+            "contract_type_hidden": "CPFF",
+            "contract_type": "4 - CPFF",
+            "customer_hidden": "Fairly Reasonable",
+            "customer": "4 - Fairly Reasonable",
+            "schedule_hidden": "Adequate Slack",
+            "schedule": "4 - Adequate Slack",
+            "technical_hidden": "Proven but Little Harris Experience",
+            "technical": "4 - Proven but Little Harris Experience",
+            "dependency_hidden": "Some",
+            "dependency": "4 - Some",
+            "sub_k_supply_chain_hidden": "Potential Supply Issues",
+            "sub_k_suppply_chain": "4 - Potential Supply Issues",
+            "management_reserve_hidden": "Adequate MR",
+            "management_reserve": "4 - Adequate MR",
+            "strategic_hidden": "Some",
+            "strategic": "4 - Some"
+        }
+    },
+    {
+        "model": "score_calculator.summaryhelper",
+        "pk": 7,
+        "fields": {
+            "weight": 7.002000000000001,
+            "score": 6,
+            "contract_type_hidden": "CPIF/CPAF",
+            "contract_type": "6 - CPIF/CPAF",
+            "customer_hidden": "Difficult",
+            "customer": "6 - Difficult",
+            "schedule_hidden": "Little Slack",
+            "schedule": "6 - Little Slack",
+            "technical_hidden": "New Technology",
+            "technical": "6 - New Technology",
+            "dependency_hidden": "Significant",
+            "dependency": "6 - Significant",
+            "sub_k_supply_chain_hidden": "Sole Source Dependent/High Sub-K content",
+            "sub_k_suppply_chain": "6 - Sole Source Dependent/High Sub-K content",
+            "management_reserve_hidden": "Little MR",
+            "management_reserve": "6 - Little MR",
+            "strategic_hidden": "Important",
+            "strategic": "6 - Important"
+        }
+    },
+    {
+        "model": "score_calculator.summaryhelper",
+        "pk": 10,
+        "fields": {
+            "weight": 13.5,
+            "score": 9,
+            "contract_type_hidden": "Fixed Price (or IRAD)",
+            "contract_type": "9 - Fixed Price (or IRAD)",
+            "customer_hidden": "Very Difficult",
+            "customer": "9 - Very Difficult",
+            "schedule_hidden": "No Slack",
+            "schedule": "9 - No Slack",
+            "technical_hidden": "Never Been Done Before",
+            "technical": "9 - Never Been Done Before",
+            "dependency_hidden": "Major Effort",
+            "dependency": "9 - Major Effort",
+            "sub_k_supply_chain_hidden": "Small Business Sole Source Dependence / Larger Sub-K Content",
+            "sub_k_suppply_chain": "9 - Small Business Sole Source Dependence / Larger Sub-K Content",
+            "management_reserve_hidden": "No MR",
+            "management_reserve": "9 - No MR",
+            "strategic_hidden": "Critical",
+            "strategic": "9 - Critical"
+        }
+    },
+    {
+        "model": "score_calculator.sasrevenuerange",
+        "pk": 1,
+        "fields": {
+            "weight": 0.0,
+            "score": 0,
+            "low": -999999999.0,
+            "high": 1.0,
+            "revenue_range": "Under 1M"
+        }
+    },
+    {
+        "model": "score_calculator.sasrevenuerange",
+        "pk": 2,
+        "fields": {
+            "weight": 0.25,
+            "score": 1,
+            "low": 1.0,
+            "high": 5.0,
+            "revenue_range": ">1 - 5M"
+        }
+    },
+    {
+        "model": "score_calculator.sasrevenuerange",
+        "pk": 3,
+        "fields": {
+            "weight": 0.5,
+            "score": 2,
+            "low": 5.0,
+            "high": 8.0,
+            "revenue_range": ">5 - 8M"
+        }
+    },
+    {
+        "model": "score_calculator.sasrevenuerange",
+        "pk": 4,
+        "fields": {
+            "weight": 1.5,
+            "score": 3,
+            "low": 8.0,
+            "high": 12.0,
+            "revenue_range": ">8 - 12M"
+        }
+    },
+    {
+        "model": "score_calculator.sasrevenuerange",
+        "pk": 5,
+        "fields": {
+            "weight": 3.0,
+            "score": 4,
+            "low": 12.0,
+            "high": 17.0,
+            "revenue_range": ">12 - 17M"
+        }
+    },
+    {
+        "model": "score_calculator.sasrevenuerange",
+        "pk": 6,
+        "fields": {
+            "weight": 5.0,
+            "score": 5,
+            "low": 17.0,
+            "high": 18.0,
+            "revenue_range": ">17 - 18M"
+        }
+    },
+    {
+        "model": "score_calculator.sasrevenuerange",
+        "pk": 7,
+        "fields": {
+            "weight": 7.0,
+            "score": 6,
+            "low": 18.0,
+            "high": 20.0,
+            "revenue_range": ">18 - 20M"
+        }
+    },
+    {
+        "model": "score_calculator.sasrevenuerange",
+        "pk": 8,
+        "fields": {
+            "weight": 9.0,
+            "score": 7,
+            "low": 20.0,
+            "high": 25.0,
+            "revenue_range": ">20 - 25M"
+        }
+    },
+    {
+        "model": "score_calculator.sasrevenuerange",
+        "pk": 9,
+        "fields": {
+            "weight": 12.0,
+            "score": 8,
+            "low": 25.0,
+            "high": 30.0,
+            "revenue_range": ">25 - 30M"
+        }
+    },
+    {
+        "model": "score_calculator.sasrevenuerange",
+        "pk": 10,
+        "fields": {
+            "weight": 13.5,
+            "score": 9,
+            "low": 30.0,
+            "high": 50.0,
+            "revenue_range": ">30M - 50M"
+        }
+    },
+    {
+        "model": "score_calculator.sasrevenuerange",
+        "pk": 11,
+        "fields": {
+            "weight": 15.0,
+            "score": 10,
+            "low": 50.0,
+            "high": 999999999.0,
+            "revenue_range": ">50M"
+        }
+    },
+    {
+        "model": "score_calculator.csoirange",
+        "pk": 1,
+        "fields": {
+            "weight": 0.0,
+            "score": 0,
+            "low": 0.0,
+            "high": 0.0,
+            "oi_range": "0"
+        }
+    },
+    {
+        "model": "score_calculator.csoirange",
+        "pk": 2,
+        "fields": {
+            "weight": 0.0,
+            "score": 1,
+            "low": 0.0,
+            "high": 0.0,
+            "oi_range": "0"
+        }
+    },
+    {
+        "model": "score_calculator.csoirange",
+        "pk": 3,
+        "fields": {
+            "weight": 0.5,
+            "score": 2,
+            "low": 0.0,
+            "high": 0.25,
+            "oi_range": "<0 - 250K"
+        }
+    },
+    {
+        "model": "score_calculator.csoirange",
+        "pk": 4,
+        "fields": {
+            "weight": 1.5,
+            "score": 3,
+            "low": 0.25,
+            "high": 0.5,
+            "oi_range": ">250K-500K"
+        }
+    },
+    {
+        "model": "score_calculator.csoirange",
+        "pk": 5,
+        "fields": {
+            "weight": 3.0,
+            "score": 4,
+            "low": 0.5,
+            "high": 1.0,
+            "oi_range": ">500K - 1M"
+        }
+    },
+    {
+        "model": "score_calculator.csoirange",
+        "pk": 6,
+        "fields": {
+            "weight": 5.0,
+            "score": 5,
+            "low": 1.0,
+            "high": 2.0,
+            "oi_range": ">1M - 2M"
+        }
+    },
+    {
+        "model": "score_calculator.csoirange",
+        "pk": 7,
+        "fields": {
+            "weight": 7.0,
+            "score": 6,
+            "low": 2.0,
+            "high": 3.0,
+            "oi_range": ">2M - 3M"
+        }
+    },
+    {
+        "model": "score_calculator.csoirange",
+        "pk": 8,
+        "fields": {
+            "weight": 9.0,
+            "score": 7,
+            "low": 3.0,
+            "high": 5.0,
+            "oi_range": ">3M - 5M"
+        }
+    },
+    {
+        "model": "score_calculator.csoirange",
+        "pk": 9,
+        "fields": {
+            "weight": 12.0,
+            "score": 8,
+            "low": -999999999.0,
+            "high": 0.0,
+            "oi_range": "<0k (neg. OI)"
+        }
+    },
+    {
+        "model": "score_calculator.csoirange",
+        "pk": 10,
+        "fields": {
+            "weight": 13.5,
+            "score": 9,
+            "low": 5.0,
+            "high": 10.0,
+            "oi_range": ">5M - 10M"
+        }
+    },
+    {
+        "model": "score_calculator.csoirange",
+        "pk": 11,
+        "fields": {
+            "weight": 15.0,
+            "score": 10,
+            "low": 10.0,
+            "high": 999999999.0,
+            "oi_range": ">10M"
+        }
+    },
+    {
+        "model": "score_calculator.imsoirange",
+        "pk": 1,
+        "fields": {
+            "weight": 0.0,
+            "score": 0,
+            "low": 0.0,
+            "high": 0.0,
+            "oi_range": "0"
+        }
+    },
+    {
+        "model": "score_calculator.imsoirange",
+        "pk": 2,
+        "fields": {
+            "weight": 0.0,
+            "score": 1,
+            "low": 0.0,
+            "high": 0.0,
+            "oi_range": "0"
+        }
+    },
+    {
+        "model": "score_calculator.imsoirange",
+        "pk": 3,
+        "fields": {
+            "weight": 0.5,
+            "score": 2,
+            "low": 0.0,
+            "high": 0.25,
+            "oi_range": "<0 - 250K"
+        }
+    },
+    {
+        "model": "score_calculator.imsoirange",
+        "pk": 4,
+        "fields": {
+            "weight": 1.5,
+            "score": 3,
+            "low": 0.25,
+            "high": 0.5,
+            "oi_range": ">250K-500K"
+        }
+    },
+    {
+        "model": "score_calculator.imsoirange",
+        "pk": 5,
+        "fields": {
+            "weight": 3.0,
+            "score": 4,
+            "low": 0.5,
+            "high": 1.0,
+            "oi_range": ">500K - 1M"
+        }
+    },
+    {
+        "model": "score_calculator.imsoirange",
+        "pk": 6,
+        "fields": {
+            "weight": 5.0,
+            "score": 5,
+            "low": 1.0,
+            "high": 2.0,
+            "oi_range": ">1M - 2M"
+        }
+    },
+    {
+        "model": "score_calculator.imsoirange",
+        "pk": 7,
+        "fields": {
+            "weight": 7.0,
+            "score": 6,
+            "low": 2.0,
+            "high": 3.0,
+            "oi_range": ">2M - 3M"
+        }
+    },
+    {
+        "model": "score_calculator.imsoirange",
+        "pk": 8,
+        "fields": {
+            "weight": 9.0,
+            "score": 7,
+            "low": 3.0,
+            "high": 5.0,
+            "oi_range": ">3M - 5M"
+        }
+    },
+    {
+        "model": "score_calculator.imsoirange",
+        "pk": 9,
+        "fields": {
+            "weight": 12.0,
+            "score": 8,
+            "low": -999999999.0,
+            "high": 0.0,
+            "oi_range": "<0k (neg. OI)"
+        }
+    },
+    {
+        "model": "score_calculator.imsoirange",
+        "pk": 10,
+        "fields": {
+            "weight": 13.5,
+            "score": 9,
+            "low": 5.0,
+            "high": 10.0,
+            "oi_range": ">5M - 10M"
+        }
+    },
+    {
+        "model": "score_calculator.imsoirange",
+        "pk": 11,
+        "fields": {
+            "weight": 15.0,
+            "score": 10,
+            "low": 10.0,
+            "high": 999999999.0,
+            "oi_range": ">10M"
+        }
+    },
+    {
+        "model": "score_calculator.ascostrange",
+        "pk": 1,
+        "fields": {
+            "weight": 0.0,
+            "score": 0,
+            "low": -999999999.0,
+            "high": 0.25,
+            "cost_range": "Under 250K"
+        }
+    },
+    {
+        "model": "score_calculator.ascostrange",
+        "pk": 2,
+        "fields": {
+            "weight": 0.25,
+            "score": 1,
+            "low": 0.25,
+            "high": 0.5,
+            "cost_range": ">250K - 500K"
+        }
+    },
+    {
+        "model": "score_calculator.ascostrange",
+        "pk": 3,
+        "fields": {
+            "weight": 0.5,
+            "score": 2,
+            "low": 0.5,
+            "high": 1.0,
+            "cost_range": ">500K - 1M"
+        }
+    },
+    {
+        "model": "score_calculator.ascostrange",
+        "pk": 4,
+        "fields": {
+            "weight": 1.5,
+            "score": 3,
+            "low": 1.0,
+            "high": 2.5,
+            "cost_range": ">1 - 2.5M"
+        }
+    },
+    {
+        "model": "score_calculator.ascostrange",
+        "pk": 5,
+        "fields": {
+            "weight": 3.0,
+            "score": 4,
+            "low": 2.5,
+            "high": 4.0,
+            "cost_range": ">2.5 - 4M"
+        }
+    },
+    {
+        "model": "score_calculator.ascostrange",
+        "pk": 6,
+        "fields": {
+            "weight": 5.0,
+            "score": 5,
+            "low": 4.0,
+            "high": 6.0,
+            "cost_range": ">4 - 6M"
+        }
+    },
+    {
+        "model": "score_calculator.ascostrange",
+        "pk": 7,
+        "fields": {
+            "weight": 7.0,
+            "score": 6,
+            "low": 6.0,
+            "high": 8.0,
+            "cost_range": ">6 - 8M"
+        }
+    },
+    {
+        "model": "score_calculator.ascostrange",
+        "pk": 8,
+        "fields": {
+            "weight": 9.0,
+            "score": 7,
+            "low": 8.0,
+            "high": 10.0,
+            "cost_range": ">8 - 10M"
+        }
+    },
+    {
+        "model": "score_calculator.ascostrange",
+        "pk": 9,
+        "fields": {
+            "weight": 12.0,
+            "score": 8,
+            "low": 10.0,
+            "high": 20.0,
+            "cost_range": ">10 - 20M"
+        }
+    },
+    {
+        "model": "score_calculator.ascostrange",
+        "pk": 10,
+        "fields": {
+            "weight": 13.5,
+            "score": 9,
+            "low": 20.0,
+            "high": 50.0,
+            "cost_range": ">20M - 50M"
+        }
+    },
+    {
+        "model": "score_calculator.ascostrange",
+        "pk": 11,
+        "fields": {
+            "weight": 15.0,
+            "score": 10,
+            "low": 50.0,
+            "high": 999999999.0,
+            "cost_range": ">50M"
+        }
+    },
+    {
+        "model": "score_calculator.cscostrange",
+        "pk": 1,
+        "fields": {
+            "weight": 0.0,
+            "score": 0,
+            "low": -0.05,
+            "high": 0.25,
+            "cost_range": "Under 250K"
+        }
+    },
+    {
+        "model": "score_calculator.cscostrange",
+        "pk": 2,
+        "fields": {
+            "weight": 0.25,
+            "score": 1,
+            "low": 0.25,
+            "high": 0.5,
+            "cost_range": ">250K - 500K"
+        }
+    },
+    {
+        "model": "score_calculator.cscostrange",
+        "pk": 3,
+        "fields": {
+            "weight": 0.5,
+            "score": 2,
+            "low": 0.5,
+            "high": 1.0,
+            "cost_range": ">500K - 1M"
+        }
+    },
+    {
+        "model": "score_calculator.cscostrange",
+        "pk": 4,
+        "fields": {
+            "weight": 1.5,
+            "score": 3,
+            "low": 1.0,
+            "high": 3.0,
+            "cost_range": ">1 - 3M"
+        }
+    },
+    {
+        "model": "score_calculator.cscostrange",
+        "pk": 5,
+        "fields": {
+            "weight": 3.0,
+            "score": 4,
+            "low": 3.0,
+            "high": 5.0,
+            "cost_range": ">3 - 5M"
+        }
+    },
+    {
+        "model": "score_calculator.cscostrange",
+        "pk": 6,
+        "fields": {
+            "weight": 5.0,
+            "score": 5,
+            "low": 5.0,
+            "high": 7.0,
+            "cost_range": ">5 - 7M"
+        }
+    },
+    {
+        "model": "score_calculator.cscostrange",
+        "pk": 7,
+        "fields": {
+            "weight": 7.0,
+            "score": 6,
+            "low": 7.0,
+            "high": 12.0,
+            "cost_range": ">7 - 12M"
+        }
+    },
+    {
+        "model": "score_calculator.cscostrange",
+        "pk": 8,
+        "fields": {
+            "weight": 9.0,
+            "score": 7,
+            "low": 12.0,
+            "high": 15.0,
+            "cost_range": ">12 - 15M"
+        }
+    },
+    {
+        "model": "score_calculator.cscostrange",
+        "pk": 9,
+        "fields": {
+            "weight": 12.0,
+            "score": 8,
+            "low": 15.0,
+            "high": 30.0,
+            "cost_range": ">15 - 30M"
+        }
+    },
+    {
+        "model": "score_calculator.cscostrange",
+        "pk": 10,
+        "fields": {
+            "weight": 13.5,
+            "score": 9,
+            "low": 30.0,
+            "high": 50.0,
+            "cost_range": ">30M - 50M"
+        }
+    },
+    {
+        "model": "score_calculator.cscostrange",
+        "pk": 11,
+        "fields": {
+            "weight": 15.0,
+            "score": 10,
+            "low": 50.0,
+            "high": 999999999.0,
+            "cost_range": ">50M"
+        }
+    },
+    {
+        "model": "score_calculator.sascostrange",
+        "pk": 1,
+        "fields": {
+            "weight": 0.0,
+            "score": 0,
+            "low": -999999999.0,
+            "high": 1.0,
+            "cost_range": "Under 1M"
+        }
+    },
+    {
+        "model": "score_calculator.sascostrange",
+        "pk": 2,
+        "fields": {
+            "weight": 0.25,
+            "score": 1,
+            "low": 1.0,
+            "high": 5.0,
+            "cost_range": ">1 - 5M"
+        }
+    },
+    {
+        "model": "score_calculator.sascostrange",
+        "pk": 3,
+        "fields": {
+            "weight": 0.5,
+            "score": 2,
+            "low": 5.0,
+            "high": 8.0,
+            "cost_range": ">5 - 8M"
+        }
+    },
+    {
+        "model": "score_calculator.sascostrange",
+        "pk": 4,
+        "fields": {
+            "weight": 1.5,
+            "score": 3,
+            "low": 8.0,
+            "high": 12.0,
+            "cost_range": ">8 - 12M"
+        }
+    },
+    {
+        "model": "score_calculator.sascostrange",
+        "pk": 5,
+        "fields": {
+            "weight": 3.0,
+            "score": 4,
+            "low": 12.0,
+            "high": 17.0,
+            "cost_range": ">12 - 17M"
+        }
+    },
+    {
+        "model": "score_calculator.sascostrange",
+        "pk": 6,
+        "fields": {
+            "weight": 5.0,
+            "score": 5,
+            "low": 17.0,
+            "high": 18.0,
+            "cost_range": ">17 - 18M"
+        }
+    },
+    {
+        "model": "score_calculator.sascostrange",
+        "pk": 7,
+        "fields": {
+            "weight": 7.0,
+            "score": 6,
+            "low": 18.0,
+            "high": 20.0,
+            "cost_range": ">18 - 20M"
+        }
+    },
+    {
+        "model": "score_calculator.sascostrange",
+        "pk": 8,
+        "fields": {
+            "weight": 9.0,
+            "score": 7,
+            "low": 20.0,
+            "high": 25.0,
+            "cost_range": ">20 - 25M"
+        }
+    },
+    {
+        "model": "score_calculator.sascostrange",
+        "pk": 9,
+        "fields": {
+            "weight": 12.0,
+            "score": 8,
+            "low": 25.0,
+            "high": 30.0,
+            "cost_range": ">25 - 30M"
+        }
+    },
+    {
+        "model": "score_calculator.sascostrange",
+        "pk": 10,
+        "fields": {
+            "weight": 13.5,
+            "score": 9,
+            "low": 30.0,
+            "high": 50.0,
+            "cost_range": ">30M - 50M"
+        }
+    },
+    {
+        "model": "score_calculator.sascostrange",
+        "pk": 11,
+        "fields": {
+            "weight": 15.0,
+            "score": 10,
+            "low": 50.0,
+            "high": 999999999.0,
+            "cost_range": ">50M"
+        }
+    },
+    {
+        "model": "score_calculator.csrevenuerange",
+        "pk": 1,
+        "fields": {
+            "weight": 0.0,
+            "score": 0,
+            "low": -999999999.0,
+            "high": 1.0,
+            "revenue_range": "Under 1M"
+        }
+    },
+    {
+        "model": "score_calculator.csrevenuerange",
+        "pk": 2,
+        "fields": {
+            "weight": 0.25,
+            "score": 1,
+            "low": 1.0,
+            "high": 5.0,
+            "revenue_range": ">1 - 5M"
+        }
+    },
+    {
+        "model": "score_calculator.csrevenuerange",
+        "pk": 3,
+        "fields": {
+            "weight": 0.5,
+            "score": 2,
+            "low": 5.0,
+            "high": 8.0,
+            "revenue_range": ">5 - 8M"
+        }
+    },
+    {
+        "model": "score_calculator.csrevenuerange",
+        "pk": 4,
+        "fields": {
+            "weight": 1.5,
+            "score": 3,
+            "low": 8.0,
+            "high": 12.0,
+            "revenue_range": ">8 - 12M"
+        }
+    },
+    {
+        "model": "score_calculator.csrevenuerange",
+        "pk": 5,
+        "fields": {
+            "weight": 3.0,
+            "score": 4,
+            "low": 12.0,
+            "high": 17.0,
+            "revenue_range": ">12 - 17M"
+        }
+    },
+    {
+        "model": "score_calculator.csrevenuerange",
+        "pk": 6,
+        "fields": {
+            "weight": 5.0,
+            "score": 5,
+            "low": 17.0,
+            "high": 18.0,
+            "revenue_range": ">17 - 18M"
+        }
+    },
+    {
+        "model": "score_calculator.csrevenuerange",
+        "pk": 7,
+        "fields": {
+            "weight": 7.0,
+            "score": 6,
+            "low": 18.0,
+            "high": 20.0,
+            "revenue_range": ">18 - 20M"
+        }
+    },
+    {
+        "model": "score_calculator.csrevenuerange",
+        "pk": 8,
+        "fields": {
+            "weight": 9.0,
+            "score": 7,
+            "low": 20.0,
+            "high": 25.0,
+            "revenue_range": ">20 - 25M"
+        }
+    },
+    {
+        "model": "score_calculator.csrevenuerange",
+        "pk": 9,
+        "fields": {
+            "weight": 12.0,
+            "score": 8,
+            "low": 25.0,
+            "high": 30.0,
+            "revenue_range": ">25 - 30M"
+        }
+    },
+    {
+        "model": "score_calculator.csrevenuerange",
+        "pk": 10,
+        "fields": {
+            "weight": 13.5,
+            "score": 9,
+            "low": 30.0,
+            "high": 50.0,
+            "revenue_range": ">30M - 50M"
+        }
+    },
+    {
+        "model": "score_calculator.csrevenuerange",
+        "pk": 11,
+        "fields": {
+            "weight": 15.0,
+            "score": 10,
+            "low": 50.0,
+            "high": 999999999.0,
+            "revenue_range": ">50M"
+        }
+    },
+    {
+        "model": "score_calculator.projecttable",
+        "pk": 1,
+        "fields": {
+            "opportunity_id": null,
+            "contract_number": null,
+            "pa_number": "10AD",
+            "proj_description": "Zarovich",
+            "segment": "SAS",
+            "sector": "Electronic Warfare",
+            "division": "Mission Solutions",
+            "mp": null,
+            "project_type": "Pgm",
+            "irad_current_fy_cost": null,
+            "fy19_cost_score": null,
+            "annual_revenue_in_millions": 10.0,
+            "fy19_rev_score": null,
+            "annual_oi_annual_gross_margin_in_millions": "2.3",
+            "fy19_oi_score": null,
+            "contract_type": "4 - CPFF",
+            "customer": "9 - Very Difficult",
+            "schedule": "6 - Little Slack",
+            "technical": "4 - Proven but Little Harris Experience",
+            "dependency": "9 - Major Effort",
+            "sub_k_sc": "4 - Potential Supply Issues",
+            "mr": "9 - No MR",
+            "strategic": "9 - Critical",
+            "impact": 1.5,
+            "risk": 6.875100000000001,
+            "combined_score": 4,
+            "calculated_tier": 3,
+            "proposed_tier": 2,
+            "proposed_tier_justification": "Scope of the effort includes an increased element of risk that is not captured in the model",
+            "override_tier": 1,
+            "final_tier": 1,
+            "last_edited_by": "Steven",
+            "last_edited_at": "2020-06-26T18:07:47.704Z",
+            "is_active": false,
+            "original_source": "User-Entered"
+        }
+    },
+    {
+        "model": "score_calculator.projecttable",
+        "pk": 2,
+        "fields": {
+            "opportunity_id": null,
+            "contract_number": null,
+            "pa_number": "07MM",
+            "proj_description": "Mordekainen",
+            "segment": "SAS",
+            "sector": "Electronic Warfare",
+            "division": "Mission Solutions",
+            "mp": null,
+            "project_type": "IRAD",
+            "irad_current_fy_cost": 2.3,
+            "fy19_cost_score": null,
+            "annual_revenue_in_millions": null,
+            "fy19_rev_score": null,
+            "annual_oi_annual_gross_margin_in_millions": null,
+            "fy19_oi_score": null,
+            "contract_type": "1 - T&M",
+            "customer": "4 - Fairly Reasonable",
+            "schedule": "4 - Adequate Slack",
+            "technical": "9 - Never Been Done Before",
+            "dependency": "6 - Significant",
+            "sub_k_sc": "9 - Small Business Sole Source Dependence / Larger Sub-K Content",
+            "mr": "9 - No MR",
+            "strategic": "9 - Critical",
+            "impact": 0.25,
+            "risk": 9.0226,
+            "combined_score": 5,
+            "calculated_tier": 2,
+            "proposed_tier": 4,
+            "proposed_tier_justification": "Customer involvement/visibility is not represented by the model",
+            "override_tier": null,
+            "final_tier": 4,
+            "last_edited_by": "Steven",
+            "last_edited_at": "2020-06-26T18:09:02.023Z",
+            "is_active": false,
+            "original_source": "User-Entered"
+        }
+    },
+    {
+        "model": "score_calculator.projecttable",
+        "pk": 3,
+        "fields": {
+            "opportunity_id": null,
+            "contract_number": null,
+            "pa_number": "05YS",
+            "proj_description": "Wachter",
+            "segment": "SAS",
+            "sector": "Mission Avionics",
+            "division": "Release Sys & Antenna Prod",
+            "mp": null,
+            "project_type": "Pgm",
+            "irad_current_fy_cost": null,
+            "fy19_cost_score": null,
+            "annual_revenue_in_millions": 1.1,
+            "fy19_rev_score": null,
+            "annual_oi_annual_gross_margin_in_millions": "5.3",
+            "fy19_oi_score": null,
+            "contract_type": "4 - CPFF",
+            "customer": "9 - Very Difficult",
+            "schedule": "6 - Little Slack",
+            "technical": "1 - Proven with Significant Harris Experience",
+            "dependency": "9 - Major Effort",
+            "sub_k_sc": "1 - No Concerns",
+            "mr": "9 - No MR",
+            "strategic": "4 - Some",
+            "impact": 2.95,
+            "risk": 5.177600000000001,
+            "combined_score": 4,
+            "calculated_tier": 3,
+            "proposed_tier": null,
+            "proposed_tier_justification": null,
+            "override_tier": null,
+            "final_tier": 3,
+            "last_edited_by": "Steven",
+            "last_edited_at": "2020-06-26T18:09:54.916Z",
+            "is_active": true,
+            "original_source": "User-Entered"
+        }
+    },
+    {
+        "model": "score_calculator.asrevenuerange",
+        "pk": 1,
+        "fields": {
+            "weight": 0.0,
+            "score": 0,
+            "low": -999999999.0,
+            "high": 1.0,
+            "revenue_range": "Under 1M"
+        }
+    },
+    {
+        "model": "score_calculator.asrevenuerange",
+        "pk": 2,
+        "fields": {
+            "weight": 0.25,
+            "score": 1,
+            "low": 1.0,
+            "high": 5.0,
+            "revenue_range": ">1 - 5M"
+        }
+    },
+    {
+        "model": "score_calculator.asrevenuerange",
+        "pk": 3,
+        "fields": {
+            "weight": 0.5,
+            "score": 2,
+            "low": 5.0,
+            "high": 8.0,
+            "revenue_range": ">5 - 8M"
+        }
+    },
+    {
+        "model": "score_calculator.asrevenuerange",
+        "pk": 4,
+        "fields": {
+            "weight": 1.5,
+            "score": 3,
+            "low": 8.0,
+            "high": 12.0,
+            "revenue_range": ">8 - 12M"
+        }
+    },
+    {
+        "model": "score_calculator.asrevenuerange",
+        "pk": 5,
+        "fields": {
+            "weight": 3.0,
+            "score": 4,
+            "low": 12.0,
+            "high": 17.0,
+            "revenue_range": ">12 - 17M"
+        }
+    },
+    {
+        "model": "score_calculator.asrevenuerange",
+        "pk": 6,
+        "fields": {
+            "weight": 5.0,
+            "score": 5,
+            "low": 17.0,
+            "high": 18.0,
+            "revenue_range": ">17 - 18M"
+        }
+    },
+    {
+        "model": "score_calculator.asrevenuerange",
+        "pk": 7,
+        "fields": {
+            "weight": 7.0,
+            "score": 6,
+            "low": 18.0,
+            "high": 20.0,
+            "revenue_range": ">18 - 20M"
+        }
+    },
+    {
+        "model": "score_calculator.asrevenuerange",
+        "pk": 8,
+        "fields": {
+            "weight": 9.0,
+            "score": 7,
+            "low": 20.0,
+            "high": 25.0,
+            "revenue_range": ">20 - 25M"
+        }
+    },
+    {
+        "model": "score_calculator.asrevenuerange",
+        "pk": 9,
+        "fields": {
+            "weight": 12.0,
+            "score": 8,
+            "low": 25.0,
+            "high": 30.0,
+            "revenue_range": ">25 - 30M"
+        }
+    },
+    {
+        "model": "score_calculator.asrevenuerange",
+        "pk": 10,
+        "fields": {
+            "weight": 13.5,
+            "score": 9,
+            "low": 30.0,
+            "high": 50.0,
+            "revenue_range": ">30M - 50M"
+        }
+    },
+    {
+        "model": "score_calculator.asrevenuerange",
+        "pk": 11,
+        "fields": {
+            "weight": 15.0,
+            "score": 10,
+            "low": 50.0,
+            "high": 999999999.0,
+            "revenue_range": ">50M"
+        }
+    },
+    {
+        "model": "score_calculator.sasoirange",
+        "pk": 1,
+        "fields": {
+            "weight": 0.0,
+            "score": 0,
+            "low": 0.0,
+            "high": 0.25,
+            "oi_range": "<0 - 250K"
+        }
+    },
+    {
+        "model": "score_calculator.sasoirange",
+        "pk": 2,
+        "fields": {
+            "weight": 0.0,
+            "score": 1,
+            "low": 0.25,
+            "high": 0.5,
+            "oi_range": "<250 - 500K"
+        }
+    },
+    {
+        "model": "score_calculator.sasoirange",
+        "pk": 3,
+        "fields": {
+            "weight": 0.5,
+            "score": 2,
+            "low": 0.5,
+            "high": 1.0,
+            "oi_range": "<500K - 1M"
+        }
+    },
+    {
+        "model": "score_calculator.sasoirange",
+        "pk": 4,
+        "fields": {
+            "weight": 1.5,
+            "score": 3,
+            "low": 1.0,
+            "high": 2.5,
+            "oi_range": ">1M - 2.5M"
+        }
+    },
+    {
+        "model": "score_calculator.sasoirange",
+        "pk": 5,
+        "fields": {
+            "weight": 3.0,
+            "score": 4,
+            "low": 2.5,
+            "high": 4.0,
+            "oi_range": ">2.5M - 4M"
+        }
+    },
+    {
+        "model": "score_calculator.sasoirange",
+        "pk": 6,
+        "fields": {
+            "weight": 5.0,
+            "score": 5,
+            "low": 4.0,
+            "high": 5.0,
+            "oi_range": ">4M - 5M"
+        }
+    },
+    {
+        "model": "score_calculator.sasoirange",
+        "pk": 7,
+        "fields": {
+            "weight": 7.0,
+            "score": 6,
+            "low": 5.0,
+            "high": 7.0,
+            "oi_range": ">5M - 7M"
+        }
+    },
+    {
+        "model": "score_calculator.sasoirange",
+        "pk": 8,
+        "fields": {
+            "weight": 9.0,
+            "score": 7,
+            "low": 7.0,
+            "high": 9.0,
+            "oi_range": ">7M - 9M"
+        }
+    },
+    {
+        "model": "score_calculator.sasoirange",
+        "pk": 9,
+        "fields": {
+            "weight": 12.0,
+            "score": 8,
+            "low": -999999999.0,
+            "high": 0.0,
+            "oi_range": "<0k (neg. OI)"
+        }
+    },
+    {
+        "model": "score_calculator.sasoirange",
+        "pk": 10,
+        "fields": {
+            "weight": 13.5,
+            "score": 9,
+            "low": 9.0,
+            "high": 12.0,
+            "oi_range": ">9M - 12M"
+        }
+    },
+    {
+        "model": "score_calculator.sasoirange",
+        "pk": 11,
+        "fields": {
+            "weight": 15.0,
+            "score": 10,
+            "low": 12.0,
+            "high": 999999999.0,
+            "oi_range": ">12M"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 1,
+        "fields": {
+            "name": "Can add log entry",
+            "content_type": 1,
+            "codename": "add_logentry"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 2,
+        "fields": {
+            "name": "Can change log entry",
+            "content_type": 1,
+            "codename": "change_logentry"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 3,
+        "fields": {
+            "name": "Can delete log entry",
+            "content_type": 1,
+            "codename": "delete_logentry"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 4,
+        "fields": {
+            "name": "Can view log entry",
+            "content_type": 1,
+            "codename": "view_logentry"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 5,
+        "fields": {
+            "name": "Can add permission",
+            "content_type": 2,
+            "codename": "add_permission"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 6,
+        "fields": {
+            "name": "Can change permission",
+            "content_type": 2,
+            "codename": "change_permission"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 7,
+        "fields": {
+            "name": "Can delete permission",
+            "content_type": 2,
+            "codename": "delete_permission"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 8,
+        "fields": {
+            "name": "Can view permission",
+            "content_type": 2,
+            "codename": "view_permission"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 9,
+        "fields": {
+            "name": "Can add group",
+            "content_type": 3,
+            "codename": "add_group"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 10,
+        "fields": {
+            "name": "Can change group",
+            "content_type": 3,
+            "codename": "change_group"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 11,
+        "fields": {
+            "name": "Can delete group",
+            "content_type": 3,
+            "codename": "delete_group"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 12,
+        "fields": {
+            "name": "Can view group",
+            "content_type": 3,
+            "codename": "view_group"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 13,
+        "fields": {
+            "name": "Can add user",
+            "content_type": 4,
+            "codename": "add_user"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 14,
+        "fields": {
+            "name": "Can change user",
+            "content_type": 4,
+            "codename": "change_user"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 15,
+        "fields": {
+            "name": "Can delete user",
+            "content_type": 4,
+            "codename": "delete_user"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 16,
+        "fields": {
+            "name": "Can view user",
+            "content_type": 4,
+            "codename": "view_user"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 17,
+        "fields": {
+            "name": "Can add content type",
+            "content_type": 5,
+            "codename": "add_contenttype"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 18,
+        "fields": {
+            "name": "Can change content type",
+            "content_type": 5,
+            "codename": "change_contenttype"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 19,
+        "fields": {
+            "name": "Can delete content type",
+            "content_type": 5,
+            "codename": "delete_contenttype"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 20,
+        "fields": {
+            "name": "Can view content type",
+            "content_type": 5,
+            "codename": "view_contenttype"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 21,
+        "fields": {
+            "name": "Can add session",
+            "content_type": 6,
+            "codename": "add_session"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 22,
+        "fields": {
+            "name": "Can change session",
+            "content_type": 6,
+            "codename": "change_session"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 23,
+        "fields": {
+            "name": "Can delete session",
+            "content_type": 6,
+            "codename": "delete_session"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 24,
+        "fields": {
+            "name": "Can view session",
+            "content_type": 6,
+            "codename": "view_session"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 25,
+        "fields": {
+            "name": "Can add revision",
+            "content_type": 7,
+            "codename": "add_revision"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 26,
+        "fields": {
+            "name": "Can change revision",
+            "content_type": 7,
+            "codename": "change_revision"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 27,
+        "fields": {
+            "name": "Can delete revision",
+            "content_type": 7,
+            "codename": "delete_revision"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 28,
+        "fields": {
+            "name": "Can view revision",
+            "content_type": 7,
+            "codename": "view_revision"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 29,
+        "fields": {
+            "name": "Can add version",
+            "content_type": 8,
+            "codename": "add_version"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 30,
+        "fields": {
+            "name": "Can change version",
+            "content_type": 8,
+            "codename": "change_version"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 31,
+        "fields": {
+            "name": "Can delete version",
+            "content_type": 8,
+            "codename": "delete_version"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 32,
+        "fields": {
+            "name": "Can view version",
+            "content_type": 8,
+            "codename": "view_version"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 33,
+        "fields": {
+            "name": "Can add IngestLog",
+            "content_type": 9,
+            "codename": "add_ingestlog"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 34,
+        "fields": {
+            "name": "Can change IngestLog",
+            "content_type": 9,
+            "codename": "change_ingestlog"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 35,
+        "fields": {
+            "name": "Can delete IngestLog",
+            "content_type": 9,
+            "codename": "delete_ingestlog"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 36,
+        "fields": {
+            "name": "Can view IngestLog",
+            "content_type": 9,
+            "codename": "view_ingestlog"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 37,
+        "fields": {
+            "name": "Can add project table",
+            "content_type": 10,
+            "codename": "add_projecttable"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 38,
+        "fields": {
+            "name": "Can change project table",
+            "content_type": 10,
+            "codename": "change_projecttable"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 39,
+        "fields": {
+            "name": "Can delete project table",
+            "content_type": 10,
+            "codename": "delete_projecttable"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 40,
+        "fields": {
+            "name": "Can view project table",
+            "content_type": 10,
+            "codename": "view_projecttable"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 41,
+        "fields": {
+            "name": "Can add summary helper",
+            "content_type": 11,
+            "codename": "add_summaryhelper"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 42,
+        "fields": {
+            "name": "Can change summary helper",
+            "content_type": 11,
+            "codename": "change_summaryhelper"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 43,
+        "fields": {
+            "name": "Can delete summary helper",
+            "content_type": 11,
+            "codename": "delete_summaryhelper"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 44,
+        "fields": {
+            "name": "Can view summary helper",
+            "content_type": 11,
+            "codename": "view_summaryhelper"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 45,
+        "fields": {
+            "name": "Can add cs cost range",
+            "content_type": 12,
+            "codename": "add_cscostrange"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 46,
+        "fields": {
+            "name": "Can change cs cost range",
+            "content_type": 12,
+            "codename": "change_cscostrange"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 47,
+        "fields": {
+            "name": "Can delete cs cost range",
+            "content_type": 12,
+            "codename": "delete_cscostrange"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 48,
+        "fields": {
+            "name": "Can view cs cost range",
+            "content_type": 12,
+            "codename": "view_cscostrange"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 49,
+        "fields": {
+            "name": "Can add cs oi range",
+            "content_type": 13,
+            "codename": "add_csoirange"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 50,
+        "fields": {
+            "name": "Can change cs oi range",
+            "content_type": 13,
+            "codename": "change_csoirange"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 51,
+        "fields": {
+            "name": "Can delete cs oi range",
+            "content_type": 13,
+            "codename": "delete_csoirange"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 52,
+        "fields": {
+            "name": "Can view cs oi range",
+            "content_type": 13,
+            "codename": "view_csoirange"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 53,
+        "fields": {
+            "name": "Can add cs revenue range",
+            "content_type": 14,
+            "codename": "add_csrevenuerange"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 54,
+        "fields": {
+            "name": "Can change cs revenue range",
+            "content_type": 14,
+            "codename": "change_csrevenuerange"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 55,
+        "fields": {
+            "name": "Can delete cs revenue range",
+            "content_type": 14,
+            "codename": "delete_csrevenuerange"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 56,
+        "fields": {
+            "name": "Can view cs revenue range",
+            "content_type": 14,
+            "codename": "view_csrevenuerange"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 57,
+        "fields": {
+            "name": "Can add ims cost range",
+            "content_type": 15,
+            "codename": "add_imscostrange"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 58,
+        "fields": {
+            "name": "Can change ims cost range",
+            "content_type": 15,
+            "codename": "change_imscostrange"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 59,
+        "fields": {
+            "name": "Can delete ims cost range",
+            "content_type": 15,
+            "codename": "delete_imscostrange"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 60,
+        "fields": {
+            "name": "Can view ims cost range",
+            "content_type": 15,
+            "codename": "view_imscostrange"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 61,
+        "fields": {
+            "name": "Can add ims oi range",
+            "content_type": 16,
+            "codename": "add_imsoirange"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 62,
+        "fields": {
+            "name": "Can change ims oi range",
+            "content_type": 16,
+            "codename": "change_imsoirange"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 63,
+        "fields": {
+            "name": "Can delete ims oi range",
+            "content_type": 16,
+            "codename": "delete_imsoirange"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 64,
+        "fields": {
+            "name": "Can view ims oi range",
+            "content_type": 16,
+            "codename": "view_imsoirange"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 65,
+        "fields": {
+            "name": "Can add ims revenue range",
+            "content_type": 17,
+            "codename": "add_imsrevenuerange"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 66,
+        "fields": {
+            "name": "Can change ims revenue range",
+            "content_type": 17,
+            "codename": "change_imsrevenuerange"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 67,
+        "fields": {
+            "name": "Can delete ims revenue range",
+            "content_type": 17,
+            "codename": "delete_imsrevenuerange"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 68,
+        "fields": {
+            "name": "Can view ims revenue range",
+            "content_type": 17,
+            "codename": "view_imsrevenuerange"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 69,
+        "fields": {
+            "name": "Can add sas cost range",
+            "content_type": 18,
+            "codename": "add_sascostrange"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 70,
+        "fields": {
+            "name": "Can change sas cost range",
+            "content_type": 18,
+            "codename": "change_sascostrange"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 71,
+        "fields": {
+            "name": "Can delete sas cost range",
+            "content_type": 18,
+            "codename": "delete_sascostrange"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 72,
+        "fields": {
+            "name": "Can view sas cost range",
+            "content_type": 18,
+            "codename": "view_sascostrange"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 73,
+        "fields": {
+            "name": "Can add sas oi range",
+            "content_type": 19,
+            "codename": "add_sasoirange"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 74,
+        "fields": {
+            "name": "Can change sas oi range",
+            "content_type": 19,
+            "codename": "change_sasoirange"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 75,
+        "fields": {
+            "name": "Can delete sas oi range",
+            "content_type": 19,
+            "codename": "delete_sasoirange"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 76,
+        "fields": {
+            "name": "Can view sas oi range",
+            "content_type": 19,
+            "codename": "view_sasoirange"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 77,
+        "fields": {
+            "name": "Can add sas revenue range",
+            "content_type": 20,
+            "codename": "add_sasrevenuerange"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 78,
+        "fields": {
+            "name": "Can change sas revenue range",
+            "content_type": 20,
+            "codename": "change_sasrevenuerange"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 79,
+        "fields": {
+            "name": "Can delete sas revenue range",
+            "content_type": 20,
+            "codename": "delete_sasrevenuerange"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 80,
+        "fields": {
+            "name": "Can view sas revenue range",
+            "content_type": 20,
+            "codename": "view_sasrevenuerange"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 81,
+        "fields": {
+            "name": "Can add as cost range",
+            "content_type": 21,
+            "codename": "add_ascostrange"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 82,
+        "fields": {
+            "name": "Can change as cost range",
+            "content_type": 21,
+            "codename": "change_ascostrange"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 83,
+        "fields": {
+            "name": "Can delete as cost range",
+            "content_type": 21,
+            "codename": "delete_ascostrange"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 84,
+        "fields": {
+            "name": "Can view as cost range",
+            "content_type": 21,
+            "codename": "view_ascostrange"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 85,
+        "fields": {
+            "name": "Can add as oi range",
+            "content_type": 22,
+            "codename": "add_asoirange"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 86,
+        "fields": {
+            "name": "Can change as oi range",
+            "content_type": 22,
+            "codename": "change_asoirange"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 87,
+        "fields": {
+            "name": "Can delete as oi range",
+            "content_type": 22,
+            "codename": "delete_asoirange"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 88,
+        "fields": {
+            "name": "Can view as oi range",
+            "content_type": 22,
+            "codename": "view_asoirange"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 89,
+        "fields": {
+            "name": "Can add as revenue range",
+            "content_type": 23,
+            "codename": "add_asrevenuerange"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 90,
+        "fields": {
+            "name": "Can change as revenue range",
+            "content_type": 23,
+            "codename": "change_asrevenuerange"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 91,
+        "fields": {
+            "name": "Can delete as revenue range",
+            "content_type": 23,
+            "codename": "delete_asrevenuerange"
+        }
+    },
+    {
+        "model": "auth.permission",
+        "pk": 92,
+        "fields": {
+            "name": "Can view as revenue range",
+            "content_type": 23,
+            "codename": "view_asrevenuerange"
+        }
+    },
+    {
+        "model": "reversion.revision",
+        "pk": 1,
+        "fields": {
+            "date_created": "2020-06-26T18:07:25.018Z",
+            "user": null,
+            "comment": "2020-06-26 18:07:25.019254+00:00 (Steven)"
+        }
+    },
+    {
+        "model": "reversion.revision",
+        "pk": 2,
+        "fields": {
+            "date_created": "2020-06-26T18:07:34.546Z",
+            "user": null,
+            "comment": "2020-06-26 18:07:34.546860+00:00 (Steven)"
+        }
+    },
+    {
+        "model": "reversion.revision",
+        "pk": 3,
+        "fields": {
+            "date_created": "2020-06-26T18:07:44.316Z",
+            "user": null,
+            "comment": "2020-06-26 18:07:44.316425+00:00 (Steven)"
+        }
+    },
+    {
+        "model": "reversion.revision",
+        "pk": 4,
+        "fields": {
+            "date_created": "2020-06-26T18:07:47.704Z",
+            "user": null,
+            "comment": "2020-06-26 18:07:47.704868+00:00 (Steven)"
+        }
+    },
+    {
+        "model": "reversion.revision",
+        "pk": 5,
+        "fields": {
+            "date_created": "2020-06-26T18:08:52.933Z",
+            "user": null,
+            "comment": "2020-06-26 18:08:52.933931+00:00 (Steven)"
+        }
+    },
+    {
+        "model": "reversion.revision",
+        "pk": 6,
+        "fields": {
+            "date_created": "2020-06-26T18:08:56.636Z",
+            "user": null,
+            "comment": "2020-06-26 18:08:56.636363+00:00 (Steven)"
+        }
+    },
+    {
+        "model": "reversion.revision",
+        "pk": 7,
+        "fields": {
+            "date_created": "2020-06-26T18:09:02.022Z",
+            "user": null,
+            "comment": "2020-06-26 18:09:02.023187+00:00 (Steven)"
+        }
+    },
+    {
+        "model": "reversion.revision",
+        "pk": 8,
+        "fields": {
+            "date_created": "2020-06-26T18:09:42.996Z",
+            "user": null,
+            "comment": "2020-06-26 18:09:42.996676+00:00 (Steven)"
+        }
+    },
+    {
+        "model": "reversion.revision",
+        "pk": 9,
+        "fields": {
+            "date_created": "2020-06-26T18:09:54.916Z",
+            "user": null,
+            "comment": "2020-06-26 18:09:54.916332+00:00 (Steven)"
+        }
+    }
+]

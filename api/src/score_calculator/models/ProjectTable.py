@@ -11,7 +11,7 @@ class ProjectTable(models.Model):
     opportunity_id = models.TextField(blank=True, null=True)
     contract_number = models.CharField(max_length=50, blank=True, null=True)
     pa_number = models.CharField(max_length=50, blank=True, null=True)
-    proj_description = models.CharField(max_length=256)
+    proj_description = models.CharField(max_length=256, blank=True, null=True)
     segment = models.CharField(max_length=50)
     sector = models.TextField()
     division = models.TextField(blank=True, null=True)
@@ -21,7 +21,7 @@ class ProjectTable(models.Model):
     fy19_cost_score = models.FloatField(blank=True, null=True)
     annual_revenue_in_millions = models.FloatField(blank=True, null=True)
     fy19_rev_score = models.FloatField(blank=True, null=True)
-    annual_oi_annual_gross_margin_in_millions = models.TextField(blank=True, null=True)
+    annual_oi_annual_gross_margin_in_millions = models.FloatField(blank=True, null=True)
     fy19_oi_score = models.FloatField(blank=True, null=True)
     contract_type = models.TextField(blank=True, null=True)
     customer = models.TextField(blank=True, null=True)
@@ -53,9 +53,9 @@ class ProjectTable(models.Model):
             return f"??? ({self.pa_number}) [{self.last_edited_by} @ {self.last_edited_at}]"
         else:
             return f"??? (???) [{self.last_edited_by} @ {self.last_edited_at}]"
+
     class Meta:
         # If MODE is dev, manage table, else do not
         managed = True
         db_table = "tiering_projects_all_columns"
         app_label = "score_calculator"
-        unique_together = (("proj_description"),)

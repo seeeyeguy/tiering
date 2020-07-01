@@ -1,0 +1,151 @@
+from datetime import date
+import json
+
+from dateutil import parser
+from django.db import transaction
+import requests
+import reversion
+
+from score_calculator.models.ProjectTable import ProjectTable, SOURCE_PIMT
+from tiering.models.IngestLog import IngestLog
+
+
+FIRST_EVER_DATE = parser.parse(
+    "06/01/2020"
+)  # First date we care about PIM programs for
+VALID_SEGMENTS = ["SAS"]  # Segments we want data for
+REMOVE_PAS_STARTING_WITH = [
+    "PD"
+]  # Prefixes for PAs we want to filter out. Case insensitive.
+VALID_CONTRACT_TYPES = [
+    x.lower() for x in ["CP", "CP Other", "CPFF", "FFP", "FP", "IRAD", "T&M"]
+]  # Contract types we want to ingest PIM rows for. Case insensitive.
+
+# PIM endpoints
+PIM_DEPLOYMENT = "http://uspby1lnhdped02.gcsd.harris.com:3500"
+PIM_DATE_QUERY_URL = f"{PIM_DEPLOYMENT}/PIM/projects/date_modified_in_range"
+GET_PROJECT_NAME_URL_TEMPLATE = (
+    f"{PIM_DEPLOYMENT}/PIM/project_ids/by_projectid/%s/project_name/"
+)
+
+# Other constants we need
+HEADERS = {"Content-Type": "application/json"}
+
+
+def get_next_date_range():
+    # Get the last ingested date
+
+    # Assume this is first run
+    latest_ingest_end_date = FIRST_EVER_DATE
+
+    # If not first run, skip until end of last ingest
+    if len(IngestLog.objects.all()):
+        latest_ingest_end_date = IngestLog.objects.latest(
+            "ingest_end_date"
+        ).ingest_end_date
+
+    today = date.today()
+
+    # Return paramenters are expected to be two dates in
+    # the order: start_date, end_date
+    return (latest_ingest_end_date, today)
+
+
+def run():
+    start_date, end_date = get_next_date_range()
+
+    response = requests.post(
+        PIM_DATE_QUERY_URL,
+        headers=HEADERS,
+        data=json.dumps(
+            {
+                "start_date": start_date.strftime("%Y/%m/%d"),
+                "end_date": end_date.strftime("%Y/%m/%d"),
+            }
+        ),
+    )
+
+    results = json.loads(response.text)
+    projects = []
+
+    print(
+        f"Found {len(results)} new or changed projects in PIM for date range {start_date} --> {end_date}. Filtering..."
+    )
+
+    for result in results:
+        project_name_req = requests.get(
+            GET_PROJECT_NAME_URL_TEMPLATE % result["projectname_id"]
+        )
+
+        project_name = json.loads(project_name_req.text)
+        skip = False
+
+        if result["segment"] not in VALID_SEGMENTS:
+            # print(
+            #     f"Skipping {result['project_id']} because {result['segment']} is not a valid Segment"
+            # )
+            skip = True
+
+        for filter_out in REMOVE_PAS_STARTING_WITH:
+            if result["project_id"].lower().startswith(filter_out.lower()):
+                # print(
+                #     f"Skipping {result['project_id']} because it starts with {filter_out}"
+                # )
+                skip = True
+
+        if result["contract_type"].lower() not in VALID_CONTRACT_TYPES:
+            # print(
+            #     f"Skipping {result['project_id']} because {result['contract_type']} is not a valid Contract Type"
+            # )
+            skip = True
+
+        if skip:
+            continue
+
+        result["project_name"] = None
+        if "ProjectName" in project_name:
+            result["project_name"] = project_name["ProjectName"]["project_name"]
+
+        if ProjectTable.objects.filter(pa_number=result["project_id"]).count() == 0:
+            # print(result)
+
+            projects.append(
+                ProjectTable(
+                    proj_description=result["project_name"],
+                    pa_number=result["project_id"],
+                    project_type=(
+                        "IRAD" if result["contract_type"] is "IRAD" else "Pgm"
+                    ),
+                    mp=result["major_project"],
+                    segment=result["segment"],
+                    sector=result["sector"],
+                    division=result["division"],
+                    last_edited_by="PIM Automated Ingest",
+                    is_active=True,
+                    original_source=SOURCE_PIMT,
+                )
+            )
+
+    # Insert new data in Atomic Transaction block-
+    # If ingest partially fails we'd rather log it than have a
+    # partial ingest marked as complete in the Ingest Logging table.
+    print("Creating %d rows in Tiering..." % len(projects))
+
+    with transaction.atomic():
+        # Insert into Tiering Projects Table
+        for project in projects:
+            with reversion.create_revision():
+                project.save()
+                reversion.set_comment(
+                    "%s (%s)" % (project.last_edited_at, project.last_edited_by)
+                )
+
+        # Insert into Ingest Logging Table
+        IngestLog.objects.create(
+            date_job_run=date.today(),
+            ingest_start_date=start_date,
+            ingest_end_date=end_date,
+            ingested_row_count=len(projects),
+        )
+
+    print("Done, goodbye!")

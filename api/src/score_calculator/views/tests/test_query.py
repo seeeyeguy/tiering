@@ -10,10 +10,7 @@ from score_calculator.models.ProjectTable import ProjectTable
 class TestQuery(APITestCase):
     """ Test the Fetch endpoints """
 
-    fixtures = [
-        "score_calculator/views/tests/fixtures/projects.json",
-        "score_calculator/views/tests/fixtures/reversion.json",
-    ]
+    fixtures = ["score_calculator/views/tests/fixtures/new_revisions.json"]
 
     QUERY_CHANGED_IN_DATERANGE = reverse("get_changed_in_daterange")
     QUERY_GET_DIFFSET = reverse("diff_versions")
@@ -29,8 +26,8 @@ class TestQuery(APITestCase):
         resp = self.client.post(
             self.QUERY_CHANGED_IN_DATERANGE,
             {
-                "start_date": "2020-04-01 16:50:14.557393+00:00",
-                "end_date": "2020-05-01 16:50:14.557393+00:00",
+                "start_date": "2020-06-13 16:50:14.557393+00:00",
+                "end_date": "2020-07-01 16:50:14.557393+00:00",
             },
             format="json",
         )
@@ -39,32 +36,9 @@ class TestQuery(APITestCase):
 
         data = json.loads(resp.content)
 
-        # Revisions fixture contains 2 programs edited
+        # Revisions fixture contains at least 1 program edited
         # over this range of time
-        self.assertEqual(len(data), 2)
-
-    def test_get_all_changed_old_edit(self):
-        """ Test querying a fixture for changes over 1 Month.
-            This test specifically looks for an old edit when
-            the program has been edited after the end_date 
-            (this invalidates methods based around last_updated_at)"""
-
-        resp = self.client.post(
-            self.QUERY_CHANGED_IN_DATERANGE,
-            {
-                "start_date": "2020-03-02 16:50:14.557393+00:00",
-                "end_date": "2020-04-02 16:50:14.557393+00:00",
-            },
-            format="json",
-        )
-
-        self.assertEqual(resp.status_code, status.HTTP_200_OK)
-
-        data = json.loads(resp.content)
-
-        # Revisions fixture contains 1 program edited
-        # over this range of time
-        self.assertEqual(len(data), 1)
+        self.assertGreaterEqual(len(data), 1)
 
     def test_get_all_range_with_nothing(self):
         """ Test querying a fixture for changes over a date range.
@@ -92,8 +66,8 @@ class TestQuery(APITestCase):
         resp = self.client.post(
             self.QUERY_CHANGED_IN_DATERANGE,
             {
-                "start_date": "2020-04-13 16:50:14.557393+00:00",
-                "end_date": "2020-05-01 16:50:14.557393+00:00",
+                "start_date": "2020-06-13 16:50:14.557393+00:00",
+                "end_date": "2020-07-01 16:50:14.557393+00:00",
                 "new_only": True,
             },
             format="json",
@@ -103,14 +77,62 @@ class TestQuery(APITestCase):
 
         data = json.loads(resp.content)
 
-        # Revisions fixture contains 1 program that is new
+        # Revisions fixture contains at least 1 program that is new
         # over this range of time
+        self.assertGreaterEqual(len(data), 1)
+
+    def test_get_all_from_only_pim(self):
+        """ Test querying a fixture for all for programs edited by 
+            PIM Automated Ingest over a date range """
+
+        resp = self.client.post(
+            self.QUERY_CHANGED_IN_DATERANGE,
+            {
+                "start_date": "2020-01-30 00:00:00.000000+00:00",
+                "end_date": "2020-07-30 00:00:00.000000+00:00",
+                "new_only": False,
+                "source": "PIM",
+            },
+            format="json",
+        )
+
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+
+        data = json.loads(resp.content)
+
+        # Revisions fixture contains 3 program that have changed
+        # , but only one was last edited by PIM Automated Ingest
         self.assertEqual(len(data), 1)
+
+    def test_get_all_from_only_users(self):
+        """ Test querying a fixture for all programs chnaged 
+            by users over a date range """
+
+        resp = self.client.post(
+            self.QUERY_CHANGED_IN_DATERANGE,
+            {
+                "start_date": "2020-01-30 00:00:00.000000+00:00",
+                "end_date": "2020-07-30 00:00:00.000000+00:00",
+                "new_only": True,
+                "source": "USER",
+            },
+            format="json",
+        )
+
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+
+        data = json.loads(resp.content)
+
+        # Revisions fixture contains 3 programs
+        # with changes in this date range.
+        # In this case the one edited by PIM Aumated Ingest
+        # is skipped.
+        self.assertEqual(len(data), 3)
 
     def test_get_diffset(self):
         """ Test expected use case for diff_versions endpoint """
         resp = self.client.post(
-            self.QUERY_GET_DIFFSET, {"version_1": 2, "version_2": 3}, format="json"
+            self.QUERY_GET_DIFFSET, {"version_1": 8, "version_2": 9}, format="json"
         )
 
         data = json.loads(resp.content)
@@ -136,7 +158,7 @@ class TestQuery(APITestCase):
         """ Test expected use case for search_projects endpoint using single query param """
 
         # Test search by PA
-        resp = self.client.post(self.QUERY_SEARCH, {"pa_number": "61"}, format="json")
+        resp = self.client.post(self.QUERY_SEARCH, {"pa_number": "10"}, format="json")
 
         data = json.loads(resp.content)
 
@@ -145,7 +167,7 @@ class TestQuery(APITestCase):
 
         # Test search by Program Name
         resp = self.client.post(
-            self.QUERY_SEARCH, {"proj_description": "leg"}, format="json"
+            self.QUERY_SEARCH, {"proj_description": "Zaro"}, format="json"
         )
 
         data = json.loads(resp.content)
@@ -160,11 +182,11 @@ class TestQuery(APITestCase):
         resp = self.client.post(
             self.QUERY_SEARCH,
             {
-                "pa_number": "6",
-                "proj_description": "leg",
-                "calculated_tier": "1",
-                "final_tier": "1",
-                "last_edited_by": "Unk",
+                "pa_number": "07",
+                "proj_description": "mord",
+                "calculated_tier": "2",
+                "final_tier": "4",
+                "last_edited_by": "St",
             },
             format="json",
         )
@@ -184,7 +206,7 @@ class TestQuery(APITestCase):
 
         # 1 and 4 represent different Projects, thus diffing them is a user error
         resp = self.client.post(
-            self.QUERY_GET_DIFFSET, {"version_1": 1, "version_2": 4}, format="json"
+            self.QUERY_GET_DIFFSET, {"version_1": 2, "version_2": 9}, format="json"
         )
 
         self.assertEqual(resp.status_code, 400)

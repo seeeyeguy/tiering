@@ -28,7 +28,9 @@ class TestFetch(APITestCase):
         """ Test fetching a program from fixture """
 
         resp = self.client.post(
-            self.FETCH_PROJECT_DATA, {"project_name": "Legend"}, format="json"
+            self.FETCH_PROJECT_DATA,
+            {"proj_description": "Legend", "pa_number": "6C27"},
+            format="json",
         )
 
         self.assertEqual(resp.status_code, status.HTTP_200_OK)
@@ -40,9 +42,7 @@ class TestFetch(APITestCase):
         """ Test fetching a program from fixture """
 
         resp = self.client.post(
-            self.FETCH_PROJECT_DATA,
-            {"project_name": "Legend", "version_id": 1},
-            format="json",
+            self.FETCH_PROJECT_DATA, {"project_id": 1}, format="json"
         )
 
         self.assertEqual(resp.status_code, status.HTTP_200_OK)
@@ -52,23 +52,22 @@ class TestFetch(APITestCase):
         # data should be dict repr of a Tiering Row
         # --> we shouldn't get any errors if we try to convert
         #     it back to a Tiering Project model
-        if "version_id" in data:
-            del data["version_id"]
+        if "project_id" in data:
+            del data["project_id"]
 
-        project = ProjectTable(**data)
+        ProjectTable(**data)
+        self.assertEqual(data["proj_description"], "Legend")
 
     def test_fetch_revision_list(self):
         """ Test fetching revision list for a program """
 
         resp = self.client.post(
-            self.FETCH_REVISION_LIST, {"project_name": "Legend"}, format="json"
+            self.FETCH_REVISION_LIST, {"project_id": 1}, format="json"
         )
 
         self.assertEqual(resp.status_code, status.HTTP_200_OK)
 
         data = json.loads(resp.content)
-
-        self.assertGreater(len(data), 1)
 
         # data should be of form
         # [

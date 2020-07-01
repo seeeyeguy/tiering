@@ -1,0 +1,168 @@
+import React from "react";
+import styled from "styled-components";
+
+import { InputField } from "../../../components/StyledComponents";
+import * as API from "./api";
+
+const ModalHeader = styled.header`
+  align-content: center;
+  text-align: center;
+  p {
+    label {
+      padding-left: 0.5em;
+    }
+  }
+`;
+
+const TextEmphasis = styled.label`
+  text-decoration: underline;
+  text-decoration-color: var(--color-vibrant-red);
+  font-weight: bold;
+  font-size: 2em;
+`;
+
+const Modal = styled.div`
+  min-width: 45rem;
+`;
+
+const CreateNewProjectModal = ({
+  visible,
+  buttonCancelAction,
+  initializeNewProject,
+  loadProjectByNameAndPA,
+}) => {
+  const [projectName, setProjectName] = React.useState("");
+  const [paNumber, setPaNumber] = React.useState("");
+  const [createClickable, setCreateClickable] = React.useState(false);
+  const [showRedirectButton, setShowRedirectButton] = React.useState(false);
+  const [warningText, setWarningText] = React.useState("");
+
+  // Escape key closes modal
+  const escFunction = React.useCallback(event => {
+    if (event.keyCode === 27) {
+      buttonCancelAction();
+    }
+  }, []);
+
+  React.useEffect(() => {
+    document.addEventListener("keydown", escFunction, false);
+
+    return () => {
+      document.removeEventListener("keydown", escFunction, false);
+    };
+  }, []);
+
+  // Hook to update message to user/available actions.
+  React.useEffect(() => {
+    API.validatePartialProject({
+      proj_description: projectName,
+      pa_number: paNumber,
+    }).then(resp => {
+      setShowRedirectButton(false);
+      if (resp.status === 200) {
+        setCreateClickable(true);
+        setWarningText("");
+      } else if (resp.status === 300) {
+        // Case PA or Name already in use, but not in this combo.
+        // Confirm but allow.
+        setCreateClickable(true);
+        setWarningText(`Warning: ${resp.data}`);
+      } else if (resp.status === 409) {
+        // Case user wants to create something that already exists.
+        setCreateClickable(false);
+        setWarningText(`Error: ${resp.data}`);
+        // Also need to display button to open existing project
+        setShowRedirectButton(true);
+      } else {
+        setCreateClickable(false);
+        setWarningText(`Error: ${resp.data}`);
+      }
+    });
+  }, [projectName, paNumber]);
+
+  return (
+    <div className={`modal ${visible ? "is-active" : ""}`}>
+      <div className="modal-background"></div>
+      <Modal className="modal-card">
+        <ModalHeader className="modal-card-head">
+          <p class="modal-card-title">
+            <label>Create New Project</label>
+          </p>
+
+          <button
+            class="delete"
+            aria-label="close"
+            onClick={buttonCancelAction}
+          />
+        </ModalHeader>
+        <section className="modal-card-body">
+          <InputField
+            title="Project Name"
+            debounce={true}
+            value={projectName}
+            onChange={e => setProjectName(e.target.value)}
+          />
+          <InputField
+            title="PA Number"
+            debounce={true}
+            value={paNumber}
+            onChange={e => setPaNumber(e.target.value)}
+          />
+          {warningText ? (
+            <div className="is-fullwidth has-text-centered">
+              <TextEmphasis>{warningText}</TextEmphasis>
+            </div>
+          ) : null}
+        </section>
+        <footer className="modal-card-foot">
+          {/* Cancel button, simply closes the modal without actually making any API calls */}
+
+          <div className="columns" style={{ width: "100%" }}>
+            <div className="column is-6">
+              <button
+                className="button is-fullwidth"
+                onClick={buttonCancelAction}
+              >
+                Cancel
+              </button>
+            </div>
+            <div className="column is-6">
+              {showRedirectButton ? (
+                <button
+                  className="button is-fullwidth is-success"
+                  onClick={() => {
+                    loadProjectByNameAndPA(projectName, paNumber);
+                    buttonCancelAction();
+                  }}
+                >
+                  Open Existing Project
+                </button>
+              ) : (
+                <button
+                  className="button is-fullwidth is-info"
+                  onClick={() => {
+                    initializeNewProject(projectName, paNumber);
+                    buttonCancelAction();
+                    setProjectName("");
+                    setPaNumber("");
+                    // eslint-disable-next-line no-restricted-globals
+                    history.pushState(
+                      { project_id: null },
+                      "Tiering",
+                      `/score-calculator/`
+                    );
+                  }}
+                  disabled={!createClickable}
+                >
+                  Create
+                </button>
+              )}
+            </div>
+          </div>
+        </footer>
+      </Modal>
+    </div>
+  );
+};
+
+export default CreateNewProjectModal;

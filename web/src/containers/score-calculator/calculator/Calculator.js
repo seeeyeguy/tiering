@@ -11,6 +11,8 @@ import ProjectStatus from "./ProjectStatus";
 import Overrides from "./Overrides";
 import ResultsSection from "./ResultsSection";
 import UserIdentification from "./UserIdentification";
+import SelectSaveActionModal from "./SelectSaveActionModal";
+import SelectLoadOrCreateModal from "./SelectLoadOrCreateModal";
 
 import * as API from "./api";
 
@@ -20,6 +22,9 @@ class Calculator extends Component {
 
     this.state = {
       proj_description: null,
+      oldName: null,
+      projectNameEdited: false,
+      saveModalVisible: false,
       sector: "Electronic Warfare",
       segment: "SAS",
       project_type: PROJECT_TYPE.PROGRAM,
@@ -48,14 +53,17 @@ class Calculator extends Component {
       last_edited_by: null,
       last_edited_at: null,
       is_active: false,
-      modalVisible: false,
       buttonSave: BUTTON_STATE.STANDBY,
       buttonIsActive: BUTTON_STATE.STANDBY,
+      forceCreateNew: false,
+      selectActionModalVisible: false,
+      newProjectModalVisible: false,
+      searchProjectsModalVisible: false,
     };
   }
 
   componentDidMount = () => {
-    const { version_id } = this.props;
+    const { project_id } = this.props;
     API.loadDropdownOptions().then(resp =>
       this.setState({
         ...resp,
@@ -70,16 +78,28 @@ class Calculator extends Component {
       })
     );
 
-    if (version_id) {
-      console.log(` --- Load Progject Version ${version_id} ---`);
-      API.loadProjectDataByVersion(version_id).then(resp => {
-        this.setState({
-          ...resp,
-          last_edited_by: "",
-          last_editor: resp.last_edited_by,
-          project: resp.proj_description,
+    if (project_id) {
+      console.log(` --- Load Project ${project_id} ---`);
+      API.loadProjectData(project_id)
+        .then(resp => {
+          this.setState({
+            ...resp,
+            project: resp.id,
+            last_edited_by: "",
+            oldName: resp.proj_description,
+            project_name_edited: false,
+            last_editor: resp.last_edited_by,
+            forceCreateNew: false,
+          });
+          return resp;
+        })
+        .then(() => {
+          console.log("Loaded Project!");
+          console.log(this.state);
         });
-        return resp;
+    } else {
+      this.setState({
+        selectActionModalVisible: true,
       });
     }
   };
@@ -102,30 +122,23 @@ class Calculator extends Component {
   isSaveDisabled = state => {
     const {
       project,
+      forceCreateNew,
       pa_number,
-      opportunity_id,
-      sector,
-      segment,
       project_type,
-      division,
       annual_oi_annual_gross_margin_in_millions,
       annual_revenue_in_millions,
-      contract_type,
-      customer,
-      dependency,
-      mr,
-      schedule,
       irad_current_fy_cost,
-      strategic,
-      sub_k_sc,
-      technical,
-      last_edited_by,
       proposed_tier,
       proposed_tier_justification,
     } = this.state;
 
+    if (!(project || forceCreateNew)) {
+      console.log(`Disabling Save neither project nor forceCreateNew set!`);
+      return true;
+    }
+
     for (const el of [
-      "project",
+      "proj_description",
       "sector",
       "segment",
       "project_type",
@@ -185,47 +198,119 @@ class Calculator extends Component {
     return false;
   };
 
-  saveToDatabase = async () => {
+  saveToDatabase = async (forceNewProject = false) => {
     this.setState({
       buttonSave: BUTTON_STATE.PROCESSING,
     });
     const { state } = this;
-    const { version_id } = this.props;
-    API.saveTiering(state);
-    await this.sleep(1000);
-    this.setState({
-      buttonSave: BUTTON_STATE.SAVED,
-    });
-    // Reload to render new values
-    API.loadProjectData(state.proj_description).then(resp => {
-      this.setState({
-        ...resp,
-        last_editor: resp.last_edited_by,
-        last_edited_by: resp.last_edited_by,
-      });
-
-      // Update version_id in URL bar if it has changed
-      if (version_id !== resp.version_id) {
+    const { project_id } = this.props;
+    if (forceNewProject) {
+      const new_id = API.saveAsNewTiering(state).then(resp => {
+        console.log("!!! Save response: ");
+        console.log(resp);
+        this.setState({ project: resp.id });
         // eslint-disable-next-line no-restricted-globals
         history.pushState(
-          { version_id: resp.version_id },
+          { project_id: resp.id },
           "Tiering",
-          `/score-calculator/${resp.id}` //The URL will have the original version ID
+          `/score-calculator/${resp.id}`
         );
-      }
 
-      return resp;
-    });
+        return resp.id;
+      });
+
+      await this.sleep(1000);
+      this.setState({
+        buttonSave: BUTTON_STATE.SAVED,
+      });
+
+      // Reload to render new values
+      API.loadProjectData(new_id).then(resp => {
+        this.setState({
+          ...resp,
+          project: resp.project_id,
+          last_editor: resp.last_edited_by,
+          last_edited_by: resp.last_edited_by,
+        });
+
+        // Update project_id in URL bar if it has changed
+        if (project_id !== resp.project_id) {
+          // eslint-disable-next-line no-restricted-globals
+          history.pushState(
+            { project_id: resp.project_id },
+            "Tiering",
+            `/score-calculator/${resp.project_id}`
+          );
+        }
+
+        return resp;
+      });
+    } else {
+      await API.saveTiering(state).then(async resp => {
+        this.setState({ project: resp.id, forceCreateNew: false });
+
+        await this.sleep(1000);
+        this.setState({
+          buttonSave: BUTTON_STATE.SAVED,
+        });
+
+        // Reload to render new values
+        API.loadProjectData(resp.id).then(resp => {
+          this.setState({
+            ...resp,
+            project: resp.id,
+            last_editor: resp.last_edited_by,
+            last_edited_by: resp.last_edited_by,
+            forceCreateNew: false,
+          });
+
+          // Update project_id in URL bar if it has changed
+          if (project_id !== resp.project_id) {
+            // eslint-disable-next-line no-restricted-globals
+            history.pushState(
+              { project_id: resp.project_id },
+              "Tiering",
+              `/score-calculator/${resp.project_id}`
+            );
+          }
+
+          return resp;
+        });
+      });
+    }
+
     await this.sleep(1500);
     this.setState({
       buttonSave: BUTTON_STATE.STANDBY,
     });
   };
 
+  onSaveClicked = () => {
+    const { projectNameEdited } = this.state;
+
+    if (projectNameEdited) {
+      this.setState({ saveModalVisible: true });
+    } else {
+      this.saveToDatabase();
+    }
+  };
+
+  handleSaving = () => {
+    const { project_name_edited } = this.state;
+    if (project_name_edited) {
+      // Display Modal to determine behavior
+    } else {
+      this.saveToDatabase();
+    }
+  };
+
   render() {
     const {
       project,
       projects,
+      proj_description,
+      saveModalVisible,
+      oldName,
       pa_number,
       sector,
       segment,
@@ -265,10 +350,13 @@ class Calculator extends Component {
       is_active,
       buttonSave,
       buttonIsActive,
-      modalVisible,
+      searchProjectsModalVisible,
+      forceCreateNew,
+      selectActionModalVisible,
+      newProjectModalVisible,
     } = this.state;
 
-    const { version_id } = this.props;
+    const { project_id } = this.props;
 
     return (
       <>
@@ -277,13 +365,101 @@ class Calculator extends Component {
             <ProjectInfo
               project={project}
               projects={projects}
+              projectName={proj_description}
+              forceCreateNew={forceCreateNew}
+              initializeNewProject={(name, pa) => {
+                this.setState({
+                  proj_description: name,
+                  pa_number: pa,
+                  forceCreateNew: true,
+                  is_active: true,
+                  // Set all dropdowns to highest value
+                  contract_type: contract_types.slice(-1)[0],
+                  customer: customers.slice(-1)[0],
+                  dependency: dependencies.slice(-1)[0],
+                  mr: mrs.slice(-1)[0],
+                  schedule: schedules.slice(-1)[0],
+                  strategic: strategics.slice(-1)[0],
+                  sub_k_sc: subkscs.slice(-1)[0],
+                  technical: technicals.slice(-1)[0],
+                  // Set results & other fields no null/defaults
+                  segment: "SAS",
+                  sector: "Electronic Warfare",
+                  division: "Mission Solutions",
+                  project_type: PROJECT_TYPE.PROGRAM,
+                  proposed_tier: null,
+                  proposed_tier_justification: null,
+                  override_tier: null,
+                  impact: null,
+                  risk: null,
+                  calculated_tier: null,
+                  final_tier: null,
+                  last_edited_by: null,
+                  last_edited_at: null,
+                  irad_current_fy_cost: null,
+                  annual_revenue_in_millions: null,
+                  annual_oi_annual_gross_margin_in_millions: null,
+                  opportunity_id: null,
+                  mp: null,
+                  // Set other page controls to defaults
+                  oldName: null,
+                  projectNameEdited: false,
+                  saveModalVisible: false,
+                  searchProjectsModalVisible: false,
+                  buttonSave: BUTTON_STATE.STANDBY,
+                  buttonIsActive: BUTTON_STATE.STANDBY,
+                });
+              }}
+              loadProjectByNameAndPA={(name, pa) => {
+                API.loadProjectDataByNameAndPA(name, pa).then(resp => {
+                  this.setState({
+                    ...resp,
+                    project: resp.id,
+                    last_editor: resp.last_edited_by,
+                    last_edited_by: resp.last_edited_by,
+                    forceCreateNew: false,
+                  });
+
+                  // Update project_id in URL bar if it has changed
+                  if (project_id !== resp.project_id) {
+                    // eslint-disable-next-line no-restricted-globals
+                    history.pushState(
+                      { project_id: resp.project_id },
+                      "Tiering",
+                      `/score-calculator/${resp.project_id}`
+                    );
+                  }
+
+                  return resp;
+                });
+              }}
+              projectLastEditedTime={last_edited_at}
+              projectNameOnChange={newName => {
+                if (
+                  proj_description &&
+                  newName &&
+                  oldName &&
+                  newName !== oldName
+                ) {
+                  this.setState({
+                    projectNameEdited: true,
+                    proj_description: newName,
+                  });
+                } else {
+                  this.setState({
+                    proj_description: newName,
+                    projectNameEdited: false,
+                  });
+                }
+              }}
               projectOnChange={opt => {
                 if (opt !== null) {
-                  this.setState({ project: opt.value });
-                  API.loadProjectData(opt.value)
+                  this.setState({ project: opt });
+                  API.loadProjectData(opt)
                     .then(resp => {
                       this.setState({
                         proj_description: null,
+                        project_name_edited: false,
                         sector: "Electronic Warfare",
                         segment: "SAS",
                         project_type: PROJECT_TYPE.PROGRAM,
@@ -302,15 +478,18 @@ class Calculator extends Component {
                         calculated_tier: null,
                         final_tier: null,
                         ...resp,
+                        oldName: resp.proj_description,
+                        project: resp.id,
                         last_editor: resp.last_edited_by,
                         last_edited_by: "",
+                        forceCreateNew: false,
                       });
 
-                      // Update version_id in URL bar if it has changed
-                      if (version_id !== resp.version_id) {
+                      // Update project_id in URL bar if it has changed
+                      if (project_id !== resp.project_id) {
                         // eslint-disable-next-line no-restricted-globals
                         history.pushState(
-                          { version_id: resp.version_id },
+                          { project_id: resp.project_id },
                           "Tiering",
                           `/score-calculator/${resp.id}` // The URL will have the original version ID
                         );
@@ -388,6 +567,7 @@ class Calculator extends Component {
                     risk: null,
                     calculated_tier: null,
                     final_tier: null,
+                    forceCreateNew: false,
                   });
                   API.loadDropdownOptions().then(resp =>
                     this.setState({
@@ -404,7 +584,7 @@ class Calculator extends Component {
 
                   // eslint-disable-next-line no-restricted-globals
                   history.pushState(
-                    { version_id: "" },
+                    { project_id: "" },
                     "Tiering",
                     `/score-calculator/`
                   );
@@ -412,7 +592,12 @@ class Calculator extends Component {
               }}
               isActive={is_active}
               toggleIsActive={async () => {
-                const { is_active, project } = this.state;
+                const {
+                  is_active,
+                  project,
+                  proj_description,
+                  pa_number,
+                } = this.state;
                 // If transitioning from active --> inactive, also trigger a save.
                 await this.setState({
                   buttonIsActive: BUTTON_STATE.PROCESSING,
@@ -423,7 +608,9 @@ class Calculator extends Component {
                     .then(() => this.setState({ is_active: false }))
                     .then(() => {
                       this.setState({ buttonIsActive: BUTTON_STATE.STANDBY });
-                      toast.success(`${project} has been marked Inactive`);
+                      toast.success(
+                        `${proj_description} (${pa_number}) has been marked Inactive`
+                      );
                     });
                 }
                 // Just flip state, no save
@@ -457,8 +644,14 @@ class Calculator extends Component {
               divisionOnChange={opt => this.setState({ division: opt.value })}
               majorProgram={mp}
               majorProgramOnChange={e => this.setState({ mp: e.target.value })}
-              modalVisible={modalVisible}
-              setModalVisible={x => this.setState({ modalVisible: x })}
+              searchProjectsModalVisible={searchProjectsModalVisible}
+              setSearchProjectsModalVisible={x =>
+                this.setState({ searchProjectsModalVisible: x })
+              }
+              newProjectModalVisible={newProjectModalVisible}
+              setNewProjectModalVisible={x =>
+                this.setState({ newProjectModalVisible: x })
+              }
             />
             <CostField
               project={project}
@@ -483,6 +676,7 @@ class Calculator extends Component {
                   true
                 );
               }}
+              forceCreateNew={forceCreateNew}
             />
 
             <UserIdentification
@@ -493,6 +687,7 @@ class Calculator extends Component {
               project={project}
               lastEditor={last_editor}
               lastEditedAt={last_edited_at}
+              forceCreateNew={forceCreateNew}
             />
           </div>
           <div className="column" style={{ flexGrow: 10 }}>
@@ -547,6 +742,7 @@ class Calculator extends Component {
               technicalOnChange={e => {
                 this.handleRecalculate(e, "technical");
               }}
+              forceCreateNew={forceCreateNew}
             />
             <ResultsSection
               impact={impact}
@@ -583,12 +779,46 @@ class Calculator extends Component {
         <Button
           style={{ fontSize: "1.3em" }}
           disabled={this.isSaveDisabled(this.state)}
-          onClick={this.saveToDatabase}
+          onClick={this.onSaveClicked}
           status={buttonSave}
         >
           Save to Database
         </Button>
         <ToastContainer />
+        {/* Passing `true` to saveToDatabase forces API to create a 
+            new row rather than editing the existing one.      */}
+        <SelectSaveActionModal
+          visible={saveModalVisible}
+          newName={proj_description}
+          oldName={oldName}
+          buttonCancelAction={() => this.setState({ saveModalVisible: false })}
+          buttonSaveAction={() => {
+            this.saveToDatabase();
+            this.setState({ saveModalVisible: false });
+          }}
+          buttonCreateAction={() => {
+            this.saveToDatabase(true);
+            this.setState({ saveModalVisible: false });
+          }}
+        />
+        <SelectLoadOrCreateModal
+          visible={selectActionModalVisible}
+          actionCancel={() => {
+            this.setState({
+              selectActionModalVisible: false,
+            });
+          }}
+          actionNewProjectModal={() => {
+            this.setState({
+              newProjectModalVisible: true,
+            });
+          }}
+          actionSearchProjectsModal={() => {
+            this.setState({
+              searchProjectsModalVisible: true,
+            });
+          }}
+        />
       </>
     );
   }

@@ -1,6 +1,4 @@
-from datetime import datetime
 from dateutil.parser import parse
-from functools import cmp_to_key
 import json
 import logging
 
@@ -41,25 +39,31 @@ def get_changed_in_daterange(request):
     end_date = parse(data["end_date"])
 
     new_only = False
+    source = "ALL"
+
     if "new_only" in data and data["new_only"]:
         new_only = True
 
+    if "source" in data and data["source"]:
+        source = data["source"]
+
     LOGGER.info(
-        "Get changes in date range:\n  - [%s --> %s] \n  - [new only = %s]",
+        "Get changes in date range:\n  - [%s --> %s] \n  - [new only = %s] , [source = %s]",
         start_date,
         end_date,
         new_only,
+        source,
     )
 
     # results takes the form
     # {
-    #   "project_name": [<Revision>, <Revision>, <Revision>],
+    #   "proj_description": [<Revision>, <Revision>, <Revision>],
     #   ...
     # }
     # We must transform the Revision objects into something
     # json-serializable before returning them
 
-    results = query_changes_in_daterange(start_date, end_date, new_only)
+    results = query_changes_in_daterange(start_date, end_date, new_only, source)
 
     results_serializable = {}
 
@@ -73,14 +77,15 @@ def get_changed_in_daterange(request):
 
 @csrf_exempt
 def diff_versions(request):
-    """ Given two versions of the same Project, version_1 and version_2, 
-        generate a list of columns which have been changed. 
-        
+    """ Given two versions of the same Project, version_1 and version_2,
+        generate a list of columns which have been changed.
+
         Used to inform the side-by-side diff UI what to highlight. """
 
     data = json.load(request)
     version_1 = data["version_1"]
     version_2 = data["version_2"]
+    LOGGER.info(f"Want diff between versions {version_1} and {version_2}...")
 
     dict_1 = Version.objects.get(id=version_1).field_dict
     dict_2 = Version.objects.get(id=version_2).field_dict
@@ -118,13 +123,13 @@ def diff_versions(request):
 
 @csrf_exempt
 def search_projects(request):
-    """ Searches for projects that match given input using AND filter 
-				behavior. Assumes desired search type is String Contains """
+    """ Searches for projects that match given input using AND filter
+        behavior. Assumes desired search type is String Contains """
 
     data = json.load(request)
     LOGGER.info(f"Search projects, query: {data}")
     # Start with everything
-    projects = ProjectTable.objects.order_by("proj_description")
+    projects = ProjectTable.objects.order_by("-last_edited_at")
 
     # Filter by all given parameters
     if "pa_number" in data:
@@ -156,7 +161,9 @@ def search_projects(request):
         project_dict["last_edited_at"] = project.last_edited_at
 
         version = Version.objects.get_for_object(project).first()
-        project_dict["version_id"] = version.id
+
+        if version:
+            project_dict["version_id"] = version.id
 
         ret.append(project_dict)
 
