@@ -127,7 +127,7 @@ class TestQuery(APITestCase):
         # with changes in this date range.
         # In this case the one edited by PIM Aumated Ingest
         # is skipped.
-        self.assertEqual(len(data), 2)
+        self.assertEqual(len(data), 3)
 
     def test_get_diffset(self):
         """ Test expected use case for diff_versions endpoint """
