@@ -17,36 +17,47 @@ def calculate_tiering(request):
         del data["save"]
 
     save_as_new = False
-    if "forceCreateNew" in data and data["forceCreateNew"]:
+    if "create_new" in data and data["create_new"]:
         save_as_new = True
 
-        del data["forceCreateNew"]
+        del data["create_new"]
 
         if "project" in data:
             del data["project"]
+        if "forceCreateNew" in data:
+            del data["forceCreateNew"]
+
+    print("--- Incoming project (dict) ---")
+    print(data)
+    print("-------------------------------")
 
     if "irad_current_fy_cost" not in data:
+        data["irad_current_fy_cost"] = None
+    elif data["irad_current_fy_cost"] == "NaN":
         data["irad_current_fy_cost"] = None
     elif data["irad_current_fy_cost"] is not None:
         data["irad_current_fy_cost"] = float(data["irad_current_fy_cost"])
 
     if "annual_revenue_in_millions" not in data:
         data["annual_revenue_in_millions"] = None
+    elif data["annual_revenue_in_millions"] == "NaN":
+        data["annual_revenue_in_millions"] = None
     elif data["annual_revenue_in_millions"] is not None:
         data["annual_revenue_in_millions"] = float(data["annual_revenue_in_millions"])
 
     if "annual_oi_annual_gross_margin_in_millions" not in data:
+        data["annual_oi_annual_gross_margin_in_millions"] = None
+    elif data["annual_oi_annual_gross_margin_in_millions"] == "NaN":
         data["annual_oi_annual_gross_margin_in_millions"] = None
     elif data["annual_oi_annual_gross_margin_in_millions"] is not None:
         data["annual_oi_annual_gross_margin_in_millions"] = float(
             data["annual_oi_annual_gross_margin_in_millions"]
         )
 
+    print(f"save_as_new = {save_as_new}")
+
     if not save_as_new:
         try:
-            print("--- Incoming project (dict) ---")
-            print(data)
-            print("-------------------------------")
             # Get if already exists
             project = ProjectTable.objects.get(id=data["project"])
 
