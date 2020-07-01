@@ -16,8 +16,9 @@ export const loadDropdownOptions = () => {
 };
 
 export const loadProjectData = project => {
+  console.log(`- API.js: Load Project Data for [${project}] -`);
   return axios
-    .post(API.SCORE_CALCULATOR.v1.FETCH_PROJECT_DATA, { project_name: project })
+    .post(API.SCORE_CALCULATOR.v1.FETCH_PROJECT_DATA, { project_id: project })
     .then(resp => resp.data)
     .then(resp => {
       console.log(`- Project Data for [${project}] -`);
@@ -26,14 +27,28 @@ export const loadProjectData = project => {
     });
 };
 
-export const loadProjectDataByVersion = version_id => {
+export const loadProjectDataByNameAndPA = (name, pa) => {
   return axios
     .post(API.SCORE_CALCULATOR.v1.FETCH_PROJECT_DATA, {
-      version_id: version_id,
+      proj_description: name,
+      pa_number: pa,
     })
     .then(resp => resp.data)
     .then(resp => {
-      console.log(`- Project Data for [${version_id}] -`);
+      console.log(`- Project Data for [${name} (${pa})] -`);
+      console.log(resp);
+      return resp;
+    });
+};
+
+export const loadProjectDataByVersion = project_id => {
+  return axios
+    .post(API.SCORE_CALCULATOR.v1.FETCH_PROJECT_DATA, {
+      version_id: project_id,
+    })
+    .then(resp => resp.data)
+    .then(resp => {
+      console.log(`- Project Data for [${project_id}] -`);
       console.log(resp);
       return resp;
     });
@@ -65,6 +80,9 @@ export const saveTiering = state => {
       return obj;
     }, {});
 
+  console.log(`- Saving Tiering for [${filteredState.project}] -`);
+  console.log(filteredState);
+
   return axios
     .post(API.SCORE_CALCULATOR.v1.CALCULATE_TIERING, {
       ...filteredState,
@@ -73,6 +91,32 @@ export const saveTiering = state => {
     .then(resp => resp.data)
     .then(resp => {
       console.log(`- Saved Tiering for [${state.project}] -`);
+      console.log(resp);
+      return resp;
+    });
+};
+
+export const saveAsNewTiering = state => {
+  const filteredState = Object.keys(state)
+    .filter(key => validApiKeys.calculateTiering.includes(key))
+    .reduce((obj, key) => {
+      obj[key] = state[key];
+      return obj;
+    }, {});
+
+  console.log(`- Saving NEW Tiering for [${filteredState.project}] -`);
+  console.log(filteredState);
+
+  return axios
+    .post(API.SCORE_CALCULATOR.v1.CALCULATE_TIERING, {
+      ...filteredState,
+      save: true,
+      create_new: true,
+    })
+    .then(resp => resp.data)
+    .then(resp => {
+      console.log(`- Saved NEW Tiering for [${state.project}] -`);
+      console.log(resp);
       return resp;
     });
 };
@@ -106,5 +150,18 @@ export const searchProjects = query => {
       console.log(`- Search results for ${JSON.stringify(query)} -`);
       console.log(resp);
       return resp;
+    });
+};
+
+export const validatePartialProject = state => {
+  return axios
+    .post(API.SCORE_CALCULATOR.v1.VALIDATE_PARIAL_PROJECT, state)
+    .then(resp => {
+      console.log(resp);
+      return resp;
+    })
+    .catch(err => {
+      console.log(err.response);
+      return err.response;
     });
 };

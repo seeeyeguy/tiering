@@ -2,6 +2,7 @@
   "calculateTiering": [
     "opportunity_id",
     "contract_number",
+    "project",
     "pa_number",
     "proj_description",
     "segment",
@@ -40,6 +41,7 @@
     "override_tier",
     "final_tier",
     "last_edited_by",
-    "is_active"
+    "is_active",
+    "forceCreateNew"
   ]
 }

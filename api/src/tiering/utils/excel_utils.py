@@ -61,7 +61,7 @@ def apply_color_diff(dataframe, worksheet, workbook):
         "last_edited_at",
         "proj_description",
         "last_edited_by",
-        "version_id",
+        "project_id",
         "previous_version_id",
     ]
 
@@ -72,7 +72,7 @@ def apply_color_diff(dataframe, worksheet, workbook):
             print(
                 f"Getting versions {row['version_id']} and {row['previous_version_id']} for comparison"
             )
-            this_version = Version.objects.get(id=row["version_id"]).field_dict
+            this_version = Version.objects.get(id=row["project_id"]).field_dict
             previous_version = Version.objects.get(
                 id=row["previous_version_id"]
             ).field_dict

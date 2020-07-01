@@ -34,6 +34,7 @@ class TestUpdate(APITestCase):
             Calculation is currently correct. """
 
         args = {
+            "project": 4,
             "last_edited_at": "2020-04-15T16:50:14.556Z",
             "last_edited_by": "Unknown",
             "is_active": True,
@@ -86,6 +87,7 @@ class TestUpdate(APITestCase):
             Calculation is currently correct. """
 
         args = {
+            "project": 4,
             "last_edited_at": "2020-04-15T16:50:14.556Z",
             "last_edited_by": "Unknown",
             "is_active": True,
@@ -134,6 +136,7 @@ class TestUpdate(APITestCase):
         """ Test saving a valid, new program """
 
         args = {
+            "project": 4,
             "last_edited_at": "2020-04-15T16:50:14.556Z",
             "last_edited_by": "Unknown",
             "is_active": True,
@@ -177,6 +180,7 @@ class TestUpdate(APITestCase):
         """ Test saving a valid, existing program """
 
         args = {
+            "project": 1,
             "last_edited_at": "2020-04-15T16:50:14.556Z",
             "last_edited_by": "Unknown",
             "is_active": True,
@@ -222,6 +226,7 @@ class TestUpdate(APITestCase):
             be accepted regardless of other inputs. """
 
         args = {
+            "project": 1,
             "last_edited_at": "2020-04-15T16:50:14.556Z",
             "last_edited_by": "Unknown",
             "is_active": True,
@@ -268,6 +273,7 @@ class TestUpdate(APITestCase):
         """ Test Overriding a Tier """
 
         args = {
+            "project": 1,
             "last_edited_at": "2020-04-15T16:50:14.556Z",
             "last_edited_by": "Unknown",
             "is_active": True,
