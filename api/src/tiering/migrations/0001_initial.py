@@ -7,22 +7,26 @@ class Migration(migrations.Migration):
 
     initial = True
 
-    dependencies = [
-    ]
+    dependencies = []
 
     operations = [
         migrations.CreateModel(
-            name='IngestLog',
+            name="IngestLog",
             fields=[
-                ('id', models.AutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('date_job_run', models.DateField(auto_now_add=True)),
-                ('ingest_start_date', models.DateField()),
-                ('ingest_end_date', models.DateField()),
-                ('ingested_row_count', models.IntegerField()),
+                (
+                    "id",
+                    models.AutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("date_job_run", models.DateField(auto_now_add=True)),
+                ("ingest_start_date", models.DateField()),
+                ("ingest_end_date", models.DateField()),
+                ("ingested_row_count", models.IntegerField()),
             ],
-            options={
-                'verbose_name': 'IngestLog',
-                'verbose_name_plural': 'IngestLogs',
-            },
-        ),
+            options={"verbose_name": "IngestLog", "verbose_name_plural": "IngestLogs"},
+        )
     ]

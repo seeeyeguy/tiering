@@ -27,7 +27,7 @@ class TestQuery(APITestCase):
             self.QUERY_CHANGED_IN_DATERANGE,
             {
                 "start_date": "2020-06-13 16:50:14.557393+00:00",
-                "end_date": "2020-07-01 16:50:14.557393+00:00",
+                "end_date": "2020-07-02 16:50:14.557393+00:00",
             },
             format="json",
         )
@@ -67,7 +67,7 @@ class TestQuery(APITestCase):
             self.QUERY_CHANGED_IN_DATERANGE,
             {
                 "start_date": "2020-06-13 16:50:14.557393+00:00",
-                "end_date": "2020-07-01 16:50:14.557393+00:00",
+                "end_date": "2020-07-02 16:50:14.557393+00:00",
                 "new_only": True,
             },
             format="json",
@@ -123,16 +123,16 @@ class TestQuery(APITestCase):
 
         data = json.loads(resp.content)
 
-        # Revisions fixture contains 3 programs
+        # Revisions fixture contains 4 programs
         # with changes in this date range.
         # In this case the one edited by PIM Aumated Ingest
         # is skipped.
-        self.assertEqual(len(data), 3)
+        self.assertEqual(len(data), 4)
 
     def test_get_diffset(self):
         """ Test expected use case for diff_versions endpoint """
         resp = self.client.post(
-            self.QUERY_GET_DIFFSET, {"version_1": 8, "version_2": 9}, format="json"
+            self.QUERY_GET_DIFFSET, {"version_1": 7, "version_2": 9}, format="json"
         )
 
         data = json.loads(resp.content)
@@ -185,7 +185,7 @@ class TestQuery(APITestCase):
                 "pa_number": "07",
                 "proj_description": "mord",
                 "calculated_tier": "2",
-                "final_tier": "4",
+                "final_tier": "2",
                 "last_edited_by": "St",
             },
             format="json",
