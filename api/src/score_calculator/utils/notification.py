@@ -75,7 +75,7 @@ def send_email(project, use_case="update"):
     email_message = MIMEText(text, "plain")
     message.attach(email_message)
 
-    ENV = getenv("ENV")
+    ENV = getenv("ENV", "test")
     MODE = getenv("MODE", "dev")
     if MODE == "prod" and ENV != "test":
         with smtplib.SMTP(SERVER, PORT) as server:
