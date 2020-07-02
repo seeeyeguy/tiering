@@ -116,6 +116,7 @@ def calculate_tiering(request):
         project, save=save, save_as_new=save_as_new
     )
 
-    send_email(project)
+    if save:
+        send_email(project)
 
     return JsonResponse(results)
