@@ -15,7 +15,7 @@ def get_program_manager_email_list(pa_number: str) -> []:
     if not pa_number:
         return []
 
-    rows = PMM.objects.filter(pa_number=pa_number)
+    rows = PMM.objects.filter(pa_number=str(pa_number))
     if not rows:
         return []
 

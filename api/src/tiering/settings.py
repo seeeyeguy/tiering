@@ -129,7 +129,6 @@ if MODE == "dev":
             "HOST": os.getenv("GCS_DW_HOST"),
             "PORT": "",
             "OPTIONS": {"driver": "ODBC Driver 17 for SQL Server"},
-            "TEST": {"MIRROR": "default"},
         },
     }
 
@@ -153,11 +152,26 @@ else:  # Assume "prod"
             "HOST": os.getenv("GCS_DW_HOST"),
             "PORT": "",
             "OPTIONS": {"driver": "ODBC Driver 17 for SQL Server"},
-            "TEST": {"MIRROR": "default"},
         },
     }
 
 DATABASE_ROUTERS = ["tiering.routers.external.ReadOnlyRouter"]
+
+
+# If running in test mode, replace external RO DBs (like gcsdwh) with SQLite.
+if os.getenv("ENV") == "test":
+    DATABASES["gcsdwh"] = {
+        "ENGINE": "django.db.backends.sqlite3",
+        "NAME": "test_gcsdwh.db",
+    }
+
+    # WIP to allow running tests outside containers, not yet functional outside containers
+    # DATABASES["default"] = {
+    #     "ENGINE": "django.db.backends.sqlite3",
+    #     "NAME": "test_django.db",
+    # }
+
+    FIXTURE_DIRS = ((BASE_DIR),)
 
 
 # Password validation
@@ -233,3 +247,8 @@ STATIC_ROOT = os.path.join(PROJECT_ROOT, "static")
 LOGIN_REDIRECT_URL = "/tiering"
 
 TEMP_DIR = "/tmp"
+
+# Email smtp server information
+SERVER = "smtp.harris.com"
+PORT = 25
+FROM = "SAS_Offer_Mgmt@L3Harris.com"
