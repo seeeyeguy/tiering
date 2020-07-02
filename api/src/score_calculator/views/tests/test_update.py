@@ -10,7 +10,10 @@ class TestUpdate(APITestCase):
     """ Test the Transition endpoint """
 
     MARK_INACTIVE_URL = reverse("mark_project_inactive")
-    fixtures = ["score_calculator/views/tests/fixtures/projects.json"]
+    fixtures = [
+        "score_calculator/views/tests/fixtures/projects.json",
+        "score_calculator/views/tests/fixtures/program_manager_mapping.json",
+    ]
 
     #############################################
     # Tests that should pass below this block

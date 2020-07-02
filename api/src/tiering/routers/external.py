@@ -1,3 +1,4 @@
+import os
 from tiering.models.external_models import ExternalModel, GCSDWHModel
 
 
@@ -27,6 +28,9 @@ class ReadOnlyRouter:
         """Only migrate the default (local) DB."""
         # @TODO: fix this app_label in a way that allows tiering to use two
         # DBs (external and internal) seamlessly and w/o crashing everything
+        if os.getenv("ENV") == "test":
+            return True
+
         if app_label == "support":
             return False
         return db == "default"
