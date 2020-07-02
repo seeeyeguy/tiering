@@ -5,7 +5,7 @@ from tiering.settings import SERVER, FROM, PORT
 from tiering.utils.email_utils import get_program_manager_email_list as getpm
 
 
-def SendEmail(project, use_case="update"):
+def send_email(project, use_case="update"):
     """
     SendEmail function is used to send email to program managers if any change
     is made in tiering system
