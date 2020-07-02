@@ -1,18 +1,18 @@
-from datetime import datetime
 import json
-import os
 
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
-from rest_framework import status
 from django.forms.models import model_to_dict
+from rest_framework import status
 import reversion
 
 from score_calculator.models.ProjectTable import ProjectTable
+from score_calculator.utils.notification import send_email
 
 
 @csrf_exempt
 def mark_project_inactive(request):
+    """Toggle a project to inactive state."""
     project_id = json.load(request)["project"]
     project = ProjectTable.objects.get(id=project_id)
 
@@ -20,7 +20,7 @@ def mark_project_inactive(request):
         project.is_active = False
         with reversion.create_revision():
             project.save()
-
+            send_email(project)
             reversion.set_comment(
                 "%s (%s)" % (project.last_edited_at, project.last_edited_by)
             )
