@@ -5,6 +5,7 @@ from django.views.decorators.csrf import csrf_exempt
 
 from score_calculator.models.ProjectTable import ProjectTable, SOURCE_USER_ENTERED
 import score_calculator.utils.tiering_calculation as tiering_calculator
+from score_calculator.utils.notification import send_email
 
 
 @csrf_exempt
@@ -114,5 +115,7 @@ def calculate_tiering(request):
     results = tiering_calculator.calculate_tiering(
         project, save=save, save_as_new=save_as_new
     )
+
+    send_email(project)
 
     return JsonResponse(results)
