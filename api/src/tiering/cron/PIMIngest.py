@@ -1,13 +1,14 @@
 from datetime import date
 import json
 
-from dateutil import parser
 from django.db import transaction
+from dateutil import parser
 import requests
 import reversion
 
 from score_calculator.models.ProjectTable import ProjectTable, SOURCE_PIMT
 from tiering.models.IngestLog import IngestLog
+from score_calculator.utils.notification import send_email
 
 
 FIRST_EVER_DATE = parser.parse(
@@ -33,7 +34,7 @@ HEADERS = {"Content-Type": "application/json"}
 
 
 def get_next_date_range():
-    # Get the last ingested date
+    """Get the last ingested date."""
 
     # Assume this is first run
     latest_ingest_end_date = FIRST_EVER_DATE
@@ -52,6 +53,7 @@ def get_next_date_range():
 
 
 def run():
+    """Get the new rows."""
     start_date, end_date = get_next_date_range()
 
     response = requests.post(
@@ -136,6 +138,7 @@ def run():
         for project in projects:
             with reversion.create_revision():
                 project.save()
+                send_email(project, "ingest")
                 reversion.set_comment(
                     "%s (%s)" % (project.last_edited_at, project.last_edited_by)
                 )
