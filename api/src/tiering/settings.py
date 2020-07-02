@@ -165,7 +165,7 @@ if os.getenv("ENV") == "test":
         "NAME": "test_gcsdwh.db",
     }
 
-    # WIP to allow running tests outside containers, not yet functional
+    # WIP to allow running tests outside containers, not yet functional outside containers
     # DATABASES["default"] = {
     #     "ENGINE": "django.db.backends.sqlite3",
     #     "NAME": "test_django.db",
