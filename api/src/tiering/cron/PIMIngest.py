@@ -2,13 +2,13 @@ from datetime import date
 import json
 
 from django.db import transaction
-from dateutil import parser
 import requests
 import reversion
+from dateutil import parser
 
 from score_calculator.models.ProjectTable import ProjectTable, SOURCE_PIMT
-from tiering.models.IngestLog import IngestLog
 from score_calculator.utils.notification import send_email
+from tiering.models.IngestLog import IngestLog
 
 
 FIRST_EVER_DATE = parser.parse(
