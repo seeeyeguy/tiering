@@ -1,5 +1,6 @@
-from datetime import date
 import json
+from os import getenv
+from datetime import date
 
 from django.db import transaction
 import requests
@@ -138,7 +139,10 @@ def run():
         for project in projects:
             with reversion.create_revision():
                 project.save()
-                send_email(project, "ingest")
+                ENV = getenv("ENV")
+                MODE = getenv("MODE", "dev")
+                if MODE == "prod" and ENV != "test":
+                    send_email(project, "ingest")
                 reversion.set_comment(
                     "%s (%s)" % (project.last_edited_at, project.last_edited_by)
                 )

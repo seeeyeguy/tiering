@@ -1,4 +1,5 @@
 import json
+from os import getenv
 
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
@@ -116,7 +117,9 @@ def calculate_tiering(request):
         project, save=save, save_as_new=save_as_new
     )
 
-    if save:
+    ENV = getenv("ENV")
+    MODE = getenv("MODE", "dev")
+    if save and ENV != "test" and MODE == "prod":
         send_email(project)
 
     return JsonResponse(results)
