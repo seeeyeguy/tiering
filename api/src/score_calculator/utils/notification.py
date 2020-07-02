@@ -1,8 +1,10 @@
+from datetime import datetime
+from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
 from os import getenv
 import logging
 import smtplib
-from email.mime.text import MIMEText
-from email.mime.multipart import MIMEMultipart
+
 from tiering.settings import SERVER, FROM, PORT
 from tiering.utils.email_utils import get_program_manager_email_list as getpm
 
@@ -23,8 +25,11 @@ def send_email(project, use_case="update"):
 
     TO = getpm(project.pa_number)
     # Stakeholders requested a no-op if project manager is not specified in map
+
     if not TO:
         return
+
+    TIME = project.last_edited_at.strftime("%m/%d/%Y at %I:%M:%S %p")
 
     message = MIMEMultipart("alternative")
     message["From"] = FROM
@@ -43,7 +48,7 @@ def send_email(project, use_case="update"):
     Hello,
 
     There was a change made in Tiering system for the project "{project.proj_description}"
-    by {project.last_edited_by} on {project.last_edited_at}. You can view this project at the following URL:
+    by {project.last_edited_by} on {TIME}. You can view this project at the following URL:
         {url}
     If you are not the manager for this project then please email {FROM}
 
@@ -61,7 +66,7 @@ def send_email(project, use_case="update"):
         text = f"""\
     Hello,
 
-    Your project "{project.proj_description}" was added to Tiering on {project.last_edited_at}. 
+    Your project "{project.proj_description}" was added to Tiering on {TIME}. 
     You can view this project at the following URL:
         {url}
     If you are not the manager for this project then please email {FROM}
@@ -84,5 +89,5 @@ def send_email(project, use_case="update"):
         LOGGER.info("\n\nEmail to send:")
         LOGGER.info("FROM: %s", FROM)
         LOGGER.info("TO: %s", ";".join(TO))
-        LOGGER.info(message.as_string())
+        LOGGER.info(text)
         LOGGER.info("\n\n")
