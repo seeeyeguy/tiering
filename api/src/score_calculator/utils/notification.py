@@ -1,8 +1,13 @@
+from os import getenv
+import logging
 import smtplib
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from tiering.settings import SERVER, FROM, PORT
 from tiering.utils.email_utils import get_program_manager_email_list as getpm
+
+
+LOGGER = logging.getLogger(__name__)
 
 
 def send_email(project, use_case="update"):
@@ -45,11 +50,12 @@ def send_email(project, use_case="update"):
     Thank you
         """
 
-    # If use case is ingest in tiering then send this specific template to program managers
+    # Case: project imported from PIM
     elif use_case == "ingest":
         message[
             "Subject"
-        ] = f"Tiering requires more information about your project '{project.proj_description}'"
+        ] = f"""Tiering requires more information \
+            about your project '{project.proj_description}'"""
 
         # Plain text email template
         text = f"""\
@@ -69,5 +75,13 @@ def send_email(project, use_case="update"):
     email_message = MIMEText(text, "plain")
     message.attach(email_message)
 
-    with smtplib.SMTP(SERVER, PORT) as server:
-        server.sendmail(FROM, TO, message.as_string())
+    MODE = getenv("MODE", "dev")
+    if MODE == "prod":
+        with smtplib.SMTP(SERVER, PORT) as server:
+            server.sendmail(FROM, TO, message.as_string())
+    else:
+        LOGGER.info("\n\nEmail to send:")
+        LOGGER.info("FROM: %s", FROM)
+        LOGGER.info("TO: %s", ";".join(TO))
+        LOGGER.info(message.as_string())
+        LOGGER.info("\n\n")
