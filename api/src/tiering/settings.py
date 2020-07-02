@@ -129,7 +129,6 @@ if MODE == "dev":
             "HOST": os.getenv("GCS_DW_HOST"),
             "PORT": "",
             "OPTIONS": {"driver": "ODBC Driver 17 for SQL Server"},
-            "TEST": {"MIRROR": "default"},
         },
     }
 
@@ -153,11 +152,26 @@ else:  # Assume "prod"
             "HOST": os.getenv("GCS_DW_HOST"),
             "PORT": "",
             "OPTIONS": {"driver": "ODBC Driver 17 for SQL Server"},
-            "TEST": {"MIRROR": "default"},
         },
     }
 
 DATABASE_ROUTERS = ["tiering.routers.external.ReadOnlyRouter"]
+
+
+# If running in test mode, replace external RO DBs (like gcsdwh) with SQLite.
+if os.getenv("ENV") == "test":
+    DATABASES["gcsdwh"] = {
+        "ENGINE": "django.db.backends.sqlite3",
+        "NAME": "test_gcsdwh.db",
+    }
+
+    # WIP to allow running tests outside containers, not yet functional
+    # DATABASES["default"] = {
+    #     "ENGINE": "django.db.backends.sqlite3",
+    #     "NAME": "test_django.db",
+    # }
+
+    FIXTURE_DIRS = ((BASE_DIR),)
 
 
 # Password validation
