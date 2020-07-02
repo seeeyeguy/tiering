@@ -1,5 +1,4 @@
 import json
-from os import getenv
 
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
@@ -21,10 +20,7 @@ def mark_project_inactive(request):
         project.is_active = False
         with reversion.create_revision():
             project.save()
-            ENV = getenv("ENV")
-            MODE = getenv("MODE", "dev")
-            if MODE == "prod" and ENV != "test":
-                send_email(project)
+            send_email(project)
             reversion.set_comment(
                 "%s (%s)" % (project.last_edited_at, project.last_edited_by)
             )
