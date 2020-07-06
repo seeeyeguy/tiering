@@ -107,6 +107,13 @@ def calculate_tiering(request):
 
             # Else create new
             save_as_new = True
+        except KeyError:
+            if "save" in data:
+                del data["save"]
+            if "forceCreateNew" in data:
+                del data["forceCreateNew"]
+
+            project = ProjectTable(**data)
 
     if save_as_new:
         # Ensure this is a __new__ project
