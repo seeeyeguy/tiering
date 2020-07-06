@@ -30,6 +30,7 @@ def send_email(project, use_case="update"):
         return
 
     TIME = project.last_edited_at.strftime("%m/%d/%Y at %I:%M:%S %p")
+    NAME = project.proj_description or "(Unnamed)"
 
     message = MIMEMultipart("alternative")
     message["From"] = FROM
@@ -47,10 +48,11 @@ def send_email(project, use_case="update"):
         text = f"""\
     Hello,
 
-    There was a change made in Tiering system for the project "{project.proj_description}"
-    by {project.last_edited_by} on {TIME}. You can view this project at the following URL:
-        {url}
-    If you are not the manager for this project then please email {FROM}
+    There was a change made in Tiering system for the project "{NAME}" ({project.pa_number}) 
+    by {project.last_edited_by} on {TIME}. 
+    You can view this project at the following URL: {url}
+    If you are not the manager for this project then please email {FROM} to inform
+    us of this error.
 
     Thank you
         """
@@ -66,10 +68,10 @@ def send_email(project, use_case="update"):
         text = f"""\
     Hello,
 
-    Your project "{project.proj_description}" was added to Tiering on {TIME}. 
-    You can view this project at the following URL:
-        {url}
-    If you are not the manager for this project then please email {FROM}
+    Your project "{NAME}" ({project.pa_number}) was added to Tiering on {TIME}. 
+    You can view this project at the following URL: {url}
+    If you are not the manager for this project then please email {FROM} to inform
+    us of this error.
 
     Thank you
         """
