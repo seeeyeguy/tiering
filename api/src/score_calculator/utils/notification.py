@@ -46,32 +46,30 @@ def send_email(project, use_case="update"):
 
         # Plain text email template
         text = f"""\
-    Hello,
+Hello,
 
-    There was a change made in Tiering system for the project "{NAME}" ({project.pa_number}) 
-    by {project.last_edited_by} on {TIME}. 
-    You can view this project at the following URL: {url}
-    If you are not the manager for this project then please email {FROM} to inform us of this error.
+There was a change made in Tiering system for the project "{NAME}" ({project.pa_number}) by {project.last_edited_by} on {TIME}. 
+You can view this project at the following URL: {url}
+If you are not the manager for this project then please email {FROM} to inform us of this error.
 
-    Thank you
+Thank you
         """
 
     # Case: project imported from PIM
     elif use_case == "ingest":
         message[
             "Subject"
-        ] = f"""Tiering requires more information \
-            about your project '{project.proj_description}'"""
+        ] = f"""Tiering requires more information about your project '{project.proj_description}'"""
 
         # Plain text email template
         text = f"""\
-    Hello,
+Hello,
 
-    Your project "{NAME}" ({project.pa_number}) was added to Tiering on {TIME}. 
-    You can view this project at the following URL: {url}
-    If you are not the manager for this project then please email {FROM} to inform us of this error.
+Your project "{NAME}" ({project.pa_number}) was added to Tiering on {TIME}. 
+You can view this project at the following URL: {url}
+If you are not the manager for this project then please email {FROM} to inform us of this error.
 
-    Thank you
+Thank you
         """
     else:
         print("Use case not valid")
