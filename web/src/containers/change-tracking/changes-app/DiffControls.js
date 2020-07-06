@@ -28,7 +28,11 @@ const DiffControls = ({
       />
       <Select
         title="Select 1st (Left) Revision"
-        options={revisions.map(opt => ({ label: opt.comment, value: opt }))}
+        options={
+            revisions && revisions.constructor === Object
+            ? revisions.map(opt => ({ label: opt.comment, value: opt }))
+            : []
+        }
         value={
           leftRevision
             ? { label: leftRevision.comment, value: leftRevision }
@@ -39,7 +43,11 @@ const DiffControls = ({
       />
       <Select
         title="Select 2nd (Right) Revision"
-        options={revisions.map(opt => ({ label: opt.comment, value: opt }))}
+        options={
+            revisions && revisions.constructor === Object
+            ? revisions.map(opt => ({ label: opt.comment, value: opt }))
+            : []
+        }
         value={
           rightRevision
             ? { label: rightRevision.comment, value: rightRevision }

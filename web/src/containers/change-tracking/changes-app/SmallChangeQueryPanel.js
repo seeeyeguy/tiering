@@ -111,7 +111,10 @@ const SmallChangeQueryPanel = ({
       Object.keys(revisions).length > 0 &&
       revisions.constructor === Object
     ) {
-      const validIDs = revisions[selectedProgram].map(obj => obj.version_id);
+      const validIDs =
+        revisions.constructor === Object
+          ? revisions[selectedProgram].map(obj => obj.version_id)
+          : [];
 
       if (
         !leftRevision ||
@@ -159,9 +162,11 @@ const SmallChangeQueryPanel = ({
   if (selectedProgram) console.log(revisions[selectedProgram]);
 
   const programs =
-    Object.keys(revisions).length === 0 && revisions.constructor === Object
-      ? []
-      : Object.keys(revisions);
+    revisions.constructor === Object
+      ? Object.keys(revisions).length === 0 && revisions.constructor === Object
+        ? []
+        : Object.keys(revisions)
+      : [];
 
   return (
     <>
