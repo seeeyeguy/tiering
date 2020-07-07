@@ -173,6 +173,10 @@ SELECT [opportunity_id] as [CRM_ID]
     ,[is_active] as [IS_ACTIVE]
     ,[last_edited_by] as LAST_EDITED_BY
     ,[last_edited_at] as LAST_EDITED_AT
+    , CASE
+        WHEN [final_tier] IS NOT NULL THEN 1
+        WHEN [final_tier] IS NULL THEN 0
+    END AS HAS_BEEN_TIERED
 FROM [PME].[dbo].[tiering_projects_all_columns]
 GO;
 ```
