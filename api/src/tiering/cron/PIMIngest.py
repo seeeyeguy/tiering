@@ -25,7 +25,7 @@ VALID_CONTRACT_TYPES = [
 
 # PIM endpoints
 PIM_DEPLOYMENT = "http://uspby1lnhdped02.gcsd.harris.com:3500"
-PIM_DATE_QUERY_URL = f"{PIM_DEPLOYMENT}/PIM/projects/date_modified_in_range"
+PIM_DATE_QUERY_URL = f"{PIM_DEPLOYMENT}/PIM/projects/date_added_in_range"
 GET_PROJECT_NAME_URL_TEMPLATE = (
     f"{PIM_DEPLOYMENT}/PIM/project_ids/by_projectid/%s/project_name/"
 )
@@ -77,7 +77,7 @@ def run():
 
     for result in results:
         project_name_req = requests.get(
-            GET_PROJECT_NAME_URL_TEMPLATE % result["projectname_id"]
+            GET_PROJECT_NAME_URL_TEMPLATE % result["project_id"]
         )
 
         project_name = json.loads(project_name_req.text)
