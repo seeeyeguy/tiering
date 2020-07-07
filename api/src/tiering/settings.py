@@ -120,7 +120,16 @@ if MODE == "dev":
             "PORT": "1433",
             "TEST": {"NAME": "test_django"},
             "OPTIONS": {"driver": "ODBC Driver 17 for SQL Server"},
-        }
+        },
+        "gcsdwh": {
+            "ENGINE": "sql_server.pyodbc",
+            "NAME": "GCS_DWH",
+            "USER": os.getenv("GCS_DW_USER"),
+            "PASSWORD": os.getenv("GCS_DW_PASSWORD"),
+            "HOST": os.getenv("GCS_DW_HOST"),
+            "PORT": "",
+            "OPTIONS": {"driver": "ODBC Driver 17 for SQL Server"},
+        },
     }
 
 else:  # Assume "prod"
@@ -134,8 +143,36 @@ else:  # Assume "prod"
             "PORT": "1433",
             "TEST": {"NAME": "test_django"},
             "OPTIONS": {"driver": "ODBC Driver 17 for SQL Server"},
-        }
+        },
+        "gcsdwh": {
+            "ENGINE": "sql_server.pyodbc",
+            "NAME": "GCS_DWH",
+            "USER": os.getenv("GCS_DW_USER"),
+            "PASSWORD": os.getenv("GCS_DW_PASSWORD"),
+            "HOST": os.getenv("GCS_DW_HOST"),
+            "PORT": "",
+            "OPTIONS": {"driver": "ODBC Driver 17 for SQL Server"},
+        },
     }
+
+DATABASE_ROUTERS = ["tiering.routers.external.ReadOnlyRouter"]
+
+
+# If running in test mode, replace external RO DBs (like gcsdwh) with SQLite.
+if os.getenv("ENV") == "test":
+    DATABASES["gcsdwh"] = {
+        "ENGINE": "django.db.backends.sqlite3",
+        "NAME": "test_gcsdwh.db",
+    }
+
+    # WIP to allow running tests outside containers, not yet functional outside containers
+    # DATABASES["default"] = {
+    #     "ENGINE": "django.db.backends.sqlite3",
+    #     "NAME": "test_django.db",
+    # }
+
+    FIXTURE_DIRS = ((BASE_DIR),)
+
 
 # Password validation
 # https://docs.djangoproject.com/en/2.1/ref/settings/#auth-password-validators
@@ -210,3 +247,8 @@ STATIC_ROOT = os.path.join(PROJECT_ROOT, "static")
 LOGIN_REDIRECT_URL = "/tiering"
 
 TEMP_DIR = "/tmp"
+
+# Email smtp server information
+SERVER = "smtp.harris.com"
+PORT = 25
+FROM = "SAS_Offer_Mgmt@L3Harris.com"

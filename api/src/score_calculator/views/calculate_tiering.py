@@ -3,8 +3,9 @@ import json
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 
-from score_calculator.models.ProjectTable import ProjectTable
+from score_calculator.models.ProjectTable import ProjectTable, SOURCE_USER_ENTERED
 import score_calculator.utils.tiering_calculation as tiering_calculator
+from score_calculator.utils.notification import send_email
 
 
 @csrf_exempt
@@ -14,62 +15,115 @@ def calculate_tiering(request):
 
     if "save" in data:
         save = True
+        del data["save"]
+
+    save_as_new = False
+    if "create_new" in data and data["create_new"]:
+        save_as_new = True
+
+        del data["create_new"]
+
+        if "project" in data:
+            del data["project"]
+        if "forceCreateNew" in data:
+            del data["forceCreateNew"]
+
+    print("--- Incoming project (dict) ---")
+    print(data)
+    print("-------------------------------")
 
     if "irad_current_fy_cost" not in data:
+        data["irad_current_fy_cost"] = None
+    elif data["irad_current_fy_cost"] == "NaN":
         data["irad_current_fy_cost"] = None
     elif data["irad_current_fy_cost"] is not None:
         data["irad_current_fy_cost"] = float(data["irad_current_fy_cost"])
 
     if "annual_revenue_in_millions" not in data:
         data["annual_revenue_in_millions"] = None
+    elif data["annual_revenue_in_millions"] == "NaN":
+        data["annual_revenue_in_millions"] = None
     elif data["annual_revenue_in_millions"] is not None:
         data["annual_revenue_in_millions"] = float(data["annual_revenue_in_millions"])
 
     if "annual_oi_annual_gross_margin_in_millions" not in data:
+        data["annual_oi_annual_gross_margin_in_millions"] = None
+    elif data["annual_oi_annual_gross_margin_in_millions"] == "NaN":
         data["annual_oi_annual_gross_margin_in_millions"] = None
     elif data["annual_oi_annual_gross_margin_in_millions"] is not None:
         data["annual_oi_annual_gross_margin_in_millions"] = float(
             data["annual_oi_annual_gross_margin_in_millions"]
         )
 
-    try:
-        # Get if already exists
-        project = ProjectTable.objects.get(proj_description=data["proj_description"])
+    print(f"save_as_new = {save_as_new}")
 
-        # Update Fields
-        project.sector = data["sector"]
-        project.project_type = data["project_type"]
-        project.segment = data["segment"]
-        project.irad_current_fy_cost = data["irad_current_fy_cost"]
-        project.annual_revenue_in_millions = data["annual_revenue_in_millions"]
-        project.annual_oi_annual_gross_margin_in_millions = data[
-            "annual_oi_annual_gross_margin_in_millions"
-        ]
-        project.opportunity_id = data["opportunity_id"]
-        project.pa_number = data["pa_number"]
-        project.division = data["division"]
-        project.mp = data["mp"]
-        project.contract_type = data["contract_type"]
-        project.customer = data["customer"]
-        project.dependency = data["dependency"]
-        project.mr = data["mr"]
-        project.schedule = data["schedule"]
-        project.strategic = data["strategic"]
-        project.sub_k_sc = data["sub_k_sc"]
-        project.technical = data["technical"]
-        project.proposed_tier = data["proposed_tier"]
-        project.proposed_tier_justification = data["proposed_tier_justification"]
-        project.override_tier = data["override_tier"]
-        project.last_edited_by = data["last_edited_by"]
-        project.is_active = data["is_active"]
+    if not save_as_new:
+        try:
+            # Get if already exists
+            project = ProjectTable.objects.get(id=data["project"])
 
-    except ProjectTable.DoesNotExist:
-        if "save" in data:
-            del data["save"]
+            data["id"] = data["project"]
+            del data["project"]
 
-        # Else create new
+            # Update Fields
+            project.proj_description = data["proj_description"]
+            project.sector = data["sector"]
+            project.project_type = data["project_type"]
+            project.segment = data["segment"]
+            project.irad_current_fy_cost = data["irad_current_fy_cost"]
+            project.annual_revenue_in_millions = data["annual_revenue_in_millions"]
+            project.annual_oi_annual_gross_margin_in_millions = data[
+                "annual_oi_annual_gross_margin_in_millions"
+            ]
+            project.opportunity_id = data["opportunity_id"]
+            project.pa_number = data["pa_number"]
+            project.division = data["division"]
+            project.mp = data["mp"]
+            project.contract_type = data["contract_type"]
+            project.customer = data["customer"]
+            project.dependency = data["dependency"]
+            project.mr = data["mr"]
+            project.schedule = data["schedule"]
+            project.strategic = data["strategic"]
+            project.sub_k_sc = data["sub_k_sc"]
+            project.technical = data["technical"]
+            project.proposed_tier = data["proposed_tier"]
+            project.proposed_tier_justification = data["proposed_tier_justification"]
+            project.override_tier = data["override_tier"]
+            project.last_edited_by = data["last_edited_by"]
+            project.is_active = data["is_active"]
+            project.original_source = (
+                data["original_source"]
+                if "original_source" in data
+                else SOURCE_USER_ENTERED
+            )
+
+        except ProjectTable.DoesNotExist:
+            if "save" in data:
+                del data["save"]
+
+            if "project" in data:
+                del data["project"]
+
+            # Else create new
+            save_as_new = True
+        except KeyError:
+            if "save" in data:
+                del data["save"]
+            if "forceCreateNew" in data:
+                del data["forceCreateNew"]
+
+            project = ProjectTable(**data)
+
+    if save_as_new:
+        # Ensure this is a __new__ project
         project = ProjectTable(**data)
 
-    results = tiering_calculator.calculate_tiering(project, save=save)
+    results = tiering_calculator.calculate_tiering(
+        project, save=save, save_as_new=save_as_new
+    )
+
+    if save:
+        send_email(project)
 
     return JsonResponse(results)

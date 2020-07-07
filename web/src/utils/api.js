@@ -1,4 +1,9 @@
 const api = {
+  TIERING: {
+    v1: {
+      GET_MODE: "/tiering/v1/get_mode",
+    },
+  },
   SCORE_CALCULATOR: {
     v1: {
       FETCH_PROJECT_DATA: "/score_calculator/v1/fetch_project_data",
@@ -7,6 +12,7 @@ const api = {
       VALIDATE_OVERRIDE_PASSWORD: "/score_calculator/v1/validate_override",
       MARK_PROJECT_INACTIVE: "/score_calculator/v1/mark_project_inactive",
       SEARCH_PROJECTS: "/score_calculator/v1/search_projects",
+      VALIDATE_PARIAL_PROJECT: "/score_calculator/v1/validate_partial_project",
     },
   },
   CHANGE_TRACKING: {

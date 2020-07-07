@@ -38,7 +38,7 @@ const ResultsTable = ({ revisions, loading }) => {
       <table class="table">
         <thead>
           <tr>
-            <th>Program Name</th>
+            <th>Project Name</th>
             <th>Calculated Tier</th>
             <th>Proposed Tier</th>
             <th>Final Tier</th>
@@ -68,9 +68,9 @@ const ResultsTable = ({ revisions, loading }) => {
                   onClick={() =>
                     window.open(`/score-calculator/${rev.id}`, "_blank")
                   }
-                  title="Click to open this version in a new tab"
+                  title="Click to open most recent version of this Project in a new tab"
                 >
-                  <td>{program_name}</td>
+                  <td>{rev.proj_description}</td>
                   <td>{rev.calculated_tier}</td>
                   <td>{rev.proposed_tier}</td>
                   <td>{rev.final_tier}</td>

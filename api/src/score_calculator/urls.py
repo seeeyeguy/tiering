@@ -47,6 +47,7 @@ urlpatterns = [
     path_generator("get_query_export", views.get_query_export, name="get_query_export"),
     path_generator("diff_versions", views.diff_versions, name="diff_versions"),
     path_generator("search_projects", views.search_projects, name="search_projects"),
+    path_generator("validate_partial_project", views.validate_partial_project, name="validate_partial_project"),
 ]
 
 

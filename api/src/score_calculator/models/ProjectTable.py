@@ -2,12 +2,16 @@ from django.db import models
 import reversion
 
 
+SOURCE_USER_ENTERED = "User-Entered"
+SOURCE_PIMT = "PIMT"
+
+
 @reversion.register()
 class ProjectTable(models.Model):
     opportunity_id = models.TextField(blank=True, null=True)
     contract_number = models.CharField(max_length=50, blank=True, null=True)
     pa_number = models.CharField(max_length=50, blank=True, null=True)
-    proj_description = models.CharField(max_length=256)
+    proj_description = models.CharField(max_length=256, blank=True, null=True)
     segment = models.CharField(max_length=50)
     sector = models.TextField()
     division = models.TextField(blank=True, null=True)
@@ -17,7 +21,7 @@ class ProjectTable(models.Model):
     fy19_cost_score = models.FloatField(blank=True, null=True)
     annual_revenue_in_millions = models.FloatField(blank=True, null=True)
     fy19_rev_score = models.FloatField(blank=True, null=True)
-    annual_oi_annual_gross_margin_in_millions = models.TextField(blank=True, null=True)
+    annual_oi_annual_gross_margin_in_millions = models.FloatField(blank=True, null=True)
     fy19_oi_score = models.FloatField(blank=True, null=True)
     contract_type = models.TextField(blank=True, null=True)
     customer = models.TextField(blank=True, null=True)
@@ -38,36 +42,20 @@ class ProjectTable(models.Model):
     last_edited_by = models.CharField(max_length=128)
     last_edited_at = models.DateTimeField(auto_now=True)
     is_active = models.BooleanField()
+    original_source = models.CharField(max_length=20)
 
     def __str__(self):
-        program_name_short = (
-            self.proj_description
-            if len(self.proj_description) <= 24
-            else "%s..." % self.proj_description[:22]
-        )
-        if self.project_type.lower() == "irad":
-            if self.irad_current_fy_cost:
-                return "%s (IRAD) - $%.2f" % (
-                    program_name_short,
-                    1e6 * self.irad_current_fy_cost,
-                )
-            else:
-                return "%s (IRAD) - ERR: NO COST GIVEN" % (program_name_short)
-        elif self.project_type.lower() == "pgm":
-            if (
-                self.annual_revenue_in_millions
-                and self.annual_oi_annual_gross_margin_in_millions
-            ):
-                return "%s (PRGM) - $%.2f" % (
-                    program_name_short,
-                    1e6 * self.annual_revenue_in_millions,
-                )
-            else:
-                return "%s (PRGM) - ERR: NO COST GIVEN" % (program_name_short)
+        if self.pa_number and self.proj_description:
+            return f"{self.proj_description} ({self.pa_number}) [{self.last_edited_by} @ {self.last_edited_at}]"
+        elif self.proj_description:
+            return f"{self.proj_description} (???) [{self.last_edited_by} @ {self.last_edited_at}]"
+        elif self.pa_number:
+            return f"??? ({self.pa_number}) [{self.last_edited_by} @ {self.last_edited_at}]"
+        else:
+            return f"??? (???) [{self.last_edited_by} @ {self.last_edited_at}]"
 
     class Meta:
         # If MODE is dev, manage table, else do not
         managed = True
         db_table = "tiering_projects_all_columns"
         app_label = "score_calculator"
-        unique_together = (("proj_description"),)

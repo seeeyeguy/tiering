@@ -3,7 +3,7 @@ import json
 from functools import cmp_to_key
 
 from django.forms.models import model_to_dict
-from django.http import JsonResponse
+from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from reversion.models import Version
 
@@ -24,7 +24,7 @@ def sort_tiering_options(elements):
     """ Sorts the given list of strings by their leading integer.
         Expects data like the follows:
         * 1 - Very Reasonable
-        * 9 - Critical 
+        * 9 - Critical
         * 13 - Adverse """
 
     def compare(el1, el2):
@@ -57,10 +57,12 @@ def sort_tiering_options(elements):
 
 @csrf_exempt
 def fetch_project_data(request):
-    """ Get a single project, either by name (latest version) 
+    """ Get a single project, either by name (latest version)
         or by version_id (specified version) """
     data = json.load(request)
+    LOGGER.info(f"Request data: {data}")
 
+    # Load a specific version of a project
     if "version_id" in data:
         LOGGER.info(f"Load project version: {data['version_id']}")
         version = Version.objects.get(id=data["version_id"])
@@ -69,28 +71,57 @@ def fetch_project_data(request):
         ret["version_id"] = version.id
 
         return JsonResponse(data=ret)
-    else:
-        project_name = data["project_name"]
-        LOGGER.info(f"Load project: {data['project_name']}")
+
+    # Load the latest version of a project
+    elif "project_id" in data:
+        # Obtains ID from the most recent change
+        project_id = data["project_id"]
+        LOGGER.info(f"Load project: {project_id}")
+
         try:
-            row = ProjectTable.objects.get(proj_description=project_name)
+            row = ProjectTable.objects.get(id=project_id)
             ret = model_to_dict(row)
 
             # Add datetime data ommitted by Django's model_to_dict
             ret["last_edited_at"] = row.last_edited_at
 
-            # Add this version ID for URL bar persistence
-            # & feature completeness
-
-            # .first() actually means first in the results, which should
-            # be the most recent copy. Not super intuitive, I know.
-            version = Version.objects.get_for_object(row).first()
-
-            ret["version_id"] = version.id
+            ret["project_id"] = row.id
 
             return JsonResponse(data=ret)
         except ProjectTable.DoesNotExist:
             return JsonResponse(data={})
+
+    elif "proj_description" in data and "pa_number" in data:
+        try:
+            filtered = ProjectTable.objects.filter(
+                proj_description=data["proj_description"],
+                pa_number=data["pa_number"]
+            )
+            if len(filtered) > 1:
+                return HttpResponse(
+                    "Multiple projects have that PA/Name combination! This should not happen!",
+                    status=500,
+                )
+            elif len(filtered) == 0:
+                return HttpResponse(
+                    "No projects have that PA/Name combination", status=400
+                )
+
+            row = filtered[0]
+
+            ret = model_to_dict(row)
+
+            # Add datetime data ommitted by Django's model_to_dict
+            ret["last_edited_at"] = row.last_edited_at
+
+            ret["project_id"] = row.id
+
+            return JsonResponse(data=ret)
+        except ProjectTable.DoesNotExist:
+            return JsonResponse(data={})
+
+    # Todo: is there an else?
+    return HttpResponse(status=500)
 
 
 @csrf_exempt
@@ -122,8 +153,8 @@ def get_dropdowns(request):
 @csrf_exempt
 def fetch_revision_list(request):
     """ Get a list of revisions for a specific project """
-    project_name = json.load(request)["project_name"]
+    project_id = json.load(request)["project_id"]
 
-    project = ProjectTable.objects.get(proj_description=project_name)
+    project = ProjectTable.objects.get(id=project_id)
 
     return JsonResponse(data=get_revisions_for_project(project), safe=False)

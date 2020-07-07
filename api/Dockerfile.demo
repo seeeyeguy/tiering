@@ -17,6 +17,7 @@ RUN apt-get clean all && \
     apt-get dist-upgrade -y && \
     apt-get autoremove && \
     ACCEPT_EULA=Y apt-get install -y msodbcsql17 && \
+    sed -i "s/\(CipherString *= *\).*/\1DEFAULT@SECLEVEL=1 /" "/etc/ssl/openssl.cnf" && \
     apt-get install --fix-missing -y sudo unixodbc-dev netcat zip unzip libsasl2-dev libldap2-dev
 
 ADD requirements.txt requirements.dev.txt ${APPDIR}

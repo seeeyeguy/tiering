@@ -22,7 +22,7 @@ const ResultsSection = ({ impact, risk, tier, finalTier }) => {
           <InputField
             title="Calculated Tier"
             style={{ fontWeight: "bold" }}
-            value={tier}
+            value={tier || ""}
             readOnly
             disabled
           />
@@ -38,7 +38,7 @@ const ResultsSection = ({ impact, risk, tier, finalTier }) => {
           <InputField
             title="Final Tier"
             style={{ fontWeight: "bold" }}
-            value={finalTier}
+            value={finalTier || ""}
             readOnly
             disabled
           />

@@ -1,5 +1,55 @@
 # Tiering
 
+## What _IS_ Tiering?
+
+Tiering is an effort owned by Russell Flamm which attempts to tier (on a scale of 1-4) new efforts (Programs & IR&Ds) within the company. In short, a lower tier (i.e. 1 or 2) indicates the effort should recieve more oversight and assistance (because a lot of money is riding on it, the tools & technologies are new to the company or some other form of high risk), and a lower tier (3 or 4) indicates the effort is safer and likely doesn't need as much oversight/assistance.
+
+**Note:** Being a high (or low) tier isn't inherently good or bad. Both have benefits as well as drawbacks, all of which is intended to help ensure all efforts have the required resources to succeed.
+
+This repo contains the source code for the Tiering web-app, essentially a small questionairre about an effort which calculates the suggested tier based off a formula, and provides some admin capability to override that tiering, see changes made over time and more.
+
+Architecture/tools is as follows:
+
+-   Technologies
+    -   Database flavor: Microsoft SQL Server
+    -   API Server: Python, Django, various Python libraries
+        -   Django Reversion (https://django-reversion.readthedocs.io/en/stable/) is used to handle change-tracking (a core feature of the Tiering application).
+            -   **Note:** We (devs) must ensure that all model editing makes appropriate use of Reversion to ensure change-tracking coverage.
+    -   Website: React.js, various JS libraries
+-   Architecture
+    -   `API`, `Web` (and `DB` when in dev mode) are docker containers within one Docker Network to make communication simple.
+    -   Database table creation/management is handled/abstracted away by Django and its Models framework.
+    -   In Prod mode the Database is an external EIT-Managed DB which `API` connects to.
+    -   In Prod we also introduce `GUnicorn` and `nginx` to increase scalability.
+
+Tiering (and other PMO efforts) also make use of the repo PMO-Common for several React Components, visible here: https://lnsvr0329.gcsd.harris.com:8443/bitbucket/projects/DSA/repos/pmo-common/browse. Please feel free to explore that repo and make pull requests to it should a change make sense at that level (though be aware that as changes to PMO-Common affect multiple apps we need to be cautious about those changes).
+
+We have also configured TeamCity as follows:
+
+-   All branches will trigger a run of all Python test cases within TeamCity. Within a few minutes of pushing to a branch you should be able to see if the tests passed or failed in the Bitbucket Commit browser (in the website). Likewise, PRs will be tagged with test status (pass/fail/still running).
+-   Any updates to `dev` will trigger a rebuild of the site hosted at http://uspby1lnhdped04.gcsd.harris.com:52500/score-calculator
+    -   This version of the site is a `fake-prod` which is actually much closer to `prod` than it is to `dev` (main difference being a local DB rather than the real prod DB). We did things this way largely due to TeamCity limitations, but this strategy also helps us detect potential prod-specific issues before actually updating `prod`.
+    -   At some point in the future we will (likely) do the same with pushes to Master and Prod.
+
+## Contributing
+
+When contributing to Tiering, please adhere to the following guidelines:
+
+-   Start from an up-to-date copy of `dev` (or integration branch if story specifies)
+    -   Hotfixes should start from `master`
+-   Make your changes on your own local development instance of the Tiering application
+-   If possible/applicable, add or modify any automated tests to account for changes in behavior which your story introduces.
+-   Check for Linter/Formatter warnings/errors and fix those best as you can. Sometimes our formatters and linters disagree, in that case disable the linter for that line/block of code.
+-   **Verify your changes haven't broken anything to the best of your ability.**
+-   Consider verifying that your changes are safe by performing a full rebuild/relaunch of your development containers. TeamCity will also do this for you in order to run tests.
+-   Create a Pull Request. Include the following information in the description:
+    -   What is this PR intended to accomplish/why does it exist?
+    -   Brief summary of changes
+    -   Summary of any concerns or notes for the future you have about these changes/things you saw/touched while working them.
+    -   A demo link (unless your change is un-demo-able, like just editing the README), if only so others can poke at your changes and ensure the application still functions as intended.
+-   Respond to/handle any questions or requests for changes in your PR.
+-   Only merge when you have 2 approvals, including at least one developer who is part of the Tiering "home team".
+
 ## Environmant Definiton (Required for dev & prod)
 
 Create a `.env` file and define the following variables:
@@ -15,6 +65,12 @@ DB_NAME=PME
 DB_PASSWORD=MlskY6893Rshfj6
 DB_HOST=USMLB1QDWDB01T
 SECRET_KEY=T0PS3CR3TK3Y
+TIERING_OVERRIDE_PASSWORD=M4N4G3R0NDU7Y
+GCS_DW_HOST=158.147.78.86
+GCS_DW_USER=PMO_RO
+GCS_DW_PASSWORD=${Get from another developer}
+USER=<YOUR USER NAME>
+UID=<YOUR ID, GET WITH `id `whoami``- its the first number>
 ```
 
 All values are samples. Please choose correct and/or appropriate values.
@@ -31,6 +87,10 @@ All values are samples. Please choose correct and/or appropriate values.
 -   `DB_PASSWORD`: Password of user matching `DB_USER`.
 -   `DB_HOST`: (Only used in PROD, in DEV "database" is assumed) Address of Database host machine.
 -   `SECRET_KEY`: Secret key used by the Django application.
+-   `TIERING_OVERRIDE_PASSWORD`: An override password, can be anything you want. If left blank or excluded, defaults to an empty string.
+-   `GCS_DW_HOST`: The absolute IPv4 address of GCS_DWH server. Use this value as shown, do not alter.
+-   `GCS_DW_USER`: PMO_RO is the read-only service account used to access GCS Data Warehouse. Use this value as shown, do not alter.
+-   `GCS_DW_PASSWORD`: The access password associated with the PMO_RO service account for GCS_DWH. This value rotates periodicially. Acquire the current password from another developer. Do not add this value to the repository.
 
 ## Running in Production
 
@@ -91,21 +151,13 @@ SELECT [opportunity_id] as [CRM_ID]
     ,[fy19_rev_score] as [ANNUAL_REVENUE_SCORE]
     ,[annual_oi_annual_gross_margin_in_millions] as [ANNUAL_OPERATING_INCOME]
     ,[fy19_oi_score] as [ANNUAL_OPERATING_INCOME_SCORE]
-    ,[contract_type_hidden] as [CONTRACT_TYPE_SCORE]
     ,[contract_type] as [CONTRACT_TYPE_TEXT]
-    ,[customer_hidden] as [CUSTOMER_SCORE]
     ,[customer] as [CUSTOMER_TEXT]
-    ,[schedule_hidden] as [SCHEDULE_SCORE]
     ,[schedule] as [SCHEDULE_TEXT]
-    ,[technical_hidden] as [TECHNICAL_SCORE]
     ,[technical] as [TECHNICAL_TEXT]
-    ,[dependency_hidden] as [DEPENDENCY_SCORE]
     ,[dependency] as [DEPENDENCY_TEXT]
-    ,[sub_k_sc_hidden] as [SUB_SCORE]
     ,[sub_k_sc] as [SUB_TEXT]
-    ,[mr_hidden] as [MR_SCORE]
     ,[mr] as [MR_TEXT]
-    ,[strategic_hidden] as [STRATEGIC_SCORE]
     ,[strategic] as [STRATEGIC_TEXT]
     ,[impact] as [IMPACT]
     ,[risk] as [RISK]
@@ -119,6 +171,8 @@ SELECT [opportunity_id] as [CRM_ID]
     ,[irad_current_fy_cost] as [IRAD_COST]
     ,[fy19_cost_score] as [IRAD_SCORE]
     ,[is_active] as [IS_ACTIVE]
+    ,[last_edited_by] as LAST_EDITED_BY
+    ,[last_edited_at] as LAST_EDITED_AT
 FROM [PME].[dbo].[tiering_projects_all_columns]
 GO;
 ```
