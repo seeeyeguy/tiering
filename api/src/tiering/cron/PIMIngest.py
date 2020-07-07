@@ -77,7 +77,7 @@ def run():
 
     for result in results:
         project_name_req = requests.get(
-            GET_PROJECT_NAME_URL_TEMPLATE % result["projectname_id"]
+            GET_PROJECT_NAME_URL_TEMPLATE % result["project_id"]
         )
 
         project_name = json.loads(project_name_req.text)
