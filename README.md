@@ -180,3 +180,5 @@ SELECT [opportunity_id] as [CRM_ID]
 FROM [PME].[dbo].[tiering_projects_all_columns]
 GO;
 ```
+
+**Note**: In the above `CREATE OR ALTER VIEW` statement, `1` is used as a value for `TRUE` and `0` as a value for `FALSE` in the columns `HAS_BEEN_TIERED` and `IS_ACTIVE`.
