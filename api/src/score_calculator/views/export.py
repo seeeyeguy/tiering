@@ -60,19 +60,12 @@ def get_query_export(request):
         TODO: Validate incoming dates have Timezone info, throw error \
               or otherwise handle case that they do not appropriately """
 
-    # data = json.load(request)
+    data = json.load(request)
 
-    # start_date = parse(data["start_date"])
-    # end_date = parse(data["end_date"])
-
-    # new_only = False
-    # if "new_only" in data and data["new_only"]:
-    #     new_only = True
-
-    start_date = parse(request.GET["start_date"])
-    end_date = parse(request.GET["end_date"])
-    new_only = request.GET["new_only"]
-    source = request.GET["source"]
+    start_date = parse(data["start_date"])
+    end_date = parse(data["end_date"])
+    new_only = data["new_only"]
+    source = data["source"]
 
     new_only = new_only == "true"
 
