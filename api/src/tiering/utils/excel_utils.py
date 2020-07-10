@@ -63,6 +63,7 @@ def apply_color_diff(dataframe, worksheet, workbook):
         "last_edited_by",
         "project_id",
         "previous_version_id",
+        "version_id",
     ]
 
     cast_to_float_columns = ["annual_oi_annual_gross_margin_in_millions"]
@@ -72,7 +73,7 @@ def apply_color_diff(dataframe, worksheet, workbook):
             print(
                 f"Getting versions {row['version_id']} and {row['previous_version_id']} for comparison"
             )
-            this_version = Version.objects.get(id=row["project_id"]).field_dict
+            this_version = Version.objects.get(id=row["version_id"]).field_dict
             previous_version = Version.objects.get(
                 id=row["previous_version_id"]
             ).field_dict

@@ -32,16 +32,27 @@ export const getNewInDateRange = (startDate, endDate, source) => {
 };
 
 export const getQueryExport = (startDate, endDate, onlyNew, source) => {
+  console.log("--- GET EXPORT ---");
+  console.log({
+    start_date: startDate,
+    end_date: endDate,
+    new_only: onlyNew,
+    source: source,
+  });
+
   return axios
-    .get(API.CHANGE_TRACKING.v1.GET_QUERY_EXPORT, {
-      responseType: "blob",
-      params: {
+    .post(
+      API.CHANGE_TRACKING.v1.GET_QUERY_EXPORT,
+      {
         start_date: startDate,
         end_date: endDate,
         new_only: onlyNew,
         source: source,
       },
-    })
+      {
+        responseType: "blob",
+      }
+    )
     .then(resp => {
       const filename = resp.headers["content-disposition"]
         .split("filename=")[1]
