@@ -32,6 +32,7 @@ python manage.py loaddata score_calculator/models/fixtures/SasOiRange.json
 python manage.py loaddata score_calculator/models/fixtures/SasRevenueRange.json
 
 python manage.py loaddata score_calculator/models/fixtures/ProjectTable.json
+python manage.py loaddata score_calculator/models/fixtures/Reversion.json
 python manage.py loaddata score_calculator/models/fixtures/SummaryHelper.json
 
 # Mark programs without PA inactive
