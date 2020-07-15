@@ -71,6 +71,7 @@ INSTALLED_APPS = [
     "score_calculator",
     "dsa_auth",
     "corsheaders",
+    "django_rq",
 ]
 
 MIDDLEWARE = [
@@ -306,3 +307,13 @@ TEMP_DIR = "/tmp"
 SERVER = "smtp.harris.com"
 PORT = 25
 FROM = "SAS_Offer_Mgmt@L3Harris.com"
+
+RQ_QUEUES = {
+    "default": {
+        "HOST": "redis",
+        "PORT": "6379",
+        "URL": "redis://redis:6379",
+        "DB": 0,
+        "DEFAULT_TIMEOUT": 480,
+    },
+}
