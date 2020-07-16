@@ -5,6 +5,8 @@ import { NavLink } from "react-router-dom";
 import styled from "styled-components";
 import dimens from "../utils/dimens";
 import logo from "../assets/L3Harris_logo_rev_rgb.png";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faUser } from "@fortawesome/free-solid-svg-icons";
 
 const NavBarBurger = ({ navMenu, navBarBurgerRef, children }) => {
   const [isActive, setActive] = useState(false);
@@ -84,7 +86,7 @@ const Styled = {
 
   Logo: styled.img`
     height: 2.23em;
-    margin: 8px 18px;
+    margin: 8px 18px 0;
   `,
 
   H2: styled.h2`
@@ -137,14 +139,33 @@ const Styled = {
       color: var(--color-data-blue);
     }
   `,
+
+  UserInfo: styled.div`
+    margin: 0.5rem 0.75rem;
+    font-weight: bold;
+    color: var(--color-light-grey);
+
+    a {
+      &:hover {
+        color: var(--color-data-blue);
+      }
+    }
+  `,
 };
 
-const Navbar = () => {
+const Navbar = ({ user }) => {
   const navBar = { menu: createRef(), hamburger: createRef() };
   return (
     <Styled.Nav className="navbar is-small">
       {/* Header */}
+
       <div className="navbar-brand">
+        <div>
+          <a href="https://nexus.l3harris.com">
+            <Styled.Logo src={logo} alt="nexus.l3harris.com" />
+          </a>
+        </div>
+
         <span className="navbar-item" key="Common Activity Codes">
           <Styled.H2>Tiering</Styled.H2>
         </span>
@@ -156,7 +177,7 @@ const Navbar = () => {
       </div>
       <div className="navbar-menu" ref={navBar.menu}>
         <div className="navbar-start">
-        <NavBarItem
+          <NavBarItem
             navBarBurger={navBar.hamburger}
             url="/score-calculator"
             key="Forms"
@@ -171,13 +192,12 @@ const Navbar = () => {
             <Styled.NavLink>Change Tracking</Styled.NavLink>
           </NavBarItem>
 
-          {/* Logo at the end */}
+          {/* User at the end */}
         </div>
-        <div>
-          <a href="https://nexus.l3harris.com">
-            <Styled.Logo src={logo} alt="nexus.l3harris.com" />
-          </a>
-        </div>
+          <Styled.UserInfo>
+            <FontAwesomeIcon icon={faUser} /> {` : ${user} | `}
+            <a>Log Out</a>
+          </Styled.UserInfo>
       </div>
     </Styled.Nav>
   );

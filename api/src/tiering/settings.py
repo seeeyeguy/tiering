@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     "reversion",
     "tiering",
     "score_calculator",
+    "dsa_auth",
 ]
 
 MIDDLEWARE = [

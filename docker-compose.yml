@@ -58,6 +58,9 @@ services:
         environment:
             # Fixes SSL CA Certs inside the container
             - REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-bundle.crt
+            - HTTPS=true
+            # - SSL_CRT_FILE=/etc/nginx/ssl/uspby1lnhdped04.cert
+            # - SSL_KEY_FILE=/etc/nginx/ssl/uspby1lnhdped04.key
             # CRA implements security to prevent unanticipated IPs from accessing
             # the development server. Since our environment is network-secured,
             # this should be acceptable.
