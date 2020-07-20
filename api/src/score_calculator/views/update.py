@@ -9,6 +9,7 @@ import reversion
 from dsa_auth.utils.decorators import use_authentication
 from score_calculator.models.ProjectTable import ProjectTable
 from score_calculator.utils.notification import send_email
+from tiering.controllers.job_queue import enqueue_job
 
 
 @csrf_exempt
@@ -26,7 +27,7 @@ def mark_project_inactive(request):
         project.last_edited_by = user
         with reversion.create_revision():
             project.save()
-            send_email(project)
+            enqueue_job(project)
             reversion.set_comment(
                 "%s (%s)" % (project.last_edited_at, project.last_edited_by)
             )
@@ -40,3 +41,4 @@ def mark_project_inactive(request):
         return HttpResponse(
             "%s is already inactive!" % project_id, status=status.HTTP_400_BAD_REQUEST
         )
+
