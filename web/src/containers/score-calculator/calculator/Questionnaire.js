@@ -2,6 +2,7 @@ import React from "react";
 
 import ProjectStatus from "./ProjectStatus";
 import ProposalProjectStatus from "./ProposalProjectStatus";
+import { PROJECT_TYPE } from "./CostFields";
 
 const Questionnaire = ({
   project_type,
@@ -46,7 +47,7 @@ const Questionnaire = ({
 }) => {
      return(
        <div className="column">
-       {project_type === "Proposal" ? (
+       {project_type === PROJECT_TYPE.PROPOSAL ? (
           <ProposalProjectStatus
              // Project Name - For purposes of validating dropdowns
              project={project}
@@ -60,7 +61,8 @@ const Questionnaire = ({
              holder2OnChange={holder2OnChange}
              // Holder 3
              holder3={holder3}
-             holder3s={holder3s}                                                             holder3OnChange={holder3OnChange}
+             holder3s={holder3s}
+             holder3OnChange={holder3OnChange}
              // Holder 4
              holder4={holder4}
              holder4s={holder4s}
