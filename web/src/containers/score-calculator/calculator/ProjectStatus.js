@@ -40,7 +40,7 @@ const ProjectStatus = ({
   strategics,
   strategicOnChange,
   sub_k_sc,
-  sub_k_scs,
+  subkscs,
   sub_k_scOnChange,
   technical,
   technicals,
@@ -98,7 +98,7 @@ const ProjectStatus = ({
             title="Sub K/SC"
             value={sub_k_sc}
             project={project}
-            optionsArr={sub_k_scs}
+            optionsArr={subkscs}
             onChange={sub_k_scOnChange}
             isdisabled={!(project || forceCreateNew)}
           />

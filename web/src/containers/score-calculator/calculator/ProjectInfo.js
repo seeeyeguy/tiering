@@ -221,12 +221,15 @@ const ProjectInfo = ({
         value={
           projectType === PROJECT_TYPE.PROGRAM
             ? { label: "Program", value: PROJECT_TYPE.PROGRAM }
-            : { label: "IR&D", value: PROJECT_TYPE.IRAD }
+            : (projectType === PROJECT_TYPE.IRAD
+            ? { label: "IR&D", value: PROJECT_TYPE.IRAD }
+            : { label: "Proposal", value: PROJECT_TYPE.PROPOSAL })
         }
         onChange={onChangeProjectType}
         options={[
           { label: "Program", value: PROJECT_TYPE.PROGRAM },
           { label: "IR&D", value: PROJECT_TYPE.IRAD },
+          { label: "Proposal", value: PROJECT_TYPE.PROPOSAL },
         ]}
         isdisabled={!(project || forceCreateNew)}
       />

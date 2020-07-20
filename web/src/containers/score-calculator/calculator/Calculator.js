@@ -7,7 +7,7 @@ import "react-toastify/dist/ReactToastify.min.css";
 import Button, { BUTTON_STATE } from "../../../components/Button";
 import ProjectInfo from "./ProjectInfo";
 import CostField, { PROJECT_TYPE } from "./CostFields";
-import ProjectStatus from "./ProjectStatus";
+import Questionnaire from "./Questionnaire";
 import Overrides from "./Overrides";
 import ResultsSection from "./ResultsSection";
 import UserIdentification from "./UserIdentification";
@@ -342,6 +342,14 @@ class Calculator extends Component {
       subkscs,
       technical,
       technicals,
+      holder1,
+      holder1s,
+      holder2,
+      holder2s,
+      holder3,
+      holder3s,
+      holder4,
+      holder4s,
       irad_current_fy_cost,
       annual_revenue_in_millions,
       annual_oi_annual_gross_margin_in_millions,
@@ -390,6 +398,10 @@ class Calculator extends Component {
                   strategic: strategics.slice(-1)[0],
                   sub_k_sc: subkscs.slice(-1)[0],
                   technical: technicals.slice(-1)[0],
+                  holder1: "dog",
+                  holder2: "PS4",
+                  holder3: "soup",
+                  holder4: "car",
                   // Set results & other fields no null/defaults
                   segment: "SAS",
                   sector: "Electronic Warfare",
@@ -699,9 +711,35 @@ class Calculator extends Component {
             />
           </div>
           <div className="column" style={{ flexGrow: 10 }}>
-            <ProjectStatus
+            <Questionnaire
+              project_type={project_type}
               // Project Name - For purposes of validating dropdowns
               project={project}
+              // Holder 1
+              holder1={holder1}
+              holder1OnChange={e => {
+                this.handleRecalculate(e, "holder1")
+              }}
+              holder1s={holder1s}
+              //Holder 2
+              holder2={holder2}
+              holder2OnChange={e => {
+                this.handleRecalculate(e, "holder2")
+              }}
+              holder2s={holder2s}
+              //Holder 3
+              holder3={holder3}
+              holder3OnChange={e => {
+                this.handleRecalculate(e, "holder3")
+              }}
+              holder3s={holder3s}
+              //Holder 4
+              holder4={holder4}
+              holder4OnChange={e => {
+                this.handleRecalculate(e, "holder4")
+              }}
+              holder4s={holder4s}
+              forceCreateNew={forceCreateNew}
               // Contract Type
               contractType={contract_type}
               contractTypes={contract_types}
@@ -740,7 +778,7 @@ class Calculator extends Component {
               }}
               // Sub K/SC
               sub_k_sc={sub_k_sc}
-              sub_k_scs={subkscs}
+              subkscs={subkscs}
               sub_k_scOnChange={e => {
                 this.handleRecalculate(e, "sub_k_sc");
               }}
