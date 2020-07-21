@@ -778,7 +778,7 @@ class Calculator extends Component {
               }}
               // Sub K/SC
               sub_k_sc={sub_k_sc}
-              subkscs={subkscs}
+              sub_k_scs={subkscs}
               sub_k_scOnChange={e => {
                 this.handleRecalculate(e, "sub_k_sc");
               }}

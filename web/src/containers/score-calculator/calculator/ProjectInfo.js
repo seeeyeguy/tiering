@@ -12,6 +12,10 @@ import SegmentSectorDivisionMapping from "./resources/segmentSectorDivisionMappi
 import SelectProjectModal from "./SelectProjectModal";
 import CreateNewProjectModal from "./CreateNewProjectModal";
 
+import axios from "axios";
+
+import API from "../../../utils/api";
+
 const TopRightHoverable = styled.div`
   position: absolute;
   top: 1rem;
@@ -71,6 +75,8 @@ const ProjectInfo = ({
   const [sectors, setSectors] = React.useState([]);
   const [divisions, setDivisions] = React.useState([]);
 
+  const [mode, setMode] = React.useState(null);
+
   React.useEffect(() => {
     if (
       segment &&
@@ -87,6 +93,12 @@ const ProjectInfo = ({
     }
     // eslint-disable-next-line
   }, [sector]);
+
+  React.useEffect(() => {
+    axios.get(API.TIERING.v1.GET_MODE).then(resp => {
+      setMode(resp.data.mode);
+    });
+  }, []);
 
   return (
     <TitledBox title="Project Identification" style={{ position: "relative" }}>
@@ -226,11 +238,14 @@ const ProjectInfo = ({
             : { label: "Proposal", value: PROJECT_TYPE.PROPOSAL })
         }
         onChange={onChangeProjectType}
-        options={[
+        options={mode === "dev" ? [
           { label: "Program", value: PROJECT_TYPE.PROGRAM },
           { label: "IR&D", value: PROJECT_TYPE.IRAD },
           { label: "Proposal", value: PROJECT_TYPE.PROPOSAL },
-        ]}
+        ] : [
+          { label: "Program", value: PROJECT_TYPE.PROGRAM },
+          { label: "IR&D", value: PROJECT_TYPE.IRAD }, 
+        ] }
         isdisabled={!(project || forceCreateNew)}
       />
     </TitledBox>

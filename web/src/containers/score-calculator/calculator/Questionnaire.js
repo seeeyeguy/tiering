@@ -40,7 +40,7 @@ const Questionnaire = ({
   strategics,
   sub_k_sc,
   sub_k_scOnChange,
-  subkscs,
+  sub_k_scs,
   technical,
   technicalOnChange,
   technicals,
@@ -99,7 +99,7 @@ const Questionnaire = ({
              strategicOnChange={strategicOnChange}
              // Sub K/SC
              sub_k_sc={sub_k_sc}
-             subkscs={subkscs}
+             sub_k_scs={sub_k_scs}
              sub_k_scOnChange={sub_k_scOnChange}
              // Technical
              technical={technical}
