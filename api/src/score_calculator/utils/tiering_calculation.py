@@ -6,6 +6,7 @@ import reversion
 from tiering.utils.pmo_exception import PMOException
 from score_calculator.models.ProjectTable import ProjectTable
 from score_calculator.models.SummaryHelper import SummaryHelper
+#from score_calculator.models.'ProposalTableName' import 'ProposalTableName'
 
 from score_calculator.models.AsCostRange import AsCostRange
 from score_calculator.models.AsOiRange import AsOiRange
@@ -75,6 +76,7 @@ def get_weight_strategic(project):
 
     return weight_strategic
 
+#Add get methods for proposal questionnaire
 
 def calculate_irad_cost_score(project):
     cost = project.irad_current_fy_cost
@@ -173,7 +175,9 @@ def calculate_program_cost_score(project):
 
     return (0.6 * revenue_score) + (0.4 * oi_score)
 
+# Add proposal cost score function
 
+# On calculate_tiering function, add proposal validation and weight measurements
 def calculate_tiering(project, save=False, save_as_new=False):
     is_valid = True
 
@@ -221,6 +225,8 @@ def calculate_tiering(project, save=False, save_as_new=False):
         weight_sub_k_sc = get_weight_sub_k_sc(project)
         weight_mr = get_weight_mr(project)
         weight_strategic = get_weight_strategic(project)
+
+        impact = 0
 
         if project.project_type.lower() == "irad":
             impact = calculate_irad_cost_score(project)
