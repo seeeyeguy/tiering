@@ -81,7 +81,7 @@ const DemoBanner = () => {
 
 function App() {
   const [authenticated, setAuthenticated] = useState(false);
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState("");
   const [mode, setMode] = React.useState(null);
 
   React.useEffect(() => {
@@ -96,7 +96,13 @@ function App() {
     <BrowserRouter>
       {mode === "dev" ? <DemoBanner /> : null}
       {authenticated ? (
-        <MainLayout user={user}>
+        <MainLayout
+          user={user}
+          functionLogout={() => {
+            setAuthenticated(false);
+            setUser("");
+          }}
+        >
           <Switch>
             <Route
               exact

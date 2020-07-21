@@ -153,7 +153,7 @@ const Styled = {
   `,
 };
 
-const Navbar = ({ user }) => {
+const Navbar = ({ user, functionLogout }) => {
   const navBar = { menu: createRef(), hamburger: createRef() };
   return (
     <Styled.Nav className="navbar is-small">
@@ -194,10 +194,10 @@ const Navbar = ({ user }) => {
 
           {/* User at the end */}
         </div>
-          <Styled.UserInfo>
-            <FontAwesomeIcon icon={faUser} /> {` : ${user} | `}
-            <a>Log Out</a>
-          </Styled.UserInfo>
+        <Styled.UserInfo>
+          <FontAwesomeIcon icon={faUser} /> {` : ${user} | `}
+          <a onClick={() => functionLogout()}>Log Out</a>
+        </Styled.UserInfo>
       </div>
     </Styled.Nav>
   );
