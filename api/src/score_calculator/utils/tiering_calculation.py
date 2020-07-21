@@ -226,6 +226,8 @@ def calculate_tiering(project, save=False, save_as_new=False):
         weight_mr = get_weight_mr(project)
         weight_strategic = get_weight_strategic(project)
 
+        impact = 0
+
         if project.project_type.lower() == "irad":
             impact = calculate_irad_cost_score(project)
         elif project.project_type.lower() == "pgm":
