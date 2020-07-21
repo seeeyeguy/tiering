@@ -4,6 +4,7 @@ from email.mime.multipart import MIMEMultipart
 from os import getenv
 import logging
 import smtplib
+from django_rq import job
 
 from tiering.settings import SERVER, FROM, PORT
 from tiering.utils.email_utils import get_program_manager_email_list as getpm
