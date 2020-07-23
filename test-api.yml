@@ -1,5 +1,12 @@
 version: "3.7"
 services:
+    redis:
+        image: "redis"
+
+        command: redis-server
+
+        environment:
+            - REDIS_REPLICATION_MODE=master
     # MSSQL
     database:
         image: mcr.microsoft.com/mssql/server:2017-CU8-ubuntu
@@ -11,35 +18,35 @@ services:
         ports:
             - ${PORT_DB}:1433
 
-    # Django API Development Server
-    api:
-        image: tiering/api-dev:${USER}
-        build:
-            context: ./api/
-            dockerfile: Dockerfile.test
-        command: pytest
-        depends_on:
-            - database
-        environment:
-            # Fixes SSL CA Certs inside the container
-            - REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-bundle.crt
-            - MODE=dev
-            - USE_SIGN_IN=false
-            - PORT_DB=${PORT_DB}
-            - DB_USER=${DB_USER}
-            - DB_NAME=${DB_NAME}
-            - DB_PASSWORD=${DB_PASSWORD}
-            - DB_HOST=${DB_HOST}
-            - SECRET_KEY=${SECRET_KEY}
-            - TIERING_OVERRIDE_PASSWORD=${TIERING_OVERRIDE_PASSWORD}
-            - GCS_DW_HOST=${GCS_DW_HOST}
-            - GCS_DW_USER=${GCS_DW_USER}
-            - GCS_DW_PASSWORD=${GCS_DW_PASSWORD}
-            - TEAMCITY_PROJECT_NAME
-        ports:
-            - ${PORT_API}:8080
-        volumes:
-            # Mount local development files into container
-            - ./api/src:/tiering/
-            # This volume is for fixing SSL CA Certs inside the container
-            - /etc/ssl/certs/ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt:ro
+        # Django API Development Server
+        api:
+            image: tiering/api-dev:${USER}
+            build:
+                context: ./api/
+                dockerfile: Dockerfile.test
+            command: pytest
+            depends_on:
+                - database
+            environment:
+                # Fixes SSL CA Certs inside the container
+                - REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-bundle.crt
+                - MODE=dev
+                - USE_SIGN_IN=false
+                - PORT_DB=${PORT_DB}
+                - DB_USER=${DB_USER}
+                - DB_NAME=${DB_NAME}
+                - DB_PASSWORD=${DB_PASSWORD}
+                - DB_HOST=${DB_HOST}
+                - SECRET_KEY=${SECRET_KEY}
+                - TIERING_OVERRIDE_PASSWORD=${TIERING_OVERRIDE_PASSWORD}
+                - GCS_DW_HOST=${GCS_DW_HOST}
+                - GCS_DW_USER=${GCS_DW_USER}
+                - GCS_DW_PASSWORD=${GCS_DW_PASSWORD}
+                - TEAMCITY_PROJECT_NAME
+            ports:
+                - ${PORT_API}:8080
+            volumes:
+                # Mount local development files into container
+                - ./api/src:/tiering/
+                # This volume is for fixing SSL CA Certs inside the container
+                - /etc/ssl/certs/ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt:ro
