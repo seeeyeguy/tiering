@@ -18,6 +18,7 @@ def enqueue_job(project):
         # if project is not in queue
         job = scheduler.enqueue_at(now + timedelta(hours=1), send_email, project)
     else:
+        print("Got here")
         # clear all scheduled jobs for this project
         map(scheduler.cancel, filter(lambda x: x.project == project, jobs))
 

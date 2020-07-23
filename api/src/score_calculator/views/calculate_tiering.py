@@ -127,6 +127,6 @@ def calculate_tiering(request):
     )
 
     if save:
-        enqueue_job(project)
+        enqueue_job(project.id)
 
     return JsonResponse(results)
