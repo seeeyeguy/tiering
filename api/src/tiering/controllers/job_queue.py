@@ -12,16 +12,13 @@ map(lambda x: functions[x.project], jobs)
 
 
 def enqueue_job(project):
-    # push a job
-    # takes function and arguments, as the two arguments
     now = datetime.now()
     scheduler = django_rq.get_scheduler("default")
     if not project in functions:
         # if project is not in queue
         job = scheduler.enqueue_at(now + timedelta(hours=1), send_email, project)
     else:
-        # scheduler.cancel(job)
-        # clear all scheduled jobs for this function
+        # clear all scheduled jobs for this project
         map(scheduler.cancel, filter(lambda x: x.project == project, jobs))
 
         # schedule with new time
