@@ -139,7 +139,7 @@ def run():
         for project in projects:
             with reversion.create_revision():
                 project.save()
-                send_email(project, "ingest")
+                enqueue_job(project, "ingest")
                 reversion.set_comment(
                     "%s (%s)" % (project.last_edited_at, project.last_edited_by)
                 )

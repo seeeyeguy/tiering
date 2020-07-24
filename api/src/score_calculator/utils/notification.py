@@ -15,7 +15,7 @@ LOGGER = logging.getLogger(__name__)
 
 
 @job
-def send_email(id, use_case="update"):
+def send_email(project, use_case="update"):
     """
     SendEmail function is used to send email to program managers if any change
     is made in tiering system

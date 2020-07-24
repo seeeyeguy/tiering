@@ -11,19 +11,24 @@ jobs = scheduler.get_jobs()
 map(lambda x: functions[x.project], jobs)
 
 
-def enqueue_job(project):
+def enqueue_job(project, use_case="update"):
     now = datetime.now()
     scheduler = django_rq.get_scheduler("default")
     if not project in functions:
         # if project is not in queue
-        job = scheduler.enqueue_at(now + timedelta(hours=1), send_email, project)
+        if(use_case=="ingest)
+            job = scheduler.enqueue_at(now + timedelta(hours=1), send_email, project, "ingest")
+        else:    
+            job = scheduler.enqueue_at(now + timedelta(hours=1), send_email, project, use_case)
     else:
         print("Got here")
         # clear all scheduled jobs for this project
         map(scheduler.cancel, filter(lambda x: x.project == project, jobs))
-
+        if(use_case=="ingest)
+            job = scheduler.enqueue_at(now + timedelta(hours=1), send_email, project, "ingest")
         # schedule with new time
-        scheduler.enqueue_at(now + timedelta(hours=1), send_email, project)
+        else:
+            scheduler.enqueue_at(now + timedelta(hours=1), send_email, project)
 
 
 def get_job():
