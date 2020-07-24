@@ -25,7 +25,8 @@ def send_email(project, use_case="update"):
                     on the use case. Possible values are "update" (default) or
                     "ingest".
     """
-    project = ProjectTable.objects.get(pk=id)
+    if use_case == "update"
+        project = ProjectTable.objects.get(pk=project)
     TO = getpm(project.pa_number)
     # Stakeholders requested a no-op if project manager is not specified in map
 
