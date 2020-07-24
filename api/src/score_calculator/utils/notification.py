@@ -25,7 +25,7 @@ def send_email(project_id, use_case="update"):
                     on the use case. Possible values are "update" (default) or
                     "ingest".
     """
-    if use_case == "update"
+    if use_case == "update":
         project_id = ProjectTable.objects.get(pk=project_id)
     TO = getpm(project_id.pa_number)
     # Stakeholders requested a no-op if project manager is not specified in map
@@ -40,7 +40,9 @@ def send_email(project_id, use_case="update"):
     message["From"] = FROM
     message["To"] = TO
 
-    url = f"http://uspby1lnhdped04.gcsd.harris.com:40000/score-calculator/{project_id.id}"
+    url = (
+        f"http://uspby1lnhdped04.gcsd.harris.com:40000/score-calculator/{project_id.id}"
+    )
 
     # If use case is update in tiering then send specific template to program managers
     if use_case == "update":
