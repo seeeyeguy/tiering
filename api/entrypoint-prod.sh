@@ -15,6 +15,6 @@ python manage.py migrate
 # - Electronic Defense Solutions -> Defensive Solutions
 # - Commercial Solutions -> Geospatial
 # - IPSA -> Geospatial
-python manage.py runscript score_calculator.scripts.fix_org_data
+#python manage.py runscript score_calculator.scripts.fix_org_data
 
 exec "$@"
