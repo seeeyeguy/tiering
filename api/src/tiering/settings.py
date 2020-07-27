@@ -271,6 +271,7 @@ LOGGING = {
         # The below acts as a sort of catch-all for any loggers we define
         # e.g. through saying logger = logging.getLogger(__name__)
         "": {"handlers": ["console"], "level": os.getenv("DJANGO_LOG_LEVEL", "INFO")},
+        "rq_scheduler": {"handlers": ["console"], "level": "DEBUG", "propagate": True,},
     },
 }
 
