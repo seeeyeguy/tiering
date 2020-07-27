@@ -1,3 +1,4 @@
+import logging
 import django_rq
 import requests
 from datetime import timedelta, datetime
@@ -5,6 +6,8 @@ from score_calculator.utils.notification import send_email
 from score_calculator.models import ProjectTable
 from collections import defaultdict
 from django_rq import job
+
+LOGGER = logging.getLogger(__name__)
 
 functions = defaultdict(lambda: list())
 scheduler = django_rq.get_scheduler("default")
@@ -17,7 +20,7 @@ def send_email_wrapper(project_id, use_case="update"):
     try:
         send_email(ProjectTable.objects.get(pk=project_id), "update")
     except ProjectTable.DoesNotExist as e:
-        print("Cannot send email for non-existent project")
+        LOGGER.debug("Cannot send email for non-existent project")
         raise e
 
 
