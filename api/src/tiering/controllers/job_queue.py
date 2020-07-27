@@ -18,6 +18,7 @@ def send_email_wrapper(project_id, use_case="update"):
         send_email(ProjectTable.objects.get(pk=project_id), "update")
     except ProjectTable.DoesNotExist as e:
         print("User is idiot")
+        raise e
 
 
 def enqueue_job(project):
