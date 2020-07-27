@@ -4,8 +4,6 @@ from email.mime.multipart import MIMEMultipart
 from os import getenv
 import logging
 import smtplib
-from django_rq import job
-from score_calculator.models.ProjectTable import ProjectTable
 
 from tiering.settings import SERVER, FROM, PORT
 from tiering.utils.email_utils import get_program_manager_email_list as getpm
@@ -14,18 +12,17 @@ from tiering.utils.email_utils import get_program_manager_email_list as getpm
 LOGGER = logging.getLogger(__name__)
 
 
-@job
-def send_email(project_id, use_case="update"):
+def send_email(project, use_case="update"):
     """
     SendEmail function is used to send email to program managers if any change
     is made in tiering system
     Param:
-        - project_id:  Model object id for corresponding row in ProjectTable
+        - project:  Model object with all the fields of the model ProjectTable
         - use_case: String variable that chooses different templates depending
                     on the use case. Possible values are "update" (default) or
                     "ingest".
     """
-    project = ProjectTable.objects.get(pk=project_id)
+
     TO = getpm(project.pa_number)
     # Stakeholders requested a no-op if project manager is not specified in map
 
