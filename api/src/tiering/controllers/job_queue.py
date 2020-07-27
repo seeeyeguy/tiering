@@ -13,8 +13,8 @@ map(lambda x: functions[x.project], jobs)
 
 
 @job
-def send_email_wrapper(project_id):
-    send_email(ProjectTable.objects.get(pk=project_id))
+def send_email_wrapper(project_id, use_case="update"):
+    send_email(ProjectTable.objects.get(pk=project_id), "update")
 
 
 def enqueue_job(project):
