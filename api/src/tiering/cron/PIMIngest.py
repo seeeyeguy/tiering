@@ -8,7 +8,7 @@ import reversion
 from dateutil import parser
 
 from score_calculator.models.ProjectTable import ProjectTable, SOURCE_PIMT
-from score_calculator.utils.notification import send_email
+from tiering.controllers.job_queue import send_email_wrapper
 from tiering.models.IngestLog import IngestLog
 
 
@@ -139,7 +139,7 @@ def run():
         for project in projects:
             with reversion.create_revision():
                 project.save()
-                send_email(project.id, "ingest")
+                send_email_wrapper(project.id, "ingest")
                 reversion.set_comment(
                     "%s (%s)" % (project.last_edited_at, project.last_edited_by)
                 )
