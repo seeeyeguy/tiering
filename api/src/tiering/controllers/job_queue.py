@@ -32,14 +32,14 @@ def enqueue_job(project):
         # if project is not in queue
         LOGGER.info(f"Putting job for Project {project} in queue")
         job = scheduler.enqueue_at(
-            now + timedelta(hours=1), send_email_wrapper, project
+            now + timedelta(minutes=1), send_email_wrapper, project
         )
     else:
         # clear all scheduled jobs for this project
         map(scheduler.cancel, filter(lambda x: x.project == project, jobs))
         # schedule with new time
         LOGGER.info(f"Updating timer for job to send email for {project}")
-        scheduler.enqueue_at(now + timedelta(hours=1), send_email_wrapper, project)
+        scheduler.enqueue_at(now + timedelta(minutes=1), send_email_wrapper, project)
 
 
 def get_job():
