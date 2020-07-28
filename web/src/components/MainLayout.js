@@ -1,10 +1,10 @@
 import React from "react";
 import NavBar from "./Navbar";
 
-const MainLayout = ({ user, functionLogout, children }) => {
+const MainLayout = ({ user, linkLogout, children }) => {
   return (
     <>
-      <NavBar user={user} functionLogout={functionLogout} />
+      <NavBar user={user} linkLogout={linkLogout} />
       {children}
     </>
   );

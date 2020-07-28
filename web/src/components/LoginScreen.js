@@ -1,8 +1,10 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import axios from "axios";
 import styled from "styled-components";
 
 import logo from "../assets/L3Harris_nexus_rgb.png";
 import { InputField } from "./StyledComponents";
+import API from "../utils/api";
 
 const LoginBackground = styled.div`
   height: 100vh;
@@ -55,7 +57,7 @@ const Divider = styled.hr`
   margin: 0.2em 0.2em;
 `;
 
-const Button = styled.button`
+const LoginLink = styled.a`
   width: 100%;
   background-color: var(--color-light-grey);
   color: var(--color-stealth);
@@ -75,8 +77,13 @@ const LoginScreen = ({
   const [message, setMessage] = useState(""); // for message to render to user
   const [messageType, setMessageType] = useState(""); // success, error, etc
 
-  const [user, setUser] = useState("");
-  const [pass, setPass] = useState("");
+  const [apiServer, setApiServer] = useState("");
+  useEffect(() => {
+    axios
+      .get(API.AUTH.v1.GET_API_HOST)
+      .then(resp => resp.data)
+      .then(resp => setApiServer(resp.host));
+  }, []);
 
   return (
     <LoginBackground className={devMode ? "devmode" : null}>
@@ -85,39 +92,21 @@ const LoginScreen = ({
           <Title>{appName}</Title>
           <br />
           <Logo src={logo} alt="nexus.l3harris.com" />
-          <br />
-          <SubTitle>
-            {devMode
-              ? "Running in Dev Mode - Enter any username you like"
-              : "Please Log In using your L3Harris Windows Credentials"}
-          </SubTitle>
         </TextCentered>
         <Divider />
         <form
           style={{ padding: "1em 0" }}
           onSubmit={event => {
             event.preventDefault();
-            endpointAuthenticate(user, pass);
+            endpointAuthenticate();
           }}
+        ></form>
+        <LoginLink
+          className="button"
+          href={`${apiServer}${API.AUTH.v1.OIDC_AUTHENTICATE}`}
         >
-          <InputField
-            title="Username"
-            value={user}
-            onChange={e => setUser(e.target.value)}
-            debounce={true}
-            debounceTimeout={100}
-          />
-          <InputField
-            title="Password"
-            type="password"
-            disabled={devMode}
-            value={pass}
-            onChange={e => setPass(e.target.value)}
-            debounce={true}
-            debounceTimeout={100}
-          />
-          <Button className="button">Log In</Button>
-        </form>
+          Click Here to Sign In
+        </LoginLink>
       </ContentBox>
     </LoginBackground>
   );

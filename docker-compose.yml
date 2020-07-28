@@ -37,6 +37,14 @@ services:
             - GCS_DW_HOST=${GCS_DW_HOST}
             - GCS_DW_USER=${GCS_DW_USER}
             - GCS_DW_PASSWORD=${GCS_DW_PASSWORD}
+            - OIDC_RP_CLIENT_ID=${OIDC_RP_CLIENT_ID}
+            - OIDC_RP_CLIENT_SECRET=${OIDC_RP_CLIENT_SECRET}
+            - OIDC_OP_AUTHORIZATION_ENDPOINT=${OIDC_OP_AUTHORIZATION_ENDPOINT}
+            - OIDC_OP_TOKEN_ENDPOINT=${OIDC_OP_TOKEN_ENDPOINT}
+            - OIDC_OP_USER_ENDPOINT=${OIDC_OP_USER_ENDPOINT}
+            - HOSTNAME=${HOSTNAME}
+            - PORT_WEB=${PORT_WEB}
+            - PORT_API=${PORT_API}
         ports:
             - ${PORT_API}:8080
         volumes:
@@ -58,9 +66,6 @@ services:
         environment:
             # Fixes SSL CA Certs inside the container
             - REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-bundle.crt
-            - HTTPS=true
-            # - SSL_CRT_FILE=/etc/nginx/ssl/uspby1lnhdped04.cert
-            # - SSL_KEY_FILE=/etc/nginx/ssl/uspby1lnhdped04.key
             # CRA implements security to prevent unanticipated IPs from accessing
             # the development server. Since our environment is network-secured,
             # this should be acceptable.

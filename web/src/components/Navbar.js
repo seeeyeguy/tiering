@@ -1,12 +1,14 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 // eslint-disable-next-line max-classes-per-file
 import React, { createRef, useState } from "react";
+import axios from "axios";
 import { NavLink } from "react-router-dom";
 import styled from "styled-components";
 import dimens from "../utils/dimens";
 import logo from "../assets/L3Harris_logo_rev_rgb.png";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faUser } from "@fortawesome/free-solid-svg-icons";
+import API from "../utils/api";
 
 const NavBarBurger = ({ navMenu, navBarBurgerRef, children }) => {
   const [isActive, setActive] = useState(false);
@@ -153,7 +155,7 @@ const Styled = {
   `,
 };
 
-const Navbar = ({ user, functionLogout }) => {
+const Navbar = ({ user, linkLogout }) => {
   const navBar = { menu: createRef(), hamburger: createRef() };
   return (
     <Styled.Nav className="navbar is-small">
@@ -196,7 +198,14 @@ const Navbar = ({ user, functionLogout }) => {
         </div>
         <Styled.UserInfo>
           <FontAwesomeIcon icon={faUser} /> {` : ${user} | `}
-          <a onClick={() => functionLogout()}>Log Out</a>
+          <a
+            // onClick={() => {
+            //   axios.get(API.AUTH.v1.LOGOUT);
+            // }}
+            href={linkLogout}
+          >
+            Sign Out
+          </a>
         </Styled.UserInfo>
       </div>
     </Styled.Nav>

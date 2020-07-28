@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { BrowserRouter, Switch, Route, Redirect } from "react-router-dom";
 import styled from "styled-components";
@@ -83,11 +83,45 @@ function App() {
   const [authenticated, setAuthenticated] = useState(false);
   const [user, setUser] = useState("");
   const [mode, setMode] = React.useState(null);
+  const [apiServer, setApiServer] = useState("");
 
-  React.useEffect(() => {
-    axios.get(API.TIERING.v1.GET_MODE).then(resp => {
-      setMode(resp.data.mode);
-    });
+  useEffect(() => {
+    axios
+      .get(API.AUTH.v1.GET_API_HOST)
+      .then(resp => resp.data)
+      .then(resp => setApiServer(resp.host));
+  }, []);
+
+  useEffect(() => {
+    axios
+      .get(API.TIERING.v1.GET_MODE)
+      .then(resp => resp.data)
+      .then(resp => {
+        console.log("--- GET_MODE ---");
+        console.log(resp);
+        setMode(resp.mode);
+        if (!resp.sign_in) {
+          setAuthenticated(true);
+          setUser("Developer");
+        }
+      });
+  }, []);
+
+  useEffect(() => {
+    axios
+      .get(API.AUTH.v1.GET_IS_AUTHENTICATED)
+      .then(resp => resp.data)
+      .then(resp => {
+        console.log("--- GET_IS_AUTHENTICATED ---");
+        console.log(resp);
+        if (resp.is_authenticated) {
+          setAuthenticated(resp.is_authenticated);
+          setUser(resp.username);
+        } else {
+          setAuthenticated(false);
+          setUser("");
+        }
+      });
   }, []);
 
   console.log(`SITE MODE: ${mode}`);
@@ -98,16 +132,28 @@ function App() {
       {authenticated ? (
         <MainLayout
           user={user}
-          functionLogout={() => {
-            setAuthenticated(false);
-            setUser("");
-          }}
+          linkLogout={`${apiServer}${API.AUTH.v1.OIDC_AUTHENTICATE}`}
         >
           <Switch>
+            <Route exact path="/" component={() => <Redirect to="/login" />} />
             <Route
               exact
-              path="/"
+              path="/oidc/authenticate/"
               component={() => <Redirect to="/score-calculator" />}
+            />
+            <Route
+              path="/login"
+              render={props => {
+                return (
+                  <LoginScreen
+                    appName="Tiering"
+                    devMode={mode === "dev"}
+                    endpointAuthenticate={() =>
+                      axios.get(API.AUTH.v1.OIDC_AUTHENTICATE)
+                    }
+                  />
+                );
+              }}
             />
             <Route
               path="/score-calculator/:project_id"
@@ -115,7 +161,12 @@ function App() {
                 return <ScoreCalculator {...props.match.params} />;
               }}
             />
-            <Route path="/score-calculator" component={ScoreCalculator} />
+            <Route
+              path="/score-calculator"
+              render={() => {
+                return <ScoreCalculator />;
+              }}
+            />
             <Route
               path="/change-tracking/:mode"
               render={props => {
@@ -129,15 +180,7 @@ function App() {
         <LoginScreen
           appName="Tiering"
           devMode={mode === "dev"}
-          endpointAuthenticate={
-            mode === "dev"
-              ? (username, password) => {
-                  setUser(username);
-                  setAuthenticated(true);
-                  console.log(`Hello, ${username}`);
-                }
-              : (username, password) => {}
-          }
+          endpointAuthenticate={() => axios.get(API.AUTH.v1.OIDC_AUTHENTICATE)}
         />
       )}
       {mode === "dev" ? <DemoBanner /> : null}

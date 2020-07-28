@@ -49,7 +49,7 @@ MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
-    "django.middleware.csrf.CsrfViewMiddleware",
+    # "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
@@ -105,9 +105,30 @@ WSGI_APPLICATION = "tiering.wsgi.application"
 
 AUTHENTICATION_BACKENDS = [
     "mozilla_django_oidc.auth.OIDCAuthenticationBackend",
-    "django_auth_ldap.backend.LDAPBackend",
     "django.contrib.auth.backends.ModelBackend",
 ]
+
+# OpenID Connection
+# https://mozilla-django-oidc.readthedocs.io/en/stable/installation.html#quick-start
+
+OIDC_RP_CLIENT_ID = os.getenv("OIDC_RP_CLIENT_ID")
+OIDC_RP_CLIENT_SECRET = os.getenv("OIDC_RP_CLIENT_SECRET")
+OIDC_OP_AUTHORIZATION_ENDPOINT = os.getenv("OIDC_OP_AUTHORIZATION_ENDPOINT")
+OIDC_OP_TOKEN_ENDPOINT = os.getenv("OIDC_OP_TOKEN_ENDPOINT")
+OIDC_OP_USER_ENDPOINT = os.getenv("OIDC_OP_USER_ENDPOINT")
+OIDC_RP_SIGN_ALGO = "RS256"
+OIDC_OP_JWKS_ENDPOINT = "https://sso.l3harris.com/ofisid/api/jwks"
+HOSTNAME = os.getenv("HOSTNAME")  # .replace(".gcsd.harris.com", "")
+PORT_WEB = os.getenv("PORT_WEB")
+PORT_API = os.getenv("PORT_API")
+# OIDC_RENEW_ID_TOKEN_EXPIRY_SECONDS = 5
+
+# These don't seem to work at all?
+# This might be related: https://github.com/mozilla/mozilla-django-oidc/issues/276
+# LOGIN_REDIRECT_URL = f"/redirect"
+# LOGOUT_REDIRECT_URL = f"/logout"
+
+OIDC_USERNAME_ALGO = "dsa_auth.utils.generate_username"
 
 # Database
 # https://docs.djangoproject.com/en/2.1/ref/settings/#databases

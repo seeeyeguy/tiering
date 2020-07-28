@@ -59,11 +59,13 @@ class Calculator extends Component {
       selectActionModalVisible: false,
       newProjectModalVisible: false,
       searchProjectsModalVisible: false,
+      user: null,
     };
   }
 
   componentDidMount = () => {
     const { project_id } = this.props;
+
     API.loadDropdownOptions().then(resp =>
       this.setState({
         ...resp,
@@ -102,6 +104,10 @@ class Calculator extends Component {
         selectActionModalVisible: true,
       });
     }
+
+    API.getUser().then(resp => {
+      this.setState({ user: resp.username });
+    });
   };
 
   handleRecalculate = (event, stateVar, isInput = false) => {
@@ -124,6 +130,7 @@ class Calculator extends Component {
       project,
       forceCreateNew,
       pa_number,
+      user,
       project_type,
       annual_oi_annual_gross_margin_in_millions,
       annual_revenue_in_millions,
@@ -151,7 +158,6 @@ class Calculator extends Component {
       "strategic",
       "sub_k_sc",
       "technical",
-      "last_edited_by",
     ]) {
       if (!state[el]) {
         console.log(
@@ -160,6 +166,12 @@ class Calculator extends Component {
         return true;
       }
     }
+
+    if (!user) {
+        console.log(`Disabling Save no one is logged in!`);
+        return true;
+      }
+  
 
     if (!pa_number) {
       console.log(`Disabling Save because PA (required) is blank!`);
@@ -203,9 +215,10 @@ class Calculator extends Component {
       buttonSave: BUTTON_STATE.PROCESSING,
     });
     const { state } = this;
+    const { user } = this.state;
     const { project_id } = this.props;
     if (forceNewProject) {
-      API.saveAsNewTiering(state)
+      API.saveAsNewTiering({ ...state, last_edited_by: user })
         .then(resp => {
           console.log("!!! Save response: ");
           console.log(resp);
@@ -253,7 +266,7 @@ class Calculator extends Component {
           });
         });
     } else {
-      await API.saveTiering(state).then(async resp => {
+      await API.saveTiering({...state, last_edited_by: user}).then(async resp => {
         this.setState({ project: resp.id, forceCreateNew: false });
 
         await this.sleep(1000);
@@ -289,7 +302,6 @@ class Calculator extends Component {
       this.setState({
         buttonSave: BUTTON_STATE.STANDBY,
       });
-  
     }
   };
 
@@ -360,7 +372,7 @@ class Calculator extends Component {
       risk,
       calculated_tier,
       final_tier,
-      last_edited_by,
+      user,
       last_editor,
       last_edited_at,
       is_active,
@@ -700,7 +712,7 @@ class Calculator extends Component {
             />
 
             <UserIdentification
-              user={last_edited_by}
+              user={user}
               userOnChange={event =>
                 this.setState({ last_edited_by: event.target.value })
               }

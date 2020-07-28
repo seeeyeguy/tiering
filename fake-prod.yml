@@ -11,6 +11,7 @@ services:
         environment:
             - REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-bundle.crt
             - MODE=dev
+            - USE_SIGN_IN=true
             - DB_HOST=${DB_HOST}
             - DB_PASSWORD=${DB_PASSWORD}
             - PORT_DB=${PORT_DB}
@@ -21,6 +22,14 @@ services:
             - GCS_DW_HOST=${GCS_DW_HOST}
             - GCS_DW_USER=${GCS_DW_USER}
             - GCS_DW_PASSWORD=${GCS_DW_PASSWORD}
+            - OIDC_RP_CLIENT_ID=${OIDC_RP_CLIENT_ID}
+            - OIDC_RP_CLIENT_SECRET=${OIDC_RP_CLIENT_SECRET}
+            - OIDC_OP_AUTHORIZATION_ENDPOINT=${OIDC_OP_AUTHORIZATION_ENDPOINT}
+            - OIDC_OP_TOKEN_ENDPOINT=${OIDC_OP_TOKEN_ENDPOINT}
+            - OIDC_OP_USER_ENDPOINT=${OIDC_OP_USER_ENDPOINT}
+            - HOSTNAME=${HOSTNAME}
+            - PORT_WEB=${PORT_WEB}
+            - PORT_API=${PORT_API}
 
     # Web Production Config
     web:
@@ -30,8 +39,10 @@ services:
         depends_on:
             - api
         ports:
-            - ${PORT_WEB}:80
+            - ${PORT_WEB}:443
         restart: unless-stopped
+        volumes:
+            - /scratchnobackup/ssl/tiering/:/etc/nginx/ssl/
 
     # MSSQL
     database:
