@@ -41,4 +41,10 @@ python manage.py runscript score_calculator.scripts.mark_without_pa_inactive
 python manage.py createinitialrevisions
 python manage.py runscript score_calculator.scripts.set_initial_created_to_past
 
+# Fix org data division fields
+# - Electronic Defense Solutions -> Defensive Solutions
+# - Commercial Solutions -> Geospatial
+# - IPSA -> Geospatial
+python manage.py runscript score_calculator.scripts.fix_org_data
+
 exec "$@"

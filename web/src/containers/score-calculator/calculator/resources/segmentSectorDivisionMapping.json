@@ -1,7 +1,7 @@
 {
   "SAS": {
     "Electronic Warfare": [
-      "Electronic Defensive Solutions",
+      "Defensive Solutions",
       "Mission Solutions",
       "Surveillance Solutions"
     ],
@@ -17,8 +17,7 @@
       "Release Sys & Antenna Prod"
     ],
     "Space Superiority & Geo Spatial": [
-      "Commercial Solutions",
-      "IPSA",
+      "Geospatial",
       "Space Control",
       "Space Domain Awareness"
     ],
