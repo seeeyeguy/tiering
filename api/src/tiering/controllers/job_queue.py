@@ -6,6 +6,7 @@ from score_calculator.utils.notification import send_email
 from score_calculator.models import ProjectTable
 from collections import defaultdict
 from django_rq import job
+from tiering.utils.pmo_exception import PMOException
 
 LOGGER = logging.getLogger(__name__)
 
@@ -18,11 +19,10 @@ map(lambda x: functions[x.project], jobs)
 @job
 def send_email_wrapper(project_id, use_case="update"):
     try:
-        LOGGER.debug("Calling send_email for {project}")
+        LOGGER.info(f"Calling send_email for {project_id}")
         send_email(ProjectTable.objects.get(pk=project_id), "update")
-    except ProjectTable.DoesNotExist as e:
-        LOGGER.debug("Cannot send email for non-existent project")
-        raise e
+    except:
+        raise PMOException("That project doesn't exist")
 
 
 def enqueue_job(project):
@@ -30,7 +30,7 @@ def enqueue_job(project):
     scheduler = django_rq.get_scheduler("default")
     if not project in functions:
         # if project is not in queue
-        LOGGER.debug("Putting job for Project {project} in queue")
+        LOGGER.info(f"Putting job for Project {project} in queue")
         job = scheduler.enqueue_at(
             now + timedelta(hours=1), send_email_wrapper, project
         )
@@ -38,7 +38,7 @@ def enqueue_job(project):
         # clear all scheduled jobs for this project
         map(scheduler.cancel, filter(lambda x: x.project == project, jobs))
         # schedule with new time
-        LOGGER.debug("Updating timer for job to send email for {project}")
+        LOGGER.info(f"Updating timer for job to send email for {project}")
         scheduler.enqueue_at(now + timedelta(hours=1), send_email_wrapper, project)
 
 
