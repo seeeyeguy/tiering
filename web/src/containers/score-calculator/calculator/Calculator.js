@@ -168,10 +168,9 @@ class Calculator extends Component {
     }
 
     if (!user) {
-        console.log(`Disabling Save no one is logged in!`);
-        return true;
-      }
-  
+      console.log(`Disabling Save no one is logged in!`);
+      return true;
+    }
 
     if (!pa_number) {
       console.log(`Disabling Save because PA (required) is blank!`);
@@ -266,37 +265,39 @@ class Calculator extends Component {
           });
         });
     } else {
-      await API.saveTiering({...state, last_edited_by: user}).then(async resp => {
-        this.setState({ project: resp.id, forceCreateNew: false });
+      await API.saveTiering({ ...state, last_edited_by: user }).then(
+        async resp => {
+          this.setState({ project: resp.id, forceCreateNew: false });
 
-        await this.sleep(1000);
-        this.setState({
-          buttonSave: BUTTON_STATE.SAVED,
-        });
-
-        // Reload to render new values
-        API.loadProjectData(resp.id).then(resp => {
+          await this.sleep(1000);
           this.setState({
-            ...resp,
-            project: resp.id,
-            last_editor: resp.last_edited_by,
-            last_edited_by: resp.last_edited_by,
-            forceCreateNew: false,
+            buttonSave: BUTTON_STATE.SAVED,
           });
 
-          // Update project_id in URL bar if it has changed
-          if (project_id !== resp.project_id) {
-            // eslint-disable-next-line no-restricted-globals
-            history.pushState(
-              { project_id: resp.project_id },
-              "Tiering",
-              `/score-calculator/${resp.project_id}`
-            );
-          }
+          // Reload to render new values
+          API.loadProjectData(resp.id).then(resp => {
+            this.setState({
+              ...resp,
+              project: resp.id,
+              last_editor: resp.last_edited_by,
+              last_edited_by: resp.last_edited_by,
+              forceCreateNew: false,
+            });
 
-          return resp;
-        });
-      });
+            // Update project_id in URL bar if it has changed
+            if (project_id !== resp.project_id) {
+              // eslint-disable-next-line no-restricted-globals
+              history.pushState(
+                { project_id: resp.project_id },
+                "Tiering",
+                `/score-calculator/${resp.project_id}`
+              );
+            }
+
+            return resp;
+          });
+        }
+      );
 
       await this.sleep(1500);
       this.setState({
@@ -626,6 +627,7 @@ class Calculator extends Component {
               toggleIsActive={async () => {
                 const {
                   is_active,
+                  user,
                   project,
                   proj_description,
                   pa_number,
@@ -636,13 +638,21 @@ class Calculator extends Component {
                 });
 
                 if (is_active) {
-                  API.markProjectInactive(project)
+                  API.markProjectInactive(project, user)
                     .then(() => this.setState({ is_active: false }))
                     .then(() => {
                       this.setState({ buttonIsActive: BUTTON_STATE.STANDBY });
                       toast.success(
                         `${proj_description} (${pa_number}) has been marked Inactive`
                       );
+                    })
+                    .then(() => {
+                      API.loadProjectData(project).then(resp => {
+                        this.setState({
+                          ...resp,
+                          last_editor: resp.last_edited_by,
+                        });
+                      });
                     });
                 }
                 // Just flip state, no save

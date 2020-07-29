@@ -24,23 +24,26 @@ def get_api_host(request):
 
 
 @csrf_exempt
-@json_view(methods=["GET", "POST"])
+@json_view(methods=["GET"])
 def get_is_authenticated(request):
     """ Determine if user is authenticated, if yes return username """
 
-    if request.user.is_authenticated:
-        user = User.objects.get(id=request.user.id)
+    try:
+        if request.user.is_authenticated:
+            user = User.objects.get(id=request.user.id)
 
-        return {"is_authenticated": True, "username": user.username}
+            return {"is_authenticated": True, "username": user.username}
+    except AttributeError:
+        LOGGER.warning("No user logged in!")
+
     return {"is_authenticated": False, "username": None}
 
 
 @csrf_exempt
 @json_view(methods=["GET"])
 def logout_user(request):
-    """ Determine if user is authenticated, if yes log them out """
+    """ Sign out the current user """
 
     logout(request)
 
     return {"is_authenticated": False, "username": None}
-

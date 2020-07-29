@@ -90,9 +90,7 @@ function App() {
       .get(API.AUTH.v1.GET_API_HOST)
       .then(resp => resp.data)
       .then(resp => setApiServer(resp.host));
-  }, []);
 
-  useEffect(() => {
     axios
       .get(API.TIERING.v1.GET_MODE)
       .then(resp => resp.data)
@@ -105,9 +103,7 @@ function App() {
           setUser("Developer");
         }
       });
-  }, []);
 
-  useEffect(() => {
     axios
       .get(API.AUTH.v1.GET_IS_AUTHENTICATED)
       .then(resp => resp.data)

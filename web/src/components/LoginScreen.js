@@ -59,11 +59,11 @@ const Divider = styled.hr`
 
 const LoginLink = styled.a`
   width: 100%;
-  background-color: var(--color-light-grey);
+  background-color: var(--color-light-grey) !important;
   color: var(--color-stealth);
 
   &:hover {
-    background-color: var(--color-data-blue);
+    background-color: var(--color-data-blue) !important;
     color: var(--color-stealth);
   }
 `;

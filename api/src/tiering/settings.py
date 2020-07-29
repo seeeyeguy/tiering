@@ -18,15 +18,39 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
 
 # Core application settings
-DEBUG = True  # os.getenv("DEBUG") or False
+DEBUG = True  # os.getenv("MODE") == "dev"
 MODE = os.getenv("MODE") or "prod"
 
 SECRET_KEY = os.getenv("SECRET_KEY", "a_bad_key")
 ALLOWED_HOSTS = ["0.0.0.0", "uspby1lnhdped04.gcsd.harris.com", "uspby1lnhdped04", "api"]
+HOSTNAME = os.getenv("HOSTNAME")
+PORT_WEB = os.getenv("PORT_WEB")
+PORT_API = os.getenv("PORT_API")
+
+ALLOWED_HOSTS = [
+    "web",
+    "api",
+    "http://uspby1lnhdped04.gcsd.harris.com:40000",
+    "http://uspby1lnhdped04.gcsd.harris.com:40001",
+    "https://uspby1lnhdped04.gcsd.harris.com:40000",
+    "https://uspby1lnhdped04.gcsd.harris.com:40001",
+    f"http://{HOSTNAME}:{PORT_API}",
+    f"http://{HOSTNAME}:{PORT_WEB}",
+    f"https://{HOSTNAME}:{PORT_API}",
+    f"https://{HOSTNAME}:{PORT_WEB}",
+    "https://sso.l3harris.com",
+]
 
 if DEBUG:
     ALLOWED_HOSTS = ["*"]
     SECRET_KEY = "jp!0@xo8x6en*qqiy_ehn^%vif%ypr%oyq6t&6(iho4b25ze5)"
+else:
+    CORS_ORIGIN_WHITELIST = ALLOWED_HOSTS
+
+CSRF_TRUSTED_ORIGINS = ALLOWED_HOSTS
+CORS_ORIGIN_ALLOW_ALL = DEBUG
+CORS_ALLOW_CREDENTIALS = True
+CORS_REPLACE_HTTPS_REFERER = True
 
 # Application definition
 INSTALLED_APPS = [
@@ -43,13 +67,16 @@ INSTALLED_APPS = [
     "tiering",
     "score_calculator",
     "dsa_auth",
+    "corsheaders",
 ]
 
 MIDDLEWARE = [
+    "corsheaders.middleware.CorsMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "corsheaders.middleware.CorsPostCsrfMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
-    # "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
@@ -104,7 +131,8 @@ WSGI_APPLICATION = "tiering.wsgi.application"
 
 
 AUTHENTICATION_BACKENDS = [
-    "mozilla_django_oidc.auth.OIDCAuthenticationBackend",
+    # "mozilla_django_oidc.auth.OIDCAuthenticationBackend",
+    "dsa_auth.utils.authenticationBackend.DSAOIDCAuthenticationBackend",
     "django.contrib.auth.backends.ModelBackend",
 ]
 
@@ -118,15 +146,12 @@ OIDC_OP_TOKEN_ENDPOINT = os.getenv("OIDC_OP_TOKEN_ENDPOINT")
 OIDC_OP_USER_ENDPOINT = os.getenv("OIDC_OP_USER_ENDPOINT")
 OIDC_RP_SIGN_ALGO = "RS256"
 OIDC_OP_JWKS_ENDPOINT = "https://sso.l3harris.com/ofisid/api/jwks"
-HOSTNAME = os.getenv("HOSTNAME")  # .replace(".gcsd.harris.com", "")
-PORT_WEB = os.getenv("PORT_WEB")
-PORT_API = os.getenv("PORT_API")
-# OIDC_RENEW_ID_TOKEN_EXPIRY_SECONDS = 5
+# OIDC_RENEW_ID_TOKEN_EXPIRY_SECONDS = 15*60
 
 # These don't seem to work at all?
 # This might be related: https://github.com/mozilla/mozilla-django-oidc/issues/276
-# LOGIN_REDIRECT_URL = f"/redirect"
-# LOGOUT_REDIRECT_URL = f"/logout"
+LOGIN_REDIRECT_URL = f"/redirect"
+LOGOUT_REDIRECT_URL = f"/logout"
 
 OIDC_USERNAME_ALGO = "dsa_auth.utils.generate_username"
 

@@ -3,7 +3,7 @@ const api = {
     v1: {
       OIDC_AUTHENTICATE: "/oidc/authenticate/",
       OIDC_LOGOUT: "/oidc/logout/",
-      LOGOUT: "/dsa_auth/v1/logout_user",
+      SIGN_OUT: "/dsa_auth/v1/logout_user",
       GET_IS_AUTHENTICATED: "/dsa_auth/v1/get_is_authenticated",
       GET_API_HOST: "/dsa_auth/v1/get_api_host",
     },

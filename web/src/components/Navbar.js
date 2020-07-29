@@ -199,10 +199,13 @@ const Navbar = ({ user, linkLogout }) => {
         <Styled.UserInfo>
           <FontAwesomeIcon icon={faUser} /> {` : ${user} | `}
           <a
-            // onClick={() => {
-            //   axios.get(API.AUTH.v1.LOGOUT);
-            // }}
-            href={linkLogout}
+            onClick={() => {
+              axios.get(API.AUTH.v1.SIGN_OUT).then(() => {
+                window.location.reload();
+              });
+            }}
+            // Does not seem to work
+            // href={linkLogout}
           >
             Sign Out
           </a>

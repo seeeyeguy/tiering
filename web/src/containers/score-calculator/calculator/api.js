@@ -134,9 +134,9 @@ export const validateOverride = password => {
     });
 };
 
-export const markProjectInactive = project => {
+export const markProjectInactive = (project, user) => {
   return axios
-    .post(API.SCORE_CALCULATOR.v1.MARK_PROJECT_INACTIVE, { project })
+    .post(API.SCORE_CALCULATOR.v1.MARK_PROJECT_INACTIVE, { project, user })
     .catch(err => {
       console.log(`${project} is already inactive`);
     });

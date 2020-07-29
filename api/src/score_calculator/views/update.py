@@ -13,11 +13,15 @@ from score_calculator.utils.notification import send_email
 @csrf_exempt
 def mark_project_inactive(request):
     """Toggle a project to inactive state."""
-    project_id = json.load(request)["project"]
+    data = json.load(request)
+    project_id = data["project"]
+    user = data["user"]
+
     project = ProjectTable.objects.get(id=project_id)
 
     if project.is_active:
         project.is_active = False
+        project.last_edited_by = user
         with reversion.create_revision():
             project.save()
             send_email(project)
