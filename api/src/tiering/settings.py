@@ -146,7 +146,8 @@ OIDC_OP_TOKEN_ENDPOINT = os.getenv("OIDC_OP_TOKEN_ENDPOINT")
 OIDC_OP_USER_ENDPOINT = os.getenv("OIDC_OP_USER_ENDPOINT")
 OIDC_RP_SIGN_ALGO = "RS256"
 OIDC_OP_JWKS_ENDPOINT = "https://sso.l3harris.com/ofisid/api/jwks"
-# OIDC_RENEW_ID_TOKEN_EXPIRY_SECONDS = 15*60
+# OIDC_RENEW_ID_TOKEN_EXPIRY_SECONDS = 30
+OIDC_AUTHENTICATION_CALLBACK_URL = f"http://{HOSTNAME}:{PORT_API}/oidc/callback/"
 
 # These don't seem to work at all?
 # This might be related: https://github.com/mozilla/mozilla-django-oidc/issues/276
