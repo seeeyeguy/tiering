@@ -27,7 +27,7 @@ def mark_project_inactive(request):
         project.last_edited_by = user
         with reversion.create_revision():
             project.save()
-            enqueue_job(project)
+            enqueue_job(project.id)
             reversion.set_comment(
                 "%s (%s)" % (project.last_edited_at, project.last_edited_by)
             )
