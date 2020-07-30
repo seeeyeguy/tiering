@@ -83,6 +83,7 @@ function App() {
   const [authenticated, setAuthenticated] = useState(false);
   const [user, setUser] = useState("");
   const [mode, setMode] = React.useState(null);
+  const [useSignIn, setUseSignIn] = React.useState(true);
   const [apiServer, setApiServer] = useState("");
 
   useEffect(() => {
@@ -99,6 +100,7 @@ function App() {
         console.log(resp);
         setMode(resp.mode);
         if (!resp.sign_in) {
+          setUseSignIn(false);
           setAuthenticated(true);
           setUser("Developer");
         }
@@ -121,19 +123,19 @@ function App() {
         }
       });
 
-    if (mode === "dev") {
+    if (!useSignIn) {
       console.error("Dummy-authenticated!");
       setAuthenticated(true);
       setUser("Developer");
     }
-  }, [mode]);
+  }, [mode, useSignIn]);
 
   console.log(`SITE MODE: ${mode}`);
 
   return (
     <BrowserRouter>
       {mode === "dev" ? <DemoBanner /> : null}
-      {authenticated || mode === "dev" ? (
+      {authenticated || !useSignIn ? (
         <MainLayout
           user={user}
           linkLogout={`${apiServer}${API.AUTH.v1.OIDC_AUTHENTICATE}`}
