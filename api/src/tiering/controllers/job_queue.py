@@ -3,7 +3,7 @@ import django_rq
 import requests
 from datetime import timedelta, datetime
 from score_calculator.utils.notification import send_email
-from score_calculator.models import ProjectTable
+from score_calculator.models.ProjectTable import ProjectTable
 from collections import defaultdict
 from django_rq import job
 from tiering.utils.pmo_exception import PMOException
@@ -17,10 +17,11 @@ map(lambda x: functions[x.project], jobs)
 
 
 @job
-def send_email_wrapper(project_id, use_case="update"):
+def send_email_wrapper(project_id):
     try:
-        LOGGER.info(f"Calling send_email for {project_id}")
-        send_email(ProjectTable.objects.get(pk=project_id), "update")
+        LOGGER.info("Calling send_email for project")
+        project = ProjectTable.objects.get(pk=project_id)
+        send_email(project)
     except:
         raise PMOException("That project doesn't exist")
 
@@ -39,7 +40,9 @@ def enqueue_job(project):
         map(scheduler.cancel, filter(lambda x: x.project == project, jobs))
         # schedule with new time
         LOGGER.info(f"Updating timer for job to send email for {project}")
-        scheduler.enqueue_at(now + timedelta(minutes=1), send_email_wrapper, project)
+        scheduler.enqueue_at(
+            now + timedelta(minutes=1), send_email_wrapper, args=[project]
+        )
 
 
 def get_job():
