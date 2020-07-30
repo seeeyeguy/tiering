@@ -106,7 +106,7 @@ class Calculator extends Component {
     }
 
     API.getMode().then(resp => {
-      if (resp.sign_in !== "true") this.setState({ user: "Developer" });
+      if (!resp.sign_in) this.setState({ user: "Developer" });
       else {
         API.getUser().then(resp => {
           this.setState({ user: resp.username });
