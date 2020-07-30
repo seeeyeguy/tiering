@@ -169,3 +169,7 @@ export const validatePartialProject = state => {
 export const getUser = () => {
   return axios.get(API.AUTH.v1.GET_IS_AUTHENTICATED).then(resp => resp.data);
 };
+
+export const getMode = () => {
+  return axios.get(API.TIERING.v1.GET_MODE).then(resp => resp.data);
+};

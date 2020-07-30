@@ -103,7 +103,9 @@ function App() {
           setUser("Developer");
         }
       });
+  }, []);
 
+  useEffect(() => {
     axios
       .get(API.AUTH.v1.GET_IS_AUTHENTICATED)
       .then(resp => resp.data)
@@ -114,18 +116,24 @@ function App() {
           setAuthenticated(resp.is_authenticated);
           setUser(resp.username);
         } else {
-          setAuthenticated(false);
-          setUser("");
+          setAuthenticated(mode === "dev");
+          setUser(mode === "dev" ? "Developer" : "");
         }
       });
-  }, []);
+
+    if (mode === "dev") {
+      console.error("Dummy-authenticated!");
+      setAuthenticated(true);
+      setUser("Developer");
+    }
+  }, [mode]);
 
   console.log(`SITE MODE: ${mode}`);
 
   return (
     <BrowserRouter>
       {mode === "dev" ? <DemoBanner /> : null}
-      {authenticated ? (
+      {authenticated || mode === "dev" ? (
         <MainLayout
           user={user}
           linkLogout={`${apiServer}${API.AUTH.v1.OIDC_AUTHENTICATE}`}
@@ -141,13 +149,7 @@ function App() {
               path="/login"
               render={props => {
                 return (
-                  <LoginScreen
-                    appName="Tiering"
-                    devMode={mode === "dev"}
-                    endpointAuthenticate={() =>
-                      axios.get(API.AUTH.v1.OIDC_AUTHENTICATE)
-                    }
-                  />
+                  <LoginScreen appName="Tiering" devMode={mode === "dev"} />
                 );
               }}
             />
@@ -173,11 +175,7 @@ function App() {
           </Switch>
         </MainLayout>
       ) : (
-        <LoginScreen
-          appName="Tiering"
-          devMode={mode === "dev"}
-          endpointAuthenticate={() => axios.get(API.AUTH.v1.OIDC_AUTHENTICATE)}
-        />
+        <LoginScreen appName="Tiering" devMode={mode === "dev"} />
       )}
       {mode === "dev" ? <DemoBanner /> : null}
       <ProprietaryNotice>L3Harris Proprietary Information</ProprietaryNotice>

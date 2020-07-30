@@ -8,11 +8,6 @@ import API from "../utils/api";
 
 const LoginBackground = styled.div`
   height: 100vh;
-
-  &.devmode {
-    height: calc(100vh - 54px) !important;
-  }
-
   width: 100% !important;
   background-color: var(--color-stealth);
   padding: 10rem;
@@ -70,12 +65,7 @@ const LoginLink = styled.a`
   }
 `;
 
-const LoginScreen = ({
-  appName,
-  endpointAuthenticate,
-  setResponse,
-  devMode,
-}) => {
+const LoginScreen = ({ appName }) => {
   const [message, setMessage] = useState(""); // for message to render to user
   const [messageType, setMessageType] = useState(""); // success, error, etc
 
@@ -88,7 +78,7 @@ const LoginScreen = ({
   }, []);
 
   return (
-    <LoginBackground className={devMode ? "devmode" : null}>
+    <LoginBackground>
       <ContentBox className="box">
         <TextCentered>
           <Title>{appName}</Title>
@@ -96,13 +86,6 @@ const LoginScreen = ({
           <Logo src={logo} alt="nexus.l3harris.com" />
         </TextCentered>
         <Divider />
-        <form
-          style={{ padding: "1em 0" }}
-          onSubmit={event => {
-            event.preventDefault();
-            endpointAuthenticate();
-          }}
-        ></form>
         <LoginLink
           className="button"
           href={`${apiServer}${API.AUTH.v1.OIDC_AUTHENTICATE}`}

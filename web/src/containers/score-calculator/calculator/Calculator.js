@@ -105,8 +105,13 @@ class Calculator extends Component {
       });
     }
 
-    API.getUser().then(resp => {
-      this.setState({ user: resp.username });
+    API.getMode().then(resp => {
+      if (resp.mode === "dev") this.setState({ user: "Developer" });
+      else {
+        API.getUser().then(resp => {
+          this.setState({ user: resp.username });
+        });
+      }
     });
   };
 
