@@ -100,6 +100,7 @@ function App() {
         console.log(resp);
         setMode(resp.mode);
         if (!resp.sign_in) {
+          console.log("Detected not to use sign-in");
           setUseSignIn(false);
           setAuthenticated(true);
           setUser("Developer");
@@ -118,16 +119,10 @@ function App() {
           setAuthenticated(resp.is_authenticated);
           setUser(resp.username);
         } else {
-          setAuthenticated(mode === "dev");
-          setUser(mode === "dev" ? "Developer" : "");
+          setAuthenticated(!useSignIn);
+          setUser(!useSignIn ? "Developer" : "");
         }
       });
-
-    if (!useSignIn) {
-      console.error("Dummy-authenticated!");
-      setAuthenticated(true);
-      setUser("Developer");
-    }
   }, [mode, useSignIn]);
 
   console.log(`SITE MODE: ${mode}`);
