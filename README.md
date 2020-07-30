@@ -71,6 +71,17 @@ GCS_DW_USER=PMO_RO
 GCS_DW_PASSWORD=${Get from another developer}
 USER=<YOUR USER NAME>
 UID=<YOUR ID, GET WITH `id `whoami``- its the first number>
+HOSTNAME=<Your machine's hostname where you are running containers from>
+```
+
+Additionally, if developing SSO-features, you need the following additional environment variables defined:
+
+```sh
+OIDC_RP_CLIENT_ID=<Talk to Steven or a task lead to determine this value>
+OIDC_RP_CLIENT_SECRET=<Talk to Steven or a task lead to determine this value>
+OIDC_OP_AUTHORIZATION_ENDPOINT=https://sso.l3harris.com/ofis/ 
+OIDC_OP_TOKEN_ENDPOINT=https://sso.l3harris.com/ofisid/api/access 
+OIDC_OP_USER_ENDPOINT=https://sso.l3harris.com/ofisid/api/userprofile 
 ```
 
 All values are samples. Please choose correct and/or appropriate values.
