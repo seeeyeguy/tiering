@@ -143,9 +143,13 @@ const Styled = {
   `,
 
   UserInfo: styled.div`
-    margin: 0.5rem 0.75rem;
+    margin: 0.3rem 0.75rem;
     font-weight: bold;
     color: var(--color-light-grey);
+    height: fit-content;
+    position: absolute !important;
+    bottom: 0 !important;
+    right: 0 !important;
 
     a {
       &:hover {

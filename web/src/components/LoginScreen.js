@@ -8,6 +8,10 @@ import API from "../utils/api";
 
 const LoginBackground = styled.div`
   height: 100vh;
+  &.devmode {
+    height: calc(100vh - 54px) !important;
+  }
+
   width: 100% !important;
   background-color: var(--color-stealth);
   padding: 10rem;
@@ -65,10 +69,7 @@ const LoginLink = styled.a`
   }
 `;
 
-const LoginScreen = ({ appName }) => {
-  const [message, setMessage] = useState(""); // for message to render to user
-  const [messageType, setMessageType] = useState(""); // success, error, etc
-
+const LoginScreen = ({ appName, devMode }) => {
   const [apiServer, setApiServer] = useState("");
   useEffect(() => {
     axios
@@ -78,7 +79,7 @@ const LoginScreen = ({ appName }) => {
   }, []);
 
   return (
-    <LoginBackground>
+    <LoginBackground className={devMode ? "devmode" : null}>
       <ContentBox className="box">
         <TextCentered>
           <Title>{appName}</Title>
