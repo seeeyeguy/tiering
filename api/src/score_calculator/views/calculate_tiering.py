@@ -3,12 +3,14 @@ import json
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 
+from dsa_auth.utils.decorators import use_authentication
 from score_calculator.models.ProjectTable import ProjectTable, SOURCE_USER_ENTERED
 import score_calculator.utils.tiering_calculation as tiering_calculator
 from score_calculator.utils.notification import send_email
 
 
 @csrf_exempt
+@use_authentication
 def calculate_tiering(request):
     data = json.load(request)
     save = False

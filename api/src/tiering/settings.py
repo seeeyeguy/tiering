@@ -26,6 +26,7 @@ ALLOWED_HOSTS = ["0.0.0.0", "uspby1lnhdped04.gcsd.harris.com", "uspby1lnhdped04"
 HOSTNAME = os.getenv("HOSTNAME")
 PORT_WEB = os.getenv("PORT_WEB")
 PORT_API = os.getenv("PORT_API")
+USE_HTTPS = os.getenv("USE_HTTPS", "true") in [True, "true"]
 
 ALLOWED_HOSTS = [
     "web",

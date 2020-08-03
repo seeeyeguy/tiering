@@ -8,6 +8,7 @@ from django.views.decorators.csrf import csrf_exempt
 from reversion.models import Revision
 from reversion.models import Version
 
+from dsa_auth.utils.decorators import use_authentication
 from tiering.utils.tabletools import get_unique
 from score_calculator.models.ProjectTable import ProjectTable
 from score_calculator.models.SummaryHelper import SummaryHelper
@@ -20,6 +21,7 @@ LOGGER = logging.getLogger(__name__)
 
 
 @csrf_exempt
+@use_authentication
 def get_changed_in_daterange(request):
     """ Get programs which have changed over the specified date range
 
@@ -76,6 +78,7 @@ def get_changed_in_daterange(request):
 
 
 @csrf_exempt
+@use_authentication
 def diff_versions(request):
     """ Given two versions of the same Project, version_1 and version_2,
         generate a list of columns which have been changed.
@@ -122,6 +125,7 @@ def diff_versions(request):
 
 
 @csrf_exempt
+@use_authentication
 def search_projects(request):
     """ Searches for projects that match given input using AND filter
         behavior. Assumes desired search type is String Contains """

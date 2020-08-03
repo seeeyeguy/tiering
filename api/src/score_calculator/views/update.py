@@ -6,11 +6,13 @@ from django.forms.models import model_to_dict
 from rest_framework import status
 import reversion
 
+from dsa_auth.utils.decorators import use_authentication
 from score_calculator.models.ProjectTable import ProjectTable
 from score_calculator.utils.notification import send_email
 
 
 @csrf_exempt
+@use_authentication
 def mark_project_inactive(request):
     """Toggle a project to inactive state."""
     data = json.load(request)
