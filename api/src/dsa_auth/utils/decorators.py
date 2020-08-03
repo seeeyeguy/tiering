@@ -1,6 +1,6 @@
 import logging
 import os
-from django.http import HttpResponse, HttpResponseRedirect
+from django.http import HttpResponse
 from functools import wraps
 
 LOGGER = logging.getLogger(__name__)
