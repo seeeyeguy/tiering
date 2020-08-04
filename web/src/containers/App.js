@@ -82,8 +82,8 @@ const DemoBanner = () => {
 function App() {
   const [authenticated, setAuthenticated] = useState(false);
   const [user, setUser] = useState("");
-  const [mode, setMode] = React.useState(null);
-  const [useSignIn, setUseSignIn] = React.useState(true);
+  const [mode, setMode] = useState(null);
+  const [useSignIn, setUseSignIn] = useState(true);
   const [apiServer, setApiServer] = useState("");
 
   useEffect(() => {
