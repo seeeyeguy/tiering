@@ -18,8 +18,8 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
 
 # Core application settings
-DEBUG = True  # os.getenv("MODE") == "dev"
 MODE = os.getenv("MODE") or "prod"
+DEBUG = MODE == "dev"
 
 SECRET_KEY = os.getenv("SECRET_KEY", "a_bad_key")
 ALLOWED_HOSTS = ["0.0.0.0", "uspby1lnhdped04.gcsd.harris.com", "uspby1lnhdped04", "api"]
