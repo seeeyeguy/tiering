@@ -3,12 +3,12 @@ import json
 from functools import cmp_to_key
 
 from django.contrib.auth import logout
-from django.contrib.auth.models import User
 from django.forms.models import model_to_dict
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from reversion.models import Version
 
+from dsa_auth.models import User
 from tiering.utils.view_decorators import json_view
 from tiering.settings import HOSTNAME, PORT_WEB, PORT_API
 

@@ -27,6 +27,7 @@ HOSTNAME = os.getenv("HOSTNAME")
 PORT_WEB = os.getenv("PORT_WEB")
 PORT_API = os.getenv("PORT_API")
 USE_HTTPS = os.getenv("USE_HTTPS", "true") in [True, "true"]
+AUTH_USER_MODEL = "dsa_auth.User"
 
 ALLOWED_HOSTS = [
     "web",
