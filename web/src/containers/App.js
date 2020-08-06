@@ -91,8 +91,6 @@ const RenderIfLoggedIn = child => {
       .get(API.AUTH.v1.GET_IS_AUTHENTICATED)
       .then(resp => resp.data)
       .then(resp => {
-        console.log("--- GET_IS_AUTHENTICATED ---");
-        console.log(resp);
         if (resp.is_authenticated) {
           setAuthenticated(resp.is_authenticated);
         } else {
@@ -104,11 +102,8 @@ const RenderIfLoggedIn = child => {
       .get(API.TIERING.v1.GET_MODE)
       .then(resp => resp.data)
       .then(resp => {
-        console.log("--- GET_MODE ---");
-        console.log(resp);
         setMode(resp.mode);
         if (!resp.sign_in) {
-          console.log("Detected not to use sign-in");
           setUseSignIn(false);
           setAuthenticated(true);
         }
@@ -134,8 +129,6 @@ function App() {
       .get(API.AUTH.v1.GET_IS_AUTHENTICATED)
       .then(resp => resp.data)
       .then(resp => {
-        console.log("--- GET_IS_AUTHENTICATED ---");
-        console.log(resp);
         if (resp.is_authenticated) {
           setUser(resp.username);
         } else {
@@ -147,11 +140,8 @@ function App() {
       .get(API.TIERING.v1.GET_MODE)
       .then(resp => resp.data)
       .then(resp => {
-        console.log("--- GET_MODE ---");
-        console.log(resp);
         setMode(resp.mode);
         if (!resp.sign_in) {
-          console.log("Detected not to use sign-in");
           setUseSignIn(false);
           setUser("Developer");
         }
@@ -168,8 +158,6 @@ function App() {
       .get(API.TIERING.v1.GET_MODE)
       .then(resp => resp.data)
       .then(resp => {
-        console.log("--- GET_MODE ---");
-        console.log(resp);
         setMode(resp.mode);
       });
   }, []);
