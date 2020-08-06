@@ -1,7 +1,10 @@
 import logging
 import os
+from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
 from functools import wraps
+
+from tiering.settings import MODE, USE_SIGN_IN
 
 LOGGER = logging.getLogger(__name__)
 
@@ -20,19 +23,36 @@ def use_authentication(view_handler):
 
     @wraps(view_handler)
     def wrapper(request, *args, **kwargs):
-        # Check if API server is in mode "Use Sign In"
-        use_sign_in = os.getenv("USE_SIGN_IN", "true") in ["true", True]
-
-        if request.user.is_authenticated or not use_sign_in:
-            LOGGER.info("User authenticated, %s executing normally.", str(view_handler))
-            return view_handler(request, *args, **kwargs)
-        else:
-            LOGGER.error("User not authenticated. Aborting request!")
-            return HttpResponse(
-                "Could not process request, user is not Authenticated", status=401
+        # Case running in dev mode without sign-in
+        if not USE_SIGN_IN and MODE == "dev":
+            LOGGER.info(
+                "Configured to not use sign in. Executiong %s normally.",
+                str(view_handler),
             )
+            return view_handler(request, *args, **kwargs)
 
-            # return HttpResponseRedirect("/")
+        # Running with sign-in, verify anyone is logged in
+        elif not request.user.is_anonymous:
+            if request.user.is_authenticated:
+                LOGGER.info(
+                    "User %s is authenticated, passing %s to Django's `login_required` decorator.",
+                    str(request.user),
+                    str(view_handler),
+                )
+                return login_required(view_handler)(request, *args, **kwargs)
+            else:
+                LOGGER.error("User not authenticated. Aborting request!")
+                return HttpResponse(
+                    "Could not process request, user is not Authenticated", status=401
+                )
+
+        # User was anonymous (meaning not signed-in, likely due to spoofing API)
+        LOGGER.error("No one is logged in. Aborting request!")
+        return HttpResponse(
+            "Could not process request, user is not Authenticated", status=401
+        )
+
+        # return HttpResponseRedirect("/")
 
     return wrapper
 
