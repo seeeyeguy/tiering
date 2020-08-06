@@ -79,12 +79,9 @@ const DemoBanner = () => {
   );
 };
 
-const RenderIfLoggedIn = child => {
+const RenderIfLoggedIn = (mode, useSignIn, child) => {
   // Make API call to server to verify user is logged in
   const [authenticated, setAuthenticated] = useState(false);
-  const [mode, setMode] = useState(null);
-
-  const [useSignIn, setUseSignIn] = useState(true);
 
   useEffect(() => {
     axios
@@ -97,24 +94,12 @@ const RenderIfLoggedIn = child => {
           setAuthenticated(!useSignIn);
         }
       });
-
-    axios
-      .get(API.TIERING.v1.GET_MODE)
-      .then(resp => resp.data)
-      .then(resp => {
-        setMode(resp.mode);
-        if (!resp.sign_in) {
-          setUseSignIn(false);
-          setAuthenticated(true);
-        }
-      });
   }, [mode, useSignIn]);
 
   if (authenticated) {
     return child;
-  } else {
-    return <LoginScreen appName="Tiering" devMode={mode === "dev"} />;
   }
+  return <LoginScreen appName="Tiering" devMode={mode === "dev"} />;
 };
 
 function App() {
@@ -168,6 +153,8 @@ function App() {
     <BrowserRouter>
       {mode === "dev" ? <DemoBanner /> : null}
       {RenderIfLoggedIn(
+        mode,
+        useSignIn,
         <MainLayout
           user={user}
           linkLogout={`${apiServer}${API.AUTH.v1.OIDC_AUTHENTICATE}`}
