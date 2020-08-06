@@ -1,10 +1,14 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 // eslint-disable-next-line max-classes-per-file
 import React, { createRef, useState } from "react";
+import axios from "axios";
 import { NavLink } from "react-router-dom";
 import styled from "styled-components";
 import dimens from "../utils/dimens";
 import logo from "../assets/L3Harris_logo_rev_rgb.png";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faUser } from "@fortawesome/free-solid-svg-icons";
+import API from "../utils/api";
 
 const NavBarBurger = ({ navMenu, navBarBurgerRef, children }) => {
   const [isActive, setActive] = useState(false);
@@ -84,7 +88,7 @@ const Styled = {
 
   Logo: styled.img`
     height: 2.23em;
-    margin: 8px 18px;
+    margin: 8px 18px 0;
   `,
 
   H2: styled.h2`
@@ -137,14 +141,37 @@ const Styled = {
       color: var(--color-data-blue);
     }
   `,
+
+  UserInfo: styled.div`
+    margin: 0.3rem 0.75rem;
+    font-weight: bold;
+    color: var(--color-light-grey);
+    height: fit-content;
+    position: absolute !important;
+    bottom: 0 !important;
+    right: 0 !important;
+
+    a {
+      &:hover {
+        color: var(--color-data-blue);
+      }
+    }
+  `,
 };
 
-const Navbar = () => {
+const Navbar = ({ user, linkLogout }) => {
   const navBar = { menu: createRef(), hamburger: createRef() };
   return (
     <Styled.Nav className="navbar is-small">
       {/* Header */}
+
       <div className="navbar-brand">
+        <div>
+          <a href="https://nexus.l3harris.com">
+            <Styled.Logo src={logo} alt="nexus.l3harris.com" />
+          </a>
+        </div>
+
         <span className="navbar-item" key="Common Activity Codes">
           <Styled.H2>Tiering</Styled.H2>
         </span>
@@ -156,7 +183,7 @@ const Navbar = () => {
       </div>
       <div className="navbar-menu" ref={navBar.menu}>
         <div className="navbar-start">
-        <NavBarItem
+          <NavBarItem
             navBarBurger={navBar.hamburger}
             url="/score-calculator"
             key="Forms"
@@ -171,13 +198,22 @@ const Navbar = () => {
             <Styled.NavLink>Change Tracking</Styled.NavLink>
           </NavBarItem>
 
-          {/* Logo at the end */}
+          {/* User at the end */}
         </div>
-        <div>
-          <a href="https://nexus.l3harris.com">
-            <Styled.Logo src={logo} alt="nexus.l3harris.com" />
+        <Styled.UserInfo>
+          <FontAwesomeIcon icon={faUser} /> {` : ${user} | `}
+          <a
+            onClick={() => {
+              axios.get(API.AUTH.v1.SIGN_OUT).then(() => {
+                window.location.reload();
+              });
+            }}
+            // Does not seem to work
+            // href={linkLogout}
+          >
+            Sign Out
           </a>
-        </div>
+        </Styled.UserInfo>
       </div>
     </Styled.Nav>
   );

@@ -71,6 +71,17 @@ GCS_DW_USER=PMO_RO
 GCS_DW_PASSWORD=${Get from another developer}
 USER=<YOUR USER NAME>
 UID=<YOUR ID, GET WITH `id `whoami``- its the first number>
+HOSTNAME=<Your machine's hostname where you are running containers from>
+```
+
+Additionally, if developing SSO-features, you need the following additional environment variables defined:
+
+```sh
+OIDC_RP_CLIENT_ID=<Talk to Steven or a task lead to determine this value>
+OIDC_RP_CLIENT_SECRET=<Talk to Steven or a task lead to determine this value>
+OIDC_OP_AUTHORIZATION_ENDPOINT=https://sso.l3harris.com/ofis/
+OIDC_OP_TOKEN_ENDPOINT=https://sso.l3harris.com/ofisid/api/access
+OIDC_OP_USER_ENDPOINT=https://sso.l3harris.com/ofisid/api/userprofile
 ```
 
 All values are samples. Please choose correct and/or appropriate values.
@@ -91,6 +102,29 @@ All values are samples. Please choose correct and/or appropriate values.
 -   `GCS_DW_HOST`: The absolute IPv4 address of GCS_DWH server. Use this value as shown, do not alter.
 -   `GCS_DW_USER`: PMO_RO is the read-only service account used to access GCS Data Warehouse. Use this value as shown, do not alter.
 -   `GCS_DW_PASSWORD`: The access password associated with the PMO_RO service account for GCS_DWH. This value rotates periodicially. Acquire the current password from another developer. Do not add this value to the repository.
+
+## Developing for SSO
+
+When doing Sign-On related development, you need to be aware of a few more things:
+
+-   You should edit your `docker-compose.yml` file and set `USE_SIGN_IN=true` under `api`. This will cause the site to actually reach out to the SSO server.
+    -   **Don't** commit this change.
+-   You may encounter an error sometimes (likely every ~15 minutes) on the web side indicating that your requests were denied due to CORS.
+    -   As far as I know this is because the web side is running in `http` mode when running in dev mode (this is because I've as of yet been unable to get `https` working with hot-reloading)
+    -   You can fix this by restarting the `web` container.
+    -   Running in `fake-prod` mode (use `fake-prod.yml` rather than `docker-compose.yml`) should also fix this, but disables hot-reloading in favor of supporting HTTPS. This might be useful for testing/demoing, however.
+-   You **must** set `PORT_API` in your `.env` to one of the following ports, and you **must** set `OIDC_RP_CLIENT_ID` to the corresponding ID:
+
+| Name       | ID               | Port  |
+| ---------- | ---------------- | ----- |
+| Production | urn:tiering-prod | 40001 |
+| Demo       | urn:tiering-demo | 52501 |
+| Dev 1      | urn-tiering-dev1 | 45001 |
+| Dev 2      | urn-tiering-dev2 | 45002 |
+| Dev 3      | urn-tiering-dev3 | 45003 |
+
+-   Obviously **don't** set it to the Production or Demo ports. Coordinate with other Tiering developers to choose an API port which is not already in use.
+    -   Also please don't take up one of the other ports on that list for your Web/DB containers.
 
 ## Running in Production
 

@@ -17,10 +17,14 @@ from django.contrib import admin
 from django.urls import path, include
 
 from tiering import views
+from dsa_auth import views as dsa_auth_views
 
- 
+
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("score_calculator/", include("score_calculator.urls")),
     path("tiering/v1/get_mode", views.get_mode, name="get_mode"),
+    path("score_calculator/", include("score_calculator.urls")),
+    path("dsa_auth/", include("dsa_auth.urls")),
+    path("tiering", views.redirect_to_site, name="tiering_login"),
+    path("oidc/", include("mozilla_django_oidc.urls")),
 ]

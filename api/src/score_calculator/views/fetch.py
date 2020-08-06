@@ -7,6 +7,7 @@ from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from reversion.models import Version
 
+from dsa_auth.utils.decorators import use_authentication
 from tiering.utils.tabletools import get_unique
 from score_calculator.models.ProjectTable import ProjectTable
 from score_calculator.models.SummaryHelper import SummaryHelper
@@ -56,6 +57,7 @@ def sort_tiering_options(elements):
 
 
 @csrf_exempt
+@use_authentication
 def fetch_project_data(request):
     """ Get a single project, either by name (latest version)
         or by version_id (specified version) """
@@ -94,8 +96,7 @@ def fetch_project_data(request):
     elif "proj_description" in data and "pa_number" in data:
         try:
             filtered = ProjectTable.objects.filter(
-                proj_description=data["proj_description"],
-                pa_number=data["pa_number"]
+                proj_description=data["proj_description"], pa_number=data["pa_number"]
             )
             if len(filtered) > 1:
                 return HttpResponse(
@@ -125,6 +126,7 @@ def fetch_project_data(request):
 
 
 @csrf_exempt
+@use_authentication
 def get_dropdowns(request):
     """ Returns a JSON repr of various dropdown lists used on the front end """
     return JsonResponse(
@@ -151,6 +153,7 @@ def get_dropdowns(request):
 
 
 @csrf_exempt
+@use_authentication
 def fetch_revision_list(request):
     """ Get a list of revisions for a specific project """
     project_id = json.load(request)["project_id"]
