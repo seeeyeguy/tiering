@@ -10,7 +10,7 @@ from reversion.models import Version
 
 from dsa_auth.models import User
 from tiering.utils.view_decorators import json_view
-from tiering.settings import HOSTNAME, PORT_WEB, PORT_API
+from tiering.settings import HOSTNAME, PORT_WEB, PORT_API, USE_SIGN_IN, MODE
 
 
 LOGGER = logging.getLogger(__name__)
@@ -29,6 +29,10 @@ def get_is_authenticated(request):
     """ Determine if user is authenticated, if yes return username """
 
     try:
+        if MODE== "dev" and not USE_SIGN_IN:
+            # Dev mode, sign in disabled
+            return {"is_authenticated": True, "username": "Developer"}
+
         if request.user.is_authenticated:
             user = User.objects.get(id=request.user.id)
 

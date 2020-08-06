@@ -27,7 +27,7 @@ class TestQuery(APITestCase):
             self.QUERY_CHANGED_IN_DATERANGE,
             {
                 "start_date": "2020-06-13 16:50:14.557393+00:00",
-                "end_date": "2020-07-02 16:50:14.557393+00:00",
+                "end_date": "2020-09-02 16:50:14.557393+00:00",
             },
             format="json",
         )
@@ -49,7 +49,7 @@ class TestQuery(APITestCase):
             self.QUERY_CHANGED_IN_DATERANGE,
             {
                 "start_date": "1982-05-20 00:00:00.000000+00:00",
-                "end_date": "1982-05-20 00:00:01.000000+00:00",
+                "end_date": "1982-09-20 00:00:01.000000+00:00",
             },
             format="json",
         )
@@ -67,7 +67,7 @@ class TestQuery(APITestCase):
             self.QUERY_CHANGED_IN_DATERANGE,
             {
                 "start_date": "2020-06-13 16:50:14.557393+00:00",
-                "end_date": "2020-07-02 16:50:14.557393+00:00",
+                "end_date": "2020-09-02 16:50:14.557393+00:00",
                 "new_only": True,
             },
             format="json",
@@ -89,7 +89,7 @@ class TestQuery(APITestCase):
             self.QUERY_CHANGED_IN_DATERANGE,
             {
                 "start_date": "2020-01-30 00:00:00.000000+00:00",
-                "end_date": "2020-07-30 00:00:00.000000+00:00",
+                "end_date": "2020-09-30 00:00:00.000000+00:00",
                 "new_only": False,
                 "source": "PIM",
             },
@@ -112,7 +112,7 @@ class TestQuery(APITestCase):
             self.QUERY_CHANGED_IN_DATERANGE,
             {
                 "start_date": "2020-01-30 00:00:00.000000+00:00",
-                "end_date": "2020-07-30 00:00:00.000000+00:00",
+                "end_date": "2020-09-30 00:00:00.000000+00:00",
                 "new_only": True,
                 "source": "USER",
             },
@@ -127,12 +127,12 @@ class TestQuery(APITestCase):
         # with changes in this date range.
         # In this case the one edited by PIM Aumated Ingest
         # is skipped.
-        self.assertEqual(len(data), 4)
+        self.assertEqual(len(data), 2)
 
     def test_get_diffset(self):
         """ Test expected use case for diff_versions endpoint """
         resp = self.client.post(
-            self.QUERY_GET_DIFFSET, {"version_1": 7, "version_2": 9}, format="json"
+            self.QUERY_GET_DIFFSET, {"version_1": 2, "version_2": 3}, format="json"
         )
 
         data = json.loads(resp.content)
@@ -158,7 +158,7 @@ class TestQuery(APITestCase):
         """ Test expected use case for search_projects endpoint using single query param """
 
         # Test search by PA
-        resp = self.client.post(self.QUERY_SEARCH, {"pa_number": "10"}, format="json")
+        resp = self.client.post(self.QUERY_SEARCH, {"pa_number": "90TR"}, format="json")
 
         data = json.loads(resp.content)
 
@@ -167,7 +167,7 @@ class TestQuery(APITestCase):
 
         # Test search by Program Name
         resp = self.client.post(
-            self.QUERY_SEARCH, {"proj_description": "Zaro"}, format="json"
+            self.QUERY_SEARCH, {"proj_description": "Tiering"}, format="json"
         )
 
         data = json.loads(resp.content)
@@ -182,11 +182,11 @@ class TestQuery(APITestCase):
         resp = self.client.post(
             self.QUERY_SEARCH,
             {
-                "pa_number": "07",
-                "proj_description": "mord",
+                "pa_number": "90",
+                "proj_description": "Tie",
                 "calculated_tier": "2",
                 "final_tier": "2",
-                "last_edited_by": "St",
+                "last_edited_by": "Dev",
             },
             format="json",
         )
@@ -206,7 +206,7 @@ class TestQuery(APITestCase):
 
         # 1 and 4 represent different Projects, thus diffing them is a user error
         resp = self.client.post(
-            self.QUERY_GET_DIFFSET, {"version_1": 2, "version_2": 9}, format="json"
+            self.QUERY_GET_DIFFSET, {"version_1": 1, "version_2": 4}, format="json"
         )
 
         self.assertEqual(resp.status_code, 400)
