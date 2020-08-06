@@ -309,6 +309,8 @@ SERVER = "smtp.harris.com"
 PORT = 25
 FROM = "SAS_Offer_Mgmt@L3Harris.com"
 
+RQ = {"JOB_CLASS": "score_calculator.models.Job"}
+
 RQ_QUEUES = {
     "default": {
         "HOST": "redis",
