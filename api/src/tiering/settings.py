@@ -13,6 +13,7 @@ https://docs.djangoproject.com/en/2.1/ref/settings/
 import os
 import sys
 
+
 # Build paths inside the project like this: os.path.join(BASE_DIR, ...)
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -65,13 +66,13 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "django_extensions",
+    "django_rq",
     "rest_framework",
     "reversion",
     "tiering",
     "score_calculator",
     "dsa_auth",
     "corsheaders",
-    "django_rq",
 ]
 
 MIDDLEWARE = [
@@ -106,6 +107,7 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = "tiering.wsgi.application"
+RQ = {"JOB_CLASS": "score_calculator.models.Job"}
 
 
 # import ldap
@@ -309,7 +311,6 @@ SERVER = "smtp.harris.com"
 PORT = 25
 FROM = "SAS_Offer_Mgmt@L3Harris.com"
 
-RQ = {"JOB_CLASS": "score_calculator.models.Job"}
 
 RQ_QUEUES = {
     "default": {
