@@ -28,7 +28,7 @@ services:
             - OIDC_OP_AUTHORIZATION_ENDPOINT=${OIDC_OP_AUTHORIZATION_ENDPOINT}
             - OIDC_OP_TOKEN_ENDPOINT=${OIDC_OP_TOKEN_ENDPOINT}
             - OIDC_OP_USER_ENDPOINT=${OIDC_OP_USER_ENDPOINT}
-            - HOSTNAME=${HOSTNAME}
+            - HOST_NAME=${HOST_NAME}
             - PORT_WEB=${PORT_WEB}
             - PORT_API=${PORT_API}
         volumes:
