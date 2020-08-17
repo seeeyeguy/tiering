@@ -32,14 +32,8 @@ if [ "$RUN_SETUP_DJANGO" = "true" ]; then
     python manage.py loaddata score_calculator/models/fixtures/SasOiRange.json
     python manage.py loaddata score_calculator/models/fixtures/SasRevenueRange.json
 
-<<<<<<< 623fec72e83058858ea4913964835e1531130df5
-python manage.py loaddata score_calculator/models/fixtures/ProjectTable.json
-python manage.py loaddata score_calculator/models/fixtures/Reversion.json
-python manage.py loaddata score_calculator/models/fixtures/SummaryHelper.json
-=======
     python manage.py loaddata score_calculator/models/fixtures/ProjectTable.json
     python manage.py loaddata score_calculator/models/fixtures/SummaryHelper.json
->>>>>>> Update docker-compose and job queue
 
     # Mark programs without PA inactive
     python manage.py runscript score_calculator.scripts.mark_without_pa_inactive
