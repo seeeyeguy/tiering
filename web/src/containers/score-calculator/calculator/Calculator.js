@@ -380,6 +380,92 @@ class Calculator extends Component {
     }
   };
 
+  /* This function will remove white spaces from Proposal Dropdown Options, 
+  if any, and set 9 as the default value for each option, if they're null. */
+  proposalDropdownHelper = (vars) => {
+    if (vars.proposal_contract_types !== undefined) {
+      const index = vars.proposal_contract_types.indexOf("")
+      if (index > -1) {
+        vars.proposal_contract_types.splice(index, 1)
+      }
+      if (vars.proposal_contract_type === null) {
+        vars.proposal_contract_type = vars.proposal_contract_types.slice(-1)[0]
+      }
+    }
+    if (vars.strategic_importances !== undefined) {
+      const index = vars.strategic_importances.indexOf("")
+      if (index > -1) {
+        vars.strategic_importances.splice(index, 1)
+      }
+      if (vars.strategic_importance === null) {
+        vars.strategic_importance = vars.strategic_importances.slice(-1)[0]
+      }
+    }
+    if (vars.program_types !== undefined) {
+      const index = vars.program_types.indexOf("")
+      if (index > -1) {
+        vars.program_types.splice(index, 1)
+      }
+      if (vars.program_type === null) {
+        vars.program_type = vars.program_types.slice(-1)[0]
+      }
+    }
+    if (vars.solution_types !== undefined) {
+      const index = vars.solution_types.indexOf("")
+      if (index > -1) {
+        vars.solution_types.splice(index, 1)
+      }
+      if (vars.solution_type === null) {
+        vars.solution_type = vars.solution_types.slice(-1)[0]
+      }
+    }
+    if (vars.teaming_contents !== undefined) {
+      const index = vars.teaming_contents.indexOf("")
+      if (index > -1) {
+        vars.teaming_contents.splice(index, 1)
+      }
+      if (vars.teaming_content === null) {
+        vars.teaming_content = vars.teaming_contents.slice(-1)[0]
+      }
+    }
+    if (vars.international_domestic_commercials !== undefined) {
+      const index = vars.international_domestic_commercials.indexOf("")
+      if (index > -1) {
+        vars.international_domestic_commercials.splice(index, 1)
+      }
+      if (vars.international_domestic_commercial === null) {
+        vars.international_domestic_commercial = vars.international_domestic_commercials.slice(-1)[0]
+      }
+    }
+    if (vars.total_discretionary_investments !== undefined) {
+      const index = vars.total_discretionary_investments.indexOf("")
+      if (index > -1) {
+        vars.total_discretionary_investments.splice(index, 1)
+      }
+      if (vars.total_discretionary_investment === null) {
+        vars.total_discretionary_investment = vars.total_discretionary_investments.slice(-1)[0]
+      }
+    }
+    if (vars.sole_sources !== undefined) {
+      const index = vars.sole_sources.indexOf("")
+      if (index > -1) {
+        vars.sole_sources.splice(index, 1)
+      }
+      if (vars.sole_source === null) {
+        vars.sole_source = vars.sole_sources.slice(-1)[0]
+      }
+    }
+    if (vars.prime_vs_subs !== undefined) {
+      const index = vars.prime_vs_subs.indexOf("")
+      if (index > -1) {
+        vars.prime_vs_subs.splice(index, 1)
+      }
+      if (vars.prime_vs_sub === null) {
+        vars.prime_vs_sub = vars.prime_vs_subs.slice(-1)[0]
+      }
+    }
+  };
+
   render() {
     const {
       project,
@@ -451,6 +537,8 @@ class Calculator extends Component {
     } = this.state;
 
     const { project_id } = this.props;
+
+    this.proposalDropdownHelper(this.state)
 
     return (
       <>
