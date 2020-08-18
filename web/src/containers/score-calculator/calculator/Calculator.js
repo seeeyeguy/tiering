@@ -109,7 +109,7 @@ class Calculator extends Component {
           this.setState({
             ...resp,
             project: resp.id,
-            last_edited_by: "",
+            last_edited_by: resp.last_edited_by,
             oldName: resp.proj_description,
             project_name_edited: false,
             last_editor: resp.last_edited_by,
@@ -584,7 +584,7 @@ class Calculator extends Component {
                         oldName: resp.proj_description,
                         project: resp.id,
                         last_editor: resp.last_edited_by,
-                        last_edited_by: "",
+                        last_edited_by: resp.last_edited_by,
                         forceCreateNew: false,
                       });
 
