@@ -54,6 +54,7 @@ services:
             - HOSTNAME=${HOSTNAME}
             - PORT_WEB=${PORT_WEB}
             - PORT_API=${PORT_API}
+            - RUN_SETUP_DJANGO=true
         ports:
             - ${PORT_API}:8080
         volumes:
