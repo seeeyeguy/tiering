@@ -23,7 +23,7 @@ DEBUG = MODE == "dev"
 
 SECRET_KEY = os.getenv("SECRET_KEY", "a_bad_key")
 ALLOWED_HOSTS = ["0.0.0.0", "uspby1lnhdped04.gcsd.harris.com", "uspby1lnhdped04", "api"]
-HOSTNAME = os.getenv("HOSTNAME")
+HOST_NAME = os.getenv("HOST_NAME")
 PORT_WEB = os.getenv("PORT_WEB")
 PORT_API = os.getenv("PORT_API")
 USE_HTTPS = os.getenv("USE_HTTPS", "true") in [True, "true"]
@@ -37,10 +37,10 @@ ALLOWED_HOSTS = [
     "http://uspby1lnhdped04.gcsd.harris.com:40001",
     "https://uspby1lnhdped04.gcsd.harris.com:40000",
     "https://uspby1lnhdped04.gcsd.harris.com:40001",
-    f"http://{HOSTNAME}:{PORT_API}",
-    f"http://{HOSTNAME}:{PORT_WEB}",
-    f"https://{HOSTNAME}:{PORT_API}",
-    f"https://{HOSTNAME}:{PORT_WEB}",
+    f"http://{HOST_NAME}:{PORT_API}",
+    f"http://{HOST_NAME}:{PORT_WEB}",
+    f"https://{HOST_NAME}:{PORT_API}",
+    f"https://{HOST_NAME}:{PORT_WEB}",
     "https://sso.l3harris.com",
 ]
 
@@ -150,7 +150,7 @@ OIDC_OP_USER_ENDPOINT = os.getenv("OIDC_OP_USER_ENDPOINT")
 OIDC_RP_SIGN_ALGO = "RS256"
 OIDC_OP_JWKS_ENDPOINT = "https://sso.l3harris.com/ofisid/api/jwks"
 # OIDC_RENEW_ID_TOKEN_EXPIRY_SECONDS = 30
-OIDC_AUTHENTICATION_CALLBACK_URL = f"http://{HOSTNAME}:{PORT_API}/oidc/callback/"
+OIDC_AUTHENTICATION_CALLBACK_URL = f"http://{HOST_NAME}:{PORT_API}/oidc/callback/"
 
 # These don't seem to work at all?
 # This might be related: https://github.com/mozilla/mozilla-django-oidc/issues/276

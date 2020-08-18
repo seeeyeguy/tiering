@@ -3,7 +3,7 @@ import logging
 from django.http import HttpResponseRedirect
 from django.views.decorators.csrf import csrf_exempt
 
-from tiering.settings import HOSTNAME, PORT_WEB, PORT_API, USE_HTTPS
+from tiering.settings import HOST_NAME, PORT_WEB, PORT_API, USE_HTTPS
 
 LOGGER = logging.getLogger(__name__)
 
@@ -15,4 +15,4 @@ def redirect_to_site(request):
 
     TRANSFER_PROTOCOL = "http" if not USE_HTTPS else "https"
 
-    return HttpResponseRedirect(f"{TRANSFER_PROTOCOL}://{HOSTNAME}:{PORT_WEB}/score-calculator")
+    return HttpResponseRedirect(f"{TRANSFER_PROTOCOL}://{HOST_NAME}:{PORT_WEB}/score-calculator")
