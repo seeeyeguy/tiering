@@ -70,7 +70,7 @@ const CostFields = ({
               </>
             ) : (
                 <InputField
-                  title="Program Value (Millions of Dollars)"
+                  title="Proposal Value (Millions of Dollars)"
                   className={
                     project &&
                       (!programRevenue || Number.isNaN(parseFloat(programRevenue)))
