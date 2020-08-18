@@ -22,8 +22,8 @@ class DSAOIDCAuthenticationBackend(OIDCAuthenticationBackend):
         user.last_name = name.split(".")[-1]
 
         # Store user's Segment & Job title
-        user.job_title = claims["title"]
-        user.segment = claims["segment"]
+        # user.job_title = claims["title"]
+        # user.segment = claims["segment"]
 
         # Save additional content
         user.save()
