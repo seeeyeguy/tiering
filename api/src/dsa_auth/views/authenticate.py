@@ -10,7 +10,7 @@ from reversion.models import Version
 
 from dsa_auth.models import User
 from tiering.utils.view_decorators import json_view
-from tiering.settings import HOSTNAME, PORT_WEB, PORT_API, USE_SIGN_IN, MODE
+from tiering.settings import HOST_NAME, PORT_WEB, PORT_API, USE_SIGN_IN, MODE
 
 
 LOGGER = logging.getLogger(__name__)
@@ -19,8 +19,8 @@ LOGGER = logging.getLogger(__name__)
 @csrf_exempt
 @json_view(methods=["GET"])
 def get_api_host(request):
-    """ Return the API server's full hostname and port """
-    return {"host": f"http://{HOSTNAME}:{PORT_API}"}
+    """ Return the API server's full HOST_NAME and port """
+    return {"host": f"http://{HOST_NAME}:{PORT_API}"}
 
 
 @csrf_exempt
