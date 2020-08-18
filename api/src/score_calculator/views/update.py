@@ -6,18 +6,24 @@ from django.forms.models import model_to_dict
 from rest_framework import status
 import reversion
 
+from dsa_auth.utils.decorators import use_authentication
 from score_calculator.models.ProjectTable import ProjectTable
 from score_calculator.utils.notification import send_email
 
 
 @csrf_exempt
+@use_authentication
 def mark_project_inactive(request):
     """Toggle a project to inactive state."""
-    project_id = json.load(request)["project"]
+    data = json.load(request)
+    project_id = data["project"]
+    user = data["user"]
+
     project = ProjectTable.objects.get(id=project_id)
 
     if project.is_active:
         project.is_active = False
+        project.last_edited_by = user
         with reversion.create_revision():
             project.save()
             send_email(project)

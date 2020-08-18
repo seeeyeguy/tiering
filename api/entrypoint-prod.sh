@@ -11,4 +11,10 @@ echo "Database started"
 # Apply migrations
 python manage.py migrate
 
+# Fix org data division fields
+# - Electronic Defense Solutions -> Defensive Solutions
+# - Commercial Solutions -> Geospatial
+# - IPSA -> Geospatial
+python manage.py runscript score_calculator.scripts.fix_org_data
+
 exec "$@"

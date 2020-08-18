@@ -24,7 +24,7 @@ const Section = styled.section`
 `;
 
 const Modal = styled.div`
-  min-width: 60rem;
+  min-width: 80rem;
 `;
 
 const varNamesToHumanLegible = {
