@@ -34,6 +34,7 @@ python manage.py loaddata score_calculator/models/fixtures/SasRevenueRange.json
 python manage.py loaddata score_calculator/models/fixtures/ProjectTable.json
 python manage.py loaddata score_calculator/models/fixtures/Reversion.json
 python manage.py loaddata score_calculator/models/fixtures/SummaryHelper.json
+python manage.py loaddata score_calculator/models/fixtures/ProposalSummaryHelper.json
 
 # Mark programs without PA inactive
 python manage.py runscript score_calculator.scripts.mark_without_pa_inactive
@@ -46,8 +47,5 @@ python manage.py runscript score_calculator.scripts.set_initial_created_to_past
 # - Commercial Solutions -> Geospatial
 # - IPSA -> Geospatial
 python manage.py runscript score_calculator.scripts.fix_org_data
-
-# Populate ProposalSummaryHelper table
-python manage.py runscript score_calculator.scripts.populate_proposal_summary_helper_from_export.py
 
 exec "$@"
