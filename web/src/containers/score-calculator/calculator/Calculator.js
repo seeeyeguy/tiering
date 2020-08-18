@@ -43,6 +43,15 @@ class Calculator extends Component {
       strategic: null,
       sub_k_sc: null,
       technical: null,
+      proposal_contract_type: null,
+      strategic_importance: null,
+      program_type: null,
+      solution_type: null,
+      teaming_content: null,
+      international_domestic_commercial: null,
+      total_discretionary_investment: null,
+      sole_source: null,
+      prime_vs_sub: null,
       proposed_tier: null,
       proposed_tier_justification: null,
       override_tier: null,
@@ -77,7 +86,20 @@ class Calculator extends Component {
         technical: resp.technicals.slice(-1)[0],
       })
     );
-
+    API.loadProposalDropdownOptions().then(resp =>
+      this.setState({
+        ...resp,
+        proposal_contract_type: resp.proposal_contract_types.slice(-1)[0],
+        strategic_importance: resp.strategic_importances.slice(-1)[0],
+        program_type: resp.program_types.slice(-1)[0],
+        solution_type: resp.solution_types.slice(-1)[0],
+        teaming_content: resp.teaming_contents.slice(-1)[0],
+        international_domestic_commercial: resp.international_domestic_commercials.slice(-1)[0],
+        total_discretionary_investment: resp.total_discretionary_investments.slice(-1)[0],
+        sole_source: resp.sole_sources.slice(-1)[0],
+        prime_vs_sub: resp.prime_vs_subs.slice(-1)[0],
+      })
+    );
     if (project_id) {
       console.log(` --- Load Project ${project_id} ---`);
       API.loadProjectData(project_id)
@@ -137,27 +159,54 @@ class Calculator extends Component {
       return true;
     }
 
-    for (const el of [
-      "proj_description",
-      "sector",
-      "segment",
-      "project_type",
-      "division",
-      "contract_type",
-      "customer",
-      "dependency",
-      "mr",
-      "schedule",
-      "strategic",
-      "sub_k_sc",
-      "technical",
-      "last_edited_by",
-    ]) {
-      if (!state[el]) {
-        console.log(
-          `Disabling Save because non-nullable field [${el}] is null/falsey!`
-        );
-        return true;
+    if (project_type == PROJECT_TYPE.IRAD || project_type == PROJECT_TYPE.PROGRAM) {
+      for (const el of [
+        "proj_description",
+        "sector",
+        "segment",
+        "project_type",
+        "division",
+        "contract_type",
+        "customer",
+        "dependency",
+        "mr",
+        "schedule",
+        "strategic",
+        "sub_k_sc",
+        "technical",
+        "last_edited_by",
+      ]) {
+        if (!state[el]) {
+          console.log(
+            `Disabling Save because non-nullable field [${el}] is null/falsey!`
+          );
+          return true;
+        }
+      }
+    } else {
+      for (const el of [
+        "proj_description",
+        "sector",
+        "segment",
+        "project_type",
+        "division",
+        "proposal_contract_type",
+        "strategic_importance",
+        "program_type",
+        "solution_type",
+        "teaming_content",
+        "international_domestic_commercial",
+        "total_discretionary_investment",
+        "sole_source",
+        "prime_vs_sub",
+        "last_edited_by",
+      ]) {
+        if (!state[el]) {
+          console.log(
+            `Disabling Save because non-nullable field [${el}] is null/falsey!`
+          );
+          return true;
+        }
       }
     }
 
@@ -289,7 +338,7 @@ class Calculator extends Component {
       this.setState({
         buttonSave: BUTTON_STATE.STANDBY,
       });
-  
+
     }
   };
 
@@ -342,14 +391,24 @@ class Calculator extends Component {
       subkscs,
       technical,
       technicals,
-      holder1,
-      holder1s,
-      holder2,
-      holder2s,
-      holder3,
-      holder3s,
-      holder4,
-      holder4s,
+      proposal_contract_type,
+      proposal_contract_types,
+      strategic_importance,
+      strategic_importances,
+      program_type,
+      program_types,
+      solution_type,
+      solution_types,
+      teaming_content,
+      teaming_contents,
+      international_domestic_commercial,
+      international_domestic_commercials,
+      total_discretionary_investment,
+      total_discretionary_investments,
+      sole_source,
+      sole_sources,
+      prime_vs_sub,
+      prime_vs_subs,
       irad_current_fy_cost,
       annual_revenue_in_millions,
       annual_oi_annual_gross_margin_in_millions,
@@ -398,10 +457,15 @@ class Calculator extends Component {
                   strategic: strategics.slice(-1)[0],
                   sub_k_sc: subkscs.slice(-1)[0],
                   technical: technicals.slice(-1)[0],
-                  holder1: "dog",
-                  holder2: "PS4",
-                  holder3: "soup",
-                  holder4: "car",
+                  proposal_contract_type: proposal_contract_types.slice(-1)[0],
+                  strategic_importance: strategic_importances.slice(-1)[0],
+                  program_type: program_types.slice(-1)[0],
+                  solution_type: solution_types.slice(-1)[0],
+                  teaming_content: teaming_contents.slice(-1)[0],
+                  international_domestic_commercial: international_domestic_commercials.slice(-1)[0],
+                  total_discretionary_investment: total_discretionary_investments.slice(-1)[0],
+                  sole_source: sole_sources.slice(-1)[0],
+                  prime_vs_sub: prime_vs_subs.slice(-1)[0],
                   // Set results & other fields no null/defaults
                   segment: "SAS",
                   sector: "Electronic Warfare",
@@ -544,6 +608,20 @@ class Calculator extends Component {
                             override_tier: null,
                           })
                         );
+                        API.loadProposalDropdownOptions().then(resp =>
+                          this.setState({
+                            ...resp,
+                            proposal_contract_type: resp.proposal_contract_types.slice(-1)[0],
+                            strategic_importance: resp.strategic_importances.slice(-1)[0],
+                            program_type: resp.program_types.slice(-1)[0],
+                            solution_type: resp.solution_types.slice(-1)[0],
+                            teaming_content: resp.teaming_contents.slice(-1)[0],
+                            international_domestic_commercial: resp.international_domestic_commercials.slice(-1)[0],
+                            total_discretionary_investment: resp.total_discretionary_investments.slice(-1)[0],
+                            sole_source: resp.sole_sources.slice(-1)[0],
+                            prime_vs_sub: resp.prime_vs_subs.slice(-1)[0],
+                          })
+                        );
                       }
                       return resp;
                     })
@@ -599,6 +677,19 @@ class Calculator extends Component {
                       strategic: resp.strategics.slice(-1)[0],
                       sub_k_sc: resp.subkscs.slice(-1)[0],
                       technical: resp.technicals.slice(-1)[0],
+                    })
+                  );
+                  API.loadProposalDropdownOptions().then(resp =>
+                    this.setState({
+                      proposal_contract_type: resp.proposal_contract_types.slice(-1)[0],
+                      strategic_importance: resp.strategic_importances.slice(-1)[0],
+                      program_type: resp.program_types.slice(-1)[0],
+                      solution_type: resp.solution_types.slice(-1)[0],
+                      teaming_content: resp.teaming_contents.slice(-1)[0],
+                      international_domestic_commercial: resp.international_domestic_commercials.slice(-1)[0],
+                      total_discretionary_investment: resp.total_discretionary_investments.slice(-1)[0],
+                      sole_source: resp.sole_sources.slice(-1)[0],
+                      prime_vs_sub: resp.prime_vs_subs.slice(-1)[0],
                     })
                   );
 
@@ -715,30 +806,60 @@ class Calculator extends Component {
               project_type={project_type}
               // Project Name - For purposes of validating dropdowns
               project={project}
-              // Holder 1
-              holder1={holder1}
-              holder1OnChange={e => {
-                this.handleRecalculate(e, "holder1")
+              // Contract Type
+              proposalContractType={proposal_contract_type}
+              proposalContractTypeOnChange={e => {
+                this.handleRecalculate(e, "proposal_contract_type")
               }}
-              holder1s={holder1s}
-              //Holder 2
-              holder2={holder2}
-              holder2OnChange={e => {
-                this.handleRecalculate(e, "holder2")
+              proposalContractTypes={proposal_contract_types}
+              // Strategic Importance
+              strategicImportance={strategic_importance}
+              strategicImportanceOnChange={e => {
+                this.handleRecalculate(e, "strategic_importance")
               }}
-              holder2s={holder2s}
-              //Holder 3
-              holder3={holder3}
-              holder3OnChange={e => {
-                this.handleRecalculate(e, "holder3")
+              strategicImportances={strategic_importances}
+              // Program Type
+              programType={program_type}
+              programTypeOnChange={e => {
+                this.handleRecalculate(e, "program_type")
               }}
-              holder3s={holder3s}
-              //Holder 4
-              holder4={holder4}
-              holder4OnChange={e => {
-                this.handleRecalculate(e, "holder4")
+              programTypes={program_types}
+              // Solution Type
+              solutionType={solution_type}
+              solutionTypeOnChange={e => {
+                this.handleRecalculate(e, "solution_type")
               }}
-              holder4s={holder4s}
+              solutionTypes={solution_types}
+              // Teaming Content
+              teamingContent={teaming_content}
+              teamingContentOnChange={e => {
+                this.handleRecalculate(e, "teaming_content")
+              }}
+              teamingContents={teaming_contents}
+              // International Domestic Commercial
+              internationalDomesticCommercial={international_domestic_commercial}
+              internationalDomesticCommercialOnChange={e => {
+                this.handleRecalculate(e, "international_domestic_commercial")
+              }}
+              internationalDomesticCommercials={international_domestic_commercials}
+              // Total Discretionary Investment
+              totalDiscretionaryInvestment={total_discretionary_investment}
+              totalDiscretionaryInvestmentOnChange={e => {
+                this.handleRecalculate(e, "total_discretionary_investment")
+              }}
+              totalDiscretionaryInvestments={total_discretionary_investments}
+              // Sole Source
+              soleSource={sole_source}
+              soleSourceOnChange={e => {
+                this.handleRecalculate(e, "sole_source")
+              }}
+              soleSources={sole_sources}
+              // Prime vs Sub
+              primeVsSub={prime_vs_sub}
+              primeVsSubOnChange={e => {
+                this.handleRecalculate(e, "prime_vs_sub")
+              }}
+              primeVsSubs={prime_vs_subs}
               forceCreateNew={forceCreateNew}
               // Contract Type
               contractType={contract_type}
@@ -791,6 +912,7 @@ class Calculator extends Component {
               forceCreateNew={forceCreateNew}
             />
             <ResultsSection
+              project_type={project_type}
               impact={impact}
               risk={risk}
               tier={calculated_tier}

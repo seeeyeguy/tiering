@@ -1,0 +1,5 @@
+Weight,Score,Contract Type,Strategic Importance,Program Type,Solution Type,Teaming Content,International/Domestic/Commercial,Total Discretionary Investment,Sole Source,Prime vs Sub
+0.01,0,,,,,,,,0 - No,0 - Sub
+1,1,1 - T&M,1 - Low,1 - O&M,1 - Component,1 - 0-20%,1 - Commercial,1 - Low,,
+3,5,5 - Cost Plus,5 - Medium,5 - Production,5 - System,5 - 21-40%,5 - Domestic,5 - Medium,,
+7,9,9 - Fixed Price,9 - High,9 - Development,9 - End-to-end,9 - >40%,9 - International,9 - High,9 - Yes,9 - Prime

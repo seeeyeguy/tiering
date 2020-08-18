@@ -47,4 +47,7 @@ python manage.py runscript score_calculator.scripts.set_initial_created_to_past
 # - IPSA -> Geospatial
 python manage.py runscript score_calculator.scripts.fix_org_data
 
+# Populate ProposalSummaryHelper table
+python manage.py runscript score_calculator.scripts.populate_proposal_summary_helper_from_export.py
+
 exec "$@"

@@ -10,6 +10,7 @@ from reversion.models import Version
 from tiering.utils.tabletools import get_unique
 from score_calculator.models.ProjectTable import ProjectTable
 from score_calculator.models.SummaryHelper import SummaryHelper
+from score_calculator.models.ProposalSummaryHelper import ProposalSummaryHelper
 from score_calculator.utils.revisions import get_revisions_for_project
 
 LOGGER = logging.getLogger(__name__)
@@ -149,6 +150,31 @@ def get_dropdowns(request):
         }
     )
 
+@csrf_exempt
+def get_proposal_dropdowns(request):
+    """ Returns a JSON repr of various proposal dropdown lists used on the front end """
+    return JsonResponse(
+        {
+            "projects": get_unique(ProjectTable, "proj_description"),
+            "proposal_contract_types": sort_tiering_options(
+                get_unique(ProposalSummaryHelper, "proposal_contract_type")
+            ),
+            "strategic_importances": sort_tiering_options(get_unique(ProposalSummaryHelper, "strategic_importance")),
+            "program_types": sort_tiering_options(get_unique(ProposalSummaryHelper, "program_type")),
+            "solution_types": sort_tiering_options(get_unique(ProposalSummaryHelper, "solution_type")),
+            "teaming_contents": sort_tiering_options(
+                get_unique(ProposalSummaryHelper, "teaming_content")
+            ),
+            "international_domestic_commercials": sort_tiering_options(
+                get_unique(ProposalSummaryHelper, "international_domestic_commercial")
+            ),
+            "total_discretionary_investments": sort_tiering_options(
+                get_unique(ProposalSummaryHelper, "total_discretionary_investment")
+            ),
+            "sole_sources": sort_tiering_options(get_unique(ProposalSummaryHelper, "sole_source")),
+            "prime_vs_subs": sort_tiering_options(get_unique(ProposalSummaryHelper, "prime_vs_sub")),
+        }
+    )
 
 @csrf_exempt
 def fetch_revision_list(request):
