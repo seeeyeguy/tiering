@@ -521,6 +521,7 @@ def calculate_tiering(project, save=False, save_as_new=False):
             "id": project.id,
             "risk": project.risk,
             "impact": project.impact,
+            "combined_score": project.combined_score,
             "tier": project.calculated_tier,
             "final_tier": project.final_tier,
         }
@@ -531,6 +532,7 @@ def calculate_tiering(project, save=False, save_as_new=False):
         "id": None,
         "risk": None,
         "impact": None,
+        "combined_score": None,
         "tier": None,
         "final_tier": None,
     }
