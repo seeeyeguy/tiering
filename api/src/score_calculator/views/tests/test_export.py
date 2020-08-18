@@ -17,8 +17,8 @@ class TestExport(APITestCase):
         resp = self.client.post(
             self.EXPORT_DIFF_DATA,
             {
-                "start_date": "2020-01-30 00:00:00.000000+00:00",
-                "end_date": "2020-07-30 00:00:00.000000+00:00",
+                "start_date": "2020-07-01 00:00:00.000000+00:00",
+                "end_date": "2020-09-01 00:00:00.000000+00:00",
                 "new_only": True,
                 "source": "USER",
             },

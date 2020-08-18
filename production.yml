@@ -1,34 +1,49 @@
 version: "3.7"
 services:
-  # Django API Server
-  api:
-    build:
-      context: ./api/
-      dockerfile: Dockerfile.production
-    ports:
-      - ${PORT_API}:8080
-    restart: unless-stopped
-    environment:
-      - REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-bundle.crt
-      - MODE=prod
-      - DB_HOST=${DB_HOST}
-      - DB_PASSWORD=${DB_PASSWORD}
-      - PORT_DB=${PORT_DB}
-      - DB_USER=${DB_USER}
-      - DB_NAME=${DB_NAME}
-      - SECRET_KEY=${SECRET_KEY}
-      - TIERING_OVERRIDE_PASSWORD
-      - GCS_DW_HOST=${GCS_DW_HOST}
-      - GCS_DW_USER=${GCS_DW_USER}
-      - GCS_DW_PASSWORD=${GCS_DW_PASSWORD}
+    # Django API Server
+    api:
+        build:
+            context: ./api/
+            dockerfile: Dockerfile.production
+        ports:
+            - ${PORT_API}:8080
+        restart: unless-stopped
+        environment:
+            - REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-bundle.crt
+            - MODE=prod
+            - USE_SIGN_IN=true
+            - USE_HTTPS=true
+            - DB_HOST=${DB_HOST}
+            - DB_PASSWORD=${DB_PASSWORD}
+            - PORT_DB=${PORT_DB}
+            - DB_USER=${DB_USER}
+            - DB_NAME=${DB_NAME}
+            - SECRET_KEY=${SECRET_KEY}
+            - TIERING_OVERRIDE_PASSWORD
+            - GCS_DW_HOST=${GCS_DW_HOST}
+            - GCS_DW_USER=${GCS_DW_USER}
+            - GCS_DW_PASSWORD=${GCS_DW_PASSWORD}
+            - OIDC_RP_CLIENT_ID=${OIDC_RP_CLIENT_ID}
+            - OIDC_RP_CLIENT_SECRET=${OIDC_RP_CLIENT_SECRET}
+            - OIDC_OP_AUTHORIZATION_ENDPOINT=${OIDC_OP_AUTHORIZATION_ENDPOINT}
+            - OIDC_OP_TOKEN_ENDPOINT=${OIDC_OP_TOKEN_ENDPOINT}
+            - OIDC_OP_USER_ENDPOINT=${OIDC_OP_USER_ENDPOINT}
+            - HOSTNAME=${HOSTNAME}
+            - PORT_WEB=${PORT_WEB}
+            - PORT_API=${PORT_API}
+        volumes:
+            - /scratchnobackup/ssl/tiering/:/etc/tiering/ssl/
+            - /etc/ssl/certs/ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt:ro
 
-  # Web Production Config
-  web:
-    build:
-      context: ./web/
-      dockerfile: Dockerfile.production
-    depends_on:
-      - api
-    ports:
-      - ${PORT_WEB}:80
-    restart: unless-stopped
+    # Web Production Config
+    web:
+        build:
+            context: ./web/
+            dockerfile: Dockerfile.production
+        depends_on:
+            - api
+        ports:
+            - ${PORT_WEB}:443
+        restart: unless-stopped
+        volumes:
+            - /scratchnobackup/ssl/tiering/:/etc/nginx/ssl/

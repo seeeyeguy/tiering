@@ -68,11 +68,13 @@ class Calculator extends Component {
       selectActionModalVisible: false,
       newProjectModalVisible: false,
       searchProjectsModalVisible: false,
+      user: null,
     };
   }
 
   componentDidMount = () => {
     const { project_id } = this.props;
+
     API.loadDropdownOptions().then(resp =>
       this.setState({
         ...resp,
@@ -124,6 +126,15 @@ class Calculator extends Component {
         selectActionModalVisible: true,
       });
     }
+
+    API.getMode().then(resp => {
+      if (!resp.sign_in) this.setState({ user: "Developer" });
+      else {
+        API.getUser().then(resp => {
+          this.setState({ user: resp.username });
+        });
+      }
+    });
   };
 
   handleRecalculate = (event, stateVar, isInput = false) => {
@@ -146,6 +157,7 @@ class Calculator extends Component {
       project,
       forceCreateNew,
       pa_number,
+      user,
       project_type,
       annual_oi_annual_gross_margin_in_millions,
       annual_revenue_in_millions,
@@ -210,6 +222,11 @@ class Calculator extends Component {
       }
     }
 
+    if (!user) {
+      console.log(`Disabling Save no one is logged in!`);
+      return true;
+    }
+
     if (!pa_number) {
       console.log(`Disabling Save because PA (required) is blank!`);
       return true;
@@ -252,9 +269,10 @@ class Calculator extends Component {
       buttonSave: BUTTON_STATE.PROCESSING,
     });
     const { state } = this;
+    const { user } = this.state;
     const { project_id } = this.props;
     if (forceNewProject) {
-      API.saveAsNewTiering(state)
+      API.saveAsNewTiering({ ...state, last_edited_by: user })
         .then(resp => {
           console.log("!!! Save response: ");
           console.log(resp);
@@ -302,43 +320,44 @@ class Calculator extends Component {
           });
         });
     } else {
-      await API.saveTiering(state).then(async resp => {
-        this.setState({ project: resp.id, forceCreateNew: false });
+      await API.saveTiering({ ...state, last_edited_by: user }).then(
+        async resp => {
+          this.setState({ project: resp.id, forceCreateNew: false });
 
-        await this.sleep(1000);
-        this.setState({
-          buttonSave: BUTTON_STATE.SAVED,
-        });
-
-        // Reload to render new values
-        API.loadProjectData(resp.id).then(resp => {
+          await this.sleep(1000);
           this.setState({
-            ...resp,
-            project: resp.id,
-            last_editor: resp.last_edited_by,
-            last_edited_by: resp.last_edited_by,
-            forceCreateNew: false,
+            buttonSave: BUTTON_STATE.SAVED,
           });
 
-          // Update project_id in URL bar if it has changed
-          if (project_id !== resp.project_id) {
-            // eslint-disable-next-line no-restricted-globals
-            history.pushState(
-              { project_id: resp.project_id },
-              "Tiering",
-              `/score-calculator/${resp.project_id}`
-            );
-          }
+          // Reload to render new values
+          API.loadProjectData(resp.id).then(resp => {
+            this.setState({
+              ...resp,
+              project: resp.id,
+              last_editor: resp.last_edited_by,
+              last_edited_by: resp.last_edited_by,
+              forceCreateNew: false,
+            });
 
-          return resp;
-        });
-      });
+            // Update project_id in URL bar if it has changed
+            if (project_id !== resp.project_id) {
+              // eslint-disable-next-line no-restricted-globals
+              history.pushState(
+                { project_id: resp.project_id },
+                "Tiering",
+                `/score-calculator/${resp.project_id}`
+              );
+            }
+
+            return resp;
+          });
+        }
+      );
 
       await this.sleep(1500);
       this.setState({
         buttonSave: BUTTON_STATE.STANDBY,
       });
-
     }
   };
 
@@ -419,7 +438,7 @@ class Calculator extends Component {
       risk,
       calculated_tier,
       final_tier,
-      last_edited_by,
+      user,
       last_editor,
       last_edited_at,
       is_active,
@@ -705,6 +724,7 @@ class Calculator extends Component {
               toggleIsActive={async () => {
                 const {
                   is_active,
+                  user,
                   project,
                   proj_description,
                   pa_number,
@@ -715,13 +735,21 @@ class Calculator extends Component {
                 });
 
                 if (is_active) {
-                  API.markProjectInactive(project)
+                  API.markProjectInactive(project, user)
                     .then(() => this.setState({ is_active: false }))
                     .then(() => {
                       this.setState({ buttonIsActive: BUTTON_STATE.STANDBY });
                       toast.success(
                         `${proj_description} (${pa_number}) has been marked Inactive`
                       );
+                    })
+                    .then(() => {
+                      API.loadProjectData(project).then(resp => {
+                        this.setState({
+                          ...resp,
+                          last_editor: resp.last_edited_by,
+                        });
+                      });
                     });
                 }
                 // Just flip state, no save
@@ -791,7 +819,7 @@ class Calculator extends Component {
             />
 
             <UserIdentification
-              user={last_edited_by}
+              user={user}
               userOnChange={event =>
                 this.setState({ last_edited_by: event.target.value })
               }

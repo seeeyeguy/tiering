@@ -27,6 +27,8 @@ services:
             # Fixes SSL CA Certs inside the container
             - REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-bundle.crt
             - MODE=dev
+            - USE_SIGN_IN=false
+            - USE_HTTPS=false
             - PORT_DB=${PORT_DB}
             - DB_USER=${DB_USER}
             - DB_NAME=${DB_NAME}
@@ -37,6 +39,14 @@ services:
             - GCS_DW_HOST=${GCS_DW_HOST}
             - GCS_DW_USER=${GCS_DW_USER}
             - GCS_DW_PASSWORD=${GCS_DW_PASSWORD}
+            - OIDC_RP_CLIENT_ID=${OIDC_RP_CLIENT_ID}
+            - OIDC_RP_CLIENT_SECRET=${OIDC_RP_CLIENT_SECRET}
+            - OIDC_OP_AUTHORIZATION_ENDPOINT=${OIDC_OP_AUTHORIZATION_ENDPOINT}
+            - OIDC_OP_TOKEN_ENDPOINT=${OIDC_OP_TOKEN_ENDPOINT}
+            - OIDC_OP_USER_ENDPOINT=${OIDC_OP_USER_ENDPOINT}
+            - HOSTNAME=${HOSTNAME}
+            - PORT_WEB=${PORT_WEB}
+            - PORT_API=${PORT_API}
         ports:
             - ${PORT_API}:8080
         volumes:

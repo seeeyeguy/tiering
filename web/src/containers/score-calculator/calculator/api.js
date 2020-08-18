@@ -144,9 +144,9 @@ export const validateOverride = password => {
     });
 };
 
-export const markProjectInactive = project => {
+export const markProjectInactive = (project, user) => {
   return axios
-    .post(API.SCORE_CALCULATOR.v1.MARK_PROJECT_INACTIVE, { project })
+    .post(API.SCORE_CALCULATOR.v1.MARK_PROJECT_INACTIVE, { project, user })
     .catch(err => {
       console.log(`${project} is already inactive`);
     });
@@ -174,4 +174,12 @@ export const validatePartialProject = state => {
       console.log(err.response);
       return err.response;
     });
+};
+
+export const getUser = () => {
+  return axios.get(API.AUTH.v1.GET_IS_AUTHENTICATED).then(resp => resp.data);
+};
+
+export const getMode = () => {
+  return axios.get(API.TIERING.v1.GET_MODE).then(resp => resp.data);
 };
