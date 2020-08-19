@@ -30,7 +30,8 @@ def run():
             count2 = count2 + 1
             project.division = "Geospatial"
         # Save modifications on the database
-        project.save()
+        project.save_without_date_update()
+        
     print("Total amount of changes: ", count1+count2)
     print("Total amount of Electronic Defense Solutions: ", count1)
     print("Total amount of Commercial Solutions and/or IPSA: ", count2)
