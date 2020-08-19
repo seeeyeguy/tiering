@@ -78,8 +78,6 @@ services:
         build:
             context: ./api/
             dockerfile: Dockerfile.fakeprod
-        ports:
-            - ${PORT_API}:8080
         restart: unless-stopped
         command: rqscheduler --host redis
         environment:
