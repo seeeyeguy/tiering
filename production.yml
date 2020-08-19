@@ -34,6 +34,7 @@ services:
             - HOSTNAME=${HOSTNAME}
             - PORT_WEB=${PORT_WEB}
             - PORT_API=${PORT_API}
+            - RUN_SETUP_DJANGO=true
         volumes:
             - /scratchnobackup/ssl/tiering/:/etc/tiering/ssl/
             - /etc/ssl/certs/ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt:ro

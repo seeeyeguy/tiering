@@ -53,17 +53,3 @@ def enqueue_job(project_id):
         project_id,
         meta={"project_id": project_id},
     )
-
-
-def get_job():
-    # returns a job
-    queue = django_rq.get_queue()
-    job = queue.enqueue(send_email, project)
-
-
-def clear_scheduled_jobs():
-    # Delete any existing jobs in the scheduler when the app starts up
-    for job in scheduler.get_jobs():
-        log.debug("Deleting scheduled job %s", job)
-        job.delete()
-
