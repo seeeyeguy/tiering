@@ -51,7 +51,7 @@ def enqueue_job(project_id):
         now + timedelta(hours=1),
         send_email_wrapper,
         project_id,
-        meta={"project_id": project},
+        meta={"project_id": project_id},
     )
 
 
