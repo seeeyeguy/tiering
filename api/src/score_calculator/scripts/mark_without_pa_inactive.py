@@ -11,7 +11,7 @@ def run():
 
     for project in without_pa:
         project.is_active = False
-        project.save()
+        project.save_without_date_update()
 
     all_projects = ProjectTable.objects.all()
     without_pa = all_projects.filter(pa_number=None, is_active=True)

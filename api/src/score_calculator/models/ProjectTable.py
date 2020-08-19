@@ -54,6 +54,16 @@ class ProjectTable(models.Model):
         else:
             return f"??? (???) [{self.last_edited_by} @ {self.last_edited_at}]"
 
+    def save_without_date_update(self):
+        # Disable auto-now update
+        ProjectTable._meta.get_field("last_edited_at").auto_now = False
+
+        # Perform normal save
+        self.save()
+
+        # Re-enable auto-now update
+        ProjectTable._meta.get_field("last_edited_at").auto_now = True
+
     class Meta:
         # If MODE is dev, manage table, else do not
         managed = True
