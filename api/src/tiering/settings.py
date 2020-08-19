@@ -64,6 +64,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "django_extensions",
+    "django_rq",
     "rest_framework",
     "reversion",
     "tiering",
@@ -269,6 +270,7 @@ LOGGING = {
         # The below acts as a sort of catch-all for any loggers we define
         # e.g. through saying logger = logging.getLogger(__name__)
         "": {"handlers": ["console"], "level": os.getenv("DJANGO_LOG_LEVEL", "INFO")},
+        "rq_scheduler": {"handlers": ["console"], "level": "DEBUG", "propagate": True,},
     },
 }
 
@@ -305,3 +307,14 @@ TEMP_DIR = "/tmp"
 SERVER = "smtp.harris.com"
 PORT = 25
 FROM = "SAS_Offer_Mgmt@L3Harris.com"
+
+
+RQ_QUEUES = {
+    "default": {
+        "HOST": "redis",
+        "PORT": "6379",
+        "URL": "redis://redis:6379",
+        "DB": 0,
+        "DEFAULT_TIMEOUT": 480,
+    },
+}
