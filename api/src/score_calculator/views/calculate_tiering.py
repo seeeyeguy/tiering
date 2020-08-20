@@ -7,6 +7,7 @@ from dsa_auth.utils.decorators import use_authentication
 from score_calculator.models.ProjectTable import ProjectTable, SOURCE_USER_ENTERED
 import score_calculator.utils.tiering_calculation as tiering_calculator
 from score_calculator.utils.notification import send_email
+from tiering.controllers.job_queue import enqueue_job
 
 
 @csrf_exempt
@@ -135,6 +136,6 @@ def calculate_tiering(request):
     )
 
     if save:
-        send_email(project)
+        enqueue_job(project.id)
 
     return JsonResponse(results)

@@ -71,7 +71,7 @@ GCS_DW_USER=PMO_RO
 GCS_DW_PASSWORD=${Get from another developer}
 USER=<YOUR USER NAME>
 UID=<YOUR ID, GET WITH `id `whoami``- its the first number>
-HOSTNAME=<Your machine's hostname where you are running containers from>
+HOST_NAME=<Your machine's HOST_NAME where you are running containers from>
 ```
 
 Additionally, if developing SSO-features, you need the following additional environment variables defined:

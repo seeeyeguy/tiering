@@ -8,13 +8,16 @@ done
 
 echo "Database started"
 
-# Apply migrations
-python manage.py migrate
+if [ "$RUN_SETUP_DJANGO" = "true" ]; then 
+    # Apply migrations
+    python manage.py migrate
 
-# Fix org data division fields
-# - Electronic Defense Solutions -> Defensive Solutions
-# - Commercial Solutions -> Geospatial
-# - IPSA -> Geospatial
-python manage.py runscript score_calculator.scripts.fix_org_data
+    # Fix org data division fields
+    # - Electronic Defense Solutions -> Defensive Solutions
+    # - Commercial Solutions -> Geospatial
+    # - IPSA -> Geospatial
+    python manage.py runscript score_calculator.scripts.fix_org_data
+
+fi
 
 exec "$@"

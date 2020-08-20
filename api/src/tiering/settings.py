@@ -23,12 +23,11 @@ DEBUG = MODE == "dev"
 
 SECRET_KEY = os.getenv("SECRET_KEY", "a_bad_key")
 ALLOWED_HOSTS = ["0.0.0.0", "uspby1lnhdped04.gcsd.harris.com", "uspby1lnhdped04", "api"]
-HOSTNAME = os.getenv("HOSTNAME")
+HOST_NAME = os.getenv("HOST_NAME")
 PORT_WEB = os.getenv("PORT_WEB")
 PORT_API = os.getenv("PORT_API")
 USE_HTTPS = os.getenv("USE_HTTPS", "true") in [True, "true"]
 USE_SIGN_IN = os.getenv("USE_SIGN_IN", "true") in ["true", True]
-AUTH_USER_MODEL = "dsa_auth.User"
 
 ALLOWED_HOSTS = [
     "web",
@@ -37,10 +36,10 @@ ALLOWED_HOSTS = [
     "http://uspby1lnhdped04.gcsd.harris.com:40001",
     "https://uspby1lnhdped04.gcsd.harris.com:40000",
     "https://uspby1lnhdped04.gcsd.harris.com:40001",
-    f"http://{HOSTNAME}:{PORT_API}",
-    f"http://{HOSTNAME}:{PORT_WEB}",
-    f"https://{HOSTNAME}:{PORT_API}",
-    f"https://{HOSTNAME}:{PORT_WEB}",
+    f"http://{HOST_NAME}:{PORT_API}",
+    f"http://{HOST_NAME}:{PORT_WEB}",
+    f"https://{HOST_NAME}:{PORT_API}",
+    f"https://{HOST_NAME}:{PORT_WEB}",
     "https://sso.l3harris.com",
 ]
 
@@ -48,7 +47,7 @@ if DEBUG:
     ALLOWED_HOSTS = ["*"]
     SECRET_KEY = "jp!0@xo8x6en*qqiy_ehn^%vif%ypr%oyq6t&6(iho4b25ze5)"
 else:
-    CORS_ORIGIN_WHITELIST = ALLOWED_HOSTS
+    ALLOWED_HOSTS = ["*"]
 
 CSRF_TRUSTED_ORIGINS = ALLOWED_HOSTS
 CORS_ORIGIN_ALLOW_ALL = DEBUG
@@ -65,6 +64,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "django_extensions",
+    "django_rq",
     "rest_framework",
     "reversion",
     "tiering",
@@ -150,7 +150,7 @@ OIDC_OP_USER_ENDPOINT = os.getenv("OIDC_OP_USER_ENDPOINT")
 OIDC_RP_SIGN_ALGO = "RS256"
 OIDC_OP_JWKS_ENDPOINT = "https://sso.l3harris.com/ofisid/api/jwks"
 # OIDC_RENEW_ID_TOKEN_EXPIRY_SECONDS = 30
-OIDC_AUTHENTICATION_CALLBACK_URL = f"http://{HOSTNAME}:{PORT_API}/oidc/callback/"
+OIDC_AUTHENTICATION_CALLBACK_URL = f"http://{HOST_NAME}:{PORT_API}/oidc/callback/"
 
 # These don't seem to work at all?
 # This might be related: https://github.com/mozilla/mozilla-django-oidc/issues/276
@@ -270,6 +270,7 @@ LOGGING = {
         # The below acts as a sort of catch-all for any loggers we define
         # e.g. through saying logger = logging.getLogger(__name__)
         "": {"handlers": ["console"], "level": os.getenv("DJANGO_LOG_LEVEL", "INFO")},
+        "rq_scheduler": {"handlers": ["console"], "level": "DEBUG", "propagate": True,},
     },
 }
 
@@ -306,3 +307,14 @@ TEMP_DIR = "/tmp"
 SERVER = "smtp.harris.com"
 PORT = 25
 FROM = "SAS_Offer_Mgmt@L3Harris.com"
+
+
+RQ_QUEUES = {
+    "default": {
+        "HOST": "redis",
+        "PORT": "6379",
+        "URL": "redis://redis:6379",
+        "DB": 0,
+        "DEFAULT_TIMEOUT": 480,
+    },
+}
