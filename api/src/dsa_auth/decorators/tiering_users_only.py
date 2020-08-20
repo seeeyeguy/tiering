@@ -9,6 +9,7 @@ from tiering.settings import MODE, USE_SIGN_IN, GROUP_TIERING_USERS
 
 LOGGER = logging.getLogger(__name__)
 
+
 def tiering_users_only(view_handler):
     """ Decorator that ensures user is in the required tiering users group
         Process aborts/short-circuits and allows anyone through if USE_SIGN_IN is False and MODE is dev """
@@ -36,17 +37,19 @@ def tiering_users_only(view_handler):
                 return view_handler(request, *args, **kwargs)
 
         except AdditionalUserInfo.DoesNotExist:
-            LOGGER.error("User %s does not have additional claims info, denying request.", request.user)
-            return HttpResponse(
-                "Could not process request, user is not Authorized", status=401
+            LOGGER.error(
+                "User %s does not have additional claims info, denying request.",
+                request.user,
             )
-
+            return HttpResponse(
+                "Could not process request, user lacks group membership claims",
+                status=401,
+            )
 
         # User was not in required group or something else went wrong.
         LOGGER.error("Could not authorize user. Aborting request!")
         return HttpResponse(
-            "Could not process request, user is not Authorized", status=401
+            "Could not process request, user is not Authorized", status=441
         )
-
 
     return wrapper

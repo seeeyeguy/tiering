@@ -2,6 +2,7 @@ import axios from "axios";
 import { saveAs } from "file-saver";
 
 import API from "../../../utils/api";
+import { conditionally_redirect } from "../../../utils/error_page_redirect";
 
 // Just doing this to keep all API calls for this app in one place
 export { loadProjectDataByVersion } from "../../score-calculator/calculator/api";
@@ -19,6 +20,7 @@ export const getChangedInDateRange = (
       new_only: onlyNew,
       source: source,
     })
+    .catch(resp => conditionally_redirect(resp))
     .then(resp => resp.data)
     .then(resp => {
       console.log(" - Get Changed in Range - ");
@@ -53,6 +55,7 @@ export const getQueryExport = (startDate, endDate, onlyNew, source) => {
         responseType: "blob",
       }
     )
+    .catch(resp => conditionally_redirect(resp))
     .then(resp => {
       const filename = resp.headers["content-disposition"]
         .split("filename=")[1]
@@ -73,6 +76,7 @@ export const getDiffByIDs = (version_1, version_2) => {
       version_1: version_1,
       version_2: version_2,
     })
+    .catch(resp => conditionally_redirect(resp))
     .then(resp => resp.data)
     .then(resp => {
       console.log(` - Diff Versions: [${version_1}, ${version_2}] - `);

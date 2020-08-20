@@ -42,13 +42,13 @@ def tiering_admins_only(view_handler):
                 request.user,
             )
             return HttpResponse(
-                "Could not process request, user is not Authorized", status=401
+                "Could not process request, user lacks group membership claims", status=401
             )
 
         # User was not in required group or something else went wrong.
         LOGGER.error("Could not authorize user. Aborting request!")
         return HttpResponse(
-            "Could not process request, user is not Authorized", status=401
+            "Could not process request, user is not Authorized", status=442
         )
 
     return wrapper

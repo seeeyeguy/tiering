@@ -37,9 +37,8 @@ const Title = styled.label`
   font-size: 2em;
 `;
 
-const SubTitle = styled.label`
-  color: var(--color-stealth-lightest);
-  font-weight: bold;
+const ErrorText = styled.label`
+  color: var(--color-vibrant-red);
   font-size: 1em;
 `;
 
@@ -69,7 +68,7 @@ const LoginLink = styled.a`
   }
 `;
 
-const LoginScreen = ({ appName, devMode }) => {
+const LoginScreen = ({ appName, devMode, errorText = "" }) => {
   const [apiServer, setApiServer] = useState("");
   useEffect(() => {
     axios
@@ -85,6 +84,14 @@ const LoginScreen = ({ appName, devMode }) => {
           <Title>{appName}</Title>
           <br />
           <Logo src={logo} alt="nexus.l3harris.com" />
+          {errorText !== "" ? (
+            <>
+              <br />
+              <ErrorText>{errorText}</ErrorText>
+            </>
+          ) : (
+            <></>
+          )}
         </TextCentered>
         <Divider />
         <LoginLink
