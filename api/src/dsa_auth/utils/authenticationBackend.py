@@ -1,5 +1,8 @@
+import json
 import logging
 from mozilla_django_oidc.auth import OIDCAuthenticationBackend
+
+from dsa_auth.models import AdditionalUserInfo
 
 LOGGER = logging.getLogger(__name__)
 
@@ -24,9 +27,16 @@ class DSAOIDCAuthenticationBackend(OIDCAuthenticationBackend):
         # Store user's Segment & Job title
         # user.job_title = claims["title"]
         # user.segment = claims["segment"]
+        additional_info = AdditionalUserInfo(
+            user=user,
+            job_title=claims["title"],
+            segment=claims["segment"],
+            member_of=json.dumps(claims["memberof"])
+        )
 
-        # Save additional content
+        # Save user data
         user.save()
+        additional_info.save()
 
         return user
 

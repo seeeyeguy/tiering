@@ -28,6 +28,8 @@ PORT_WEB = os.getenv("PORT_WEB")
 PORT_API = os.getenv("PORT_API")
 USE_HTTPS = os.getenv("USE_HTTPS", "true") in [True, "true"]
 USE_SIGN_IN = os.getenv("USE_SIGN_IN", "true") in ["true", True]
+GROUP_TIERING_USERS = os.getenv("GROUP_TIERING_USERS", None)
+GROUP_TIERING_ADMINS = os.getenv("GROUP_TIERING_ADMINS", None)
 
 ALLOWED_HOSTS = [
     "web",
