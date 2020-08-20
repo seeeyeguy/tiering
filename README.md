@@ -71,8 +71,28 @@ GCS_DW_USER=PMO_RO
 GCS_DW_PASSWORD=${Get from another developer}
 USER=<YOUR USER NAME>
 UID=<YOUR ID, GET WITH `id `whoami``- its the first number>
+GROUP_TIERING_USERS=<some LDAP Group>
+GROUP_TIERING_ADMINS=<some LDAP Group>
 HOST_NAME=<Your machine's HOST_NAME where you are running containers from>
 ```
+
+### LDAP Groups that might be useful
+
+#### Harris-hirise: All people on our greater team should be in this
+
+`CN=Harris-hirise,OU=SecurityGroups,OU=USMLB1CH,OU=_Accounts,DC=cs,DC=myharris,DC=net`
+
+#### SAS-pmo: This group governs access to our Windows share for the PMO team
+
+`CN=SAS-pmo,OU=CyberArk,OU=SecurityGroups,OU=USMLB1CH,OU=_Accounts,DC=cs,DC=myharris,DC=net`
+
+#### Tiering-Admins: This is the actual Tiering Admins group which we should use for prod settings
+
+`CN=USPBY1-Tiering-Admins,OU=SecurityGroups,OU=USPBY1CH,OU=_Accounts,DC=cs,DC=myharris,DC=net`
+
+#### Tiering_Users: This is the actual Tiering Users group which we should use for prod settings
+
+`CN=USPBY1-Tiering_Users,OU=SecurityGroups,OU=USPBY1CH,OU=_Accounts,DC=cs,DC=myharris,DC=net`
 
 Additionally, if developing SSO-features, you need the following additional environment variables defined:
 
