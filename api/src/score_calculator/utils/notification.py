@@ -32,6 +32,7 @@ def send_email(project, use_case="update"):
 
     # Stakeholders requested noop on empty recipient list
 
+
     if not TO:
         return
 
@@ -95,3 +96,4 @@ Thank you
         LOGGER.info("TO: %s", ";".join(TO))
         LOGGER.info(text)
         LOGGER.info("\n\n")
+
