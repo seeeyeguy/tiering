@@ -22,6 +22,7 @@ def get_program_manager_email_list(pa_number: str) -> []:
     if not pa_number:
         return []
     try:
+        #Tries connection to GCH Database
         # dbHost = DATABASES['gcsdwh']['HOST']
         # dbUsername = DATABASES['gcsdwh']['USER']
         # dbPassword = DATABASES['gcsdwh']['PASSWORD']
