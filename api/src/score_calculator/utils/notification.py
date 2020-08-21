@@ -26,7 +26,9 @@ def send_email(project, use_case="update"):
                     "ingest".
     """
 
-    TO = getpm(project.pa_number) + getcm(project.pa_number)
+    # Concat the lists so everyone gets notified at the same time; A list of
+    # recipients is required by the SMTP library
+    TO: list = getpm(project.pa_number) + getcm(project.pa_number)
 
     # Stakeholders requested noop on empty recipient list
     if not TO:

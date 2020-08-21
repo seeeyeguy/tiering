@@ -11,14 +11,16 @@ def get_program_manager_email_list(pa_number: str) -> []:
     legacy systems. A list of email addresses strings is expected by the
     caller.
 
-    Returns:
-        - Either an empty list if the program_manager is not known, or
-        a list of the email address strings needed by the caller."""
+    Return:
+    Either an empty list if the program_manager is not known, or a list
+    of the email address strings needed by the caller.
+    """
 
     if not pa_number:
         return []
 
     rows = PMM.objects.filter(pa_number=str(pa_number))
+
     if not rows:
         return []
 
@@ -42,14 +44,16 @@ def get_contract_manager_email_list(pa_number: str) -> []:
     legacy systems. A list of email addresses strings is expected by the
     caller.
 
-    Returns:
-        - Either an empty list if the program_manager is not known, or
-        a list of the email address strings needed by the caller."""
+    Return:
+    Either an empty list if the program_manager is not known, or a list
+    of the email address strings needed by the caller.
+    """
 
     if not pa_number:
         return []
 
     rows = CMM.objects.filter(pa_number=str(pa_number))
+
     if not rows:
         return []
 
