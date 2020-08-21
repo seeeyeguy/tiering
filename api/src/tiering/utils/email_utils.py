@@ -1,8 +1,11 @@
+import logging
+import pyodbc
 from tiering.models.gcsdwh import (
     ProgramManagerMapping as PMM,
     ContractManagerMapping as CMM,
 )
-
+from tiering.settings import DATABASES
+LOGGER = logging.getLogger(__name__)
 
 def get_program_manager_email_list(pa_number: str) -> []:
     """Given a pa_number, return the email addresses for the associated
@@ -18,8 +21,18 @@ def get_program_manager_email_list(pa_number: str) -> []:
 
     if not pa_number:
         return []
+    try:
+        # dbHost = DATABASES['gcsdwh']['HOST']
+        # dbUsername = DATABASES['gcsdwh']['USER']
+        # dbPassword = DATABASES['gcsdwh']['PASSWORD']
+        # dbdriver = DATABASES['gcsdwh']['OPTIONS']['driver']
+        # cnxn = pyodbc.connect('DRIVER={%s};SERVER=%s;DATABASE=%s;UID=%s;PWD=%s' % (dbdriver, dbHost, PMM, dbUsername, dbPassword))            
+        rows = PMM.objects.filter(pa_number=str(pa_number))
 
-    rows = PMM.objects.filter(pa_number=str(pa_number))
+    except pyodbc.Error as ex:
+            sqlstate = ex.args[0]
+            if sqlstate == '28000':
+                LOGGER.error("GCH Connection failed: check password")              
 
     if not rows:
         return []
@@ -52,7 +65,13 @@ def get_contract_manager_email_list(pa_number: str) -> []:
     if not pa_number:
         return []
 
-    rows = CMM.objects.filter(pa_number=str(pa_number))
+    try:
+        rows = CMM.objects.filter(pa_number=str(pa_number))
+
+    except pyodbc.Error as ex:
+            sqlstate = ex.args[0]
+            if sqlstate == '28000':
+                LOGGER.error("GCH Connection failed: check password")   
 
     if not rows:
         return []
@@ -67,4 +86,5 @@ def get_contract_manager_email_list(pa_number: str) -> []:
             address = f"{fname}.{lname}@l3harris.com"
             email_list.append(address)
 
-    return email_list
+    return email_list       
+

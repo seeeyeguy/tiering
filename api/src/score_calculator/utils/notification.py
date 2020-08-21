@@ -4,13 +4,11 @@ from email.mime.multipart import MIMEMultipart
 from os import getenv
 import logging
 import smtplib
-
 from tiering.settings import SERVER, FROM, PORT
 from tiering.utils.email_utils import (
     get_program_manager_email_list as getpm,
     get_contract_manager_email_list as getcm,
 )
-
 
 LOGGER = logging.getLogger(__name__)
 
@@ -25,6 +23,7 @@ def send_email(project, use_case="update"):
                     on the use case. Possible values are "update" (default) or
                     "ingest".
     """
+
 
     # Concat the lists so everyone gets notified at the same time; A list of
     # recipients is required by the SMTP library
