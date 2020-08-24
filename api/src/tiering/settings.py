@@ -18,39 +18,72 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
 
 # Core application settings
-DEBUG = True  # os.getenv("DEBUG") or False
 MODE = os.getenv("MODE") or "prod"
+DEBUG = MODE == "dev"
 
 SECRET_KEY = os.getenv("SECRET_KEY", "a_bad_key")
 ALLOWED_HOSTS = ["0.0.0.0", "uspby1lnhdped04.gcsd.harris.com", "uspby1lnhdped04", "api"]
+HOST_NAME = os.getenv("HOST_NAME")
+PORT_WEB = os.getenv("PORT_WEB")
+PORT_API = os.getenv("PORT_API")
+USE_HTTPS = os.getenv("USE_HTTPS", "true") in [True, "true"]
+USE_SIGN_IN = os.getenv("USE_SIGN_IN", "true") in ["true", True]
+
+ALLOWED_HOSTS = [
+    "web",
+    "api",
+    "http://uspby1lnhdped04.gcsd.harris.com:40000",
+    "http://uspby1lnhdped04.gcsd.harris.com:40001",
+    "https://uspby1lnhdped04.gcsd.harris.com:40000",
+    "https://uspby1lnhdped04.gcsd.harris.com:40001",
+    f"http://{HOST_NAME}:{PORT_API}",
+    f"http://{HOST_NAME}:{PORT_WEB}",
+    f"https://{HOST_NAME}:{PORT_API}",
+    f"https://{HOST_NAME}:{PORT_WEB}",
+    "https://sso.l3harris.com",
+]
 
 if DEBUG:
     ALLOWED_HOSTS = ["*"]
     SECRET_KEY = "jp!0@xo8x6en*qqiy_ehn^%vif%ypr%oyq6t&6(iho4b25ze5)"
+else:
+    ALLOWED_HOSTS = ["*"]
+
+CSRF_TRUSTED_ORIGINS = ALLOWED_HOSTS
+CORS_ORIGIN_ALLOW_ALL = DEBUG
+CORS_ALLOW_CREDENTIALS = True
+CORS_REPLACE_HTTPS_REFERER = True
 
 # Application definition
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
+    "mozilla_django_oidc",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "django_extensions",
+    "django_rq",
     "rest_framework",
     "reversion",
     "tiering",
     "score_calculator",
+    "dsa_auth",
+    "corsheaders",
 ]
 
 MIDDLEWARE = [
+    "corsheaders.middleware.CorsMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "corsheaders.middleware.CorsPostCsrfMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
-    "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "mozilla_django_oidc.middleware.SessionRefresh",
 ]
 
 ROOT_URLCONF = "tiering.urls"
@@ -101,9 +134,30 @@ WSGI_APPLICATION = "tiering.wsgi.application"
 
 
 AUTHENTICATION_BACKENDS = [
-    "django_auth_ldap.backend.LDAPBackend",
+    # "mozilla_django_oidc.auth.OIDCAuthenticationBackend",
+    "dsa_auth.utils.authenticationBackend.DSAOIDCAuthenticationBackend",
     "django.contrib.auth.backends.ModelBackend",
 ]
+
+# OpenID Connection
+# https://mozilla-django-oidc.readthedocs.io/en/stable/installation.html#quick-start
+
+OIDC_RP_CLIENT_ID = os.getenv("OIDC_RP_CLIENT_ID")
+OIDC_RP_CLIENT_SECRET = os.getenv("OIDC_RP_CLIENT_SECRET")
+OIDC_OP_AUTHORIZATION_ENDPOINT = os.getenv("OIDC_OP_AUTHORIZATION_ENDPOINT")
+OIDC_OP_TOKEN_ENDPOINT = os.getenv("OIDC_OP_TOKEN_ENDPOINT")
+OIDC_OP_USER_ENDPOINT = os.getenv("OIDC_OP_USER_ENDPOINT")
+OIDC_RP_SIGN_ALGO = "RS256"
+OIDC_OP_JWKS_ENDPOINT = "https://sso.l3harris.com/ofisid/api/jwks"
+# OIDC_RENEW_ID_TOKEN_EXPIRY_SECONDS = 30
+OIDC_AUTHENTICATION_CALLBACK_URL = f"http://{HOST_NAME}:{PORT_API}/oidc/callback/"
+
+# These don't seem to work at all?
+# This might be related: https://github.com/mozilla/mozilla-django-oidc/issues/276
+LOGIN_REDIRECT_URL = f"/redirect"
+LOGOUT_REDIRECT_URL = f"/logout"
+
+OIDC_USERNAME_ALGO = "dsa_auth.utils.generate_username"
 
 # Database
 # https://docs.djangoproject.com/en/2.1/ref/settings/#databases
@@ -216,6 +270,7 @@ LOGGING = {
         # The below acts as a sort of catch-all for any loggers we define
         # e.g. through saying logger = logging.getLogger(__name__)
         "": {"handlers": ["console"], "level": os.getenv("DJANGO_LOG_LEVEL", "INFO")},
+        "rq_scheduler": {"handlers": ["console"], "level": "DEBUG", "propagate": True,},
     },
 }
 
@@ -252,3 +307,14 @@ TEMP_DIR = "/tmp"
 SERVER = "smtp.harris.com"
 PORT = 25
 FROM = "SAS_Offer_Mgmt@L3Harris.com"
+
+
+RQ_QUEUES = {
+    "default": {
+        "HOST": "redis",
+        "PORT": "6379",
+        "URL": "redis://redis:6379",
+        "DB": 0,
+        "DEFAULT_TIMEOUT": 480,
+    },
+}

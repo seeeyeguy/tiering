@@ -3,108 +3,63 @@
         "model": "reversion.revision",
         "pk": 1,
         "fields": {
-            "date_created": "2020-07-13T16:36:31.866Z",
+            "date_created": "2020-01-01T00:00:00Z",
             "user": null,
-            "comment": "2020-07-13 16:36:31.868113+00:00 (This is a dummy program)"
+            "comment": "Initial version."
         }
     },
     {
         "model": "reversion.revision",
         "pk": 2,
         "fields": {
-            "date_created": "2020-07-13T16:36:45.587Z",
+            "date_created": "2020-01-01T00:00:00Z",
             "user": null,
-            "comment": "2020-07-13 16:36:45.588298+00:00 (This is a dummy program)"
+            "comment": "Initial version."
         }
     },
     {
         "model": "reversion.revision",
         "pk": 3,
         "fields": {
-            "date_created": "2020-07-13T16:42:34.995Z",
+            "date_created": "2020-01-01T00:00:00Z",
             "user": null,
-            "comment": "2020-07-13 16:42:34.996214+00:00 (John Smith)"
+            "comment": "Initial version."
         }
     },
     {
         "model": "reversion.revision",
         "pk": 4,
         "fields": {
-            "date_created": "2020-07-13T16:42:37.787Z",
+            "date_created": "2020-08-18T18:56:20.551Z",
             "user": null,
-            "comment": "2020-07-13 16:42:37.788077+00:00 (John Smith)"
+            "comment": "2020-08-18 18:56:20.552303+00:00 (Developer)"
         }
     },
     {
         "model": "reversion.revision",
         "pk": 5,
         "fields": {
-            "date_created": "2020-07-13T16:42:41.853Z",
+            "date_created": "2020-08-18T18:59:24.489Z",
             "user": null,
-            "comment": "2020-07-13 16:42:41.853967+00:00 (John Smith)"
+            "comment": "2020-08-18 18:59:24.490019+00:00 (Developer)"
         }
     },
     {
         "model": "reversion.revision",
         "pk": 6,
         "fields": {
-            "date_created": "2020-07-13T16:44:45.861Z",
+            "date_created": "2020-08-18T18:59:33.324Z",
             "user": null,
-            "comment": "2020-07-13 16:44:45.862160+00:00 (Cicero)"
+            "comment": "2020-08-18 18:59:33.324608+00:00 (Developer)"
         }
     },
     {
         "model": "reversion.revision",
         "pk": 7,
         "fields": {
-            "date_created": "2020-07-13T16:46:17.178Z",
+            "date_created": "2020-08-18T18:59:44.148Z",
             "user": null,
-            "comment": "2020-07-13 16:46:17.179112+00:00 (Fibonacci)"
-        }
-    },
-    {
-        "model": "reversion.revision",
-        "pk": 8,
-        "fields": {
-            "date_created": "2020-07-13T16:47:39.892Z",
-            "user": null,
-            "comment": "2020-07-13 16:47:39.893175+00:00 (No One)"
-        }
-    },
-    {
-        "model": "reversion.revision",
-        "pk": 9,
-        "fields": {
-            "date_created": "2020-07-13T16:47:47.473Z",
-            "user": null,
-            "comment": "2020-07-13 16:47:47.473608+00:00 (No One)"
-        }
-    },
-    {
-        "model": "reversion.revision",
-        "pk": 10,
-        "fields": {
-            "date_created": "2020-07-13T16:48:54.661Z",
-            "user": null,
-            "comment": "2020-07-13 16:48:54.662314+00:00 (Cicero)"
-        }
-    },
-    {
-        "model": "reversion.revision",
-        "pk": 11,
-        "fields": {
-            "date_created": "2020-07-13T16:50:09.108Z",
-            "user": null,
-            "comment": "2020-07-13 16:50:09.109924+00:00 (DSA)"
-        }
-    },
-    {
-        "model": "reversion.revision",
-        "pk": 12,
-        "fields": {
-            "date_created": "2020-07-13T16:50:23.502Z",
-            "user": null,
-            "comment": "2020-07-13 16:50:23.502974+00:00 (EIT)"
+            "comment": "2020-08-18 18:59:44.148957+00:00 (Developer)"
         }
     },
     {
@@ -116,8 +71,8 @@
             "content_type": 11,
             "db": "default",
             "format": "json",
-            "serialized_data": "[{\"model\": \"score_calculator.projecttable\", \"pk\": 1, \"fields\": {\"opportunity_id\": null, \"contract_number\": null, \"pa_number\": \"SD43\", \"proj_description\": \"Lorem Ipsum\", \"segment\": \"SAS\", \"sector\": \"Intel & Cyber\", \"division\": \"Tactical Missions\", \"mp\": null, \"project_type\": \"Pgm\", \"irad_current_fy_cost\": null, \"fy19_cost_score\": null, \"annual_revenue_in_millions\": 1.5, \"fy19_rev_score\": null, \"annual_oi_annual_gross_margin_in_millions\": 2.55, \"fy19_oi_score\": null, \"contract_type\": \"9 - Fixed Price (or IRAD)\", \"customer\": \"4 - Fairly Reasonable\", \"schedule\": \"9 - No Slack\", \"technical\": \"4 - Proven but Little Harris Experience\", \"dependency\": \"9 - Major Effort\", \"sub_k_sc\": \"1 - No Concerns\", \"mr\": \"4 - Adequate MR\", \"strategic\": \"9 - Critical\", \"impact\": 1.35, \"risk\": 7.217499999999999, \"combined_score\": 4, \"calculated_tier\": 3, \"proposed_tier\": null, \"proposed_tier_justification\": null, \"override_tier\": null, \"final_tier\": 3, \"last_edited_by\": \"This is a dummy program\", \"last_edited_at\": \"2020-07-13T16:36:31.868Z\", \"is_active\": true, \"original_source\": \"\"}}]",
-            "object_repr": "Lorem Ipsum (SD43) [This is a dummy program @ 2020-07-13 16:36:31.868113+00:00]"
+            "serialized_data": "[{\"model\": \"score_calculator.projecttable\", \"pk\": 1, \"fields\": {\"opportunity_id\": null, \"contract_number\": null, \"pa_number\": \"90TR\", \"proj_description\": \"Tiering\", \"segment\": \"SAS\", \"sector\": \"Electronic Warfare\", \"division\": \"Mission Solutions\", \"mp\": null, \"project_type\": \"IRAD\", \"irad_current_fy_cost\": 7.0, \"fy19_cost_score\": null, \"annual_revenue_in_millions\": null, \"fy19_rev_score\": null, \"annual_oi_annual_gross_margin_in_millions\": null, \"fy19_oi_score\": null, \"contract_type\": \"9 - Fixed Price (or IRAD)\", \"customer\": \"4 - Fairly Reasonable\", \"schedule\": \"9 - No Slack\", \"technical\": \"9 - Never Been Done Before\", \"dependency\": \"9 - Major Effort\", \"sub_k_sc\": \"9 - Small Business Sole Source Dependence / Larger Sub-K Content\", \"mr\": \"9 - No MR\", \"strategic\": \"9 - Critical\", \"impact\": 0.5, \"risk\": 13.185000000000002, \"combined_score\": 7, \"calculated_tier\": 2, \"proposed_tier\": null, \"proposed_tier_justification\": null, \"override_tier\": null, \"final_tier\": 2, \"last_edited_by\": \"Developer\", \"last_edited_at\": \"2020-08-06T17:32:39.908Z\", \"is_active\": true, \"original_source\": \"\"}}]",
+            "object_repr": "Tiering (90TR) [Developer @ 2020-08-06 17:32:39.908000+00:00]"
         }
     },
     {
@@ -125,12 +80,12 @@
         "pk": 2,
         "fields": {
             "revision": 2,
-            "object_id": "1",
+            "object_id": "2",
             "content_type": 11,
             "db": "default",
             "format": "json",
-            "serialized_data": "[{\"model\": \"score_calculator.projecttable\", \"pk\": 1, \"fields\": {\"opportunity_id\": null, \"contract_number\": null, \"pa_number\": \"SD43\", \"proj_description\": \"Lorem Ipsum\", \"segment\": \"SAS\", \"sector\": \"Intel & Cyber\", \"division\": \"Tactical Missions\", \"mp\": null, \"project_type\": \"Pgm\", \"irad_current_fy_cost\": null, \"fy19_cost_score\": null, \"annual_revenue_in_millions\": 1.5, \"fy19_rev_score\": null, \"annual_oi_annual_gross_margin_in_millions\": 2.55, \"fy19_oi_score\": null, \"contract_type\": \"9 - Fixed Price (or IRAD)\", \"customer\": \"4 - Fairly Reasonable\", \"schedule\": \"9 - No Slack\", \"technical\": \"4 - Proven but Little Harris Experience\", \"dependency\": \"9 - Major Effort\", \"sub_k_sc\": \"1 - No Concerns\", \"mr\": \"4 - Adequate MR\", \"strategic\": \"9 - Critical\", \"impact\": 1.35, \"risk\": 7.217499999999999, \"combined_score\": 4, \"calculated_tier\": 3, \"proposed_tier\": 4, \"proposed_tier_justification\": \"Team makeup is of sufficient maturity to mitigate the risks\", \"override_tier\": null, \"final_tier\": 4, \"last_edited_by\": \"This is a dummy program\", \"last_edited_at\": \"2020-07-13T16:36:45.588Z\", \"is_active\": true, \"original_source\": \"User-Entered\"}}]",
-            "object_repr": "Lorem Ipsum (SD43) [This is a dummy program @ 2020-07-13 16:36:45.588298+00:00]"
+            "serialized_data": "[{\"model\": \"score_calculator.projecttable\", \"pk\": 2, \"fields\": {\"opportunity_id\": null, \"contract_number\": null, \"pa_number\": \"CR41\", \"proj_description\": \"Risk Assessment\", \"segment\": \"SAS\", \"sector\": \"Electronic Warfare\", \"division\": \"Mission Solutions\", \"mp\": null, \"project_type\": \"Pgm\", \"irad_current_fy_cost\": null, \"fy19_cost_score\": null, \"annual_revenue_in_millions\": 4.0, \"fy19_rev_score\": null, \"annual_oi_annual_gross_margin_in_millions\": 5.0, \"fy19_oi_score\": null, \"contract_type\": \"9 - Fixed Price (or IRAD)\", \"customer\": \"6 - Difficult\", \"schedule\": \"9 - No Slack\", \"technical\": \"4 - Proven but Little Harris Experience\", \"dependency\": \"4 - Some\", \"sub_k_sc\": \"9 - Small Business Sole Source Dependence / Larger Sub-K Content\", \"mr\": \"4 - Adequate MR\", \"strategic\": \"9 - Critical\", \"impact\": 2.15, \"risk\": 7.7400600000000015, \"combined_score\": 5, \"calculated_tier\": 2, \"proposed_tier\": null, \"proposed_tier_justification\": null, \"override_tier\": null, \"final_tier\": 2, \"last_edited_by\": \"Developer\", \"last_edited_at\": \"2020-08-06T17:33:48.148Z\", \"is_active\": true, \"original_source\": \"User-Entered\"}}]",
+            "object_repr": "Risk Assessment (CR41) [Developer @ 2020-08-06 17:33:48.148000+00:00]"
         }
     },
     {
@@ -138,12 +93,12 @@
         "pk": 3,
         "fields": {
             "revision": 3,
-            "object_id": "2",
+            "object_id": "3",
             "content_type": 11,
             "db": "default",
             "format": "json",
-            "serialized_data": "[{\"model\": \"score_calculator.projecttable\", \"pk\": 2, \"fields\": {\"opportunity_id\": null, \"contract_number\": null, \"pa_number\": \"90CA\", \"proj_description\": \"Dolorsinamet 2.0\", \"segment\": \"SAS\", \"sector\": \"Space Systems\", \"division\": \"Telemetry & RF Products (San Diego)\", \"mp\": null, \"project_type\": \"IRAD\", \"irad_current_fy_cost\": 3.68, \"fy19_cost_score\": null, \"annual_revenue_in_millions\": null, \"fy19_rev_score\": null, \"annual_oi_annual_gross_margin_in_millions\": null, \"fy19_oi_score\": null, \"contract_type\": \"9 - Fixed Price (or IRAD)\", \"customer\": \"4 - Fairly Reasonable\", \"schedule\": \"9 - No Slack\", \"technical\": \"4 - Proven but Little Harris Experience\", \"dependency\": \"1 - Little to None\", \"sub_k_sc\": \"1 - No Concerns\", \"mr\": \"9 - No MR\", \"strategic\": \"9 - Critical\", \"impact\": 0.25, \"risk\": 8.655, \"combined_score\": 4, \"calculated_tier\": 3, \"proposed_tier\": null, \"proposed_tier_justification\": null, \"override_tier\": null, \"final_tier\": 3, \"last_edited_by\": \"John Smith\", \"last_edited_at\": \"2020-07-13T16:42:34.996Z\", \"is_active\": true, \"original_source\": \"\"}}]",
-            "object_repr": "Dolorsinamet 2.0 (90CA) [John Smith @ 2020-07-13 16:42:34.996214+00:00]"
+            "serialized_data": "[{\"model\": \"score_calculator.projecttable\", \"pk\": 3, \"fields\": {\"opportunity_id\": null, \"contract_number\": null, \"pa_number\": \"70AE\", \"proj_description\": \"PIM\", \"segment\": \"SAS\", \"sector\": \"Electronic Warfare\", \"division\": \"Mission Solutions\", \"mp\": null, \"project_type\": \"Pgm\", \"irad_current_fy_cost\": null, \"fy19_cost_score\": null, \"annual_revenue_in_millions\": 2.0, \"fy19_rev_score\": null, \"annual_oi_annual_gross_margin_in_millions\": 1.0, \"fy19_oi_score\": null, \"contract_type\": \"9 - Fixed Price (or IRAD)\", \"customer\": \"1 - Very Reasonable\", \"schedule\": \"9 - No Slack\", \"technical\": \"1 - Proven with Significant Harris Experience\", \"dependency\": \"9 - Major Effort\", \"sub_k_sc\": \"9 - Small Business Sole Source Dependence / Larger Sub-K Content\", \"mr\": \"4 - Adequate MR\", \"strategic\": \"9 - Critical\", \"impact\": 0.35, \"risk\": 7.2925, \"combined_score\": 4, \"calculated_tier\": 3, \"proposed_tier\": 2, \"proposed_tier_justification\": \"Scope of the effort includes an increased element of risk that is not captured in the model\", \"override_tier\": null, \"final_tier\": 2, \"last_edited_by\": \"Developer\", \"last_edited_at\": \"2020-08-06T17:34:25.400Z\", \"is_active\": true, \"original_source\": \"\"}}]",
+            "object_repr": "PIM (70AE) [Developer @ 2020-08-06 17:34:25.400000+00:00]"
         }
     },
     {
@@ -151,12 +106,12 @@
         "pk": 4,
         "fields": {
             "revision": 4,
-            "object_id": "2",
+            "object_id": "1",
             "content_type": 11,
             "db": "default",
             "format": "json",
-            "serialized_data": "[{\"model\": \"score_calculator.projecttable\", \"pk\": 2, \"fields\": {\"opportunity_id\": null, \"contract_number\": null, \"pa_number\": \"90CA\", \"proj_description\": \"Dolorsinamet 2.0\", \"segment\": \"SAS\", \"sector\": \"Space Systems\", \"division\": \"Telemetry & RF Products (San Diego)\", \"mp\": null, \"project_type\": \"IRAD\", \"irad_current_fy_cost\": 3.68, \"fy19_cost_score\": null, \"annual_revenue_in_millions\": null, \"fy19_rev_score\": null, \"annual_oi_annual_gross_margin_in_millions\": null, \"fy19_oi_score\": null, \"contract_type\": \"9 - Fixed Price (or IRAD)\", \"customer\": \"4 - Fairly Reasonable\", \"schedule\": \"9 - No Slack\", \"technical\": \"4 - Proven but Little Harris Experience\", \"dependency\": \"1 - Little to None\", \"sub_k_sc\": \"1 - No Concerns\", \"mr\": \"9 - No MR\", \"strategic\": \"9 - Critical\", \"impact\": 0.25, \"risk\": 8.655, \"combined_score\": 4, \"calculated_tier\": 3, \"proposed_tier\": null, \"proposed_tier_justification\": null, \"override_tier\": null, \"final_tier\": 3, \"last_edited_by\": \"John Smith\", \"last_edited_at\": \"2020-07-13T16:42:37.788Z\", \"is_active\": false, \"original_source\": \"\"}}]",
-            "object_repr": "Dolorsinamet 2.0 (90CA) [John Smith @ 2020-07-13 16:42:37.788077+00:00]"
+            "serialized_data": "[{\"model\": \"score_calculator.projecttable\", \"pk\": 1, \"fields\": {\"opportunity_id\": null, \"contract_number\": null, \"pa_number\": \"90TR\", \"proj_description\": \"Tiering\", \"segment\": \"SAS\", \"sector\": \"Electronic Warfare\", \"division\": \"Mission Solutions\", \"mp\": null, \"project_type\": \"IRAD\", \"irad_current_fy_cost\": 7.0, \"fy19_cost_score\": null, \"annual_revenue_in_millions\": null, \"fy19_rev_score\": null, \"annual_oi_annual_gross_margin_in_millions\": null, \"fy19_oi_score\": null, \"contract_type\": \"9 - Fixed Price (or IRAD)\", \"customer\": \"4 - Fairly Reasonable\", \"schedule\": \"9 - No Slack\", \"technical\": \"9 - Never Been Done Before\", \"dependency\": \"9 - Major Effort\", \"sub_k_sc\": \"9 - Small Business Sole Source Dependence / Larger Sub-K Content\", \"mr\": \"9 - No MR\", \"strategic\": \"9 - Critical\", \"impact\": 0.5, \"risk\": 13.185000000000002, \"combined_score\": 7, \"calculated_tier\": 2, \"proposed_tier\": null, \"proposed_tier_justification\": null, \"override_tier\": null, \"final_tier\": 2, \"last_edited_by\": \"Developer\", \"last_edited_at\": \"2020-08-18T18:56:20.552Z\", \"is_active\": false, \"original_source\": \"\"}}]",
+            "object_repr": "Tiering (90TR) [Developer @ 2020-08-18 18:56:20.552303+00:00]"
         }
     },
     {
@@ -164,12 +119,12 @@
         "pk": 5,
         "fields": {
             "revision": 5,
-            "object_id": "2",
+            "object_id": "3",
             "content_type": 11,
             "db": "default",
             "format": "json",
-            "serialized_data": "[{\"model\": \"score_calculator.projecttable\", \"pk\": 2, \"fields\": {\"opportunity_id\": null, \"contract_number\": null, \"pa_number\": \"90CA\", \"proj_description\": \"Dolorsinamet 2.0\", \"segment\": \"SAS\", \"sector\": \"Space Systems\", \"division\": \"Telemetry & RF Products (San Diego)\", \"mp\": null, \"project_type\": \"IRAD\", \"irad_current_fy_cost\": 3.68, \"fy19_cost_score\": null, \"annual_revenue_in_millions\": null, \"fy19_rev_score\": null, \"annual_oi_annual_gross_margin_in_millions\": null, \"fy19_oi_score\": null, \"contract_type\": \"9 - Fixed Price (or IRAD)\", \"customer\": \"4 - Fairly Reasonable\", \"schedule\": \"9 - No Slack\", \"technical\": \"4 - Proven but Little Harris Experience\", \"dependency\": \"1 - Little to None\", \"sub_k_sc\": \"1 - No Concerns\", \"mr\": \"9 - No MR\", \"strategic\": \"9 - Critical\", \"impact\": 0.25, \"risk\": 8.655, \"combined_score\": 4, \"calculated_tier\": 3, \"proposed_tier\": null, \"proposed_tier_justification\": null, \"override_tier\": null, \"final_tier\": 3, \"last_edited_by\": \"John Smith\", \"last_edited_at\": \"2020-07-13T16:42:41.853Z\", \"is_active\": false, \"original_source\": \"User-Entered\"}}]",
-            "object_repr": "Dolorsinamet 2.0 (90CA) [John Smith @ 2020-07-13 16:42:41.853967+00:00]"
+            "serialized_data": "[{\"model\": \"score_calculator.projecttable\", \"pk\": 3, \"fields\": {\"opportunity_id\": null, \"contract_number\": null, \"pa_number\": \"70AE\", \"proj_description\": \"PIM\", \"segment\": \"SAS\", \"sector\": \"Electronic Warfare\", \"division\": \"Mission Solutions\", \"mp\": null, \"project_type\": \"Pgm\", \"irad_current_fy_cost\": null, \"fy19_cost_score\": null, \"annual_revenue_in_millions\": 2.0, \"fy19_rev_score\": null, \"annual_oi_annual_gross_margin_in_millions\": 0.2, \"fy19_oi_score\": null, \"contract_type\": \"9 - Fixed Price (or IRAD)\", \"customer\": \"1 - Very Reasonable\", \"schedule\": \"9 - No Slack\", \"technical\": \"1 - Proven with Significant Harris Experience\", \"dependency\": \"9 - Major Effort\", \"sub_k_sc\": \"9 - Small Business Sole Source Dependence / Larger Sub-K Content\", \"mr\": \"4 - Adequate MR\", \"strategic\": \"9 - Critical\", \"impact\": 0.15, \"risk\": 7.2925, \"combined_score\": 4, \"calculated_tier\": 3, \"proposed_tier\": 2, \"proposed_tier_justification\": \"Scope of the effort includes an increased element of risk that is not captured in the model\", \"override_tier\": null, \"final_tier\": 2, \"last_edited_by\": \"Developer\", \"last_edited_at\": \"2020-08-18T18:59:24.490Z\", \"is_active\": true, \"original_source\": \"User-Entered\"}}]",
+            "object_repr": "PIM (70AE) [Developer @ 2020-08-18 18:59:24.490019+00:00]"
         }
     },
     {
@@ -177,12 +132,12 @@
         "pk": 6,
         "fields": {
             "revision": 6,
-            "object_id": "2",
+            "object_id": "3",
             "content_type": 11,
             "db": "default",
             "format": "json",
-            "serialized_data": "[{\"model\": \"score_calculator.projecttable\", \"pk\": 2, \"fields\": {\"opportunity_id\": null, \"contract_number\": null, \"pa_number\": \"14QA\", \"proj_description\": \"IPSA Quae AB\", \"segment\": \"SAS\", \"sector\": \"Electronic Warfare\", \"division\": \"Mission Solutions\", \"mp\": null, \"project_type\": \"Pgm\", \"irad_current_fy_cost\": null, \"fy19_cost_score\": null, \"annual_revenue_in_millions\": 3.0, \"fy19_rev_score\": null, \"annual_oi_annual_gross_margin_in_millions\": -1.2, \"fy19_oi_score\": null, \"contract_type\": \"9 - Fixed Price (or IRAD)\", \"customer\": \"9 - Very Difficult\", \"schedule\": \"6 - Little Slack\", \"technical\": \"1 - Proven with Significant Harris Experience\", \"dependency\": \"9 - Major Effort\", \"sub_k_sc\": \"4 - Potential Supply Issues\", \"mr\": \"9 - No MR\", \"strategic\": \"1 - None\", \"impact\": 4.950000000000001, \"risk\": 7.8026, \"combined_score\": 6, \"calculated_tier\": 2, \"proposed_tier\": 4, \"proposed_tier_justification\": \"Scope of the effort is recurring (Production/Sustainment Program) with low risk\", \"override_tier\": null, \"final_tier\": 4, \"last_edited_by\": \"Cicero\", \"last_edited_at\": \"2020-07-13T16:44:45.862Z\", \"is_active\": true, \"original_source\": \"User-Entered\"}}]",
-            "object_repr": "IPSA Quae AB (14QA) [Cicero @ 2020-07-13 16:44:45.862160+00:00]"
+            "serialized_data": "[{\"model\": \"score_calculator.projecttable\", \"pk\": 3, \"fields\": {\"opportunity_id\": null, \"contract_number\": null, \"pa_number\": \"70AE\", \"proj_description\": \"PIM\", \"segment\": \"SAS\", \"sector\": \"Electronic Warfare\", \"division\": \"Mission Solutions\", \"mp\": null, \"project_type\": \"Pgm\", \"irad_current_fy_cost\": null, \"fy19_cost_score\": null, \"annual_revenue_in_millions\": 1.6, \"fy19_rev_score\": null, \"annual_oi_annual_gross_margin_in_millions\": 0.2, \"fy19_oi_score\": null, \"contract_type\": \"9 - Fixed Price (or IRAD)\", \"customer\": \"1 - Very Reasonable\", \"schedule\": \"9 - No Slack\", \"technical\": \"1 - Proven with Significant Harris Experience\", \"dependency\": \"9 - Major Effort\", \"sub_k_sc\": \"9 - Small Business Sole Source Dependence / Larger Sub-K Content\", \"mr\": \"1 - Significant MR\", \"strategic\": \"9 - Critical\", \"impact\": 0.15, \"risk\": 6.742500000000001, \"combined_score\": 3, \"calculated_tier\": 3, \"proposed_tier\": 2, \"proposed_tier_justification\": \"Scope of the effort includes an increased element of risk that is not captured in the model\", \"override_tier\": null, \"final_tier\": 2, \"last_edited_by\": \"Developer\", \"last_edited_at\": \"2020-08-18T18:59:33.324Z\", \"is_active\": true, \"original_source\": \"User-Entered\"}}]",
+            "object_repr": "PIM (70AE) [Developer @ 2020-08-18 18:59:33.324608+00:00]"
         }
     },
     {
@@ -190,77 +145,12 @@
         "pk": 7,
         "fields": {
             "revision": 7,
-            "object_id": "3",
+            "object_id": "2",
             "content_type": 11,
             "db": "default",
             "format": "json",
-            "serialized_data": "[{\"model\": \"score_calculator.projecttable\", \"pk\": 3, \"fields\": {\"opportunity_id\": null, \"contract_number\": null, \"pa_number\": \"73NO\", \"proj_description\": \"Tempora Incidunt Follow-On\", \"segment\": \"SAS\", \"sector\": \"Electronic Warfare\", \"division\": \"Electronic Defensive Solutions\", \"mp\": null, \"project_type\": \"Pgm\", \"irad_current_fy_cost\": null, \"fy19_cost_score\": null, \"annual_revenue_in_millions\": 0.0, \"fy19_rev_score\": null, \"annual_oi_annual_gross_margin_in_millions\": -1.0, \"fy19_oi_score\": null, \"contract_type\": \"9 - Fixed Price (or IRAD)\", \"customer\": \"9 - Very Difficult\", \"schedule\": \"9 - No Slack\", \"technical\": \"9 - Never Been Done Before\", \"dependency\": \"9 - Major Effort\", \"sub_k_sc\": \"9 - Small Business Sole Source Dependence / Larger Sub-K Content\", \"mr\": \"9 - No MR\", \"strategic\": \"9 - Critical\", \"impact\": 4.800000000000001, \"risk\": 13.5, \"combined_score\": 9, \"calculated_tier\": 1, \"proposed_tier\": 1, \"proposed_tier_justification\": \"The strategic importance of this effort is not represented by the model\", \"override_tier\": null, \"final_tier\": 1, \"last_edited_by\": \"Fibonacci\", \"last_edited_at\": \"2020-07-13T16:46:17.179Z\", \"is_active\": true, \"original_source\": \"\"}}]",
-            "object_repr": "Tempora Incidunt Follow-On (73NO) [Fibonacci @ 2020-07-13 16:46:17.179112+00:00]"
-        }
-    },
-    {
-        "model": "reversion.version",
-        "pk": 8,
-        "fields": {
-            "revision": 8,
-            "object_id": "3",
-            "content_type": 11,
-            "db": "default",
-            "format": "json",
-            "serialized_data": "[{\"model\": \"score_calculator.projecttable\", \"pk\": 3, \"fields\": {\"opportunity_id\": null, \"contract_number\": null, \"pa_number\": \"45BC\", \"proj_description\": \"Tempora Incidunt Follow-On\", \"segment\": \"SAS\", \"sector\": \"Electronic Warfare\", \"division\": \"Mission Solutions\", \"mp\": null, \"project_type\": \"IRAD\", \"irad_current_fy_cost\": 4.5, \"fy19_cost_score\": null, \"annual_revenue_in_millions\": null, \"fy19_rev_score\": null, \"annual_oi_annual_gross_margin_in_millions\": null, \"fy19_oi_score\": null, \"contract_type\": \"9 - Fixed Price (or IRAD)\", \"customer\": \"4 - Fairly Reasonable\", \"schedule\": \"9 - No Slack\", \"technical\": \"9 - Never Been Done Before\", \"dependency\": \"9 - Major Effort\", \"sub_k_sc\": \"9 - Small Business Sole Source Dependence / Larger Sub-K Content\", \"mr\": \"1 - Significant MR\", \"strategic\": \"9 - Critical\", \"impact\": 0.25, \"risk\": 10.535000000000002, \"combined_score\": 5, \"calculated_tier\": 2, \"proposed_tier\": null, \"proposed_tier_justification\": null, \"override_tier\": null, \"final_tier\": 2, \"last_edited_by\": \"No One\", \"last_edited_at\": \"2020-07-13T16:47:39.893Z\", \"is_active\": true, \"original_source\": \"User-Entered\"}}]",
-            "object_repr": "Tempora Incidunt Follow-On (45BC) [No One @ 2020-07-13 16:47:39.893175+00:00]"
-        }
-    },
-    {
-        "model": "reversion.version",
-        "pk": 9,
-        "fields": {
-            "revision": 9,
-            "object_id": "3",
-            "content_type": 11,
-            "db": "default",
-            "format": "json",
-            "serialized_data": "[{\"model\": \"score_calculator.projecttable\", \"pk\": 3, \"fields\": {\"opportunity_id\": null, \"contract_number\": null, \"pa_number\": \"45BC\", \"proj_description\": \"Tempora Incidunt Follow-On\", \"segment\": \"SAS\", \"sector\": \"Electronic Warfare\", \"division\": \"Mission Solutions\", \"mp\": null, \"project_type\": \"IRAD\", \"irad_current_fy_cost\": 4.5, \"fy19_cost_score\": null, \"annual_revenue_in_millions\": null, \"fy19_rev_score\": null, \"annual_oi_annual_gross_margin_in_millions\": null, \"fy19_oi_score\": null, \"contract_type\": \"9 - Fixed Price (or IRAD)\", \"customer\": \"4 - Fairly Reasonable\", \"schedule\": \"9 - No Slack\", \"technical\": \"9 - Never Been Done Before\", \"dependency\": \"9 - Major Effort\", \"sub_k_sc\": \"9 - Small Business Sole Source Dependence / Larger Sub-K Content\", \"mr\": \"1 - Significant MR\", \"strategic\": \"9 - Critical\", \"impact\": 0.25, \"risk\": 10.535000000000002, \"combined_score\": 5, \"calculated_tier\": 2, \"proposed_tier\": 3, \"proposed_tier_justification\": \"Schedule risk is greater than represented by the model\", \"override_tier\": null, \"final_tier\": 3, \"last_edited_by\": \"No One\", \"last_edited_at\": \"2020-07-13T16:47:47.473Z\", \"is_active\": true, \"original_source\": \"User-Entered\"}}]",
-            "object_repr": "Tempora Incidunt Follow-On (45BC) [No One @ 2020-07-13 16:47:47.473608+00:00]"
-        }
-    },
-    {
-        "model": "reversion.version",
-        "pk": 10,
-        "fields": {
-            "revision": 10,
-            "object_id": "4",
-            "content_type": 11,
-            "db": "default",
-            "format": "json",
-            "serialized_data": "[{\"model\": \"score_calculator.projecttable\", \"pk\": 4, \"fields\": {\"opportunity_id\": null, \"contract_number\": null, \"pa_number\": \"A412\", \"proj_description\": \"Architecto 4\", \"segment\": \"SAS\", \"sector\": \"Electronic Warfare\", \"division\": \"Mission Solutions\", \"mp\": null, \"project_type\": \"IRAD\", \"irad_current_fy_cost\": 12.0, \"fy19_cost_score\": null, \"annual_revenue_in_millions\": null, \"fy19_rev_score\": null, \"annual_oi_annual_gross_margin_in_millions\": null, \"fy19_oi_score\": null, \"contract_type\": \"9 - Fixed Price (or IRAD)\", \"customer\": \"9 - Very Difficult\", \"schedule\": \"9 - No Slack\", \"technical\": \"9 - Never Been Done Before\", \"dependency\": \"9 - Major Effort\", \"sub_k_sc\": \"9 - Small Business Sole Source Dependence / Larger Sub-K Content\", \"mr\": \"9 - No MR\", \"strategic\": \"9 - Critical\", \"impact\": 1.5, \"risk\": 13.5, \"combined_score\": 8, \"calculated_tier\": 1, \"proposed_tier\": null, \"proposed_tier_justification\": null, \"override_tier\": null, \"final_tier\": 1, \"last_edited_by\": \"Cicero\", \"last_edited_at\": \"2020-07-13T16:48:54.662Z\", \"is_active\": true, \"original_source\": \"\"}}]",
-            "object_repr": "Architecto 4 (A412) [Cicero @ 2020-07-13 16:48:54.662314+00:00]"
-        }
-    },
-    {
-        "model": "reversion.version",
-        "pk": 11,
-        "fields": {
-            "revision": 11,
-            "object_id": "5",
-            "content_type": 11,
-            "db": "default",
-            "format": "json",
-            "serialized_data": "[{\"model\": \"score_calculator.projecttable\", \"pk\": 5, \"fields\": {\"opportunity_id\": null, \"contract_number\": null, \"pa_number\": \"90TR\", \"proj_description\": \"Tiering\", \"segment\": \"SAS\", \"sector\": \"Electronic Warfare\", \"division\": \"Mission Solutions\", \"mp\": null, \"project_type\": \"IRAD\", \"irad_current_fy_cost\": 0.01, \"fy19_cost_score\": null, \"annual_revenue_in_millions\": null, \"fy19_rev_score\": null, \"annual_oi_annual_gross_margin_in_millions\": null, \"fy19_oi_score\": null, \"contract_type\": \"9 - Fixed Price (or IRAD)\", \"customer\": \"9 - Very Difficult\", \"schedule\": \"9 - No Slack\", \"technical\": \"9 - Never Been Done Before\", \"dependency\": \"9 - Major Effort\", \"sub_k_sc\": \"9 - Small Business Sole Source Dependence / Larger Sub-K Content\", \"mr\": \"9 - No MR\", \"strategic\": \"9 - Critical\", \"impact\": 0.0, \"risk\": 13.5, \"combined_score\": 7, \"calculated_tier\": 2, \"proposed_tier\": null, \"proposed_tier_justification\": null, \"override_tier\": null, \"final_tier\": 2, \"last_edited_by\": \"DSA\", \"last_edited_at\": \"2020-07-13T16:50:09.109Z\", \"is_active\": true, \"original_source\": \"\"}}]",
-            "object_repr": "Tiering (90TR) [DSA @ 2020-07-13 16:50:09.109924+00:00]"
-        }
-    },
-    {
-        "model": "reversion.version",
-        "pk": 12,
-        "fields": {
-            "revision": 12,
-            "object_id": "5",
-            "content_type": 11,
-            "db": "default",
-            "format": "json",
-            "serialized_data": "[{\"model\": \"score_calculator.projecttable\", \"pk\": 5, \"fields\": {\"opportunity_id\": null, \"contract_number\": null, \"pa_number\": \"90TR\", \"proj_description\": \"Tiering\", \"segment\": \"SAS\", \"sector\": \"Electronic Warfare\", \"division\": \"Mission Solutions\", \"mp\": null, \"project_type\": \"IRAD\", \"irad_current_fy_cost\": 0.01, \"fy19_cost_score\": null, \"annual_revenue_in_millions\": null, \"fy19_rev_score\": null, \"annual_oi_annual_gross_margin_in_millions\": null, \"fy19_oi_score\": null, \"contract_type\": \"9 - Fixed Price (or IRAD)\", \"customer\": \"9 - Very Difficult\", \"schedule\": \"9 - No Slack\", \"technical\": \"9 - Never Been Done Before\", \"dependency\": \"9 - Major Effort\", \"sub_k_sc\": \"9 - Small Business Sole Source Dependence / Larger Sub-K Content\", \"mr\": \"9 - No MR\", \"strategic\": \"9 - Critical\", \"impact\": 0.0, \"risk\": 13.5, \"combined_score\": 7, \"calculated_tier\": 2, \"proposed_tier\": null, \"proposed_tier_justification\": null, \"override_tier\": null, \"final_tier\": 2, \"last_edited_by\": \"EIT\", \"last_edited_at\": \"2020-07-13T16:50:23.502Z\", \"is_active\": false, \"original_source\": \"User-Entered\"}}]",
-            "object_repr": "Tiering (90TR) [EIT @ 2020-07-13 16:50:23.502974+00:00]"
+            "serialized_data": "[{\"model\": \"score_calculator.projecttable\", \"pk\": 2, \"fields\": {\"opportunity_id\": null, \"contract_number\": null, \"pa_number\": \"CR41\", \"proj_description\": \"Risk Assessment\", \"segment\": \"SAS\", \"sector\": \"Electronic Warfare\", \"division\": \"Mission Solutions\", \"mp\": null, \"project_type\": \"Pgm\", \"irad_current_fy_cost\": null, \"fy19_cost_score\": null, \"annual_revenue_in_millions\": 4.0, \"fy19_rev_score\": null, \"annual_oi_annual_gross_margin_in_millions\": 5.0, \"fy19_oi_score\": null, \"contract_type\": \"9 - Fixed Price (or IRAD)\", \"customer\": \"6 - Difficult\", \"schedule\": \"4 - Adequate Slack\", \"technical\": \"6 - New Technology\", \"dependency\": \"4 - Some\", \"sub_k_sc\": \"9 - Small Business Sole Source Dependence / Larger Sub-K Content\", \"mr\": \"4 - Adequate MR\", \"strategic\": \"9 - Critical\", \"impact\": 2.15, \"risk\": 8.33562, \"combined_score\": 5, \"calculated_tier\": 2, \"proposed_tier\": null, \"proposed_tier_justification\": null, \"override_tier\": null, \"final_tier\": 2, \"last_edited_by\": \"Developer\", \"last_edited_at\": \"2020-08-18T18:59:44.148Z\", \"is_active\": true, \"original_source\": \"User-Entered\"}}]",
+            "object_repr": "Risk Assessment (CR41) [Developer @ 2020-08-18 18:59:44.148957+00:00]"
         }
     }
 ]

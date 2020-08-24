@@ -4,10 +4,12 @@ import os
 from django.http import HttpResponse
 from django.views.decorators.csrf import csrf_exempt
 
+from dsa_auth.utils.decorators import use_authentication
 from score_calculator.models.ProjectTable import ProjectTable
 
 
 @csrf_exempt
+@use_authentication
 def validate_override_password(request):
     data = json.load(request)
     password = os.getenv("TIERING_OVERRIDE_PASSWORD")

@@ -1,0 +1,1 @@
+from score_calculator.views.tests.classes.RevisionTestCase import RevisionTestCase

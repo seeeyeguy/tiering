@@ -13,7 +13,6 @@ const UserIdentification = ({
   project,
   lastEditor,
   lastEditedAt,
-  forceCreateNew,
 }) => {
   return (
     <TitledBox title="User Identification">
@@ -22,7 +21,7 @@ const UserIdentification = ({
         placeholder="Who are you?"
         value={user}
         onChange={userOnChange}
-        disabled={!(project || forceCreateNew)}
+        disabled
       />
 
       {project ? (

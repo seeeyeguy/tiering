@@ -6,12 +6,14 @@ from django.views.decorators.csrf import csrf_exempt
 from rest_framework import status
 import reversion
 
+from dsa_auth.utils.decorators import use_authentication
 from score_calculator.models.ProjectTable import ProjectTable, SOURCE_USER_ENTERED
 
 LOGGER = logging.getLogger(__name__)
 
 
 @csrf_exempt
+@use_authentication
 def validate_partial_project(request):
     """ Given a PA and Project Name, validates that this row could be
         created in Tiering without breaking any rules concerning Project

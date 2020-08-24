@@ -6,6 +6,7 @@ import { InputField } from "../../../components/StyledComponents";
 export const PROJECT_TYPE = {
   IRAD: "IRAD",
   PROGRAM: "Pgm",
+  PROPOSAL: "Proposal",
 };
 
 const CostFields = ({
@@ -21,7 +22,7 @@ const CostFields = ({
 }) => {
   return (
     <TitledBox title="Project Cost/Revenue">
-      {projectType === PROJECT_TYPE.IRAD ? (
+      {projectType === PROJECT_TYPE.IRAD || projectType === PROJECT_TYPE.PROPOSAL? (
         <InputField
           title="Current FY Cost (Millions of Dollars)"
           className={

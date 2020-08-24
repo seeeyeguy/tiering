@@ -10,6 +10,7 @@ from django.http import JsonResponse, HttpResponse
 from django.views.decorators.csrf import csrf_exempt
 from reversion.models import Version
 
+from dsa_auth.utils.decorators import use_authentication
 from tiering.utils.tabletools import get_unique
 from tiering.utils.excel_utils import autofit_columns, apply_color_diff
 from score_calculator.models.ProjectTable import ProjectTable
@@ -46,6 +47,7 @@ def create_file_download_http_response(f):
 
 
 @csrf_exempt
+@use_authentication
 def get_query_export(request):
     """ Get programs which have changed over the specified date range
         and export results as an Excel file
@@ -223,4 +225,3 @@ def get_query_export(request):
     LOGGER.info("Generating %s...", TMP_FILE_NAME)
 
     return create_file_download_http_response(TMP_FILE_NAME)
-    # return HttpResponse()
