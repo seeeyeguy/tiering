@@ -21,8 +21,8 @@ const CostFields = ({
   forceCreateNew,
 }) => {
   return (
-    <TitledBox title="Project Cost/Revenue">
-      {projectType === PROJECT_TYPE.IRAD || projectType === PROJECT_TYPE.PROPOSAL? (
+    <TitledBox title="Project Cost/Revenue/Value">
+      {projectType === PROJECT_TYPE.IRAD ? (
         <InputField
           title="Current FY Cost (Millions of Dollars)"
           className={
@@ -37,36 +37,55 @@ const CostFields = ({
           disabled={!(project || forceCreateNew)}
         />
       ) : (
-        <>
-          <InputField
-            title="Annual Revenue (Millions of Dollars)"
-            className={
-              project &&
-              (!programRevenue || Number.isNaN(parseFloat(programRevenue)))
-                ? "is-invalid"
-                : ""
-            }
-            type="number"
-            step="0.1"
-            value={programRevenue || ""}
-            onChange={programRevenueOnChange}
-            disabled={!(project || forceCreateNew)}
-          />
-          <InputField
-            title="Annual OI/Gross Margin (Millions of Dollars)"
-            className={
-              project && (!programOI || Number.isNaN(parseFloat(programOI)))
-                ? "is-invalid"
-                : ""
-            }
-            type="number"
-            step="0.1"
-            value={programOI || ""}
-            onChange={programOIOnChange}
-            disabled={!(project || forceCreateNew)}
-          />
-        </>
-      )}
+          <>
+            {projectType === PROJECT_TYPE.PROGRAM ? (
+              <>
+                <InputField
+                  title="Annual Revenue (Millions of Dollars)"
+                  className={
+                    project &&
+                      (!programRevenue || Number.isNaN(parseFloat(programRevenue)))
+                      ? "is-invalid"
+                      : ""
+                  }
+                  type="number"
+                  step="0.1"
+                  value={programRevenue || ""}
+                  onChange={programRevenueOnChange}
+                  disabled={!(project || forceCreateNew)}
+                />
+                <InputField
+                  title="Annual OI/Gross Margin (Millions of Dollars)"
+                  className={
+                    project && (!programOI || Number.isNaN(parseFloat(programOI)))
+                      ? "is-invalid"
+                      : ""
+                  }
+                  type="number"
+                  step="0.1"
+                  value={programOI || ""}
+                  onChange={programOIOnChange}
+                  disabled={!(project || forceCreateNew)}
+                />
+              </>
+            ) : (
+                <InputField
+                  title="Proposal Value (Millions of Dollars)"
+                  className={
+                    project &&
+                      (!programRevenue || Number.isNaN(parseFloat(programRevenue)))
+                      ? "is-invalid"
+                      : ""
+                  }
+                  type="number"
+                  step="0.1"
+                  value={programRevenue || ""}
+                  onChange={programRevenueOnChange}
+                  disabled={!(project || forceCreateNew)}
+                />
+              )}
+          </>
+        )}
     </TitledBox>
   );
 };

@@ -28,6 +28,7 @@ urlpatterns = [
         "calculate_tiering", views.calculate_tiering, name="calculate_tiering"
     ),
     path_generator("dropdown_options", views.get_dropdowns, name="dropdown_options"),
+    path_generator("proposal_dropdown_options", views.get_proposal_dropdowns, name="proposal_dropdown_options"),
     path_generator(
         "validate_override", views.validate_override_password, name="validate_override"
     ),

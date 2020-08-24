@@ -15,6 +15,16 @@ export const loadDropdownOptions = () => {
     });
 };
 
+export const loadProposalDropdownOptions = () => {
+  return axios
+    .get(API.SCORE_CALCULATOR.v1.PROPOSAL_DROPDOWN_OPTIONS)
+    .then(resp => resp.data)
+    .then(resp => {
+      console.log("- Proposal Dropdown Options -");
+      console.log(resp);
+      return resp;
+    });
+};
 export const loadProjectData = project => {
   console.log(`- API.js: Load Project Data for [${project}] -`);
   return axios

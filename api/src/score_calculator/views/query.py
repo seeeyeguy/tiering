@@ -12,6 +12,7 @@ from dsa_auth.utils.decorators import use_authentication
 from tiering.utils.tabletools import get_unique
 from score_calculator.models.ProjectTable import ProjectTable
 from score_calculator.models.SummaryHelper import SummaryHelper
+from score_calculator.models.ProposalSummaryHelper import ProposalSummaryHelper
 from score_calculator.utils.revisions import (
     convert_revision_to_json_serializable,
     query_changes_in_daterange,

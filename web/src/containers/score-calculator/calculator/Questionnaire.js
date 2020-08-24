@@ -7,18 +7,33 @@ import { PROJECT_TYPE } from "./CostFields";
 const Questionnaire = ({
   project_type,
   project,
-  holder1,
-  holder1OnChange,
-  holder1s,
-  holder2,
-  holder2OnChange,
-  holder2s,
-  holder3,
-  holder3OnChange,
-  holder3s,
-  holder4,
-  holder4OnChange,
-  holder4s,
+  proposalContractType,
+  proposalContractTypeOnChange,
+  proposalContractTypes,
+  strategicImportance,
+  strategicImportanceOnChange,
+  strategicImportances,
+  programType,
+  programTypeOnChange,
+  programTypes,
+  solutionType,
+  solutionTypeOnChange,
+  solutionTypes,
+  teamingContent,
+  teamingContentOnChange,
+  teamingContents,
+  internationalDomesticCommercial,
+  internationalDomesticCommercialOnChange,
+  internationalDomesticCommercials,
+  totalDiscretionaryInvestment,
+  totalDiscretionaryInvestmentOnChange,
+  totalDiscretionaryInvestments,
+  soleSource,
+  soleSourceOnChange,
+  soleSources,
+  primeVsSub,
+  primeVsSubOnChange,
+  primeVsSubs,
   forceCreateNew,
   contractType,
   contractTypeOnChange,
@@ -54,63 +69,83 @@ const Questionnaire = ({
         <ProposalProjectStatus
           // Project Name - For purposes of validating dropdowns
           project={project}
-          // Holder 1
-          holder1={holder1}
-          holder1s={holder1s}
-          holder1OnChange={holder1OnChange}
-          // Holder 2
-          holder2={holder2}
-          holder2s={holder2s}
-          holder2OnChange={holder2OnChange}
-          // Holder 3
-          holder3={holder3}
-          holder3s={holder3s}
-          holder3OnChange={holder3OnChange}
-          // Holder 4
-          holder4={holder4}
-          holder4s={holder4s}
-          holder4OnChange={holder4OnChange}
+          // Contract Type
+          proposalContractType={proposalContractType}
+          proposalContractTypes={proposalContractTypes}
+          proposalContractTypeOnChange={proposalContractTypeOnChange}
+          // Stategic Importance
+          strategicImportance={strategicImportance}
+          strategicImportances={strategicImportances}
+          strategicImportanceOnChange={strategicImportanceOnChange}
+          // Program Type
+          programType={programType}
+          programTypes={programTypes}
+          programTypeOnChange={programTypeOnChange}
+          // Solution Type
+          solutionType={solutionType}
+          solutionTypes={solutionTypes}
+          solutionTypeOnChange={solutionTypeOnChange}
           forceCreateNew={forceCreateNew}
+          // Teaming Content
+          teamingContent={teamingContent}
+          teamingContents={teamingContents}
+          teamingContentOnChange={teamingContentOnChange}
+          // International Domestic Commercial
+          internationalDomesticCommercial={internationalDomesticCommercial}
+          internationalDomesticCommercials={internationalDomesticCommercials}
+          internationalDomesticCommercialOnChange={internationalDomesticCommercialOnChange}
+          // Total Discretionary Investment
+          totalDiscretionaryInvestment={totalDiscretionaryInvestment}
+          totalDiscretionaryInvestments={totalDiscretionaryInvestments}
+          totalDiscretionaryInvestmentOnChange={totalDiscretionaryInvestmentOnChange}
+          // Sole Source
+          soleSource={soleSource}
+          soleSources={soleSources}
+          soleSourceOnChange={soleSourceOnChange}
+          // Prime vs Sub
+          primeVsSub={primeVsSub}
+          primeVsSubs={primeVsSubs}
+          primeVsSubOnChange={primeVsSubOnChange}
         />
       ) : (
-        <ProjectStatus
-          //Project Name - For purposes of validating dropdowns
-          project={project}
-          // Contract Type
-          contractType={contractType}
-          contractTypes={contractTypes}
-          contractTypeOnChange={contractTypeOnChange}
-          // Customer
-          customer={customer}
-          customers={customers}
-          customerOnChange={customerOnChange}
-          // Dependency
-          dependency={dependency}
-          dependencies={dependencies}
-          dependencyOnChange={dependencyOnChange}
-          // MR
-          mr={mr}
-          mrs={mrs}
-          mrOnChange={mrOnChange}
-          // Schedule
-          schedule={schedule}
-          schedules={schedules}
-          scheduleOnChange={scheduleOnChange}
-          // Strategic
-          strategic={strategic}
-          strategics={strategics}
-          strategicOnChange={strategicOnChange}
-          // Sub K/SC
-          sub_k_sc={sub_k_sc}
-          sub_k_scs={sub_k_scs}
-          sub_k_scOnChange={sub_k_scOnChange}
-          // Technical
-          technical={technical}
-          technicals={technicals}
-          technicalOnChange={technicalOnChange}
-          forceCreateNew={forceCreateNew}
-        />
-      )}
+          <ProjectStatus
+            //Project Name - For purposes of validating dropdowns
+            project={project}
+            // Contract Type
+            contractType={contractType}
+            contractTypes={contractTypes}
+            contractTypeOnChange={contractTypeOnChange}
+            // Customer
+            customer={customer}
+            customers={customers}
+            customerOnChange={customerOnChange}
+            // Dependency
+            dependency={dependency}
+            dependencies={dependencies}
+            dependencyOnChange={dependencyOnChange}
+            // MR
+            mr={mr}
+            mrs={mrs}
+            mrOnChange={mrOnChange}
+            // Schedule
+            schedule={schedule}
+            schedules={schedules}
+            scheduleOnChange={scheduleOnChange}
+            // Strategic
+            strategic={strategic}
+            strategics={strategics}
+            strategicOnChange={strategicOnChange}
+            // Sub K/SC
+            sub_k_sc={sub_k_sc}
+            sub_k_scs={sub_k_scs}
+            sub_k_scOnChange={sub_k_scOnChange}
+            // Technical
+            technical={technical}
+            technicals={technicals}
+            technicalOnChange={technicalOnChange}
+            forceCreateNew={forceCreateNew}
+          />
+        )}
     </div>
   );
 };
