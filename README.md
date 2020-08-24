@@ -236,3 +236,5 @@ GO;
 ```
 
 **Note**: In the above `CREATE OR ALTER VIEW` statement, `1` is used as a value for `TRUE` and `0` as a value for `FALSE` in the columns `HAS_BEEN_TIERED` and `IS_ACTIVE`.
+
+**Note**: If your story involves working with the RQ scheduler or worker (i.e send_email in notfications.py), you will have to restart your container every time you make changes, so that you can see the effect of your new changes.

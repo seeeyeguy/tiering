@@ -1,6 +1,7 @@
 import logging
 import django_rq
 import requests
+import pyodbc
 from datetime import timedelta, datetime
 from score_calculator.utils.notification import send_email
 from score_calculator.models.ProjectTable import ProjectTable
@@ -10,7 +11,6 @@ from tiering.utils.pmo_exception import PMOException
 from rq.job import Job
 from rq.registry import ScheduledJobRegistry
 from rq.registry import StartedJobRegistry
-
 LOGGER = logging.getLogger(__name__)
 
 
@@ -26,6 +26,10 @@ def send_email_wrapper(project_id):
         LOGGER.info("Calling send_email for project")
         project = ProjectTable.objects.get(pk=project_id)
         send_email(project)
+    except pyodbc.Error as ex:
+        sqlstate = ex.args[0]
+        if sqlstate == '28000':
+            LOGGER.info("GCS Connection failed: check password")
     except:
         raise PMOException("That project doesn't exist")
 
