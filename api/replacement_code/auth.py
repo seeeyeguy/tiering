@@ -240,8 +240,11 @@ class OIDCAuthenticationBackend(ModelBackend):
             headers={"Authorization": "Bearer {0}".format(access_token)},
             verify=self.get_settings("OIDC_VERIFY_SSL", True),
         )
+
         user_response.raise_for_status()
-        return user_response.json()
+        info = user_response.json()
+        info['memberof'] = payload['memberof']
+        return info
 
     def authenticate(self, request, **kwargs):
         """Authenticates a user based on the OIDC code flow."""

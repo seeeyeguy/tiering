@@ -38,6 +38,8 @@ services:
             - PORT_WEB=${PORT_WEB}
             - PORT_API=${PORT_API}
             - RUN_SETUP_DJANGO=true
+            - GROUP_TIERING_USERS=${GROUP_TIERING_USERS}
+            - GROUP_TIERING_ADMINS=${GROUP_TIERING_ADMINS}
         volumes:
             - /scratchnobackup/ssl/tiering/:/etc/tiering/ssl/
             - /etc/ssl/certs/ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt:ro

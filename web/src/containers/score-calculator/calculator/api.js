@@ -1,12 +1,14 @@
 import axios from "axios";
 
 import API from "../../../utils/api";
+import { conditionally_redirect } from "../../../utils/error_page_redirect";
 import validApiKeys from "./resources/validAPIStateKeys";
 
 // eslint-disable-next-line import/prefer-default-export
 export const loadDropdownOptions = () => {
   return axios
     .get(API.SCORE_CALCULATOR.v1.DROPDOWN_OPTIONS)
+    .catch(resp => conditionally_redirect(resp))
     .then(resp => resp.data)
     .then(resp => {
       console.log("- Dropdown Options -");
@@ -29,6 +31,7 @@ export const loadProjectData = project => {
   console.log(`- API.js: Load Project Data for [${project}] -`);
   return axios
     .post(API.SCORE_CALCULATOR.v1.FETCH_PROJECT_DATA, { project_id: project })
+    .catch(resp => conditionally_redirect(resp))
     .then(resp => resp.data)
     .then(resp => {
       console.log(`- Project Data for [${project}] -`);
@@ -43,6 +46,7 @@ export const loadProjectDataByNameAndPA = (name, pa) => {
       proj_description: name,
       pa_number: pa,
     })
+    .catch(resp => conditionally_redirect(resp))
     .then(resp => resp.data)
     .then(resp => {
       console.log(`- Project Data for [${name} (${pa})] -`);
@@ -56,6 +60,7 @@ export const loadProjectDataByVersion = project_id => {
     .post(API.SCORE_CALCULATOR.v1.FETCH_PROJECT_DATA, {
       version_id: project_id,
     })
+    .catch(resp => conditionally_redirect(resp))
     .then(resp => resp.data)
     .then(resp => {
       console.log(`- Project Data for [${project_id}] -`);
@@ -74,6 +79,7 @@ export const calculateTiering = state => {
 
   return axios
     .post(API.SCORE_CALCULATOR.v1.CALCULATE_TIERING, filteredState)
+    .catch(resp => conditionally_redirect(resp))
     .then(resp => resp.data)
     .then(resp => {
       console.log(`- Calculated Tiering for [${state.project}] -`);
@@ -98,6 +104,7 @@ export const saveTiering = state => {
       ...filteredState,
       save: true,
     })
+    .catch(resp => conditionally_redirect(resp))
     .then(resp => resp.data)
     .then(resp => {
       console.log(`- Saved Tiering for [${state.project}] -`);
@@ -123,6 +130,7 @@ export const saveAsNewTiering = state => {
       save: true,
       create_new: true,
     })
+    .catch(resp => conditionally_redirect(resp))
     .then(resp => resp.data)
     .then(resp => {
       console.log(`- Saved NEW Tiering for [${state.project}] -`);
@@ -134,6 +142,7 @@ export const saveAsNewTiering = state => {
 export const validateOverride = password => {
   return axios
     .post(API.SCORE_CALCULATOR.v1.VALIDATE_OVERRIDE_PASSWORD, { password })
+    .catch(resp => conditionally_redirect(resp))
     .then(resp => {
       return true;
     })
@@ -155,6 +164,7 @@ export const markProjectInactive = (project, user) => {
 export const searchProjects = query => {
   return axios
     .post(API.SCORE_CALCULATOR.v1.SEARCH_PROJECTS, query)
+    .catch(resp => conditionally_redirect(resp))
     .then(resp => resp.data)
     .then(resp => {
       console.log(`- Search results for ${JSON.stringify(query)} -`);
@@ -166,6 +176,7 @@ export const searchProjects = query => {
 export const validatePartialProject = state => {
   return axios
     .post(API.SCORE_CALCULATOR.v1.VALIDATE_PARIAL_PROJECT, state)
+    .catch(resp => conditionally_redirect(resp))
     .then(resp => {
       console.log(resp);
       return resp;
