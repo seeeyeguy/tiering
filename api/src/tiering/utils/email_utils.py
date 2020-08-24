@@ -37,8 +37,7 @@ def get_program_manager_email_list(pa_number: str) -> []:
             if sqlstate == '28000':
                 LOGGER.error("GCH Connection failed: check password")              
 
-    rows = [] 
-    
+
     if not rows:
         return []
 
@@ -70,6 +69,7 @@ def get_contract_manager_email_list(pa_number: str) -> []:
     if not pa_number:
         return []
 
+    rows = [] 
     try:
         dbHost = DATABASES['gcsdwh']['HOST']
         dbUsername = DATABASES['gcsdwh']['USER']
@@ -83,7 +83,6 @@ def get_contract_manager_email_list(pa_number: str) -> []:
             if sqlstate == '28000':
                 LOGGER.error("GCH Connection failed: check password")   
 
-    rows = [] 
     if not rows:
         return []
 
