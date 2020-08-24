@@ -27,6 +27,11 @@ RUN pip install --upgrade pip && \
 
 ADD pim-ingest /etc/cron.d/pim-ingest
 RUN chmod 0644 /etc/cron.d/pim-ingest
+# Apply overwrite of /usr/local/lib/python3.6/site-packages/mozilla_django_oidc/auth.py
+# I know this isn't great practice, but the library does not offer this as a setting.
+ADD replacement_code/auth.py /usr/local/lib/python3.6/site-packages/mozilla_django_oidc/auth.py 
+ADD replacement_code/middleware.py /usr/local/lib/python3.6/site-packages/mozilla_django_oidc/middleware.py 
+ADD replacement_code/views.py /usr/local/lib/python3.6/site-packages/mozilla_django_oidc/views.py 
 
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod 777 /entrypoint.sh
