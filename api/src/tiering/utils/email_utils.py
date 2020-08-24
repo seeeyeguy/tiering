@@ -74,6 +74,7 @@ def get_contract_manager_email_list(pa_number: str) -> []:
             if sqlstate == '28000':
                 LOGGER.error("GCH Connection failed: check password")   
 
+
     if not rows:
         return []
 
@@ -88,4 +89,7 @@ def get_contract_manager_email_list(pa_number: str) -> []:
             email_list.append(address)
 
     return email_list       
+
+      
+
 
