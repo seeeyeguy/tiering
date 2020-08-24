@@ -28,8 +28,6 @@ RUN pip install --upgrade pip && \
 ADD pim-ingest /etc/cron.d/pim-ingest
 RUN chmod 0644 /etc/cron.d/pim-ingest
 
-ADD cron.log /var/log/cron.log
-
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod 777 /entrypoint.sh
 
@@ -39,7 +37,8 @@ ARG UID
 RUN useradd --create-home --shell /bin/bash -u $UID -G users,sudo,root $USER && \
     mkdir -p /home/$USER/.ssh/ && \
     chown $USER:users /home/$USER/.ssh/ && \
-    echo $USER:workspace | chpasswd
+    echo $USER:workspace | chpasswd && \
+    echo '%sudo ALL=(ALL) NOPASSWD:ALL' >> /etc/sudoers
 
 USER $USER
 ENV HOME /home/$USER

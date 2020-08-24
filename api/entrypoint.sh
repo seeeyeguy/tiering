@@ -8,12 +8,6 @@ done
 
 echo "Database started"
 
-# Running pim ingest cron job
-echo "Running crontab"
-printenv | sed 's/^\(.*\)$/export \1/g' > /etc/environment 
-crontab /etc/cron.d/pim-ingest
-echo workspace | sudo -S cron -f
-echo "Done"
 
 # Apply migrations, load data from fixtures
 python manage.py migrate
@@ -47,5 +41,9 @@ python manage.py runscript score_calculator.scripts.mark_without_pa_inactive
 
 python manage.py createinitialrevisions
 python manage.py runscript score_calculator.scripts.set_initial_created_to_past
+
+env | sudo tee -a /etc/environment > /dev/null
+crontab /etc/cron.d/pim-ingest
+sudo cron -f
 
 exec "$@"
