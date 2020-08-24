@@ -44,8 +44,7 @@ ARG UID
 RUN useradd --create-home --shell /bin/bash -u $UID -G users,sudo,root $USER && \
     mkdir -p /home/$USER/.ssh/ && \
     chown $USER:users /home/$USER/.ssh/ && \
-    echo $USER:workspace | chpasswd && \
-    echo '%sudo ALL=(ALL) NOPASSWD:ALL' >> /etc/sudoers
+    echo $USER:workspace | chpasswd
 
 USER $USER
 ENV HOME /home/$USER
