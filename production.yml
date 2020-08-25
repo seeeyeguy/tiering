@@ -7,6 +7,7 @@ services:
             - REDIS_REPLICATION_MODE=master
     # Django API Server
     api:
+        image: "tiering-api-prod"
         build:
             context: ./api/
             dockerfile: Dockerfile.production
@@ -42,9 +43,7 @@ services:
             - /etc/ssl/certs/ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt:ro
 
     worker:
-        build:
-            context: ./api/
-            dockerfile: Dockerfile.production
+        image: "tiering-api-prod"
         restart: unless-stopped
         command: python manage.py rqworker default
         environment:
@@ -67,7 +66,7 @@ services:
             - OIDC_OP_AUTHORIZATION_ENDPOINT=${OIDC_OP_AUTHORIZATION_ENDPOINT}
             - OIDC_OP_TOKEN_ENDPOINT=${OIDC_OP_TOKEN_ENDPOINT}
             - OIDC_OP_USER_ENDPOINT=${OIDC_OP_USER_ENDPOINT}
-            - HOSTNAME=${HOSTNAME}
+            - HOST_NAME=${HOST_NAME}
             - PORT_WEB=${PORT_WEB}
             - PORT_API=${PORT_API}
         volumes:
@@ -75,9 +74,7 @@ services:
             - /etc/ssl/certs/ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt:ro
 
     scheduler:
-        build:
-            context: ./api/
-            dockerfile: Dockerfile.production
+        image: "tiering-api-prod"
         restart: unless-stopped
         command: rqscheduler --host redis
         environment:
@@ -100,7 +97,7 @@ services:
             - OIDC_OP_AUTHORIZATION_ENDPOINT=${OIDC_OP_AUTHORIZATION_ENDPOINT}
             - OIDC_OP_TOKEN_ENDPOINT=${OIDC_OP_TOKEN_ENDPOINT}
             - OIDC_OP_USER_ENDPOINT=${OIDC_OP_USER_ENDPOINT}
-            - HOSTNAME=${HOSTNAME}
+            - HOST_NAME=${HOST_NAME}
             - PORT_WEB=${PORT_WEB}
             - PORT_API=${PORT_API}
         volumes:
