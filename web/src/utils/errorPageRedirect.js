@@ -1,7 +1,6 @@
 /* eslint-disable no-restricted-globals */
 
-export const conditionally_redirect = error => {
-  console.log(typeof error.response.status);
+export const conditionallyRedirect = error => {
   if (error.response.status === 401) {
     window.location.href = "/login/unauthenticated";
   } else if (error.response.status === 441) {
