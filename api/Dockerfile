@@ -27,8 +27,8 @@ ADD requirements.txt requirements.dev.txt ${APPDIR}
 RUN pip install --upgrade pip && \
     pip install -r requirements.txt -r requirements.dev.txt
 
-ADD pim-ingest /etc/cron.d/pim-ingest
-RUN chmod 0644 /etc/cron.d/pim-ingest
+ADD pim-ingest.cron /etc/cron.d/pim-ingest.cron
+RUN chmod 0644 /etc/cron.d/pim-ingest.cron
 # Apply overwrite of /usr/local/lib/python3.6/site-packages/mozilla_django_oidc/auth.py
 # I know this isn't great practice, but the library does not offer this as a setting.
 ADD replacement_code/auth.py /usr/local/lib/python3.6/site-packages/mozilla_django_oidc/auth.py 
