@@ -6,6 +6,8 @@ const api = {
       SIGN_OUT: "/dsa_auth/v1/logout_user",
       GET_IS_AUTHENTICATED: "/dsa_auth/v1/get_is_authenticated",
       GET_API_HOST: "/dsa_auth/v1/get_api_host",
+      GET_IS_ADMIN: "/dsa_auth/v1/get_is_admin",
+      GET_IS_USER: "/dsa_auth/v1/get_is_user",
     },
   },
   TIERING: {
