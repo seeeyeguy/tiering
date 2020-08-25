@@ -81,12 +81,12 @@ const SelectProjectModal = ({
       <div className="modal-background"></div>
       <Modal className="modal-card">
         <ModalHeader className="modal-card-head">
-          <p class="modal-card-title">
+          <p className="modal-card-title">
             <label>Search Projects</label>
           </p>
 
           <button
-            class="delete"
+            className="delete"
             aria-label="close"
             onClick={buttonCancelAction}
           />
@@ -112,7 +112,7 @@ const SelectProjectModal = ({
           </EqualColumns>
           {/* Results Table */}
           <StyledTable>
-            <table class="table">
+            <table className="table">
               <thead>
                 <tr>
                   <th>Program Name</th>
