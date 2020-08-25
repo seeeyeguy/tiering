@@ -472,13 +472,11 @@ def calculate_tiering(project, save=False, save_as_new=False):
         if (
             project.override_tier is not None
             and project.override_tier is not ""
-            and int(project.calculated_tier) != int(project.override_tier)
         ):
             project.final_tier = int(project.override_tier)
         elif (
             project.proposed_tier is not None
             and project.proposed_tier is not ""
-            and int(project.calculated_tier) != int(project.proposed_tier)
         ):
             project.final_tier = int(project.proposed_tier)
         else:
