@@ -1,1 +1,0 @@
-0 4 * * * python manage.py runscript tiering.cron.PIMIngest
