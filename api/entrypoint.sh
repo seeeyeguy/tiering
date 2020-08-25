@@ -49,7 +49,7 @@ if [ "$RUN_SETUP_DJANGO" = "true" ]; then
     python manage.py runscript score_calculator.scripts.fix_org_data
 
     env | sudo tee -a /etc/environment > /dev/null
-    crontab /etc/cron.d/pim-ingest.cron
+    crontab /etc/cron.d/pim_ingest.cron
     sudo service cron start
 
 fi
