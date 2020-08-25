@@ -8,6 +8,7 @@ services:
         # Django API Server
 
     api:
+        image: "tiering-api-fakeprod"
         build:
             context: ./api/
             dockerfile: Dockerfile.fakeprod
@@ -45,9 +46,7 @@ services:
             - /etc/ssl/certs/ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt:ro
 
     worker:
-        build:
-            context: ./api/
-            dockerfile: Dockerfile.fakeprod
+        image: "tiering-api-fakeprod"
         restart: unless-stopped
         command: python manage.py rqworker default
         environment:
@@ -70,7 +69,7 @@ services:
             - OIDC_OP_AUTHORIZATION_ENDPOINT=${OIDC_OP_AUTHORIZATION_ENDPOINT}
             - OIDC_OP_TOKEN_ENDPOINT=${OIDC_OP_TOKEN_ENDPOINT}
             - OIDC_OP_USER_ENDPOINT=${OIDC_OP_USER_ENDPOINT}
-            - HOSTNAME=${HOSTNAME}
+            - HOST_NAME=${HOST_NAME}
             - PORT_WEB=${PORT_WEB}
             - PORT_API=${PORT_API}
         volumes:
@@ -78,9 +77,7 @@ services:
             - /etc/ssl/certs/ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt:ro
 
     scheduler:
-        build:
-            context: ./api/
-            dockerfile: Dockerfile.fakeprod
+        image: "tiering-api-fakeprod"
         restart: unless-stopped
         command: rqscheduler --host redis
         environment:
@@ -103,7 +100,7 @@ services:
             - OIDC_OP_AUTHORIZATION_ENDPOINT=${OIDC_OP_AUTHORIZATION_ENDPOINT}
             - OIDC_OP_TOKEN_ENDPOINT=${OIDC_OP_TOKEN_ENDPOINT}
             - OIDC_OP_USER_ENDPOINT=${OIDC_OP_USER_ENDPOINT}
-            - HOSTNAME=${HOSTNAME}
+            - HOST_NAME=${HOST_NAME}
             - PORT_WEB=${PORT_WEB}
             - PORT_API=${PORT_API}
         volumes:
