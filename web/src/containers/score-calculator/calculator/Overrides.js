@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import styled from "styled-components";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faTimes, faCheck } from "@fortawesome/free-solid-svg-icons";
@@ -16,6 +16,7 @@ import Button from "../../../components/Button";
 import { makeSelectOptions } from "../../../utils/fieldHelpers";
 import DropdownOptions from "./resources/dropdowns.json";
 import * as API from "./api";
+import { GetIsAdmin } from "../../api";
 
 const PasswordWrapper = styled.div`
   position: relative;
@@ -28,37 +29,6 @@ const PasswordStatus = styled.span`
   top: 2.5em;
   width: 0;
 `;
-
-const PasswordInput = ({ passwordValid, setPasswordValid }) => {
-  const ico =
-    passwordValid === null ? (
-      ""
-    ) : passwordValid ? (
-      <FontAwesomeIcon
-        icon={faCheck}
-        style={{ color: "var(--color-success)" }}
-      />
-    ) : (
-      <FontAwesomeIcon icon={faTimes} />
-    );
-
-  return (
-    <PasswordWrapper>
-      <InputField
-        title="Tiering Override Password"
-        type="password"
-        onChange={e => {
-          e.target.value != ""
-            ? API.validateOverride(e.target.value).then(resp =>
-                setPasswordValid(resp)
-              )
-            : setPasswordValid(null);
-        }}
-      />
-      <PasswordStatus>{ico}</PasswordStatus>
-    </PasswordWrapper>
-  );
-};
 
 const addIfNotIncluded = (options, newOption) => {
   let found = false;
@@ -85,7 +55,8 @@ const Overrides = ({
   overrideTier,
   overrideTierOnChange,
 }) => {
-  const [passwordValid, setPasswordValid] = useState(null);
+  const [userIsAdmin, setUserIsAdmin] = useState(false);
+
   const justificationOpt = {
     label: proposedTierJustification,
     value: proposedTierJustification,
@@ -96,58 +67,54 @@ const Overrides = ({
     justificationOpt
   );
 
+  useEffect(() => {
+    GetIsAdmin().then(resp => {
+      console.log("--- GET IS ADMIN ---");
+      console.log(resp);
+      setUserIsAdmin(resp.is_admin);
+    });
+  }, []);
+
   return (
     <TitledBox title="Calculation Override">
-      <EqualColumns>
-        <>
-          <Select
-            title="Proposed Tier"
-            options={makeSelectOptions(DropdownOptions.tiers)}
-            value={
-              proposedTier ? { label: proposedTier, value: proposedTier } : null
-            }
-            onChange={proposedTierOnChange}
-          />
+      <Select
+        title="Proposed Tier"
+        options={makeSelectOptions(DropdownOptions.tiers)}
+        value={
+          proposedTier ? { label: proposedTier, value: proposedTier } : null
+        }
+        onChange={proposedTierOnChange}
+      />
+      <Select
+        title="Reason for Tiering Proposal"
+        creatable={true}
+        className={` ${
+          proposedTier && !proposedTierJustification ? "is-invalid" : null
+        }`}
+        value={proposedTierJustification ? justificationOpt : null}
+        onChange={proposedTierJustificationOnChange}
+        options={justificationOptions}
+        isDisabled={!proposedTier}
+        placeholder={
+          proposedTier
+            ? "Select or enter justification..."
+            : "Unnessary without proposal"
+        }
+      />
 
-          <Select
-            title="Tier Override (Leadership Only)"
-            options={makeSelectOptions(DropdownOptions.tiers)}
-            placeholder={
-              passwordValid
-                ? "Authenticated, Select Override..."
-                : "Enter the password to enable override"
-            }
-            value={
-              overrideTier ? { label: overrideTier, value: overrideTier } : null
-            }
-            onChange={overrideTierOnChange}
-            isDisabled={!passwordValid}
-          />
-        </>
-        <>
-          <Select
-            title="Reason for Tiering Proposal"
-            creatable={true}
-            className={` ${
-              proposedTier && !proposedTierJustification ? "is-invalid" : null
-            }`}
-            value={proposedTierJustification ? justificationOpt : null}
-            onChange={proposedTierJustificationOnChange}
-            options={justificationOptions}
-            isDisabled={!proposedTier}
-            placeholder={
-              proposedTier
-                ? "Select or enter justification..."
-                : "Unnessary without proposal"
-            }
-          />
-
-          <PasswordInput
-            passwordValid={passwordValid}
-            setPasswordValid={setPasswordValid}
-          />
-        </>
-      </EqualColumns>
+      {userIsAdmin ? (
+        <Select
+          title="Tier Override (Leadership Only)"
+          options={makeSelectOptions(DropdownOptions.tiers)}
+          placeholder="Authorized, Select Override..."
+          value={
+            overrideTier ? { label: overrideTier, value: overrideTier } : null
+          }
+          onChange={overrideTierOnChange}
+        />
+      ) : (
+        <></>
+      )}
     </TitledBox>
   );
 };
