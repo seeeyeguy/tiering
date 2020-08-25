@@ -26,5 +26,7 @@ urlpatterns = [
     ),
     path_generator("get_api_host", views.get_api_host, name="get_api_host"),
     path_generator("logout_user", views.logout_user, name="logout_user"),
+    path_generator("get_is_admin", views.get_is_admin, name="get_is_admin"),
+    path_generator("get_is_user", views.get_is_user, name="get_is_user"),
 ]
 
