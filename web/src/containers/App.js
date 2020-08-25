@@ -68,7 +68,7 @@ const DemoBanner = () => {
       <label>DEMO SITE</label>
       <FontAwesomeIcon icon={faExclamationCircle} />
 
-      <a href="http://uspby1lnhdped04.gcsd.harris.com:40000/">
+      <a href="https://uspby1lnhdped04.gcsd.harris.com:40000/">
         Click Here to go to live Tiering site
       </a>
 
