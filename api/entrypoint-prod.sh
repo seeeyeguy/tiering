@@ -20,7 +20,7 @@ if [ "$RUN_SETUP_DJANGO" = "true" ]; then
 
     env | tee -a /etc/environment > /dev/null
     crontab /etc/cron.d/pim-ingest.cron
-    cron -f
+    service cron start
 
 fi
 
