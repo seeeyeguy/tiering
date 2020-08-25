@@ -53,6 +53,8 @@ services:
             - PORT_WEB=${PORT_WEB}
             - PORT_API=${PORT_API}
             - RUN_SETUP_DJANGO=true
+            - GROUP_TIERING_USERS=${GROUP_TIERING_USERS}
+            - GROUP_TIERING_ADMINS=${GROUP_TIERING_ADMINS}
         ports:
             - ${PORT_API}:8080
         volumes:
@@ -63,11 +65,6 @@ services:
 
     worker:
         image: tiering/api-dev:${USER}
-        build:
-            context: ./api/
-            args:
-                USER: ${USER}
-                UID: ${UID}
         restart: unless-stopped
         command: python manage.py rqworker default
         depends_on:
@@ -92,7 +89,7 @@ services:
             - OIDC_OP_AUTHORIZATION_ENDPOINT=${OIDC_OP_AUTHORIZATION_ENDPOINT}
             - OIDC_OP_TOKEN_ENDPOINT=${OIDC_OP_TOKEN_ENDPOINT}
             - OIDC_OP_USER_ENDPOINT=${OIDC_OP_USER_ENDPOINT}
-            - HOSTNAME=${HOSTNAME}
+            - HOST_NAME=${HOST_NAME}
             - PORT_WEB=${PORT_WEB}
             - PORT_API=${PORT_API}
         volumes:
@@ -103,11 +100,6 @@ services:
 
     scheduler:
         image: tiering/api-dev:${USER}
-        build:
-            context: ./api/
-            args:
-                USER: ${USER}
-                UID: ${UID}
         restart: unless-stopped
         command: rqscheduler --host redis
         depends_on:
@@ -132,7 +124,7 @@ services:
             - OIDC_OP_AUTHORIZATION_ENDPOINT=${OIDC_OP_AUTHORIZATION_ENDPOINT}
             - OIDC_OP_TOKEN_ENDPOINT=${OIDC_OP_TOKEN_ENDPOINT}
             - OIDC_OP_USER_ENDPOINT=${OIDC_OP_USER_ENDPOINT}
-            - HOSTNAME=${HOSTNAME}
+            - HOST_NAME=${HOST_NAME}
             - PORT_WEB=${PORT_WEB}
             - PORT_API=${PORT_API}
         volumes:

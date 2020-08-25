@@ -3,7 +3,7 @@ import json
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 
-from dsa_auth.utils.decorators import use_authentication
+from dsa_auth.decorators import tiering_users_only, use_authentication
 from score_calculator.models.ProjectTable import ProjectTable, SOURCE_USER_ENTERED
 import score_calculator.utils.tiering_calculation as tiering_calculator
 from score_calculator.utils.notification import send_email
@@ -12,6 +12,7 @@ from tiering.controllers.job_queue import enqueue_job
 
 @csrf_exempt
 @use_authentication
+@tiering_users_only
 def calculate_tiering(request):
     data = json.load(request)
     save = False
@@ -90,6 +91,15 @@ def calculate_tiering(request):
             project.strategic = data["strategic"]
             project.sub_k_sc = data["sub_k_sc"]
             project.technical = data["technical"]
+            project.proposal_contract_type = data["proposal_contract_type"]
+            project.strategic_importance = data["strategic_importance"]
+            project.program_type = data["program_type"]
+            project.solution_type = data["solution_type"]
+            project.teaming_content = data["teaming_content"]
+            project.international_domestic_commercial = data["international_domestic_commercial"]
+            project.total_discretionary_investment = data["total_discretionary_investment"]
+            project.sole_source = data["sole_source"]
+            project.prime_vs_sub = data["prime_vs_sub"]
             project.proposed_tier = data["proposed_tier"]
             project.proposed_tier_justification = data["proposed_tier_justification"]
             project.override_tier = data["override_tier"]

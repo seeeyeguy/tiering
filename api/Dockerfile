@@ -16,12 +16,9 @@ RUN apt-get clean all && \
     apt-get update && \
     apt-get dist-upgrade -y && \
     apt-get autoremove && \
-    apt-get -y install vim && \
     ACCEPT_EULA=Y apt-get install -y msodbcsql17 && \
     sed -i "s/\(CipherString *= *\).*/\1DEFAULT@SECLEVEL=1 /" "/etc/ssl/openssl.cnf" && \
     apt-get install --fix-missing -y sudo unixodbc-dev netcat zip unzip libsasl2-dev libldap2-dev
-
-ADD cron.log /var/log/cron.log
 
 ADD requirements.txt requirements.dev.txt ${APPDIR}
 RUN pip install --upgrade pip && \
@@ -37,7 +34,6 @@ ADD replacement_code/views.py /usr/local/lib/python3.6/site-packages/mozilla_dja
 
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod 777 /entrypoint.sh
-RUN chmod +rwx /etc/environment
 
 # Configure user
 ARG USER
@@ -45,8 +41,7 @@ ARG UID
 RUN useradd --create-home --shell /bin/bash -u $UID -G users,sudo,root $USER && \
     mkdir -p /home/$USER/.ssh/ && \
     chown $USER:users /home/$USER/.ssh/ && \
-    echo $USER:workspace | chpasswd && \
-    echo "$USER ALL=(ALL:ALL) NOPASSWD: ALL" | sudo tee /etc/sudoers.d/dont-prompt-$USER-for-password
+    echo $USER:workspace | chpasswd
 
 USER $USER
 ENV HOME /home/$USER

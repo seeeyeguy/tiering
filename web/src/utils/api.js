@@ -6,6 +6,8 @@ const api = {
       SIGN_OUT: "/dsa_auth/v1/logout_user",
       GET_IS_AUTHENTICATED: "/dsa_auth/v1/get_is_authenticated",
       GET_API_HOST: "/dsa_auth/v1/get_api_host",
+      GET_IS_ADMIN: "/dsa_auth/v1/get_is_admin",
+      GET_IS_USER: "/dsa_auth/v1/get_is_user",
     },
   },
   TIERING: {
@@ -18,6 +20,7 @@ const api = {
       FETCH_PROJECT_DATA: "/score_calculator/v1/fetch_project_data",
       CALCULATE_TIERING: "/score_calculator/v1/calculate_tiering",
       DROPDOWN_OPTIONS: "/score_calculator/v1/dropdown_options",
+      PROPOSAL_DROPDOWN_OPTIONS: "/score_calculator/v1/proposal_dropdown_options",
       VALIDATE_OVERRIDE_PASSWORD: "/score_calculator/v1/validate_override",
       MARK_PROJECT_INACTIVE: "/score_calculator/v1/mark_project_inactive",
       SEARCH_PROJECTS: "/score_calculator/v1/search_projects",

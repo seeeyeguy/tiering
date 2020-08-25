@@ -19,6 +19,7 @@ class TestFetch(APITestCase):
     FETCH_PROJECT_DATA = reverse("fetch_project_data")
     FETCH_REVISION_LIST = reverse("fetch_revision_list")
     FETCH_DROPDOWNS = reverse("dropdown_options")
+    FETCH_PROPOSAL_DROPDOWNS = reverse("proposal_dropdown_options")
 
     #############################################
     # Tests that should pass below this block
@@ -97,6 +98,26 @@ class TestFetch(APITestCase):
         self.assertIsInstance(data["subkscs"], list)
         self.assertIsInstance(data["mrs"], list)
         self.assertIsInstance(data["strategics"], list)
+
+    def test_fetch_proposal_dropdowns(self):
+        """ Test fetching proposal dropdown lists """
+
+        resp = self.client.post(self.FETCH_PROPOSAL_DROPDOWNS, format="json")
+
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+
+        data = json.loads(resp.content)
+
+        self.assertIsInstance(data["projects"], list)
+        self.assertIsInstance(data["proposal_contract_types"], list)
+        self.assertIsInstance(data["strategic_importances"], list)
+        self.assertIsInstance(data["program_types"], list)
+        self.assertIsInstance(data["solution_types"], list)
+        self.assertIsInstance(data["teaming_contents"], list)
+        self.assertIsInstance(data["international_domestic_commercials"], list)
+        self.assertIsInstance(data["total_discretionary_investments"], list)
+        self.assertIsInstance(data["sole_sources"], list)
+        self.assertIsInstance(data["prime_vs_subs"], list)
 
     def test_sort_tiering_options(self):
         """ Test sorting function for Tiering options """

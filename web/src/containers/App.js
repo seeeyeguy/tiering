@@ -68,7 +68,7 @@ const DemoBanner = () => {
       <label>DEMO SITE</label>
       <FontAwesomeIcon icon={faExclamationCircle} />
 
-      <a href="http://uspby1lnhdped04.gcsd.harris.com:40000/">
+      <a href="https://uspby1lnhdped04.gcsd.harris.com:40000/">
         Click Here to go to live Tiering site
       </a>
 
@@ -155,46 +155,108 @@ function App() {
       {RenderIfLoggedIn(
         mode,
         useSignIn,
-        <MainLayout
-          user={user}
-          linkLogout={`${apiServer}${API.AUTH.v1.OIDC_AUTHENTICATE}`}
-        >
-          <Switch>
-            <Route exact path="/" component={() => <Redirect to="/login" />} />
-            <Route
-              exact
-              path="/oidc/authenticate/"
-              component={() => <Redirect to="/score-calculator" />}
-            />
-            <Route
-              path="/login"
-              render={props => {
-                return (
-                  <LoginScreen appName="Tiering" devMode={mode === "dev"} />
-                );
-              }}
-            />
-            <Route
-              path="/score-calculator/:project_id"
-              render={props => {
-                return <ScoreCalculator {...props.match.params} />;
-              }}
-            />
-            <Route
-              path="/score-calculator"
-              render={() => {
-                return <ScoreCalculator />;
-              }}
-            />
-            <Route
-              path="/change-tracking/:mode"
-              render={props => {
-                return <ChangeTracking {...props.match.params} />;
-              }}
-            />
-            <Route path="/change-tracking" component={ChangeTracking} />
-          </Switch>
-        </MainLayout>
+        <Switch>
+          <Route exact path="/" component={() => <Redirect to="/login" />} />
+          <Route
+            exact
+            path="/oidc/authenticate/"
+            component={() => <Redirect to="/score-calculator" />}
+          />
+          <Route
+            path="/login/unauthenticated"
+            render={props => {
+              return (
+                <LoginScreen
+                  appName="Tiering"
+                  devMode={mode === "dev"}
+                  errorText="Failed to log in. Please try again, if this error persists there may be a problem with sso.l3harris.com"
+                />
+              );
+            }}
+          />
+          <Route
+            path="/login/unauthorized_admin"
+            render={props => {
+              return (
+                <LoginScreen
+                  appName="Tiering"
+                  devMode={mode === "dev"}
+                  errorText="You do not have permission to access Tiering Admin features."
+                />
+              );
+            }}
+          />
+          <Route
+            path="/login/unauthorized"
+            render={props => {
+              return (
+                <LoginScreen
+                  appName="Tiering"
+                  devMode={mode === "dev"}
+                  errorText="You do not have permission to view this page. You may need to request access by putting in an EIT request to be added to the group 'USPBY1-Tiering_Users'"
+                />
+              );
+            }}
+          />
+          <Route
+            path="/login"
+            render={props => {
+              return <LoginScreen appName="Tiering" devMode={mode === "dev"} />;
+            }}
+          />
+          <Route
+            path="/score-calculator/:project_id"
+            render={props => {
+              return (
+                <MainLayout
+                  user={user}
+                  linkLogout={`${apiServer}${API.AUTH.v1.OIDC_AUTHENTICATE}`}
+                >
+                  <ScoreCalculator {...props.match.params} />{" "}
+                </MainLayout>
+              );
+            }}
+          />
+          <Route
+            path="/score-calculator"
+            render={() => {
+              return (
+                <MainLayout
+                  user={user}
+                  linkLogout={`${apiServer}${API.AUTH.v1.OIDC_AUTHENTICATE}`}
+                >
+                  <ScoreCalculator />
+                </MainLayout>
+              );
+            }}
+          />
+          <Route
+            path="/change-tracking/:mode"
+            render={props => {
+              return (
+                <MainLayout
+                  user={user}
+                  linkLogout={`${apiServer}${API.AUTH.v1.OIDC_AUTHENTICATE}`}
+                >
+                  <ChangeTracking {...props.match.params} />
+                </MainLayout>
+              );
+            }}
+          />
+          <Route
+            path="/change-tracking"
+            render={() => {
+              return (
+                <MainLayout
+                  user={user}
+                  linkLogout={`${apiServer}${API.AUTH.v1.OIDC_AUTHENTICATE}`}
+                >
+                  <ChangeTracking />
+                </MainLayout>
+              );
+            }}
+          />
+        </Switch>
       )}
       {mode === "dev" ? <DemoBanner /> : null}
       <ProprietaryNotice>L3Harris Proprietary Information</ProprietaryNotice>
