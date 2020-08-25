@@ -243,7 +243,19 @@ function App() {
               );
             }}
           />
-          <Route path="/change-tracking" component={ChangeTracking} />
+          <Route
+            path="/change-tracking"
+            render={() => {
+              return (
+                <MainLayout
+                  user={user}
+                  linkLogout={`${apiServer}${API.AUTH.v1.OIDC_AUTHENTICATE}`}
+                >
+                  <ChangeTracking />
+                </MainLayout>
+              );
+            }}
+          />
         </Switch>
       )}
       {mode === "dev" ? <DemoBanner /> : null}
