@@ -106,11 +106,16 @@ const Overrides = ({
         <Select
           title="Tier Override (Leadership Only)"
           options={makeSelectOptions(DropdownOptions.tiers)}
-          placeholder="Authorized, Select Override..."
+          placeholder={
+            userIsAdmin
+              ? "Authorized, Select Override..."
+              : "You are not authorized to Override"
+          }
           value={
             overrideTier ? { label: overrideTier, value: overrideTier } : null
           }
           onChange={overrideTierOnChange}
+          disabled={!userIsAdmin}
         />
       ) : (
         <></>
