@@ -245,7 +245,7 @@ function App() {
           />
           <Route
             path="/change-tracking"
-            render={props => {
+            render={() => {
               return (
                 <MainLayout
                   user={user}
