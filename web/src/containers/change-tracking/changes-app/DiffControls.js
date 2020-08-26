@@ -13,15 +13,6 @@ const DiffControls = ({
   setLeftRevision,
   setRightRevision,
 }) => {
-  console.log("REVISIONS");
-  console.log(revisions);
-
-  if (Array.isArray(revisions)) {
-    console.log("Array.isArray(revisions) TRUE");
-  } else {
-    console.log("NOT Array.isArray(revisions)");
-    console.log(revisions.length);
-  }
   return (
     <EqualColumns>
       <Select
