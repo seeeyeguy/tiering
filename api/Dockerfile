@@ -14,6 +14,7 @@ RUN curl https://packages.microsoft.com/config/debian/9/prod.list > /etc/apt/sou
 
 RUN apt-get clean all && \
     apt-get update && \
+    apt-get install -y vim && \
     apt-get dist-upgrade -y && \
     apt-get autoremove && \
     ACCEPT_EULA=Y apt-get install -y msodbcsql17 && \
@@ -24,15 +25,14 @@ ADD requirements.txt requirements.dev.txt ${APPDIR}
 RUN pip install --upgrade pip && \
     pip install -r requirements.txt -r requirements.dev.txt
 
+ADD pim_ingest.cron /etc/cron.d/pim_ingest.cron
+RUN chmod 0644 /etc/cron.d/pim_ingest.cron
+
 # Apply overwrite of /usr/local/lib/python3.6/site-packages/mozilla_django_oidc/auth.py
 # I know this isn't great practice, but the library does not offer this as a setting.
 ADD replacement_code/auth.py /usr/local/lib/python3.6/site-packages/mozilla_django_oidc/auth.py 
 ADD replacement_code/middleware.py /usr/local/lib/python3.6/site-packages/mozilla_django_oidc/middleware.py 
 ADD replacement_code/views.py /usr/local/lib/python3.6/site-packages/mozilla_django_oidc/views.py 
-
-COPY pim_ingest.cron /etc/cron.d/pim_ingest.cron
-RUN chmod 0644 /etc/cron.d/pim_ingest.cron
-RUN crontab /etc/cron.d/pim_ingest.cron
 
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod 777 /entrypoint.sh
@@ -43,7 +43,8 @@ ARG UID
 RUN useradd --create-home --shell /bin/bash -u $UID -G users,sudo,root $USER && \
     mkdir -p /home/$USER/.ssh/ && \
     chown $USER:users /home/$USER/.ssh/ && \
-    echo $USER:workspace | chpasswd
+    echo $USER:workspace | chpasswd && \
+    echo "$USER ALL=(ALL:ALL) NOPASSWD: ALL" | sudo tee /etc/sudoers.d/dont-prompt-$USER-for-password
 
 USER $USER
 ENV HOME /home/$USER
