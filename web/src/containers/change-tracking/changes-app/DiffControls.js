@@ -13,6 +13,15 @@ const DiffControls = ({
   setLeftRevision,
   setRightRevision,
 }) => {
+  console.log("REVISIONS");
+  console.log(revisions);
+
+  if (Array.isArray(revisions)) {
+    console.log("Array.isArray(revisions) TRUE");
+  } else {
+    console.log("NOT Array.isArray(revisions)");
+    console.log(revisions.length);
+  }
   return (
     <EqualColumns>
       <Select
@@ -29,7 +38,7 @@ const DiffControls = ({
       <Select
         title="Select 1st (Left) Revision"
         options={
-            revisions && revisions.constructor === Object
+          revisions && Array.isArray(revisions)
             ? revisions.map(opt => ({ label: opt.comment, value: opt }))
             : []
         }
@@ -44,7 +53,7 @@ const DiffControls = ({
       <Select
         title="Select 2nd (Right) Revision"
         options={
-            revisions && revisions.constructor === Object
+          revisions && Array.isArray(revisions)
             ? revisions.map(opt => ({ label: opt.comment, value: opt }))
             : []
         }
