@@ -156,7 +156,11 @@ function App() {
         mode,
         useSignIn,
         <Switch>
-          <Route exact path="/" component={() => <Redirect to="/login" />} />
+          <Route
+            exact
+            path="/"
+            component={() => <Redirect to="/score-calculator" />}
+          />
           <Route
             exact
             path="/oidc/authenticate/"
