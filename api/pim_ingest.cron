@@ -1,4 +1,4 @@
 PATH=/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/tiering
 
-0 4 * * * python /tiering/manage.py runscript tiering.cron.PIMIngest >> /var/log/cron.log 2>&1
+0 4 * * * python /tiering/manage.py runscript tiering.cron.PIMIngest
 

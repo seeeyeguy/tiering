@@ -24,7 +24,6 @@ RUN apt-get clean all && \
 ADD requirements.txt requirements.dev.txt ${APPDIR}
 RUN pip install --upgrade pip && \
     pip install -r requirements.txt -r requirements.dev.txt
-ADD cron.log /var/log/cron.log
 
 ADD pim_ingest.cron /etc/cron.d/pim_ingest.cron
 RUN chmod 0644 /etc/cron.d/pim_ingest.cron
