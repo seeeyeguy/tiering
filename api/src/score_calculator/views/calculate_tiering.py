@@ -105,6 +105,7 @@ def calculate_tiering(request):
             project.override_tier = data["override_tier"]
             project.last_edited_by = data["last_edited_by"]
             project.is_active = data["is_active"]
+            project.comments = data["comments"]
             project.original_source = (
                 data["original_source"]
                 if "original_source" in data
