@@ -43,6 +43,7 @@ const ResultsTable = ({ revisions, loading }) => {
             <th>Proposed Tier</th>
             <th>Final Tier</th>
             <th>Last Editor</th>
+            <th>Comments</th>
             <th>Last Edit Date</th>
           </tr>
         </thead>
@@ -75,6 +76,8 @@ const ResultsTable = ({ revisions, loading }) => {
                   <td>{rev.proposed_tier}</td>
                   <td>{rev.final_tier}</td>
                   <td>{rev.last_edited_by}</td>
+                  <td>{rev.comments}</td>
+
                   <td>{moment(rev.last_edited_at).calendar()}</td>
                 </tr>
               ));

@@ -179,6 +179,7 @@ def get_query_export(request):
         "technical",
         "version_id",
         "previous_version_id",
+        "comments"
     ]
 
     pdf = pd.DataFrame(all_revisions)[reordered_columns]
