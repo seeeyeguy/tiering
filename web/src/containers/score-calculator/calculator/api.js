@@ -176,7 +176,6 @@ export const searchProjects = query => {
 export const validatePartialProject = state => {
   return axios
     .post(API.SCORE_CALCULATOR.v1.VALIDATE_PARIAL_PROJECT, state)
-    .catch(resp => conditionallyRedirect(resp))
     .then(resp => {
       console.log(resp);
       return resp;
