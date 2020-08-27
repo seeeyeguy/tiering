@@ -96,8 +96,12 @@ class Calculator extends Component {
         program_type: resp.program_types.slice(-1)[0],
         solution_type: resp.solution_types.slice(-1)[0],
         teaming_content: resp.teaming_contents.slice(-1)[0],
-        international_domestic_commercial: resp.international_domestic_commercials.slice(-1)[0],
-        total_discretionary_investment: resp.total_discretionary_investments.slice(-1)[0],
+        international_domestic_commercial: resp.international_domestic_commercials.slice(
+          -1
+        )[0],
+        total_discretionary_investment: resp.total_discretionary_investments.slice(
+          -1
+        )[0],
         sole_source: resp.sole_sources.slice(-1)[0],
         prime_vs_sub: resp.prime_vs_subs.slice(-1)[0],
       })
@@ -128,10 +132,11 @@ class Calculator extends Component {
     }
 
     API.getMode().then(resp => {
-      if (!resp.sign_in) this.setState({ user: "Developer" });
+      if (!resp.sign_in)
+        this.setState({ user: "Developer", last_edited_by: "Developer" });
       else {
         API.getUser().then(resp => {
-          this.setState({ user: resp.username });
+          this.setState({ user: resp.username, last_edited_by: resp.username });
         });
       }
     });
@@ -171,7 +176,10 @@ class Calculator extends Component {
       return true;
     }
 
-    if (project_type == PROJECT_TYPE.IRAD || project_type == PROJECT_TYPE.PROGRAM) {
+    if (
+      project_type === PROJECT_TYPE.IRAD ||
+      project_type === PROJECT_TYPE.PROGRAM
+    ) {
       for (const el of [
         "proj_description",
         "sector",
@@ -382,86 +390,90 @@ class Calculator extends Component {
 
   /* This function will remove white spaces from Proposal Dropdown Options, 
   if any, and set 9 as the default value for each option, if they're null. */
-  proposalDropdownHelper = (vars) => {
+  proposalDropdownHelper = vars => {
     if (vars.proposal_contract_types !== undefined) {
-      const index = vars.proposal_contract_types.indexOf("")
+      const index = vars.proposal_contract_types.indexOf("");
       if (index > -1) {
-        vars.proposal_contract_types.splice(index, 1)
+        vars.proposal_contract_types.splice(index, 1);
       }
       if (vars.proposal_contract_type === null) {
-        vars.proposal_contract_type = vars.proposal_contract_types.slice(-1)[0]
+        vars.proposal_contract_type = vars.proposal_contract_types.slice(-1)[0];
       }
     }
     if (vars.strategic_importances !== undefined) {
-      const index = vars.strategic_importances.indexOf("")
+      const index = vars.strategic_importances.indexOf("");
       if (index > -1) {
-        vars.strategic_importances.splice(index, 1)
+        vars.strategic_importances.splice(index, 1);
       }
       if (vars.strategic_importance === null) {
-        vars.strategic_importance = vars.strategic_importances.slice(-1)[0]
+        vars.strategic_importance = vars.strategic_importances.slice(-1)[0];
       }
     }
     if (vars.program_types !== undefined) {
-      const index = vars.program_types.indexOf("")
+      const index = vars.program_types.indexOf("");
       if (index > -1) {
-        vars.program_types.splice(index, 1)
+        vars.program_types.splice(index, 1);
       }
       if (vars.program_type === null) {
-        vars.program_type = vars.program_types.slice(-1)[0]
+        vars.program_type = vars.program_types.slice(-1)[0];
       }
     }
     if (vars.solution_types !== undefined) {
-      const index = vars.solution_types.indexOf("")
+      const index = vars.solution_types.indexOf("");
       if (index > -1) {
-        vars.solution_types.splice(index, 1)
+        vars.solution_types.splice(index, 1);
       }
       if (vars.solution_type === null) {
-        vars.solution_type = vars.solution_types.slice(-1)[0]
+        vars.solution_type = vars.solution_types.slice(-1)[0];
       }
     }
     if (vars.teaming_contents !== undefined) {
-      const index = vars.teaming_contents.indexOf("")
+      const index = vars.teaming_contents.indexOf("");
       if (index > -1) {
-        vars.teaming_contents.splice(index, 1)
+        vars.teaming_contents.splice(index, 1);
       }
       if (vars.teaming_content === null) {
-        vars.teaming_content = vars.teaming_contents.slice(-1)[0]
+        vars.teaming_content = vars.teaming_contents.slice(-1)[0];
       }
     }
     if (vars.international_domestic_commercials !== undefined) {
-      const index = vars.international_domestic_commercials.indexOf("")
+      const index = vars.international_domestic_commercials.indexOf("");
       if (index > -1) {
-        vars.international_domestic_commercials.splice(index, 1)
+        vars.international_domestic_commercials.splice(index, 1);
       }
       if (vars.international_domestic_commercial === null) {
-        vars.international_domestic_commercial = vars.international_domestic_commercials.slice(-1)[0]
+        vars.international_domestic_commercial = vars.international_domestic_commercials.slice(
+          -1
+        )[0];
       }
     }
     if (vars.total_discretionary_investments !== undefined) {
-      const index = vars.total_discretionary_investments.indexOf("")
+      const index = vars.total_discretionary_investments.indexOf("");
       if (index > -1) {
-        vars.total_discretionary_investments.splice(index, 1)
+        vars.total_discretionary_investments.splice(index, 1);
       }
       if (vars.total_discretionary_investment === null) {
-        vars.total_discretionary_investment = vars.total_discretionary_investments.slice(-1)[0]
+        vars.total_discretionary_investment = vars.total_discretionary_investments.slice(
+          -1
+        )[0];
       }
     }
     if (vars.sole_sources !== undefined) {
-      const index = vars.sole_sources.indexOf("")
+      const index = vars.sole_sources.indexOf("");
       if (index > -1) {
-        vars.sole_sources.splice(index, 1)
+        vars.sole_sources.splice(index, 1);
       }
       if (vars.sole_source === null) {
-        vars.sole_source = vars.sole_sources.slice(-1)[0]
+        vars.sole_source = vars.sole_sources.slice(-1)[0];
       }
     }
     if (vars.prime_vs_subs !== undefined) {
-      const index = vars.prime_vs_subs.indexOf("")
+      const index = vars.prime_vs_subs.indexOf("");
       if (index > -1) {
-        vars.prime_vs_subs.splice(index, 1)
+        vars.prime_vs_subs.splice(index, 1);
       }
       if (vars.prime_vs_sub === null) {
-        vars.prime_vs_sub = vars.prime_vs_subs.slice(-1)[0]
+        vars.prime_vs_sub = vars.prime_vs_subs.slice(-1)[0];
       }
     }
   };
@@ -538,7 +550,7 @@ class Calculator extends Component {
 
     const { project_id } = this.props;
 
-    this.proposalDropdownHelper(this.state)
+    this.proposalDropdownHelper(this.state);
 
     return (
       <>
@@ -569,8 +581,12 @@ class Calculator extends Component {
                   program_type: program_types.slice(-1)[0],
                   solution_type: solution_types.slice(-1)[0],
                   teaming_content: teaming_contents.slice(-1)[0],
-                  international_domestic_commercial: international_domestic_commercials.slice(-1)[0],
-                  total_discretionary_investment: total_discretionary_investments.slice(-1)[0],
+                  international_domestic_commercial: international_domestic_commercials.slice(
+                    -1
+                  )[0],
+                  total_discretionary_investment: total_discretionary_investments.slice(
+                    -1
+                  )[0],
                   sole_source: sole_sources.slice(-1)[0],
                   prime_vs_sub: prime_vs_subs.slice(-1)[0],
                   // Set results & other fields no null/defaults
@@ -585,7 +601,6 @@ class Calculator extends Component {
                   risk: null,
                   calculated_tier: null,
                   final_tier: null,
-                  last_edited_by: null,
                   last_edited_at: null,
                   irad_current_fy_cost: null,
                   annual_revenue_in_millions: null,
@@ -718,13 +733,21 @@ class Calculator extends Component {
                         API.loadProposalDropdownOptions().then(resp =>
                           this.setState({
                             ...resp,
-                            proposal_contract_type: resp.proposal_contract_types.slice(-1)[0],
-                            strategic_importance: resp.strategic_importances.slice(-1)[0],
+                            proposal_contract_type: resp.proposal_contract_types.slice(
+                              -1
+                            )[0],
+                            strategic_importance: resp.strategic_importances.slice(
+                              -1
+                            )[0],
                             program_type: resp.program_types.slice(-1)[0],
                             solution_type: resp.solution_types.slice(-1)[0],
                             teaming_content: resp.teaming_contents.slice(-1)[0],
-                            international_domestic_commercial: resp.international_domestic_commercials.slice(-1)[0],
-                            total_discretionary_investment: resp.total_discretionary_investments.slice(-1)[0],
+                            international_domestic_commercial: resp.international_domestic_commercials.slice(
+                              -1
+                            )[0],
+                            total_discretionary_investment: resp.total_discretionary_investments.slice(
+                              -1
+                            )[0],
                             sole_source: resp.sole_sources.slice(-1)[0],
                             prime_vs_sub: resp.prime_vs_subs.slice(-1)[0],
                           })
@@ -788,13 +811,21 @@ class Calculator extends Component {
                   );
                   API.loadProposalDropdownOptions().then(resp =>
                     this.setState({
-                      proposal_contract_type: resp.proposal_contract_types.slice(-1)[0],
-                      strategic_importance: resp.strategic_importances.slice(-1)[0],
+                      proposal_contract_type: resp.proposal_contract_types.slice(
+                        -1
+                      )[0],
+                      strategic_importance: resp.strategic_importances.slice(
+                        -1
+                      )[0],
                       program_type: resp.program_types.slice(-1)[0],
                       solution_type: resp.solution_types.slice(-1)[0],
                       teaming_content: resp.teaming_contents.slice(-1)[0],
-                      international_domestic_commercial: resp.international_domestic_commercials.slice(-1)[0],
-                      total_discretionary_investment: resp.total_discretionary_investments.slice(-1)[0],
+                      international_domestic_commercial: resp.international_domestic_commercials.slice(
+                        -1
+                      )[0],
+                      total_discretionary_investment: resp.total_discretionary_investments.slice(
+                        -1
+                      )[0],
                       sole_source: resp.sole_sources.slice(-1)[0],
                       prime_vs_sub: resp.prime_vs_subs.slice(-1)[0],
                     })
@@ -925,55 +956,59 @@ class Calculator extends Component {
               // Contract Type
               proposalContractType={proposal_contract_type}
               proposalContractTypeOnChange={e => {
-                this.handleRecalculate(e, "proposal_contract_type")
+                this.handleRecalculate(e, "proposal_contract_type");
               }}
               proposalContractTypes={proposal_contract_types}
               // Strategic Importance
               strategicImportance={strategic_importance}
               strategicImportanceOnChange={e => {
-                this.handleRecalculate(e, "strategic_importance")
+                this.handleRecalculate(e, "strategic_importance");
               }}
               strategicImportances={strategic_importances}
               // Program Type
               programType={program_type}
               programTypeOnChange={e => {
-                this.handleRecalculate(e, "program_type")
+                this.handleRecalculate(e, "program_type");
               }}
               programTypes={program_types}
               // Solution Type
               solutionType={solution_type}
               solutionTypeOnChange={e => {
-                this.handleRecalculate(e, "solution_type")
+                this.handleRecalculate(e, "solution_type");
               }}
               solutionTypes={solution_types}
               // Teaming Content
               teamingContent={teaming_content}
               teamingContentOnChange={e => {
-                this.handleRecalculate(e, "teaming_content")
+                this.handleRecalculate(e, "teaming_content");
               }}
               teamingContents={teaming_contents}
               // International Domestic Commercial
-              internationalDomesticCommercial={international_domestic_commercial}
+              internationalDomesticCommercial={
+                international_domestic_commercial
+              }
               internationalDomesticCommercialOnChange={e => {
-                this.handleRecalculate(e, "international_domestic_commercial")
+                this.handleRecalculate(e, "international_domestic_commercial");
               }}
-              internationalDomesticCommercials={international_domestic_commercials}
+              internationalDomesticCommercials={
+                international_domestic_commercials
+              }
               // Total Discretionary Investment
               totalDiscretionaryInvestment={total_discretionary_investment}
               totalDiscretionaryInvestmentOnChange={e => {
-                this.handleRecalculate(e, "total_discretionary_investment")
+                this.handleRecalculate(e, "total_discretionary_investment");
               }}
               totalDiscretionaryInvestments={total_discretionary_investments}
               // Sole Source
               soleSource={sole_source}
               soleSourceOnChange={e => {
-                this.handleRecalculate(e, "sole_source")
+                this.handleRecalculate(e, "sole_source");
               }}
               soleSources={sole_sources}
               // Prime vs Sub
               primeVsSub={prime_vs_sub}
               primeVsSubOnChange={e => {
-                this.handleRecalculate(e, "prime_vs_sub")
+                this.handleRecalculate(e, "prime_vs_sub");
               }}
               primeVsSubs={prime_vs_subs}
               forceCreateNew={forceCreateNew}
