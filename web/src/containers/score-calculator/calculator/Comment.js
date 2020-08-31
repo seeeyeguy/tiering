@@ -12,7 +12,6 @@ const CommentSection = ({ comments, CommentOnChange }) => {
         value={comments || ""}
         onChange={CommentOnChange}
       </TextAreaField>
-      )
     </div>
   );
 };

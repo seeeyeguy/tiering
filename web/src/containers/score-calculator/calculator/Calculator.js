@@ -1074,10 +1074,8 @@ class Calculator extends Component {
             />
             <Comment
               comments={comments}
-              CommentOnChange={opt => {
-                this.setState({
-                  comments: opt ? opt.value : "",
-                });
+              CommentOnChange={event => {
+                this.setState({ comments: event.target.value });
               }}
             />
             <Overrides
