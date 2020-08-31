@@ -9,6 +9,8 @@ LOGGER = logging.getLogger(__name__)
 
 class DSAOIDCAuthenticationBackend(OIDCAuthenticationBackend):
     def create_user(self, claims):
+        """ Create user object & populate Additional Claims object """
+
         user = super(DSAOIDCAuthenticationBackend, self).create_user(claims)
 
         LOGGER.info("Creating user for [%s]!", str(user))
@@ -31,7 +33,7 @@ class DSAOIDCAuthenticationBackend(OIDCAuthenticationBackend):
             user=user,
             job_title=claims["title"],
             segment=claims["segment"],
-            member_of=json.dumps(claims["memberof"])
+            member_of=json.dumps(claims["memberof"]),
         )
 
         # Save user data
@@ -40,7 +42,54 @@ class DSAOIDCAuthenticationBackend(OIDCAuthenticationBackend):
 
         return user
 
+    def update_user(self, user, claims):
+        """ Update Additional Claims object if claims have changed """
+
+        try:
+            additional_info = AdditionalUserInfo.objects.get(user=user)
+        except AdditionalUserInfo.DoesNotExist:
+            # This case is mainly likely for users who were first created
+            # prior to AdditionalUserInfo being defined. 
+
+            additional_info = AdditionalUserInfo(
+                user=user,
+                job_title=claims["title"],
+                segment=claims["segment"],
+                member_of=json.dumps(claims["memberof"]),
+            )
+
+            additional_info.save()
+
+            # We just created the AdditionalInfo, so no need to 
+            # check if it's changed again.
+            
+            return user
+
+
+        new_member_of = json.dumps(claims["memberof"])
+
+        updated = False
+
+        if additional_info.member_of != new_member_of:
+            additional_info.member_of = new_member_of
+            updated = True
+
+        if additional_info.job_title != claims["title"]:
+            additional_info.job_title = claims["title"]
+            updated = True
+
+        if additional_info.segment != claims["segment"]:
+            additional_info.segment = claims["segment"]
+            updated = True
+
+        if updated:
+            additional_info.save()
+
+        return user
+
     def verify_claims(self, claims):
+        """ This function has not been edited. Just call the parent's verify_claims function """
+
         verified = super(DSAOIDCAuthenticationBackend, self).verify_claims(claims)
 
         return True
