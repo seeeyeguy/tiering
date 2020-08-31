@@ -1,7 +1,7 @@
 # Tiering API Development Image
 FROM python:3.6
 
-ARG APPDIR=/tiering/
+ARG APPDIR=/app/
 WORKDIR ${APPDIR}
 
 ENV PYTHONPATH ${APPDIR}
