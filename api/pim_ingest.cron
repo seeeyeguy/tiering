@@ -1,4 +1,4 @@
-PATH=/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/tiering
+PATH=/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/app
 
-0 4 * * * python /tiering/manage.py runscript tiering.cron.PIMIngest
+0 4 * * * python /app/manage.py runscript tiering.cron.PIMIngest
 

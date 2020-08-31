@@ -49,7 +49,7 @@ if [ "$RUN_SETUP_DJANGO" = "true" ]; then
     python manage.py runscript score_calculator.scripts.fix_org_data
 
     # If not running as root user then execute the command below
-    if [ "$UID" != "0" ]; then
+    if ! [ $(id -u) = 0 ]; then
         env | sudo tee -a /etc/environment > /dev/null
         crontab /etc/cron.d/pim_ingest.cron
         sudo service cron start

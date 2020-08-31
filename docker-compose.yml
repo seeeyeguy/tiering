@@ -6,6 +6,7 @@ services:
         environment:
             - REDIS_REPLICATION_MODE=master
 
+
         # MSSQL
     database:
         image: mcr.microsoft.com/mssql/server:2017-CU8-ubuntu
@@ -59,7 +60,7 @@ services:
             - ${PORT_API}:8080
         volumes:
             # Mount local development files into container
-            - ./api/src:/tiering/
+            - ./api/src:/app/
             # This volume is for fixing SSL CA Certs inside the container
             - /etc/ssl/certs/ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt:ro
 
@@ -94,7 +95,7 @@ services:
             - PORT_API=${PORT_API}
         volumes:
             # Mount local development files into container
-            - ./api/src:/tiering/
+            - ./api/src:/app/
             # This volume is for fixing SSL CA Certs inside the container
             - /etc/ssl/certs/ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt:ro
 
@@ -129,7 +130,7 @@ services:
             - PORT_API=${PORT_API}
         volumes:
             # Mount local development files into container
-            - ./api/src:/tiering/
+            - ./api/src:/app/
             # This volume is for fixing SSL CA Certs inside the container
             - /etc/ssl/certs/ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt:ro
 
