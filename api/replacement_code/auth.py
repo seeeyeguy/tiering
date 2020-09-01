@@ -110,7 +110,8 @@ class OIDCAuthenticationBackend(ModelBackend):
 
     def update_user(self, user, claims):
         """Update existing user with new claims, if necessary save, and return user"""
-        return user
+
+        return self.UserModel.objects.update_user(user, claims)
 
     def _verify_jws(self, payload, key):
         """Verify the given JWS payload with the given key and return the payload"""
@@ -240,8 +241,11 @@ class OIDCAuthenticationBackend(ModelBackend):
             headers={"Authorization": "Bearer {0}".format(access_token)},
             verify=self.get_settings("OIDC_VERIFY_SSL", True),
         )
+
         user_response.raise_for_status()
-        return user_response.json()
+        info = user_response.json()
+        info["memberof"] = payload["memberof"]
+        return info
 
     def authenticate(self, request, **kwargs):
         """Authenticates a user based on the OIDC code flow."""

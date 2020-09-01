@@ -25,6 +25,7 @@ class TestUpdate(APITestCase):
         "score_calculator/models/fixtures/SasOiRange.json",
         "score_calculator/models/fixtures/SasRevenueRange.json",
         "score_calculator/models/fixtures/SummaryHelper.json",
+        "score_calculator/models/fixtures/ProposalSummaryHelper.json",
     ]
 
     def test_calculation_results(self):
@@ -60,6 +61,15 @@ class TestUpdate(APITestCase):
             "sub_k_sc": "4 - Potential Supply Issues",
             "mr": "6 - Little MR",
             "strategic": "6 - Important",
+            "proposal_contract_type": None,
+            "strategic_importance": None,
+            "program_type": None,
+            "solution_type": None,
+            "teaming_content": None,
+            "international_domestic_commercial": None,
+            "total_discretionary_investment": None,
+            "sole_source": None,
+            "prime_vs_sub": None,
             "impact": 10.0,
             "risk": 8.3511,
             "combined_score": 9,
@@ -112,6 +122,15 @@ class TestUpdate(APITestCase):
             "sub_k_sc": "4 - Potential Supply Issues",
             "mr": "6 - Little MR",
             "strategic": "6 - Important",
+            "proposal_contract_type": None,
+            "strategic_importance": None,
+            "program_type": None,
+            "solution_type": None,
+            "teaming_content": None,
+            "international_domestic_commercial": None,
+            "total_discretionary_investment": None,
+            "sole_source": None,
+            "prime_vs_sub": None,
             "impact": 10.0,
             "risk": 8.3511,
             "combined_score": 9,
@@ -131,6 +150,68 @@ class TestUpdate(APITestCase):
         self.assertEqual(data["combined_score"], 9)
         self.assertEqual(data["tier"], 1)
         self.assertEqual(data["final_tier"], 1)
+
+    def test_calculation_results_proposal(self):
+        """ Test Calculate Endpoint using a test Proposal
+            Result values are derived from what the endpoint returns today
+            (2020/08/21) and operate under the assumption that the Tiering
+            Calculation is currently correct. """
+
+        args = {
+            "project": 5,
+            "last_edited_at": "2020-08-21T16:50:14.556Z",
+            "last_edited_by": "Developer",
+            "is_active": True,
+            "opportunity_id": None,
+            "contract_number": None,
+            "pa_number": "6C27",
+            "proj_description": "Sample Project",
+            "segment": "SAS",
+            "sector": "Electronic Warfare",
+            "division": "Mission Solutions",
+            "mp": None,
+            "project_type": "Proposal",
+            "fy19_cost_score": None,
+            "annual_revenue_in_millions": 180.0,
+            "fy19_rev_score": None,
+            "annual_oi_annual_gross_margin_in_millions": None,
+            "fy19_oi_score": None,
+            "contract_type": None,
+            "customer": None,
+            "schedule": None,
+            "technical": None,
+            "dependency": None,
+            "sub_k_sc": None,
+            "mr": None,
+            "strategic": None,
+            "proposal_contract_type": "9 - Fixed Price",
+            "strategic_importance": "5 - Medium",
+            "program_type": "9 - Development",
+            "solution_type": "9 - End-to-end",
+            "teaming_content": "5 - 21-40%",
+            "international_domestic_commercial": "5 - Domestic",
+            "total_discretionary_investment": "5 - Medium",
+            "sole_source": "0 - No",
+            "prime_vs_sub": "9 - Prime",
+            "impact": 0,
+            "risk": 7.8,
+            "combined_score": 7.8,
+            "proposed_tier": None,
+            "proposed_tier_justification": None,
+            "override_tier": None,
+        }
+
+        resp = self.client.post(self.CALCULATE_URL, args, format="json")
+
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+
+        data = json.loads(resp.content)
+
+        self.assertEqual(data["risk"], 7.8)
+        self.assertEqual(data["impact"], 0)
+        self.assertEqual(data["combined_score"], 7.8)
+        self.assertEqual(data["tier"], 2)
+        self.assertEqual(data["final_tier"], 2)
 
     def test_save_new(self):
         """ Test saving a valid, new program """
@@ -163,6 +244,15 @@ class TestUpdate(APITestCase):
             "sub_k_sc": "4 - Potential Supply Issues",
             "mr": "6 - Little MR",
             "strategic": "6 - Important",
+            "proposal_contract_type": None,
+            "strategic_importance": None,
+            "program_type": None,
+            "solution_type": None,
+            "teaming_content": None,
+            "international_domestic_commercial": None,
+            "total_discretionary_investment": None,
+            "sole_source": None,
+            "prime_vs_sub": None,
             "impact": 10.0,
             "risk": 8.3511,
             "combined_score": 9,
@@ -207,6 +297,15 @@ class TestUpdate(APITestCase):
             "sub_k_sc": "4 - Potential Supply Issues",
             "mr": "6 - Little MR",
             "strategic": "6 - Important",
+            "proposal_contract_type": None,
+            "strategic_importance": None,
+            "program_type": None,
+            "solution_type": None,
+            "teaming_content": None,
+            "international_domestic_commercial": None,
+            "total_discretionary_investment": None,
+            "sole_source": None,
+            "prime_vs_sub": None,
             "impact": 10.0,
             "risk": 8.3511,
             "combined_score": 9,
@@ -253,6 +352,15 @@ class TestUpdate(APITestCase):
             "sub_k_sc": "4 - Potential Supply Issues",
             "mr": "6 - Little MR",
             "strategic": "6 - Important",
+            "proposal_contract_type": None,
+            "strategic_importance": None,
+            "program_type": None,
+            "solution_type": None,
+            "teaming_content": None,
+            "international_domestic_commercial": None,
+            "total_discretionary_investment": None,
+            "sole_source": None,
+            "prime_vs_sub": None,
             "impact": 10.0,
             "risk": 8.3511,
             "combined_score": 9,
@@ -300,6 +408,15 @@ class TestUpdate(APITestCase):
             "sub_k_sc": "4 - Potential Supply Issues",
             "mr": "6 - Little MR",
             "strategic": "6 - Important",
+            "proposal_contract_type": None,
+            "strategic_importance": None,
+            "program_type": None,
+            "solution_type": None,
+            "teaming_content": None,
+            "international_domestic_commercial": None,
+            "total_discretionary_investment": None,
+            "sole_source": None,
+            "prime_vs_sub": None,
             "impact": 10.0,
             "risk": 8.3511,
             "combined_score": 9,

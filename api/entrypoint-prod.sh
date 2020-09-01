@@ -8,13 +8,20 @@ done
 
 echo "Database started"
 
-# Apply migrations
-python manage.py migrate
+if [ "$RUN_SETUP_DJANGO" = "true" ]; then 
+    # Apply migrations
+    python manage.py migrate
 
-# Fix org data division fields
-# - Electronic Defense Solutions -> Defensive Solutions
-# - Commercial Solutions -> Geospatial
-# - IPSA -> Geospatial
-python manage.py runscript score_calculator.scripts.fix_org_data
+    # Fix org data division fields
+    # - Electronic Defense Solutions -> Defensive Solutions
+    # - Commercial Solutions -> Geospatial
+    # - IPSA -> Geospatial
+    python manage.py runscript score_calculator.scripts.fix_org_data
+
+    env | tee -a /etc/environment > /dev/null
+    crontab /etc/cron.d/pim_ingest.cron
+    service cron start
+
+fi
 
 exec "$@"

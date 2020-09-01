@@ -6,13 +6,15 @@ from django.forms.models import model_to_dict
 from rest_framework import status
 import reversion
 
-from dsa_auth.utils.decorators import use_authentication
+from dsa_auth.decorators import tiering_users_only, use_authentication
 from score_calculator.models.ProjectTable import ProjectTable
 from score_calculator.utils.notification import send_email
+from tiering.controllers.job_queue import enqueue_job
 
 
 @csrf_exempt
 @use_authentication
+@tiering_users_only
 def mark_project_inactive(request):
     """Toggle a project to inactive state."""
     data = json.load(request)
@@ -26,7 +28,7 @@ def mark_project_inactive(request):
         project.last_edited_by = user
         with reversion.create_revision():
             project.save()
-            send_email(project)
+            enqueue_job(project.id)
             reversion.set_comment(
                 "%s (%s)" % (project.last_edited_at, project.last_edited_by)
             )
@@ -40,3 +42,4 @@ def mark_project_inactive(request):
         return HttpResponse(
             "%s is already inactive!" % project_id, status=status.HTTP_400_BAD_REQUEST
         )
+

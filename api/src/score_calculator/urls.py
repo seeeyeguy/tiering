@@ -28,6 +28,7 @@ urlpatterns = [
         "calculate_tiering", views.calculate_tiering, name="calculate_tiering"
     ),
     path_generator("dropdown_options", views.get_dropdowns, name="dropdown_options"),
+    path_generator("proposal_dropdown_options", views.get_proposal_dropdowns, name="proposal_dropdown_options"),
     path_generator(
         "validate_override", views.validate_override_password, name="validate_override"
     ),
@@ -48,6 +49,7 @@ urlpatterns = [
     path_generator("diff_versions", views.diff_versions, name="diff_versions"),
     path_generator("search_projects", views.search_projects, name="search_projects"),
     path_generator("validate_partial_project", views.validate_partial_project, name="validate_partial_project"),
+    path('django-rq/', include('django_rq.urls'))
 ]
 
 

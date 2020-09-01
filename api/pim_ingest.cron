@@ -1,1 +1,4 @@
-0 4 * * * python manage.py runscript tiering.cron.PIMIngest
+PATH=/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/app
+
+0 4 * * * python /app/manage.py runscript tiering.cron.PIMIngest
+

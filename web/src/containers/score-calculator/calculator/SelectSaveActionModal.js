@@ -57,12 +57,12 @@ const SelectSaveActionModal = ({
       <div className="modal-background"></div>
       <Modal className="modal-card">
         <ModalHeader className="modal-card-head">
-          <p class="modal-card-title">
+          <p className="modal-card-title">
             <label>Clarify Desired Action</label>
           </p>
 
           <button
-            class="delete"
+            className="delete"
             aria-label="close"
             onClick={buttonCancelAction}
           />
@@ -76,7 +76,7 @@ const SelectSaveActionModal = ({
             <TextEmphasis>{newName}</TextEmphasis>?
             <br />
             <br />
-            <p class="modal-card-title">
+            <p className="modal-card-title">
               <TextEmphasis
                 style={{
                   color: "var(--color-vibrant-red)",

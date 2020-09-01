@@ -31,6 +31,15 @@ class ProjectTable(models.Model):
     sub_k_sc = models.TextField(blank=True, null=True)
     mr = models.TextField(blank=True, null=True)
     strategic = models.TextField(blank=True, null=True)
+    proposal_contract_type = models.TextField(blank=True, null=True)
+    strategic_importance = models.TextField(blank=True, null=True)
+    program_type = models.TextField(blank=True, null=True)
+    solution_type = models.TextField(blank=True, null=True)
+    teaming_content = models.TextField(blank=True, null=True)
+    international_domestic_commercial = models.TextField(blank=True, null=True)
+    total_discretionary_investment = models.TextField(blank=True, null=True)
+    sole_source = models.TextField(blank=True, null=True)
+    prime_vs_sub = models.TextField(blank=True, null=True)
     impact = models.FloatField(blank=True, null=True)
     risk = models.FloatField(blank=True, null=True)
     combined_score = models.IntegerField(blank=True, null=True)
@@ -53,6 +62,16 @@ class ProjectTable(models.Model):
             return f"??? ({self.pa_number}) [{self.last_edited_by} @ {self.last_edited_at}]"
         else:
             return f"??? (???) [{self.last_edited_by} @ {self.last_edited_at}]"
+
+    def save_without_date_update(self):
+        # Disable auto-now update
+        ProjectTable._meta.get_field("last_edited_at").auto_now = False
+
+        # Perform normal save
+        self.save()
+
+        # Re-enable auto-now update
+        ProjectTable._meta.get_field("last_edited_at").auto_now = True
 
     class Meta:
         # If MODE is dev, manage table, else do not
