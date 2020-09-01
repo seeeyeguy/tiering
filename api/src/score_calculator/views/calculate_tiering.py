@@ -35,7 +35,6 @@ def calculate_tiering(request):
     print("--- Incoming project (dict) ---")
     print(data)
     print("-------------------------------")
-
     if "irad_current_fy_cost" not in data:
         data["irad_current_fy_cost"] = None
     elif data["irad_current_fy_cost"] == "NaN":
@@ -68,7 +67,7 @@ def calculate_tiering(request):
 
             data["id"] = data["project"]
             del data["project"]
-
+            
             # Update Fields
             project.proj_description = data["proj_description"]
             project.sector = data["sector"]

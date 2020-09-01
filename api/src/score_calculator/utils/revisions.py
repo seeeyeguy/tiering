@@ -12,14 +12,14 @@ LOGGER = logging.getLogger(__name__)
 def convert_revision_to_json_serializable(rev):
     """ Converts a Revision object to a JSON serializable
         format expected by the Web UI """
-
+    #print(Revision.objects.get(id=rev.id))
     version = Version.objects.get(id=rev.id)
     version_data = version.field_dict
 
     return {
         "id": version.object.id,
         "version_id": version.id,
-        "comment": rev.comment,
+        "comment": version_data["comments"],
         "proj_description": version_data["proj_description"],
         "final_tier": version_data["final_tier"],
         "calculated_tier": version_data["calculated_tier"],
