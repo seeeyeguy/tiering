@@ -41,7 +41,7 @@ def send_email(project, use_case="update"):
     message["From"] = FROM
     message["To"] = TO
 
-    url = f"http://uspby1lnhdped04.gcsd.harris.com:40000/score-calculator/{project.id}"
+    url = f"https://uspby1lnhdped04.gcsd.harris.com:40000/score-calculator/{project.id}"
 
     # If use case is update in tiering then send specific template to program managers
     if use_case == "update":
