@@ -1075,7 +1075,7 @@ class Calculator extends Component {
             <Comment
               comments={comments}
               CommentOnChange={event => {
-                this.setState({ ...this.state, comments: event.target.value });
+                this.setState({ comments: event ? event.target.value : "" });
               }}
             />
             <Overrides
