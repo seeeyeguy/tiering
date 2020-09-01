@@ -15,11 +15,14 @@ def convert_revision_to_json_serializable(rev):
     #print(Revision.objects.get(id=rev.id))
     version = Version.objects.get(id=rev.id)
     version_data = version.field_dict
+    #print(version_data["comments"])
+    if (version_data["comments"]) is None:
+        version_data["comments"]= ""
 
     return {
         "id": version.object.id,
         "version_id": version.id,
-        "comment": version_data["comments"],
+        "comments": version_data["comments"],
         "proj_description": version_data["proj_description"],
         "final_tier": version_data["final_tier"],
         "calculated_tier": version_data["calculated_tier"],
