@@ -15,14 +15,10 @@ const Centered = styled.div`
 `;
 
 const TopRightHoverable = styled.div`
-  position: relative;
-  top: 1rem;
-  right: 1.5rem;
-  width: 100%;
-  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  maxLength="10" &:hover {
+  white-space: nowrap;
+  &:hover {
     overflow: visible;
     white-space: unset;
   }
