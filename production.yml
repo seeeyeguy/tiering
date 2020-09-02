@@ -11,6 +11,8 @@ services:
         build:
             context: ./api/
             dockerfile: Dockerfile.production
+        ports:
+            - ${PORT_API}:8080
         restart: unless-stopped
         environment:
             - REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-bundle.crt
