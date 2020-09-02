@@ -14,6 +14,20 @@ const Centered = styled.div`
   font-size: 2em;
 `;
 
+const TopRightHoverable = styled.div`
+  position: relative;
+  top: 1rem;
+  right: 1.5rem;
+  width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  maxLength="10" &:hover {
+    overflow: visible;
+    white-space: unset;
+  }
+`;
+
 const ResultsTable = ({ revisions, loading }) => {
   /*  revisions takes the form
       {
@@ -76,7 +90,7 @@ const ResultsTable = ({ revisions, loading }) => {
                   <td>{rev.proposed_tier}</td>
                   <td>{rev.final_tier}</td>
                   <td>{rev.last_edited_by}</td>
-                  <td>{rev.comments}</td>
+                  <TopRightHoverable>{rev.comments}</TopRightHoverable>
 
                   <td>{moment(rev.last_edited_at).calendar()}</td>
                 </tr>
