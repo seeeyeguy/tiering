@@ -14,7 +14,7 @@ const Centered = styled.div`
   font-size: 2em;
 `;
 
-const TopRightHoverable = styled.div`
+const CommentColumn = styled.td`
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -86,7 +86,7 @@ const ResultsTable = ({ revisions, loading }) => {
                   <td>{rev.proposed_tier}</td>
                   <td>{rev.final_tier}</td>
                   <td>{rev.last_edited_by}</td>
-                  <TopRightHoverable>{rev.comments}</TopRightHoverable>
+                  <CommentColumn>{rev.comments}</CommentColumn>
 
                   <td>{moment(rev.last_edited_at).calendar()}</td>
                 </tr>
