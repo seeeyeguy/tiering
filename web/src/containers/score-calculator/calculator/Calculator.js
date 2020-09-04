@@ -13,6 +13,7 @@ import ResultsSection from "./ResultsSection";
 import UserIdentification from "./UserIdentification";
 import SelectSaveActionModal from "./SelectSaveActionModal";
 import SelectLoadOrCreateModal from "./SelectLoadOrCreateModal";
+import Comment from "./Comment";
 
 import * as API from "./api";
 
@@ -21,6 +22,7 @@ class Calculator extends Component {
     super(props);
 
     this.state = {
+      comments: "",
       proj_description: null,
       oldName: null,
       projectNameEdited: false,
@@ -546,6 +548,7 @@ class Calculator extends Component {
       forceCreateNew,
       selectActionModalVisible,
       newProjectModalVisible,
+      comments,
     } = this.state;
 
     const { project_id } = this.props;
@@ -614,6 +617,7 @@ class Calculator extends Component {
                   searchProjectsModalVisible: false,
                   buttonSave: BUTTON_STATE.STANDBY,
                   buttonIsActive: BUTTON_STATE.STANDBY,
+                  comments: "",
                 });
               }}
               loadProjectByNameAndPA={(name, pa) => {
@@ -1068,6 +1072,12 @@ class Calculator extends Component {
               risk={risk}
               tier={calculated_tier}
               finalTier={final_tier}
+            />
+            <Comment
+              comments={comments}
+              CommentOnChange={event => {
+                this.setState({ comments: event ? event.target.value : "" });
+              }}
             />
             <Overrides
               proposedTier={proposed_tier}

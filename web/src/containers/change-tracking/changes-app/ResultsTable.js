@@ -14,6 +14,16 @@ const Centered = styled.div`
   font-size: 2em;
 `;
 
+const CommentColumn = styled.td`
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  &:hover {
+    overflow: visible;
+    white-space: unset;
+  }
+`;
+
 const ResultsTable = ({ revisions, loading }) => {
   /*  revisions takes the form
       {
@@ -43,6 +53,7 @@ const ResultsTable = ({ revisions, loading }) => {
             <th>Proposed Tier</th>
             <th>Final Tier</th>
             <th>Last Editor</th>
+            <th>Comments</th>
             <th>Last Edit Date</th>
           </tr>
         </thead>
@@ -75,6 +86,8 @@ const ResultsTable = ({ revisions, loading }) => {
                   <td>{rev.proposed_tier}</td>
                   <td>{rev.final_tier}</td>
                   <td>{rev.last_edited_by}</td>
+                  <CommentColumn>{rev.comments}</CommentColumn>
+
                   <td>{moment(rev.last_edited_at).calendar()}</td>
                 </tr>
               ));

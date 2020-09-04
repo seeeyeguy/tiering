@@ -177,6 +177,7 @@ def get_query_export(request):
         "strategic",
         "sub_k_sc",
         "technical",
+        "comments",
         "version_id",
         "previous_version_id",
     ]

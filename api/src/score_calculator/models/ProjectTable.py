@@ -52,6 +52,7 @@ class ProjectTable(models.Model):
     last_edited_at = models.DateTimeField(auto_now=True)
     is_active = models.BooleanField()
     original_source = models.CharField(max_length=20)
+    comments =  models.TextField(blank=True, null=True)
 
     def __str__(self):
         if self.pa_number and self.proj_description:
