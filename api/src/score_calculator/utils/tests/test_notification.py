@@ -13,5 +13,20 @@ class TestSendEmail(TestCase):
         """ Test sending an email. """
 
         project = ProjectTable.objects.get(id=1)
-        send_email(project, use_case="update", TO=["Steven.Rohr@L3Harris.com"], force_send_email=True)
+        send_email(
+            project,
+            use_case="update",
+            TO=["Steven.Rohr@L3Harris.com"],
+            force_send_email=True,
+        )
 
+    def test_send_email_multiple_recipients(self):
+        """ Test sending an email to multiple people. """
+
+        project = ProjectTable.objects.get(id=2)
+        send_email(
+            project,
+            use_case="update",
+            TO=["Steven.Rohr@L3Harris.com", "Chhewang.Sherpa@L3Harris.com"],
+            force_send_email=True,
+        )
