@@ -617,6 +617,7 @@ class Calculator extends Component {
                   searchProjectsModalVisible: false,
                   buttonSave: BUTTON_STATE.STANDBY,
                   buttonIsActive: BUTTON_STATE.STANDBY,
+                  comments: "",
                 });
               }}
               loadProjectByNameAndPA={(name, pa) => {
