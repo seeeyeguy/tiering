@@ -8,7 +8,10 @@ from score_calculator.models.ProjectTable import ProjectTable, SOURCE_USER_ENTER
 import score_calculator.utils.tiering_calculation as tiering_calculator
 from score_calculator.utils.notification import send_email
 from tiering.controllers.job_queue import enqueue_job
-
+from tiering.utils.email_utils import (
+    get_program_manager_email_list,
+    get_contract_manager_email_list,
+)
 
 @csrf_exempt
 @use_authentication
@@ -35,6 +38,9 @@ def calculate_tiering(request):
     print("--- Incoming project (dict) ---")
     print(data)
     print("-------------------------------")
+    #data["ContractsManager"]= get_program_manager_email_list(data["pa"])
+    print(get_program_manager_email_list(data["pa_number"]))
+
     if "irad_current_fy_cost" not in data:
         data["irad_current_fy_cost"] = None
     elif data["irad_current_fy_cost"] == "NaN":

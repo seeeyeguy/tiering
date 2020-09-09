@@ -22,6 +22,7 @@ class Calculator extends Component {
     super(props);
 
     this.state = {
+      ContractsManager: "This is not valid",
       comments: "",
       proj_description: null,
       oldName: null,
@@ -564,6 +565,7 @@ class Calculator extends Component {
       selectActionModalVisible,
       newProjectModalVisible,
       comments,
+      ContractsManager,
     } = this.state;
 
     const { project_id } = this.props;
@@ -583,6 +585,7 @@ class Calculator extends Component {
                 this.setState({
                   proj_description: name,
                   pa_number: pa,
+                  ContractsManager: ContractsManager,
                   forceCreateNew: true,
                   is_active: true,
                   // Set all dropdowns to highest value

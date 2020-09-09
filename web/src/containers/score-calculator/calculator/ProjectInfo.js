@@ -64,6 +64,8 @@ const ProjectInfo = ({
   loadProjectByNameAndPA,
   newProjectModalVisible,
   setNewProjectModalVisible,
+  ContractsManager,
+  ProgramManager,
 }) => {
   const paValid = !project || paNumber;
 
@@ -164,6 +166,14 @@ const ProjectInfo = ({
             debounce={true}
             disabled={!(project || forceCreateNew)}
           />
+          <InputField
+            title="Contracts Manager"
+            value={ContractsManager || ""}
+            onChange={paNumberOnChange}
+            debounce={true}
+            readOnly
+            disabled
+          />
           <Select
             isClearable={false}
             title="Segment"
@@ -187,13 +197,13 @@ const ProjectInfo = ({
             value={
               division
                 ? {
-                  label: division,
-                  value: division,
-                }
+                    label: division,
+                    value: division,
+                  }
                 : {
-                  label: "Defensive Solutions",
-                  value: "Defensive Solutions",
-                }
+                    label: "Defensive Solutions",
+                    value: "Defensive Solutions",
+                  }
             }
             onChange={divisionOnChange}
             isdisabled={!(project || forceCreateNew)}
@@ -233,9 +243,9 @@ const ProjectInfo = ({
         value={
           projectType === PROJECT_TYPE.PROGRAM
             ? { label: "Program", value: PROJECT_TYPE.PROGRAM }
-            : (projectType === PROJECT_TYPE.IRAD
-              ? { label: "IR&D", value: PROJECT_TYPE.IRAD }
-              : { label: "Proposal", value: PROJECT_TYPE.PROPOSAL })
+            : projectType === PROJECT_TYPE.IRAD
+            ? { label: "IR&D", value: PROJECT_TYPE.IRAD }
+            : { label: "Proposal", value: PROJECT_TYPE.PROPOSAL }
         }
         onChange={onChangeProjectType}
         options={[
