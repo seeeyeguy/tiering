@@ -149,10 +149,25 @@ class Calculator extends Component {
       event != null ? (isInput ? event.target.value : event.value) : null;
 
     this.setState({ [stateVar]: eventValue });
-    API.calculateTiering({
-      ...this.state,
-      [stateVar]: eventValue,
-    }).then(resp => this.setState({ ...resp, calculated_tier: resp.tier }));
+    let requiredKeys = ["annual_revenue_in_millions", "project_type"];
+    if (this.state.project_type === "Pgm") {
+      requiredKeys.push("annual_oi_annual_gross_margin_in_millions");
+    }
+    if (this.state.project_type == "IRAD") {
+      requiredKeys = ["irad_current_fy_cost"];
+    }
+    const requiredState = Object.keys(this.state)
+      .filter(key => requiredKeys.indexOf(key) > -1)
+      .reduce((a, x) => {
+        const value = this.state[x] && eventValue ? true : false;
+        return a && value;
+      }, true);
+    if (requiredState) {
+      API.calculateTiering({
+        ...this.state,
+        [stateVar]: eventValue,
+      }).then(resp => this.setState({ ...resp, calculated_tier: resp.tier }));
+    }
   };
 
   sleep = ms => {
@@ -390,7 +405,7 @@ class Calculator extends Component {
     }
   };
 
-  /* This function will remove white spaces from Proposal Dropdown Options, 
+  /* This function will remove white spaces from Proposal Dropdown Options,
   if any, and set 9 as the default value for each option, if they're null. */
   proposalDropdownHelper = vars => {
     if (vars.proposal_contract_types !== undefined) {
@@ -1114,7 +1129,7 @@ class Calculator extends Component {
           Save to Database
         </Button>
         <ToastContainer />
-        {/* Passing `true` to saveToDatabase forces API to create a 
+        {/* Passing `true` to saveToDatabase forces API to create a
             new row rather than editing the existing one.      */}
         <SelectSaveActionModal
           visible={saveModalVisible}
