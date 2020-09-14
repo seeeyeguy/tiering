@@ -80,19 +80,21 @@ HOST_NAME=<Your machine's HOST_NAME where you are running containers from>
 
 #### Harris-hirise: All people on our greater team should be in this
 
-`CN=Harris-hirise,OU=SecurityGroups,OU=USMLB1CH,OU=_Accounts,DC=cs,DC=myharris,DC=net`
+`CN=Harris-hirise,OU=SecurityGroups,OU=USMLB1CH,OU=_Accounts`
 
 #### SAS-pmo: This group governs access to our Windows share for the PMO team
 
-`CN=SAS-pmo,OU=CyberArk,OU=SecurityGroups,OU=USMLB1CH,OU=_Accounts,DC=cs,DC=myharris,DC=net`
+`CN=SAS-pmo,OU=CyberArk,OU=SecurityGroups,OU=USMLB1CH,OU=_Accounts`
 
 #### Tiering-Admins: This is the actual Tiering Admins group which we should use for prod settings
 
-`CN=USPBY1-Tiering-Admins,OU=SecurityGroups,OU=USPBY1CH,OU=_Accounts,DC=cs,DC=myharris,DC=net`
+`CN=USPBY1-Tiering-Admins,OU=SecurityGroups,OU=USPBY1CH,OU=_Accounts`
 
 #### Tiering_Users: This is the actual Tiering Users group which we should use for prod settings
 
-`CN=USPBY1-Tiering_Users,OU=SecurityGroups,OU=USPBY1CH,OU=_Accounts,DC=cs,DC=myharris,DC=net`
+`CN=USPBY1-Tiering_Users,OU=SecurityGroups,OU=USPBY1CH,OU=_Accounts`
+
+**Important Note**: Notice I'm leaving off everything after `OU=_Accounts`. This is deliberate since everything after that seems to be in flux with respect to what the unified L3H SSO server reports (sometimes it uses legacy values, sometimes it uses unified L3H values)
 
 Additionally, if developing SSO-features, you need the following additional environment variables defined:
 
