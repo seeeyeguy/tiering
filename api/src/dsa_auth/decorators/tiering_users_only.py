@@ -27,7 +27,7 @@ def tiering_users_only(view_handler):
         # Running with sign-in, attempt to retrieve/validate user group claims
         try:
             additional_user_info = AdditionalUserInfo.objects.get(user=request.user)
-            if GROUP_TIERING_USERS in additional_user_info.member_of:
+            if GROUP_TIERING_USERS in additional_user_info.member_of or "USPBY1-Tiering_Users" in additional_user_info.member_of :
                 LOGGER.info(
                     "User %s is authorized, executing %s.",
                     str(request.user),
