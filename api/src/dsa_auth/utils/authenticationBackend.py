@@ -51,6 +51,9 @@ class DSAOIDCAuthenticationBackend(OIDCAuthenticationBackend):
             # This case is mainly likely for users who were first created
             # prior to AdditionalUserInfo being defined. 
 
+            # Normalize to not having domains
+            claims["memberof"] = claims["memberof"].replace(",OU=HARRIS,dc=sso,dc=l3harris,dc=com", "").replace(",DC=cs,DC=myharris,DC=net", "")
+
             additional_info = AdditionalUserInfo(
                 user=user,
                 job_title=claims["title"],
