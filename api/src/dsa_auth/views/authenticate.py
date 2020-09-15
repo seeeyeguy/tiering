@@ -20,7 +20,7 @@ LOGGER = logging.getLogger(__name__)
 @json_view(methods=["GET"])
 def get_api_host(request):
     """ Return the API server's full HOST_NAME and port """
-    return {"host": f"http://{HOST_NAME}:{PORT_API}"}
+    return {"host": f"https://{HOST_NAME}:{PORT_WEB}"}
 
 
 @csrf_exempt
@@ -29,7 +29,7 @@ def get_is_authenticated(request):
     """ Determine if user is authenticated, if yes return username """
 
     try:
-        if MODE== "dev" and not USE_SIGN_IN:
+        if MODE == "dev" and not USE_SIGN_IN:
             # Dev mode, sign in disabled
             return {"is_authenticated": True, "username": "Developer"}
 
