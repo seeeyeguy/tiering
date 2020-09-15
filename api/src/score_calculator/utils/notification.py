@@ -20,7 +20,7 @@ def send_email(project, use_case="update", TO=None, force_send_email=False):
     """
     SendEmail function is used to send email to program managers if any change
     is made in tiering system
-    Param:
+    Parameters:
         - project <ProjectTable>: Model object of project email is about
         - use_case <string>: Variable to specify different templates depending
                     on the use case. Possible values are "update" (default),
@@ -31,6 +31,9 @@ def send_email(project, use_case="update", TO=None, force_send_email=False):
         - force_send_mail <bool>: If passed True, short-circuit the logic
                     that prevents mail being sent outside of prod configuration.
                     Used for testing.
+    Return value(s):
+        - Case email was sent: True
+        - Case no recipients found: False
     """
 
     ENV = getenv("ENV", "test")
