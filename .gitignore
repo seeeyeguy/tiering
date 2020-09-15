@@ -18,3 +18,4 @@ dc.dev.yml
 devscript_*
 
 node_modules
+appendonly.aof
