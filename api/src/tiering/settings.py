@@ -152,7 +152,7 @@ OIDC_OP_USER_ENDPOINT = os.getenv("OIDC_OP_USER_ENDPOINT")
 OIDC_RP_SIGN_ALGO = "RS256"
 OIDC_OP_JWKS_ENDPOINT = "https://sso.l3harris.com/ofisid/api/jwks"
 # OIDC_RENEW_ID_TOKEN_EXPIRY_SECONDS = 30
-OIDC_AUTHENTICATION_CALLBACK_URL = f"http://{HOST_NAME}:{PORT_API}/oidc/callback/"
+OIDC_AUTHENTICATION_CALLBACK_URL = f"https://{HOST_NAME}:{PORT_WEB}/oidc/callback/"
 
 # These don't seem to work at all?
 # This might be related: https://github.com/mozilla/mozilla-django-oidc/issues/276
@@ -272,7 +272,7 @@ LOGGING = {
         # The below acts as a sort of catch-all for any loggers we define
         # e.g. through saying logger = logging.getLogger(__name__)
         "": {"handlers": ["console"], "level": os.getenv("DJANGO_LOG_LEVEL", "INFO")},
-        "rq_scheduler": {"handlers": ["console"], "level": "DEBUG", "propagate": True,},
+        "rq_scheduler": {"handlers": ["console"], "level": "DEBUG", "propagate": True},
     },
 }
 
@@ -301,7 +301,7 @@ STATIC_ROOT = os.path.join(PROJECT_ROOT, "static")
 #     os.path.join(BASE_DIR, "static"),
 # )
 
-LOGIN_REDIRECT_URL = "/tiering"
+LOGIN_REDIRECT_URL = "/score-calculator"
 
 TEMP_DIR = "/tmp"
 
@@ -318,5 +318,5 @@ RQ_QUEUES = {
         "URL": "redis://redis:6379",
         "DB": 0,
         "DEFAULT_TIMEOUT": 480,
-    },
+    }
 }

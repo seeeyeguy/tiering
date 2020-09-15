@@ -27,7 +27,7 @@ Tiering (and other PMO efforts) also make use of the repo PMO-Common for several
 We have also configured TeamCity as follows:
 
 -   All branches will trigger a run of all Python test cases within TeamCity. Within a few minutes of pushing to a branch you should be able to see if the tests passed or failed in the Bitbucket Commit browser (in the website). Likewise, PRs will be tagged with test status (pass/fail/still running).
--   Any updates to `dev` will trigger a rebuild of the site hosted at http://uspby1lnhdped04.gcsd.harris.com:52500/score-calculator
+-   Any updates to `dev` will trigger a rebuild of the site hosted at https://uspby1lnhdped04.gcsd.harris.com:52500/score-calculator
     -   This version of the site is a `fake-prod` which is actually much closer to `prod` than it is to `dev` (main difference being a local DB rather than the real prod DB). We did things this way largely due to TeamCity limitations, but this strategy also helps us detect potential prod-specific issues before actually updating `prod`.
     -   At some point in the future we will (likely) do the same with pushes to Master and Prod.
 
