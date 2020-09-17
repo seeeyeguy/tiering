@@ -137,13 +137,13 @@ When doing Sign-On related development, you need to be aware of a few more thing
     -   Running in `fake-prod` mode (use `fake-prod.yml` rather than `docker-compose.yml`) should also fix this, but disables hot-reloading in favor of supporting HTTPS. This might be useful for testing/demoing, however.
 -   You **must** set `PORT_API` in your `.env` to one of the following ports, and you **must** set `OIDC_RP_CLIENT_ID` to the corresponding ID:
 
-| Name       | ID               | Port  |
-| ---------- | ---------------- | ----- |
-| Production | urn:tiering-prod | 40001 |
-| Demo       | urn:tiering-demo | 52501 |
-| Dev 1      | urn-tiering-dev1 | 45001 |
-| Dev 2      | urn-tiering-dev2 | 45002 |
-| Dev 3      | urn-tiering-dev3 | 45003 |
+| Name       | ID               | Port  | Protocol |
+| ---------- | ---------------- | ----- | -------- |
+| Production | urn:tiering-prod | 40000 | https    |
+| Demo       | urn:tiering-demo | 52500 | https    |
+| Dev 1      | urn-tiering-dev1 | 45001 | https    |
+| Dev 2      | urn-tiering-dev2 | 45002 | https    |
+| Dev 3      | urn-tiering-dev3 | 45003 | https    |
 
 -   Obviously **don't** set it to the Production or Demo ports. Coordinate with other Tiering developers to choose an API port which is not already in use.
     -   Also please don't take up one of the other ports on that list for your Web/DB containers.
