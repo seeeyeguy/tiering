@@ -173,6 +173,7 @@ def get_query_export(request):
         "opportunity_id",
         "mp",
         "contract_number",
+        "comments",
         "version_id",
         "previous_version_id",
     ]
