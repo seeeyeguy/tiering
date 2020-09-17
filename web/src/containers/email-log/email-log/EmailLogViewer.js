@@ -7,6 +7,8 @@ import { makeSelectOptions } from "../../../utils/fieldHelpers";
 import { Select, InputField } from "../../../components/StyledComponents";
 import EmailTable from "./EmailTable";
 import * as API from "./api";
+import DownloadButton from "./DownloadButton";
+import { BUTTON_STATE } from "../../../components/Button";
 
 const getOneMonthAgo = () => {
   const date = new Date();
@@ -25,6 +27,11 @@ const getMidnight = () => {
   return date;
 };
 
+const sleep = ms => {
+    return new Promise(resolve => setTimeout(resolve, ms));
+  };
+  
+
 const EmailLogViewer = () => {
   // Filter options
   const [startDate, setStartDate] = useState(getOneMonthAgo());
@@ -34,6 +41,9 @@ const EmailLogViewer = () => {
   const [projectName, setProjectName] = useState("");
   const [paNumber, setPaNumber] = useState("");
   const [emailType, setEmailType] = useState("All");
+
+  // Button status
+  const [buttonStatus, setButtonStatus] = useState(BUTTON_STATE.STANDBY);
 
   // Emails to render
   const [emails, setEmails] = useState(null);
@@ -78,6 +88,22 @@ const EmailLogViewer = () => {
     paNumber,
     emailType,
   ]);
+
+  // OnClick function for button
+  const downloadExcelExport = () => {
+    setButtonStatus(BUTTON_STATE.PROCESSING);
+    API.getEmailLogExport(
+      startDate,
+      endDate,
+      result,
+      recipients,
+      projectName,
+      paNumber,
+      emailType
+    ).then(() => setButtonStatus(BUTTON_STATE.DOWNLOAD_COMPLETE))
+    .then(async () => await sleep(200))
+    .then(() => setButtonStatus(BUTTON_STATE.STANDBY))
+  };
 
   return (
     <>
@@ -162,6 +188,7 @@ const EmailLogViewer = () => {
           </label>
         </div>
       </TitledBox>
+      <DownloadButton downloadButtonOnClick={downloadExcelExport} status={buttonStatus} />
     </>
   );
 };
