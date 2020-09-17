@@ -17,6 +17,7 @@ import MainLayout from "../components/MainLayout";
 import LoginScreen from "../components/LoginScreen";
 import ScoreCalculator from "./score-calculator";
 import ChangeTracking from "./change-tracking";
+import EmailLog from "./email-log";
 
 // Based on preliminary research, it seems like we need to use <BrowserRouter>
 // instead of <HashRouter>. See the following links:
@@ -256,6 +257,19 @@ function App() {
                   linkLogout={`${apiServer}${API.AUTH.v1.OIDC_AUTHENTICATE}`}
                 >
                   <ChangeTracking />
+                </MainLayout>
+              );
+            }}
+          />
+          <Route
+            path="/email-log"
+            render={() => {
+              return (
+                <MainLayout
+                  user={user}
+                  linkLogout={`${apiServer}${API.AUTH.v1.OIDC_AUTHENTICATE}`}
+                >
+                  <EmailLog />
                 </MainLayout>
               );
             }}

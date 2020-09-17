@@ -25,6 +25,7 @@ const api = {
       MARK_PROJECT_INACTIVE: "/score_calculator/v1/mark_project_inactive",
       SEARCH_PROJECTS: "/score_calculator/v1/search_projects",
       VALIDATE_PARIAL_PROJECT: "/score_calculator/v1/validate_partial_project",
+      SEARCH_EMAIL_LOG: "/score_calculator/v1/search_email_log",
     },
   },
   CHANGE_TRACKING: {

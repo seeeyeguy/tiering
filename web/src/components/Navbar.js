@@ -1,6 +1,6 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 // eslint-disable-next-line max-classes-per-file
-import React, { createRef, useState } from "react";
+import React, { createRef, useState, useEffect } from "react";
 import axios from "axios";
 import { NavLink } from "react-router-dom";
 import styled from "styled-components";
@@ -9,6 +9,7 @@ import logo from "../assets/L3Harris_logo_rev_rgb.png";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faUser } from "@fortawesome/free-solid-svg-icons";
 import API from "../utils/api";
+import { GetIsAdmin } from "../containers/api";
 
 const NavBarBurger = ({ navMenu, navBarBurgerRef, children }) => {
   const [isActive, setActive] = useState(false);
@@ -160,6 +161,13 @@ const Styled = {
 };
 
 const Navbar = ({ user, linkLogout }) => {
+  const [userIsAdmin, setUserIsAdmin] = useState(false);
+  useEffect(() => {
+    GetIsAdmin().then(resp => {
+      setUserIsAdmin(resp.is_admin);
+    });
+  }, []);
+
   const navBar = { menu: createRef(), hamburger: createRef() };
   return (
     <Styled.Nav className="navbar is-small">
@@ -198,6 +206,17 @@ const Navbar = ({ user, linkLogout }) => {
             <Styled.NavLink>Change Tracking</Styled.NavLink>
           </NavBarItem>
 
+          {userIsAdmin ? (
+            <NavBarItem
+              navBarBurger={navBar.hamburger}
+              url="/email-log"
+              key="EmailLog"
+            >
+              <Styled.NavLink>Email Log</Styled.NavLink>
+            </NavBarItem>
+          ) : (
+            <></>
+          )}
           {/* User at the end */}
         </div>
         <Styled.UserInfo>
