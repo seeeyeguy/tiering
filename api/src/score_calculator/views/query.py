@@ -17,6 +17,8 @@ from score_calculator.utils.revisions import (
     convert_revision_to_json_serializable,
     query_changes_in_daterange,
 )
+from tiering.models.EmailLog import EmailLog
+from tiering.settings import TZ_INFO
 
 LOGGER = logging.getLogger(__name__)
 
@@ -179,3 +181,62 @@ def search_projects(request):
             break
 
     return JsonResponse(data={"projects": ret, "nResults": n_results})
+
+
+@csrf_exempt
+@use_authentication
+@tiering_users_only
+def search_email_log(request):
+    """ Searches email log according to supplied filter parameters """
+
+    data = json.load(request)
+    LOGGER.info("Search emails, query: %s", data)
+
+    start_date = parse(data["startDate"], tzinfos=TZ_INFO)
+    end_date = parse(data["endDate"], tzinfos=TZ_INFO)
+
+    # Start with everything in date range
+    emails = EmailLog.objects.filter(date_sent__range=(start_date, end_date)).order_by(
+        "-date_sent"
+    )
+
+    # Filter by all given parameters
+    if "paNumber" in data:
+        emails = emails.filter(pa_number__contains=data["paNumber"])
+
+    if "projectName" in data:
+        emails = emails.filter(project__proj_description__contains=data["projectName"])
+
+    if "emailType" in data and data["emailType"] != "All":
+        emailType = {
+            "New from PIM": "ingest",
+            "User Edit": "update",
+            "Request for Annual Update": "request_update",
+        }[data["emailType"]]
+        emails = emails.filter(case=emailType)
+
+    if "recipients" in data:
+        emails = emails.filter(recipients__contains=data["recipients"])
+
+    if "result" in data and data["result"] != "All":
+        result = True if data["result"] == "Only Successes" else False
+        emails = emails.filter(email_succeeded=result)
+
+    # Convert to JSON serializable format
+    ret = []
+    n_results = len(emails)
+
+    LOGGER.info("Filtered, # results: %d", n_results)
+
+    for email in emails:
+        email_dict = model_to_dict(email)
+        email_dict["date_sent"] = email.date_sent
+        email_dict["project"] = email.project.proj_description
+
+        ret.append(email_dict)
+
+        if len(ret) == 100:
+            break
+
+    return JsonResponse(data={"emails": ret, "nResults": n_results})
+

@@ -6,6 +6,7 @@ import logging
 import smtplib
 
 from tiering.settings import SERVER, FROM, PORT
+from tiering.models.EmailLog import EmailLog
 from tiering.utils.email_utils import (
     get_program_manager_email_list as getpm,
     get_contract_manager_email_list as getcm,
@@ -58,6 +59,13 @@ def send_email(project, use_case="update", TO=None, force_send_email=False):
 
     # Stakeholders requested noop on empty recipient list
     if not TO:
+        EmailLog.objects.create(
+            recipients=str(TO),
+            email_succeeded=False,
+            case=use_case,
+            project=project,
+            pa_number=project.pa_number,
+        )
         return False
 
     # Expected format for `TO` is "email1, email2, email3..."
@@ -139,6 +147,14 @@ Thank you
         LOGGER.info("TO: %s", ";".join(TO))
         LOGGER.info(text)
         LOGGER.info("\n\n")
+
+    EmailLog.objects.create(
+        recipients=str(TO),
+        email_succeeded=True,
+        case=use_case,
+        project=project,
+        pa_number=project.pa_number,
+    )
 
     # Signal success
     return True
