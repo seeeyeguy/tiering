@@ -24,11 +24,15 @@ const makeTableRows = emails => {
         request_update: "Request for Annual Update",
       }[email.case];
 
+      const recipients = email.recipients.replace("[", "").replace("]", "");
+
       return (
         <tr>
           <td>{email.project}</td>
           <td style={{ width: "126px" }}>{email.pa_number}</td>
-          <td style={{ width: "266px" }}>{email.recipients}</td>
+          <td style={{ width: "266px" }}>
+            {recipients ? recipients : "No recipients found"}
+          </td>
           <td>{email_type}</td>
           <td>{sent}</td>
           <td>{moment(email.date_sent).calendar()}</td>
