@@ -58,6 +58,8 @@ const ProjectInfo = ({
   divisionOnChange,
   majorProgram,
   majorProgramOnChange,
+  financeManager,
+  financeManagerOnChange,
   searchProjectsModalVisible,
   setSearchProjectsModalVisible,
   initializeNewProject,
@@ -197,6 +199,12 @@ const ProjectInfo = ({
             }
             onChange={divisionOnChange}
             isdisabled={!(project || forceCreateNew)}
+          />
+          <InputField
+            title="Finance Manager"
+            value={financeManager || ""}
+            onChange={financeManagerOnChange}
+            disabled={!(project || forceCreateNew)}
           />
         </>
         <>

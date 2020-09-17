@@ -1,4 +1,6 @@
 import json
+import psycopg2
+import logging
 
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
@@ -8,7 +10,9 @@ from score_calculator.models.ProjectTable import ProjectTable, SOURCE_USER_ENTER
 import score_calculator.utils.tiering_calculation as tiering_calculator
 from score_calculator.utils.notification import send_email
 from tiering.controllers.job_queue import enqueue_job
+from tiering.models.pmeomdwh import PMEOMDWHMapping as PMM
 
+LOGGER = logging.getLogger(__name__)
 
 @csrf_exempt
 @use_authentication
@@ -60,11 +64,29 @@ def calculate_tiering(request):
 
     print(f"save_as_new = {save_as_new}")
 
+    rows = []     
+    try:
+        #Tries connection to PMEOMDWH Database
+        dbHost = DATABASES['pmeomdwh']['HOST']
+        dbUsername = DATABASES['pmeomdwh']['USER']
+        dbPassword = DATABASES['pmeomdwh']['PASSWORD']
+        dbPort = DATABASES['pmeomdwh']['PORT']
+        dbDatabase = DATABASES['pmeomdwh']['NAME']
+        cnxn = psycopg2.connect('user=%s,password=%s,host=%s,port=%s,database=%s' % (dbUsername, dbPassword, dbHost, dbPort, dbDatabase))   
+        project = ProjectTable.objects.get(id=data["project"])
+        pmeo_data = PMM.objects.filter(project_id=str(project.pa_number))
+        print("PMEO: ", pmeo_data)         
+
+    except (Exception, psycopg2.Error) as error :
+        LOGGER.error("PMEOMDWH Connection failed: check password")
+
     if not save_as_new:
         try:
             # Get if already exists
             project = ProjectTable.objects.get(id=data["project"])
 
+            pmeo_data = PMM.objects.get(project_id=project.pa_number)
+            
             data["id"] = data["project"]
             del data["project"]
             
@@ -82,6 +104,7 @@ def calculate_tiering(request):
             project.pa_number = data["pa_number"]
             project.division = data["division"]
             project.mp = data["mp"]
+            project.finance_manager = pmeo_data["finance_manager"]
             project.contract_type = data["contract_type"]
             project.customer = data["customer"]
             project.dependency = data["dependency"]

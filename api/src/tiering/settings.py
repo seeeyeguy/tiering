@@ -186,6 +186,17 @@ if MODE == "dev":
             "PORT": "",
             "OPTIONS": {"driver": "ODBC Driver 17 for SQL Server"},
         },
+        "pmeomdwh": {
+            "ENGINE": "django.db.backends.postgresql_psycopg2",
+            "NAME": "PMEOMDWH",
+            "USER": os.getenv("PMEO_METADATA_USER"),
+            "PASSWORD": os.getenv("PMEO_METADATA_PASSWORD"),
+            "HOST": os.getenv("PMEO_METADATA_HOST"),
+            "PORT": os.getenv("PMEO_METADATA_PORT"),
+            "OPTIONS" : {
+                'options': '-c search_path=prod'
+            },
+        },
     }
 
 else:  # Assume "prod"
@@ -209,6 +220,14 @@ else:  # Assume "prod"
             "PORT": "",
             "OPTIONS": {"driver": "ODBC Driver 17 for SQL Server"},
         },
+        "pmeomdwh": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": "PMEOMDWH",
+            "USER": os.getenv("PMEO_METADATA_USER"),
+            "PASSWORD": os.getenv("PMEO_METADATA_PASSWORD"),
+            "HOST": os.getenv("PMEO_METADATA_HOST"),
+            "PORT": os.getenv("PMEO_METADATA_PORT"),
+        },
     }
 
 DATABASE_ROUTERS = ["tiering.routers.external.ReadOnlyRouter"]
@@ -220,6 +239,11 @@ if os.getenv("ENV") == "test":
         "ENGINE": "django.db.backends.sqlite3",
         "NAME": "test_gcsdwh.db",
     }
+
+    # DATABASES["pmeomdwh"] = {
+    #     "ENGINE": "django.db.backends.postgresql",
+    #     "NAME": "test_pmeomdwh.db",
+    # }
 
     # WIP to allow running tests outside containers, not yet functional outside containers
     # DATABASES["default"] = {

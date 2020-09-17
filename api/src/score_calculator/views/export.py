@@ -164,6 +164,7 @@ def get_query_export(request):
         "id",
         "irad_current_fy_cost",
         "mp",
+        "finance_manager",
         "mr",
         "opportunity_id",
         "override_tier",

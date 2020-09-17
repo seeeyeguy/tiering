@@ -29,6 +29,7 @@ class Calculator extends Component {
       saveModalVisible: false,
       sector: "Electronic Warfare",
       segment: "SAS",
+      finance_manager: null,
       project_type: PROJECT_TYPE.PROGRAM,
       irad_current_fy_cost: null,
       annual_revenue_in_millions: null,
@@ -506,6 +507,7 @@ class Calculator extends Component {
       sector,
       segment,
       project_type,
+      finance_manager,
       contract_type,
       contract_types,
       opportunity_id,
@@ -612,6 +614,7 @@ class Calculator extends Component {
                   sector: "Electronic Warfare",
                   division: "Mission Solutions",
                   project_type: PROJECT_TYPE.PROGRAM,
+                  finance_manager: null,
                   proposed_tier: null,
                   proposed_tier_justification: null,
                   override_tier: null,
@@ -688,6 +691,7 @@ class Calculator extends Component {
                         sector: "Electronic Warfare",
                         segment: "SAS",
                         project_type: PROJECT_TYPE.PROGRAM,
+                        finance_manager: null,
                         irad_current_fy_cost: null,
                         annual_revenue_in_millions: null,
                         annual_oi_annual_gross_margin_in_millions: null,
@@ -800,6 +804,7 @@ class Calculator extends Component {
                     sector: "Electronic Warfare",
                     segment: "SAS",
                     project_type: PROJECT_TYPE.PROGRAM,
+                    finance_manager: null,
                     irad_current_fy_cost: null,
                     annual_revenue_in_millions: null,
                     annual_oi_annual_gross_margin_in_millions: null,
@@ -917,6 +922,8 @@ class Calculator extends Component {
               onChangeProjectType={opt => {
                 this.handleRecalculate(opt, "project_type");
               }}
+              financeManager={finance_manager}
+              financeManagerOnChange={e => this.setState({ finance_manager: e.target.value })}
               division={division}
               divisionOnChange={opt => this.setState({ division: opt.value })}
               majorProgram={mp}
