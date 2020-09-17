@@ -27,6 +27,9 @@ urlpatterns = [
     path_generator(
         "calculate_tiering", views.calculate_tiering, name="calculate_tiering"
     ),
+        path_generator(
+        "program_contracts_name", views.program_contracts_name, name="program_contracts_name"
+    ),
     path_generator("dropdown_options", views.get_dropdowns, name="dropdown_options"),
     path_generator(
         "proposal_dropdown_options",

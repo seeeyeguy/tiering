@@ -64,13 +64,9 @@ const ProjectInfo = ({
   loadProjectByNameAndPA,
   newProjectModalVisible,
   setNewProjectModalVisible,
-  ContractsManager,
-  ProgramManager,
 }) => {
   const paValid = !project || paNumber;
-
   const segments = Object.keys(SegmentSectorDivisionMapping).sort();
-
   const [searchType, setSearchType] = React.useState("pa_number");
   const [searchTerm, setSearchTerm] = React.useState("");
 
@@ -78,6 +74,10 @@ const ProjectInfo = ({
   const [divisions, setDivisions] = React.useState([]);
 
   const [mode, setMode] = React.useState(null);
+  const [warningText, setWarningText] = React.useState("");
+  const [ProgramManager, setProgramManager] = React.useState("");
+  const [ContractsManager, setContractsManager] = React.useState("");
+  console.log(paNumber);
 
   React.useEffect(() => {
     if (
@@ -101,6 +101,30 @@ const ProjectInfo = ({
       setMode(resp.data.mode);
     });
   }, []);
+
+  React.useEffect(() => {
+    axios
+      .post(API.SCORE_CALCULATOR.v1.PROGRAM_CONTRACTS_NAME, {
+        pa_number: paNumber,
+      })
+      .then(resp => {
+        if (resp.status === 200) {
+          setWarningText("");
+          console.log(resp);
+          setProgramManager(resp.data.ProgramManager);
+          //ProgramManager = resp.data.ProgramManager;
+          //console.log(ProgramManager);
+          setContractsManager(resp.data.ContractsManager);
+          //ContractsManager = resp.data.ContractsManager;
+        } else if (resp.status === 409) {
+          // Case GCH Database is not online
+          setWarningText(`Error: ${resp.data}`);
+        } else {
+          setWarningText(`Error: ${resp.data}`);
+        }
+      });
+  }, [ProgramManager, ContractsManager]);
+  console.log(ProgramManager);
 
   return (
     <TitledBox title="Project Identification" style={{ position: "relative" }}>
@@ -168,8 +192,16 @@ const ProjectInfo = ({
           />
           <InputField
             title="Contracts Manager"
-            value={ContractsManager || ""}
-            onChange={paNumberOnChange}
+            value={ContractsManager || "Paul Blart: Mall Cop"}
+            onChange={setContractsManager}
+            debounce={true}
+            readOnly
+            disabled
+          />
+          <InputField
+            title="Program Manager"
+            value={ProgramManager || "Queen Elizabeth"}
+            onChange={setProgramManager}
             debounce={true}
             readOnly
             disabled

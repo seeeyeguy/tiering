@@ -98,6 +98,52 @@ def get_contract_manager_email_list(pa_number: str) -> []:
 
     return email_list       
 
+def get_contract_manager(pa_number: str) -> str:
+    if not pa_number:
+        return "No PA number given"
+
+    rows = [] 
+    try:
+        dbHost = DATABASES['gcsdwh']['HOST']
+        dbUsername = DATABASES['gcsdwh']['USER']
+        dbPassword = DATABASES['gcsdwh']['PASSWORD']
+        dbdriver = DATABASES['gcsdwh']['OPTIONS']['driver']
+        cnxn = pyodbc.connect('DRIVER={%s};SERVER=%s;DATABASE=%s;UID=%s;PWD=%s' % (dbdriver, dbHost, CMM, dbUsername, dbPassword))      
+        rows = CMM.objects.filter(pa_number=str(pa_number))
+
+    except pyodbc.Error as ex:
+            sqlstate = ex.args[0]
+            if sqlstate == '28000':
+                LOGGER.error("GCH Connection failed: check password")   
+
+    if not rows:
+        return "No results"
+
+    return rows.contract_manager    
       
+def get_program_manager(pa_number: str) -> str:
+    if not pa_number:
+        return "No PA Number given"
+
+    rows = [] 
+    try:
+        dbHost = DATABASES['gcsdwh']['HOST']
+        dbUsername = DATABASES['gcsdwh']['USER']
+        dbPassword = DATABASES['gcsdwh']['PASSWORD']
+        dbdriver = DATABASES['gcsdwh']['OPTIONS']['driver']
+        cnxn = pyodbc.connect('DRIVER={%s};SERVER=%s;DATABASE=%s;UID=%s;PWD=%s' % (dbdriver, dbHost, CMM, dbUsername, dbPassword))      
+        rows = PMM.objects.filter(pa_number=str(pa_number))
+        pm= rows.program_manager 
+        pm= "Susie Walkins"
+
+    except pyodbc.Error as ex:
+            sqlstate = ex.args[0]
+            if sqlstate == '28000':
+                LOGGER.error("GCH Connection failed: check password")   
+
+    if not rows:
+        return "No results"
+
+    return pm          
 
 
