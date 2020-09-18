@@ -26,6 +26,8 @@ class DSAOIDCAuthenticationBackend(OIDCAuthenticationBackend):
         user.first_name = name.split(".")[0]
         user.last_name = name.split(".")[-1]
 
+        claims["memberof"] = str(claims["memberof"]).replace(",OU=HARRIS,dc=sso,dc=l3harris,dc=com", "").replace(",DC=cs,DC=myharris,DC=net", "")
+
         # Store user's Segment & Job title
         # user.job_title = claims["title"]
         # user.segment = claims["segment"]
@@ -33,7 +35,7 @@ class DSAOIDCAuthenticationBackend(OIDCAuthenticationBackend):
             user=user,
             job_title=claims["title"],
             segment=claims["segment"],
-            member_of=json.dumps(claims["memberof"]),
+            member_of=claims["memberof"],
         )
 
         # Save user data
@@ -52,13 +54,13 @@ class DSAOIDCAuthenticationBackend(OIDCAuthenticationBackend):
             # prior to AdditionalUserInfo being defined. 
 
             # Normalize to not having domains
-            claims["memberof"] = claims["memberof"].replace(",OU=HARRIS,dc=sso,dc=l3harris,dc=com", "").replace(",DC=cs,DC=myharris,DC=net", "")
+            claims["memberof"] = str(claims["memberof"]).replace(",OU=HARRIS,dc=sso,dc=l3harris,dc=com", "").replace(",DC=cs,DC=myharris,DC=net", "")
 
             additional_info = AdditionalUserInfo(
                 user=user,
                 job_title=claims["title"],
                 segment=claims["segment"],
-                member_of=json.dumps(claims["memberof"]),
+                member_of=claims["memberof"],
             )
 
             additional_info.save()
