@@ -47,6 +47,11 @@ class DSAOIDCAuthenticationBackend(OIDCAuthenticationBackend):
     def update_user(self, user, claims):
         """ Update Additional Claims object if claims have changed """
 
+        LOGGER.info("Updating user [%s]!", str(user))
+        LOGGER.info("User claims follow:")
+        LOGGER.info(claims)
+
+
         try:
             additional_info = AdditionalUserInfo.objects.get(user=user)
         except AdditionalUserInfo.DoesNotExist:
