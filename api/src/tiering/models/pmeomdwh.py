@@ -3,7 +3,7 @@ from tiering.models.external_models import PMEOMDWHModel
 
 
 class PMEOMDWHMapping(PMEOMDWHModel):
-    """This remote table maps the PMEO Metadata Flat View with
+    """This remote table maps the PMEO Metadata View with
        its corresponding fields."""
 
     project_id = models.CharField(
@@ -57,4 +57,4 @@ class PMEOMDWHMapping(PMEOMDWHModel):
 
     class Meta(PMEOMDWHModel.Meta):
         managed = False  # Created from a view. Don't remove.
-        db_table = "prod.pmeo_metadata_flat"
+        db_table = "prod.pmeo_metadata_view"

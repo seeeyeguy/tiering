@@ -1,6 +1,8 @@
 import json
 import psycopg2
 import logging
+import pyodbc
+from tiering.settings import DATABASES
 
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
@@ -11,6 +13,8 @@ import score_calculator.utils.tiering_calculation as tiering_calculator
 from score_calculator.utils.notification import send_email
 from tiering.controllers.job_queue import enqueue_job
 from tiering.models.pmeomdwh import PMEOMDWHMapping as PMM
+from django.db import connections
+
 
 LOGGER = logging.getLogger(__name__)
 
@@ -63,29 +67,32 @@ def calculate_tiering(request):
         )
 
     print(f"save_as_new = {save_as_new}")
-
-    rows = []     
+ 
     try:
-        #Tries connection to PMEOMDWH Database
-        dbHost = DATABASES['pmeomdwh']['HOST']
-        dbUsername = DATABASES['pmeomdwh']['USER']
-        dbPassword = DATABASES['pmeomdwh']['PASSWORD']
-        dbPort = DATABASES['pmeomdwh']['PORT']
-        dbDatabase = DATABASES['pmeomdwh']['NAME']
-        cnxn = psycopg2.connect('user=%s,password=%s,host=%s,port=%s,database=%s' % (dbUsername, dbPassword, dbHost, dbPort, dbDatabase))   
-        project = ProjectTable.objects.get(id=data["project"])
-        pmeo_data = PMM.objects.filter(project_id=str(project.pa_number))
-        print("PMEO: ", pmeo_data)         
+        # Tries connection to PMEOMDWH Database
+        cursor = connections['pmeomdwh'].cursor()
+        cursor.execute("select finance_manager from prod.pmeo_metadata_view where pid = 30")
+        row = cursor.fetchone()
+        finance_manager = row[0]
+        print(f"Finance Manager = {finance_manager}")
+        # dbHost = DATABASES['pmeomdwh']['HOST']
+        # dbUsername = DATABASES['pmeomdwh']['USER']
+        # dbPassword = DATABASES['pmeomdwh']['PASSWORD']
+        # dbDriver = DATABASES['pmeomdwh']['OPTIONS']['driver']
+        # cnxn = pyodbc.connect('DRIVER={%s};SERVER=%s;DATABASE=%s;UID=%s;PWD=%s' % (dbDriver, dbHost, PMM, dbUsername, dbPassword))
+        # rows = PMM.objects.filter(pa_number=str(pa_number))
+        # finance_manager = rows[0].finance_manager
+        # print(f"Finance Manager = {finance_manager}")
 
     except (Exception, psycopg2.Error) as error :
-        LOGGER.error("PMEOMDWH Connection failed: check password")
+        LOGGER.error("PMEOMDWH Connection failed: check password", error)
 
     if not save_as_new:
         try:
             # Get if already exists
             project = ProjectTable.objects.get(id=data["project"])
 
-            pmeo_data = PMM.objects.get(project_id=project.pa_number)
+            # pmeo_data = PMM.objects.get(project_id=project.pa_number)
             
             data["id"] = data["project"]
             del data["project"]
@@ -104,7 +111,11 @@ def calculate_tiering(request):
             project.pa_number = data["pa_number"]
             project.division = data["division"]
             project.mp = data["mp"]
-            project.finance_manager = pmeo_data["finance_manager"]
+            if finance_manager is not None:
+                project.finance_manager = finance_manager
+                print(f"Old Finance Manager = {finance_manager}")
+            else:
+                project.finance_manager = data["finance_manager"]
             project.contract_type = data["contract_type"]
             project.customer = data["customer"]
             project.dependency = data["dependency"]
@@ -154,6 +165,9 @@ def calculate_tiering(request):
     if save_as_new:
         # Ensure this is a __new__ project
         project = ProjectTable(**data)
+        if finance_manager is not None:
+            project.finance_manager = finance_manager
+            print(f"New Finance Manager = {finance_manager}")
 
     results = tiering_calculator.calculate_tiering(
         project, save=save, save_as_new=save_as_new

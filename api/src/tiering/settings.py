@@ -22,7 +22,7 @@ MODE = os.getenv("MODE") or "prod"
 DEBUG = MODE == "dev"
 
 SECRET_KEY = os.getenv("SECRET_KEY", "a_bad_key")
-ALLOWED_HOSTS = ["0.0.0.0", "uspby1lnhdped04.gcsd.harris.com", "uspby1lnhdped04", "api"]
+ALLOWED_HOSTS = ["0.0.0.0", "uspby1lnhdped04.gcsd.harris.com", "uspby1lnhdped04", "uspby1lnhdped02", "uspby1lnhdped02.gcsd.harris.com", "api"]
 HOST_NAME = os.getenv("HOST_NAME")
 PORT_WEB = os.getenv("PORT_WEB")
 PORT_API = os.getenv("PORT_API")
@@ -188,14 +188,12 @@ if MODE == "dev":
         },
         "pmeomdwh": {
             "ENGINE": "django.db.backends.postgresql_psycopg2",
-            "NAME": "PMEOMDWH",
-            "USER": os.getenv("PMEO_METADATA_USER"),
-            "PASSWORD": os.getenv("PMEO_METADATA_PASSWORD"),
-            "HOST": os.getenv("PMEO_METADATA_HOST"),
-            "PORT": os.getenv("PMEO_METADATA_PORT"),
-            "OPTIONS" : {
-                'options': '-c search_path=prod'
-            },
+            "NAME": os.getenv("PMEOMDWH_DATABASE"),
+            "USER": os.getenv("PMEOMDWH_USER"),
+            "PASSWORD": os.getenv("PMEOMDWH_PASSWORD"),
+            "HOST": os.getenv("PMEOMDWH_HOST"),
+            "PORT": os.getenv("PMEOMDWH_PORT"),
+            # "OPTIONS": {"driver": "CData ODBC Driver for PostgreSQL"},
         },
     }
 
@@ -221,12 +219,13 @@ else:  # Assume "prod"
             "OPTIONS": {"driver": "ODBC Driver 17 for SQL Server"},
         },
         "pmeomdwh": {
-            "ENGINE": "django.db.backends.postgresql",
-            "NAME": "PMEOMDWH",
-            "USER": os.getenv("PMEO_METADATA_USER"),
-            "PASSWORD": os.getenv("PMEO_METADATA_PASSWORD"),
-            "HOST": os.getenv("PMEO_METADATA_HOST"),
-            "PORT": os.getenv("PMEO_METADATA_PORT"),
+            "ENGINE": "django.db.backends.postgresql_psycopg2",
+            "NAME": os.getenv("PMEOMDWH_DATABASE"),
+            "USER": os.getenv("PMEOMDWH_USER"),
+            "PASSWORD": os.getenv("PMEOMDWH_PASSWORD"),
+            "HOST": os.getenv("PMEOMDWH_HOST"),
+            "PORT": os.getenv("PMEOMDWH_PORT"),
+            # "OPTIONS": {"driver": "CData ODBC Driver for PostgreSQL"},
         },
     }
 
@@ -240,10 +239,10 @@ if os.getenv("ENV") == "test":
         "NAME": "test_gcsdwh.db",
     }
 
-    # DATABASES["pmeomdwh"] = {
-    #     "ENGINE": "django.db.backends.postgresql",
-    #     "NAME": "test_pmeomdwh.db",
-    # }
+    DATABASES["pmeomdwh"] = {
+        "ENGINE": "django.db.backends.sqlite3",
+        "NAME": "test_pmeomdwh.db",
+    }
 
     # WIP to allow running tests outside containers, not yet functional outside containers
     # DATABASES["default"] = {
