@@ -9,6 +9,10 @@ from reversion.models import Version
 
 from dsa_auth.decorators import tiering_users_only, use_authentication
 from tiering.utils.tabletools import get_unique
+from tiering.utils.email_utils import (
+    get_contract_manager,
+    get_program_manager
+)
 from score_calculator.models.ProjectTable import ProjectTable
 from score_calculator.models.SummaryHelper import SummaryHelper
 from score_calculator.models.ProposalSummaryHelper import ProposalSummaryHelper
@@ -190,3 +194,14 @@ def fetch_revision_list(request):
     project = ProjectTable.objects.get(id=project_id)
 
     return JsonResponse(data=get_revisions_for_project(project), safe=False)
+
+@csrf_exempt
+@use_authentication
+@tiering_users_only
+def program_contracts_name(request):
+    data = json.load(request)
+    pa=data["pa_number"]
+    program_manager= get_program_manager(pa)
+    contracts_manager= get_contract_manager(pa)
+    results= json.dumps({"ProgramManager":program_manager, "ContractsManager":contracts_manager})
+    return JsonResponse(results, safe=False)
