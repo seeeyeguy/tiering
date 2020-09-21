@@ -110,13 +110,8 @@ const ProjectInfo = ({
       .then(resp => {
         if (resp.status === 200) {
           setWarningText("");
-          console.log(resp);
-          console.log(resp.data);
-          setProgramManager("Hi, this works");
-          //ProgramManager = resp.data.ProgramManager;
-          //console.log(ProgramManager);
-          setContractsManager(resp.data.ContractsManager);
-          //ContractsManager = resp.data.ContractsManager;
+          setProgramManager(JSON.parse(resp.data).ProgramManager);
+          setContractsManager(JSON.parse(resp.data).ContractsManager);
         } else if (resp.status === 409) {
           // Case GCH Database is not online
           setWarningText(`Error: ${resp.data}`);
@@ -125,7 +120,6 @@ const ProjectInfo = ({
         }
       });
   }, [ProgramManager, ContractsManager]);
-  console.log(ProgramManager);
 
   return (
     <TitledBox title="Project Identification" style={{ position: "relative" }}>
