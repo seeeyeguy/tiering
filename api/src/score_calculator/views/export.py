@@ -12,13 +12,14 @@ from reversion.models import Version
 
 from dsa_auth.decorators import tiering_users_only, use_authentication
 from tiering.utils.tabletools import get_unique
-from tiering.utils.excel_utils import autofit_columns, apply_color_diff
+from tiering.utils.excel_utils import autofit_columns, apply_color_diff, str_to_error
 from score_calculator.models.ProjectTable import ProjectTable
 from score_calculator.models.SummaryHelper import SummaryHelper
 from score_calculator.utils.revisions import (
     get_revisions_for_project,
     query_changes_in_daterange,
 )
+from score_calculator.utils.query import filter_email_log
 
 
 LOGGER = logging.getLogger(__name__)
@@ -225,5 +226,63 @@ def get_query_export(request):
     # print(pdf)
     LOGGER.info(pdf)
     LOGGER.info("Generating %s...", TMP_FILE_NAME)
+
+    return create_file_download_http_response(TMP_FILE_NAME)
+
+
+@csrf_exempt
+@use_authentication
+@tiering_users_only
+def get_email_log_export(request):
+    """ Generate a file download of the specified email log query """
+
+    data = json.load(request)
+    LOGGER.info("Search emails, query: %s", data)
+
+    ret = filter_email_log(data, -1)
+
+    # List of dictionaries
+    emails = ret["emails"]
+
+    # Convert to pandas df
+    emails_pdf = pd.DataFrame(emails)[
+        [
+            "project",
+            "pa_number",
+            "recipients",
+            "case",
+            "email_succeeded",
+            "date_sent",
+            "id",
+        ]
+    ].rename({
+        "project": "Project Name",
+        "pa_number": "PA Number",
+        "recipients": "Recipients",
+        "case": "Type of Email",
+        "email_succeeded": "Email was Sent?",
+        "date_sent": "Email Attempt Date"
+    }, axis=1)
+
+    emails_pdf = emails_pdf.drop("id", axis=1)
+
+    TMP_FILE_NAME = "/tmp/tiering_email_export.xlsx"
+
+    writer = pd.ExcelWriter(
+        TMP_FILE_NAME,
+        engine="xlsxwriter",
+        options={"remove_timezone": True, "nan_inf_to_errors": True},
+    )
+
+    emails_pdf.to_excel(writer, sheet_name="emails", index=False, na_rep="")
+
+    workbook = writer.book
+    worksheet = writer.sheets["emails"]
+    worksheet = autofit_columns(emails_pdf, worksheet, workbook)
+    worksheet = str_to_error(emails_pdf, worksheet, workbook, "Recipients", "[]", "No email recipients")
+
+    writer.save()
+
+    LOGGER.info(emails_pdf)
 
     return create_file_download_http_response(TMP_FILE_NAME)
