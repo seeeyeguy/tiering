@@ -12,7 +12,7 @@ from reversion.models import Version
 
 from dsa_auth.decorators import tiering_users_only, use_authentication
 from tiering.utils.tabletools import get_unique
-from tiering.utils.excel_utils import autofit_columns, apply_color_diff
+from tiering.utils.excel_utils import autofit_columns, apply_color_diff, str_to_error
 from score_calculator.models.ProjectTable import ProjectTable
 from score_calculator.models.SummaryHelper import SummaryHelper
 from score_calculator.utils.revisions import (
@@ -279,6 +279,7 @@ def get_email_log_export(request):
     workbook = writer.book
     worksheet = writer.sheets["emails"]
     worksheet = autofit_columns(emails_pdf, worksheet, workbook)
+    worksheet = str_to_error(emails_pdf, worksheet, workbook, "Recipients", "[]", "No email recipients")
 
     writer.save()
 

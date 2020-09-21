@@ -41,6 +41,24 @@ def autofit_columns(dataframe, worksheet, workbook, MAX_LEN=80):
     return worksheet
 
 
+def str_to_error(dataframe, worksheet, workbook, column, str_from, str_to):
+    """ Method to replace specific text in columns with specific other text
+        which is colored red to signify some kind of error. 
+        Example: "[]" --> "No email recipients" """
+
+    red_text = workbook.add_format()
+    red_text.set_font_color("red")
+
+    column_number = list(dataframe.columns).index(column)
+
+    for index, row in dataframe.iterrows():
+        if row[column] == str_from:
+            cell = xl_rowcol_to_cell(index + 1, column_number)
+            worksheet.write(cell, str_to, red_text)
+
+    return worksheet
+
+
 def apply_color_diff(dataframe, worksheet, workbook):
     """ Given a dataframe and it's respective XLSWriter worksheet
         and workbook, perform a row-wise diff and highlight cells
