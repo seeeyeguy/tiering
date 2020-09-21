@@ -188,7 +188,7 @@ const ProjectInfo = ({
           />
           <InputField
             title="Contracts Manager"
-            value={ContractsManager || "Paul Blart: Mall Cop"}
+            value={ContractsManager || "No results"}
             onChange={setContractsManager}
             debounce={true}
             readOnly
@@ -196,7 +196,7 @@ const ProjectInfo = ({
           />
           <InputField
             title="Program Manager"
-            value={ProgramManager || "Queen Elizabeth"}
+            value={ProgramManager || "No results"}
             onChange={setProgramManager}
             debounce={true}
             readOnly
