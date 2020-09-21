@@ -9,8 +9,6 @@ import score_calculator.utils.tiering_calculation as tiering_calculator
 from score_calculator.utils.notification import send_email
 from tiering.controllers.job_queue import enqueue_job
 from tiering.utils.email_utils import (
-    get_program_manager_email_list,
-    get_contract_manager_email_list,
     get_contract_manager,
     get_program_manager
 )
@@ -152,10 +150,8 @@ def calculate_tiering(request):
 @tiering_users_only
 def program_contracts_name(request):
     data = json.load(request)
-    print(data)
     pa=data["pa_number"]
     program_manager= get_program_manager(pa)
     contracts_manager= get_contract_manager(pa)
     results= json.dumps({"ProgramManager":program_manager, "ContractsManager":contracts_manager})
-    print(results)
     return JsonResponse(results, safe=False)

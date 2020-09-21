@@ -102,47 +102,47 @@ def get_contract_manager(pa_number: str) -> str:
     if not pa_number:
         return "No PA number given"
 
-    rows = [] 
+    cm = [] 
     try:
-        dbHost = DATABASES['gcsdwh']['HOST']
-        dbUsername = DATABASES['gcsdwh']['USER']
-        dbPassword = DATABASES['gcsdwh']['PASSWORD']
-        dbdriver = DATABASES['gcsdwh']['OPTIONS']['driver']
-        cnxn = pyodbc.connect('DRIVER={%s};SERVER=%s;DATABASE=%s;UID=%s;PWD=%s' % (dbdriver, dbHost, CMM, dbUsername, dbPassword))      
-        rows = CMM.objects.filter(pa_number=str(pa_number))
+       
+        cm_exists = CMM.objects.filter(pa_number=str(pa_number)).exists()
+        if cm_exists:
+            cm_instance =CMM.objects.get(pa_number=str(pa_number))
+            cm = cm_instance.contract_manager
+            return cm
 
     except pyodbc.Error as ex:
             sqlstate = ex.args[0]
             if sqlstate == '28000':
                 LOGGER.error("GCH Connection failed: check password")   
 
-    if not rows:
+    if not cm:
         return "No results"
 
-    return rows.contract_manager    
+    return cm   
       
-def get_program_manager(pa_number: str) -> str:
+def get_program_manager(pa_number: str)-> str:
     if not pa_number:
         return "No PA Number given"
 
-    rows = [] 
+    pm= " "
     try:
-        dbHost = DATABASES['gcsdwh']['HOST']
-        dbUsername = DATABASES['gcsdwh']['USER']
-        dbPassword = DATABASES['gcsdwh']['PASSWORD']
-        dbdriver = DATABASES['gcsdwh']['OPTIONS']['driver']
-        cnxn = pyodbc.connect('DRIVER={%s};SERVER=%s;DATABASE=%s;UID=%s;PWD=%s' % (dbdriver, dbHost, CMM, dbUsername, dbPassword))      
-        rows = PMM.objects.filter(pa_number=str(pa_number))
-        pm= rows.program_manager 
+        pm_exists = PMM.objects.filter(pa_number=str(pa_number)).exists()
+        if pm_exists:
+            pm_instance = PMM.objects.get(pa_number=str(pa_number))
+            pm= pm_instance.program_manager
+            return pm
+
+        if not pm:
+            pm= "No results here"
+        return pm
+
 
     except pyodbc.Error as ex:
             sqlstate = ex.args[0]
             if sqlstate == '28000':
                 LOGGER.error("GCH Connection failed: check password")   
 
-    if not rows:
-        return "No results"
-
-    return pm          
+         
 
 
