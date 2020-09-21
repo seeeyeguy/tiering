@@ -82,7 +82,11 @@ def query_changes_in_daterange(
     for revision in all_revisions_in_range:
         project = Version.objects.get(id=revision.id).object
         project_id = f"{project.proj_description} ({project.pa_number})"
-        if project.proj_description is None:
+        
+        if not project:
+            # Project was deleted. Skip revision.
+            continue
+        elif project.proj_description is None:
             project_id = f"<Unnamed> ({project.pa_number})"
 
         revision_data = Version.objects.get(id=revision.id).field_dict
