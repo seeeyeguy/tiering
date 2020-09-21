@@ -199,6 +199,7 @@ def fetch_revision_list(request):
 @use_authentication
 @tiering_users_only
 def program_contracts_name(request):
+    """ Get the program manager and contracts manager for a specific project """
     data = json.load(request)
     pa=data["pa_number"]
     program_manager= get_program_manager(pa)
