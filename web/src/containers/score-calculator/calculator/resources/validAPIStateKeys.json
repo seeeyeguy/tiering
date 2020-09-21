@@ -61,7 +61,6 @@
     "last_edited_by",
     "is_active",
     "forceCreateNew",
-    "comments",
-    "ContractsManager"
+    "comments"
   ]
 }

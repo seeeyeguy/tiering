@@ -40,8 +40,6 @@ def calculate_tiering(request):
     print("--- Incoming project (dict) ---")
     print(data)
     print("-------------------------------")
-    #data["ContractsManager"]= get_program_manager_email_list(data["pa"])
-    print(get_program_manager_email_list(data["pa_number"]))
 
     if "irad_current_fy_cost" not in data:
         data["irad_current_fy_cost"] = None
