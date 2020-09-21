@@ -11,6 +11,10 @@ import DownloadButton from "./DownloadButton";
 import { BUTTON_STATE } from "../../../components/Button";
 
 const getOneMonthAgo = () => {
+  // This is used to set the startDateTime of the query.
+  // Since the user cannot edit times in the web UI, we should
+  // set the time here to 00:00:00 to cover the entirety of
+  // the startDate time-wise.
   const date = new Date();
   date.setMonth(date.getMonth() - 1);
   date.setHours(0);
@@ -20,6 +24,10 @@ const getOneMonthAgo = () => {
 };
 
 const getMidnight = () => {
+  // This is used to set the endDateTime of the query.
+  // Since the user cannot edit times in the web UI, we should
+  // set the time here to 23:59:59 to cover the entirety of
+  // the endDate time-wise.
   const date = new Date();
   date.setHours(23);
   date.setMinutes(59);
@@ -28,9 +36,8 @@ const getMidnight = () => {
 };
 
 const sleep = ms => {
-    return new Promise(resolve => setTimeout(resolve, ms));
-  };
-  
+  return new Promise(resolve => setTimeout(resolve, ms));
+};
 
 const EmailLogViewer = () => {
   // Filter options
@@ -100,9 +107,10 @@ const EmailLogViewer = () => {
       projectName,
       paNumber,
       emailType
-    ).then(() => setButtonStatus(BUTTON_STATE.DOWNLOAD_COMPLETE))
-    .then(async () => await sleep(200))
-    .then(() => setButtonStatus(BUTTON_STATE.STANDBY))
+    )
+      .then(() => setButtonStatus(BUTTON_STATE.DOWNLOAD_COMPLETE))
+      .then(async () => await sleep(200))
+      .then(() => setButtonStatus(BUTTON_STATE.STANDBY));
   };
 
   return (
@@ -188,7 +196,10 @@ const EmailLogViewer = () => {
           </label>
         </div>
       </TitledBox>
-      <DownloadButton downloadButtonOnClick={downloadExcelExport} status={buttonStatus} />
+      <DownloadButton
+        downloadButtonOnClick={downloadExcelExport}
+        status={buttonStatus}
+      />
     </>
   );
 };
