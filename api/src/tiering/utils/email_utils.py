@@ -134,7 +134,6 @@ def get_program_manager(pa_number: str) -> str:
         cnxn = pyodbc.connect('DRIVER={%s};SERVER=%s;DATABASE=%s;UID=%s;PWD=%s' % (dbdriver, dbHost, CMM, dbUsername, dbPassword))      
         rows = PMM.objects.filter(pa_number=str(pa_number))
         pm= rows.program_manager 
-        pm= "Susie Walkins"
 
     except pyodbc.Error as ex:
             sqlstate = ex.args[0]

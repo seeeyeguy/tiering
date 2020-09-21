@@ -77,7 +77,6 @@ const ProjectInfo = ({
   const [warningText, setWarningText] = React.useState("");
   const [ProgramManager, setProgramManager] = React.useState("");
   const [ContractsManager, setContractsManager] = React.useState("");
-  console.log(paNumber);
 
   React.useEffect(() => {
     if (
@@ -115,11 +114,13 @@ const ProjectInfo = ({
         } else if (resp.status === 409) {
           // Case GCH Database is not online
           setWarningText(`Error: ${resp.data}`);
+          setProgramManager("GCH DataBase is down");
+          setContractsManager("GCH DataBase is down");
         } else {
           setWarningText(`Error: ${resp.data}`);
         }
       });
-  }, [ProgramManager, ContractsManager]);
+  }, [paNumber]);
 
   return (
     <TitledBox title="Project Identification" style={{ position: "relative" }}>
