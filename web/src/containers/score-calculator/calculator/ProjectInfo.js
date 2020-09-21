@@ -111,7 +111,8 @@ const ProjectInfo = ({
         if (resp.status === 200) {
           setWarningText("");
           console.log(resp);
-          setProgramManager(resp.data.ProgramManager);
+          console.log(resp.data);
+          setProgramManager("Hi, this works");
           //ProgramManager = resp.data.ProgramManager;
           //console.log(ProgramManager);
           setContractsManager(resp.data.ContractsManager);
