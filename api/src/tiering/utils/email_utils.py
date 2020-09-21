@@ -132,9 +132,8 @@ def get_contract_manager(pa_number: str) -> str:
             LOGGER.error("GCH Connection failed: check password")
 
     if not cm:
-        return "No results"
-
-    return cm
+        cm = "No results"
+        return cm
 
 
 def get_program_manager(pa_number: str) -> str:
@@ -156,11 +155,11 @@ def get_program_manager(pa_number: str) -> str:
             pm = pm_instance.program_manager
             return pm
 
-        if not pm:
-            pm = "No results here"
-        return pm
-
     except pyodbc.Error as ex:
         sqlstate = ex.args[0]
         if sqlstate == "28000":
             LOGGER.error("GCH Connection failed: check password")
+
+    if not pm:
+        pm = "No results"
+        return pm        
