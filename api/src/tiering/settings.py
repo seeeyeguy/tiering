@@ -193,7 +193,7 @@ if MODE == "dev":
             "PASSWORD": os.getenv("PMEOMDWH_PASSWORD"),
             "HOST": os.getenv("PMEOMDWH_HOST"),
             "PORT": os.getenv("PMEOMDWH_PORT"),
-            # "OPTIONS": {"driver": "Devart ODBC Driver for PostgreSQL"},
+            "OPTIONS": {'options': '-c search_path=prod'},
         },
     }
 
@@ -225,7 +225,7 @@ else:  # Assume "prod"
             "PASSWORD": os.getenv("PMEOMDWH_PASSWORD"),
             "HOST": os.getenv("PMEOMDWH_HOST"),
             "PORT": os.getenv("PMEOMDWH_PORT"),
-            # "OPTIONS": {"driver": "SQL Server"},
+            "OPTIONS": {'options': '-c search_path=prod'},
         },
     }
 
