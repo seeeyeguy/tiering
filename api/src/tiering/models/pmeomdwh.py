@@ -18,27 +18,23 @@ class PMEOMDWHMapping(PMEOMDWHModel):
     project_type = models.CharField(
         db_column="project_type", max_length=15, blank=True, null=True
     )
-    cas410 = models.CharField(
-        db_column="cas410", max_length=15, blank=True, null=True
-    )
+    cas410 = models.CharField(db_column="cas410", max_length=15, blank=True, null=True)
     contract_id = models.CharField(
         db_column="contract_id", max_length=50, blank=True, null=True
     )
     contract_value = models.DecimalField(
-        db_column="contract_value", max_digits=19, decimal_places=4, blank=True, null=True
+        db_column="contract_value",
+        max_digits=19,
+        decimal_places=4,
+        blank=True,
+        null=True,
     )
-    start_dt = models.DateTimeField(
-        db_column="start_dt", blank=True, null=True
-    )
-    end_dt = models.DateTimeField(
-        db_column="end_dt", blank=True, null=True
-    )
+    start_dt = models.DateTimeField(db_column="start_dt", blank=True, null=True)
+    end_dt = models.DateTimeField(db_column="end_dt", blank=True, null=True)
     segment = models.CharField(
         db_column="segment", max_length=50, blank=True, null=True
     )
-    sector = models.CharField(
-        db_column="sector", max_length=50, blank=True, null=True
-    )
+    sector = models.CharField(db_column="sector", max_length=50, blank=True, null=True)
     division = models.CharField(
         db_column="division", max_length=50, blank=True, null=True
     )
@@ -57,4 +53,4 @@ class PMEOMDWHMapping(PMEOMDWHModel):
 
     class Meta(PMEOMDWHModel.Meta):
         managed = False  # Created from a view. Don't remove.
-        db_table = "prod.pmeo_metadata_view"
+        db_table = "pmeo_metadata_view"

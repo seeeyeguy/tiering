@@ -5,35 +5,125 @@ from django.db import migrations, models
 
 class Migration(migrations.Migration):
 
-    dependencies = [
-        ('tiering', '0003_contractmanagermapping'),
-    ]
+    dependencies = [("tiering", "0003_contractmanagermapping")]
 
     operations = [
         migrations.CreateModel(
-            name='PMEOMDWHMapping',
+            name="PMEOMDWHMapping",
             fields=[
-                ('project_id', models.CharField(db_column='project_id', max_length=15, primary_key=True, serialize=False)),
-                ('project_name', models.CharField(blank=True, db_column='project_name', max_length=50, null=True)),
-                ('project_status', models.CharField(blank=True, db_column='project_status', max_length=15, null=True)),
-                ('project_type', models.CharField(blank=True, db_column='project_type', max_length=15, null=True)),
-                ('cas410', models.CharField(blank=True, db_column='cas410', max_length=15, null=True)),
-                ('contract_id', models.CharField(blank=True, db_column='contract_id', max_length=50, null=True)),
-                ('contract_value', models.DecimalField(blank=True, db_column='contract_value', decimal_places=4, max_digits=19, null=True)),
-                ('start_dt', models.DateTimeField(blank=True, db_column='start_dt', null=True)),
-                ('end_dt', models.DateTimeField(blank=True, db_column='end_dt', null=True)),
-                ('segment', models.CharField(blank=True, db_column='segment', max_length=50, null=True)),
-                ('sector', models.CharField(blank=True, db_column='sector', max_length=50, null=True)),
-                ('division', models.CharField(blank=True, db_column='division', max_length=50, null=True)),
-                ('business', models.CharField(blank=True, db_column='business', max_length=50, null=True)),
-                ('project_manager', models.CharField(blank=True, db_column='project_manager', max_length=50, null=True)),
-                ('finance_manager', models.CharField(blank=True, db_column='finance_manager', max_length=50, null=True)),
-                ('contract_manager', models.CharField(blank=True, db_column='contract_manager', max_length=50, null=True)),
+                (
+                    "project_id",
+                    models.CharField(
+                        db_column="project_id",
+                        max_length=15,
+                        primary_key=True,
+                        serialize=False,
+                    ),
+                ),
+                (
+                    "project_name",
+                    models.CharField(
+                        blank=True, db_column="project_name", max_length=50, null=True
+                    ),
+                ),
+                (
+                    "project_status",
+                    models.CharField(
+                        blank=True, db_column="project_status", max_length=15, null=True
+                    ),
+                ),
+                (
+                    "project_type",
+                    models.CharField(
+                        blank=True, db_column="project_type", max_length=15, null=True
+                    ),
+                ),
+                (
+                    "cas410",
+                    models.CharField(
+                        blank=True, db_column="cas410", max_length=15, null=True
+                    ),
+                ),
+                (
+                    "contract_id",
+                    models.CharField(
+                        blank=True, db_column="contract_id", max_length=50, null=True
+                    ),
+                ),
+                (
+                    "contract_value",
+                    models.DecimalField(
+                        blank=True,
+                        db_column="contract_value",
+                        decimal_places=4,
+                        max_digits=19,
+                        null=True,
+                    ),
+                ),
+                (
+                    "start_dt",
+                    models.DateTimeField(blank=True, db_column="start_dt", null=True),
+                ),
+                (
+                    "end_dt",
+                    models.DateTimeField(blank=True, db_column="end_dt", null=True),
+                ),
+                (
+                    "segment",
+                    models.CharField(
+                        blank=True, db_column="segment", max_length=50, null=True
+                    ),
+                ),
+                (
+                    "sector",
+                    models.CharField(
+                        blank=True, db_column="sector", max_length=50, null=True
+                    ),
+                ),
+                (
+                    "division",
+                    models.CharField(
+                        blank=True, db_column="division", max_length=50, null=True
+                    ),
+                ),
+                (
+                    "business",
+                    models.CharField(
+                        blank=True, db_column="business", max_length=50, null=True
+                    ),
+                ),
+                (
+                    "project_manager",
+                    models.CharField(
+                        blank=True,
+                        db_column="project_manager",
+                        max_length=50,
+                        null=True,
+                    ),
+                ),
+                (
+                    "finance_manager",
+                    models.CharField(
+                        blank=True,
+                        db_column="finance_manager",
+                        max_length=50,
+                        null=True,
+                    ),
+                ),
+                (
+                    "contract_manager",
+                    models.CharField(
+                        blank=True,
+                        db_column="contract_manager",
+                        max_length=50,
+                        null=True,
+                    ),
+                ),
             ],
             options={
-                'db_table': 'prod.pmeo_metadata_view',
-                'abstract': False,
-                'managed': False,
+                "db_table": "pmeo_metadata_view",
+                "abstract": False,
+                "managed": False,
             },
-        ),
+        )
     ]

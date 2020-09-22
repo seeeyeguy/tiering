@@ -193,7 +193,7 @@ if MODE == "dev":
             "PASSWORD": os.getenv("PMEOMDWH_PASSWORD"),
             "HOST": os.getenv("PMEOMDWH_HOST"),
             "PORT": os.getenv("PMEOMDWH_PORT"),
-            # "OPTIONS": {"driver": "CData ODBC Driver for PostgreSQL"},
+            "OPTIONS": {'options': '-c search_path=prod'},
         },
     }
 
