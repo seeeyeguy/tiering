@@ -204,7 +204,7 @@ const ProjectInfo = ({
             title="Finance Manager"
             value={financeManager || ""}
             onChange={financeManagerOnChange}
-            disabled={!(project || forceCreateNew)}
+            disabled
           />
         </>
         <>

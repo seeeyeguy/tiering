@@ -67,20 +67,33 @@ def calculate_tiering(request):
         )
 
     print(f"save_as_new = {save_as_new}")
+    finance_manager = None
  
     try:
         # Tries connection to PMEOMDWH Database
+        pa = data["pa_number"]
+        print(f"PA Number = {pa}")
         cursor = connections['pmeomdwh'].cursor()
-        cursor.execute("select finance_manager from prod.pmeo_metadata_view where pid = 30")
+        cursor.execute("select finance_manager from prod.pmeo_metadata_view where project_id = '{}'".format(pa))
         row = cursor.fetchone()
-        finance_manager = row[0]
+        if row is not None:
+            finance_manager = row[0]
         print(f"Finance Manager = {finance_manager}")
         # dbHost = DATABASES['pmeomdwh']['HOST']
         # dbUsername = DATABASES['pmeomdwh']['USER']
         # dbPassword = DATABASES['pmeomdwh']['PASSWORD']
         # dbDriver = DATABASES['pmeomdwh']['OPTIONS']['driver']
+        # LOGGER.error("Step 0")
+        # print(f"Driver = {dbDriver}")
+        # print(f"Host = {dbHost}")
+        # print(f"Username = {dbUsername}")
+        # print(f"Password = {dbPassword}")
         # cnxn = pyodbc.connect('DRIVER={%s};SERVER=%s;DATABASE=%s;UID=%s;PWD=%s' % (dbDriver, dbHost, PMM, dbUsername, dbPassword))
-        # rows = PMM.objects.filter(pa_number=str(pa_number))
+        # LOGGER.error("Step 1")
+        # rows = PMM.objects.all()[:10]
+        # for row in rows:
+        #     print(f"Project ID = {row.project_id}")
+        # LOGGER.error("Step 2", rows[0])
         # finance_manager = rows[0].finance_manager
         # print(f"Finance Manager = {finance_manager}")
 
@@ -91,8 +104,6 @@ def calculate_tiering(request):
         try:
             # Get if already exists
             project = ProjectTable.objects.get(id=data["project"])
-
-            # pmeo_data = PMM.objects.get(project_id=project.pa_number)
             
             data["id"] = data["project"]
             del data["project"]
@@ -112,10 +123,14 @@ def calculate_tiering(request):
             project.division = data["division"]
             project.mp = data["mp"]
             if finance_manager is not None:
-                project.finance_manager = finance_manager
-                print(f"Old Finance Manager = {finance_manager}")
+                print(f"Before Change Finance Manager = {finance_manager}")
+                print(f"Project Finance Manager = {project.finance_manager}")
+                if project.finance_manager != finance_manager:
+                    project.finance_manager = finance_manager
+                print(f"After Change Finance Manager = {finance_manager}")
+                print(f"Project Finance Manager = {project.finance_manager}")
             else:
-                project.finance_manager = data["finance_manager"]
+                project.finance_manager = "Not Specified"
             project.contract_type = data["contract_type"]
             project.customer = data["customer"]
             project.dependency = data["dependency"]
@@ -165,9 +180,8 @@ def calculate_tiering(request):
     if save_as_new:
         # Ensure this is a __new__ project
         project = ProjectTable(**data)
-        if finance_manager is not None:
-            project.finance_manager = finance_manager
-            print(f"New Finance Manager = {finance_manager}")
+        pa = data["pa_number"]
+        print(f"New PA Number = {pa}")
 
     results = tiering_calculator.calculate_tiering(
         project, save=save, save_as_new=save_as_new
