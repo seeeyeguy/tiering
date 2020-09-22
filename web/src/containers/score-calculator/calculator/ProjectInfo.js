@@ -66,9 +66,7 @@ const ProjectInfo = ({
   setNewProjectModalVisible,
 }) => {
   const paValid = !project || paNumber;
-
   const segments = Object.keys(SegmentSectorDivisionMapping).sort();
-
   const [searchType, setSearchType] = React.useState("pa_number");
   const [searchTerm, setSearchTerm] = React.useState("");
 
@@ -76,6 +74,9 @@ const ProjectInfo = ({
   const [divisions, setDivisions] = React.useState([]);
 
   const [mode, setMode] = React.useState(null);
+  const [warningText, setWarningText] = React.useState("");
+  const [ProgramManager, setProgramManager] = React.useState("");
+  const [ContractsManager, setContractsManager] = React.useState("");
 
   React.useEffect(() => {
     if (
@@ -99,6 +100,27 @@ const ProjectInfo = ({
       setMode(resp.data.mode);
     });
   }, []);
+
+  React.useEffect(() => {
+    axios
+      .post(API.SCORE_CALCULATOR.v1.PROGRAM_CONTRACTS_NAME, {
+        pa_number: paNumber,
+      })
+      .then(resp => {
+        if (resp.status === 200) {
+          setWarningText("");
+          setProgramManager(resp.data.ProgramManager);
+          setContractsManager(resp.data.ContractsManager);
+        } else if (resp.status === 409) {
+          // Case GCH Database is not online
+          setWarningText(`Error: ${resp.data}`);
+          setProgramManager("GCH DataBase is down");
+          setContractsManager("GCH DataBase is down");
+        } else {
+          setWarningText(`Error: ${resp.data}`);
+        }
+      });
+  }, [paNumber]);
 
   return (
     <TitledBox title="Project Identification" style={{ position: "relative" }}>
@@ -187,16 +209,32 @@ const ProjectInfo = ({
             value={
               division
                 ? {
-                  label: division,
-                  value: division,
-                }
+                    label: division,
+                    value: division,
+                  }
                 : {
-                  label: "Defensive Solutions",
-                  value: "Defensive Solutions",
-                }
+                    label: "Defensive Solutions",
+                    value: "Defensive Solutions",
+                  }
             }
             onChange={divisionOnChange}
             isdisabled={!(project || forceCreateNew)}
+          />
+          <InputField
+            title="Contracts Manager"
+            value={ContractsManager || "Not Specified"}
+            onChange={setContractsManager}
+            debounce={true}
+            readOnly
+            disabled
+          />
+          <InputField
+            title="Program Manager"
+            value={ProgramManager || "Not Specified"}
+            onChange={setProgramManager}
+            debounce={true}
+            readOnly
+            disabled
           />
         </>
         <>
@@ -233,9 +271,9 @@ const ProjectInfo = ({
         value={
           projectType === PROJECT_TYPE.PROGRAM
             ? { label: "Program", value: PROJECT_TYPE.PROGRAM }
-            : (projectType === PROJECT_TYPE.IRAD
-              ? { label: "IR&D", value: PROJECT_TYPE.IRAD }
-              : { label: "Proposal", value: PROJECT_TYPE.PROPOSAL })
+            : projectType === PROJECT_TYPE.IRAD
+            ? { label: "IR&D", value: PROJECT_TYPE.IRAD }
+            : { label: "Proposal", value: PROJECT_TYPE.PROPOSAL }
         }
         onChange={onChangeProjectType}
         options={[

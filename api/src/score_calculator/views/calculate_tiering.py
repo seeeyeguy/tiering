@@ -9,7 +9,6 @@ import score_calculator.utils.tiering_calculation as tiering_calculator
 from score_calculator.utils.notification import send_email
 from tiering.controllers.job_queue import enqueue_job
 
-
 @csrf_exempt
 @use_authentication
 @tiering_users_only
@@ -35,6 +34,7 @@ def calculate_tiering(request):
     print("--- Incoming project (dict) ---")
     print(data)
     print("-------------------------------")
+
     if "irad_current_fy_cost" not in data:
         data["irad_current_fy_cost"] = None
     elif data["irad_current_fy_cost"] == "NaN":

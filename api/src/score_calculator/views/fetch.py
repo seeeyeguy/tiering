@@ -9,6 +9,7 @@ from reversion.models import Version
 
 from dsa_auth.decorators import tiering_users_only, use_authentication
 from tiering.utils.tabletools import get_unique
+from tiering.utils.email_utils import get_contract_manager, get_program_manager
 from score_calculator.models.ProjectTable import ProjectTable
 from score_calculator.models.SummaryHelper import SummaryHelper
 from score_calculator.models.ProposalSummaryHelper import ProposalSummaryHelper
@@ -154,6 +155,7 @@ def get_dropdowns(request):
         }
     )
 
+
 @csrf_exempt
 def get_proposal_dropdowns(request):
     """ Returns a JSON repr of various proposal dropdown lists used on the front end """
@@ -163,9 +165,15 @@ def get_proposal_dropdowns(request):
             "proposal_contract_types": sort_tiering_options(
                 get_unique(ProposalSummaryHelper, "proposal_contract_type")
             ),
-            "strategic_importances": sort_tiering_options(get_unique(ProposalSummaryHelper, "strategic_importance")),
-            "program_types": sort_tiering_options(get_unique(ProposalSummaryHelper, "program_type")),
-            "solution_types": sort_tiering_options(get_unique(ProposalSummaryHelper, "solution_type")),
+            "strategic_importances": sort_tiering_options(
+                get_unique(ProposalSummaryHelper, "strategic_importance")
+            ),
+            "program_types": sort_tiering_options(
+                get_unique(ProposalSummaryHelper, "program_type")
+            ),
+            "solution_types": sort_tiering_options(
+                get_unique(ProposalSummaryHelper, "solution_type")
+            ),
             "teaming_contents": sort_tiering_options(
                 get_unique(ProposalSummaryHelper, "teaming_content")
             ),
@@ -175,10 +183,15 @@ def get_proposal_dropdowns(request):
             "total_discretionary_investments": sort_tiering_options(
                 get_unique(ProposalSummaryHelper, "total_discretionary_investment")
             ),
-            "sole_sources": sort_tiering_options(get_unique(ProposalSummaryHelper, "sole_source")),
-            "prime_vs_subs": sort_tiering_options(get_unique(ProposalSummaryHelper, "prime_vs_sub")),
+            "sole_sources": sort_tiering_options(
+                get_unique(ProposalSummaryHelper, "sole_source")
+            ),
+            "prime_vs_subs": sort_tiering_options(
+                get_unique(ProposalSummaryHelper, "prime_vs_sub")
+            ),
         }
     )
+
 
 @csrf_exempt
 @use_authentication
@@ -190,3 +203,19 @@ def fetch_revision_list(request):
     project = ProjectTable.objects.get(id=project_id)
 
     return JsonResponse(data=get_revisions_for_project(project), safe=False)
+
+
+@csrf_exempt
+@use_authentication
+@tiering_users_only
+def program_contracts_name(request):
+    """ Get the program manager and contracts manager for a specific project """
+    data = json.load(request)
+    pa = data["pa_number"]
+    program_manager = get_program_manager(pa)
+    contracts_manager = get_contract_manager(pa)
+    return JsonResponse(
+        {"ProgramManager": program_manager, "ContractsManager": contracts_manager},
+        safe=False,
+    )
+
