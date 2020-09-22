@@ -132,7 +132,7 @@ def get_contract_manager(pa_number: str) -> str:
             LOGGER.error("GCH Connection failed: check password")
 
     if not cm:
-        cm = "No results"
+        cm = "Not Specified"
         return cm
 
 
@@ -161,5 +161,5 @@ def get_program_manager(pa_number: str) -> str:
             LOGGER.error("GCH Connection failed: check password")
 
     if not pm:
-        pm = "No results"
-        return pm        
+        pm = "Not Specified"
+        return pm
