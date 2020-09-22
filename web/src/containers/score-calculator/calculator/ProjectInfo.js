@@ -186,22 +186,6 @@ const ProjectInfo = ({
             debounce={true}
             disabled={!(project || forceCreateNew)}
           />
-          <InputField
-            title="Contracts Manager"
-            value={ContractsManager || "Not Specified"}
-            onChange={setContractsManager}
-            debounce={true}
-            readOnly
-            disabled
-          />
-          <InputField
-            title="Program Manager"
-            value={ProgramManager || "Not Specified"}
-            onChange={setProgramManager}
-            debounce={true}
-            readOnly
-            disabled
-          />
           <Select
             isClearable={false}
             title="Segment"
@@ -235,6 +219,22 @@ const ProjectInfo = ({
             }
             onChange={divisionOnChange}
             isdisabled={!(project || forceCreateNew)}
+          />
+          <InputField
+            title="Contracts Manager"
+            value={ContractsManager || "Not Specified"}
+            onChange={setContractsManager}
+            debounce={true}
+            readOnly
+            disabled
+          />
+          <InputField
+            title="Program Manager"
+            value={ProgramManager || "Not Specified"}
+            onChange={setProgramManager}
+            debounce={true}
+            readOnly
+            disabled
           />
         </>
         <>
