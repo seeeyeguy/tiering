@@ -5,7 +5,7 @@ from django.db import migrations, models
 
 class Migration(migrations.Migration):
 
-    dependencies = [("tiering", "0003_contractmanagermapping")]
+    dependencies = [("tiering", "0004_emaillog")]
 
     operations = [
         migrations.CreateModel(

@@ -1,0 +1,242 @@
+[
+    {
+        "model": "tiering.emaillog",
+        "pk": 1,
+        "fields": {
+            "date_sent": "2020-09-16T19:56:14.574Z",
+            "recipients": "Kevin.Davis@L3Harris.com",
+            "email_succeeded": true,
+            "case": "request_update",
+            "project": 1,
+            "pa_number": "90TR"
+        }
+    },
+    {
+        "model": "tiering.emaillog",
+        "pk": 2,
+        "fields": {
+            "date_sent": "2020-09-16T19:56:14.586Z",
+            "recipients": "Reg.Ita@l3harris.com",
+            "email_succeeded": true,
+            "case": "update",
+            "project": 2,
+            "pa_number": "CR41"
+        }
+    },
+    {
+        "model": "tiering.emaillog",
+        "pk": 3,
+        "fields": {
+            "date_sent": "2020-09-16T19:56:14.593Z",
+            "recipients": "Reg.Ita@l3harris.com",
+            "email_succeeded": true,
+            "case": "request_update",
+            "project": 3,
+            "pa_number": "70AE"
+        }
+    },
+    {
+        "model": "tiering.emaillog",
+        "pk": 4,
+        "fields": {
+            "date_sent": "2020-09-16T19:56:14.601Z",
+            "recipients": "Chhewang.Sherpa@L3Harris.com",
+            "email_succeeded": true,
+            "case": "ingest",
+            "project": 4,
+            "pa_number": "1234"
+        }
+    },
+    {
+        "model": "tiering.emaillog",
+        "pk": 5,
+        "fields": {
+            "date_sent": "2020-09-16T19:56:23.783Z",
+            "recipients": "Chhewang.Sherpa@L3Harris.com",
+            "email_succeeded": true,
+            "case": "ingest",
+            "project": 1,
+            "pa_number": "90TR"
+        }
+    },
+    {
+        "model": "tiering.emaillog",
+        "pk": 6,
+        "fields": {
+            "date_sent": "2020-09-16T19:56:23.789Z",
+            "recipients": "Andrew.Sosa@L3Harris.com",
+            "email_succeeded": true,
+            "case": "update",
+            "project": 2,
+            "pa_number": "CR41"
+        }
+    },
+    {
+        "model": "tiering.emaillog",
+        "pk": 7,
+        "fields": {
+            "date_sent": "2020-09-16T19:56:23.798Z",
+            "recipients": "Darbi.Bauer@L3Harris.com",
+            "email_succeeded": false,
+            "case": "update",
+            "project": 3,
+            "pa_number": "70AE"
+        }
+    },
+    {
+        "model": "tiering.emaillog",
+        "pk": 8,
+        "fields": {
+            "date_sent": "2020-09-16T19:56:23.803Z",
+            "recipients": "Sabrina.Dion@L3Harris.com",
+            "email_succeeded": true,
+            "case": "ingest",
+            "project": 4,
+            "pa_number": "1234"
+        }
+    },
+    {
+        "model": "tiering.emaillog",
+        "pk": 9,
+        "fields": {
+            "date_sent": "2020-09-16T19:56:31.178Z",
+            "recipients": "Josiah.Wong@L3Harris.com",
+            "email_succeeded": true,
+            "case": "request_update",
+            "project": 1,
+            "pa_number": "90TR"
+        }
+    },
+    {
+        "model": "tiering.emaillog",
+        "pk": 10,
+        "fields": {
+            "date_sent": "2020-09-16T19:56:31.185Z",
+            "recipients": "Josiah.Wong@L3Harris.com",
+            "email_succeeded": true,
+            "case": "ingest",
+            "project": 2,
+            "pa_number": "CR41"
+        }
+    },
+    {
+        "model": "tiering.emaillog",
+        "pk": 11,
+        "fields": {
+            "date_sent": "2020-09-16T19:56:31.192Z",
+            "recipients": "Haley.Prengaman@L3Harris.com",
+            "email_succeeded": false,
+            "case": "update",
+            "project": 3,
+            "pa_number": "70AE"
+        }
+    },
+    {
+        "model": "tiering.emaillog",
+        "pk": 12,
+        "fields": {
+            "date_sent": "2020-09-16T19:56:31.201Z",
+            "recipients": "Haley.Prengaman@L3Harris.com",
+            "email_succeeded": false,
+            "case": "update",
+            "project": 4,
+            "pa_number": "1234"
+        }
+    },
+    {
+        "model": "tiering.emaillog",
+        "pk": 13,
+        "fields": {
+            "date_sent": "2020-09-16T19:56:39.863Z",
+            "recipients": "Haley.Prengaman@L3Harris.com",
+            "email_succeeded": false,
+            "case": "ingest",
+            "project": 1,
+            "pa_number": "90TR"
+        }
+    },
+    {
+        "model": "tiering.emaillog",
+        "pk": 14,
+        "fields": {
+            "date_sent": "2020-09-16T19:56:39.869Z",
+            "recipients": "Kahlil.Fonseca@L3Harris.com",
+            "email_succeeded": false,
+            "case": "ingest",
+            "project": 2,
+            "pa_number": "CR41"
+        }
+    },
+    {
+        "model": "tiering.emaillog",
+        "pk": 15,
+        "fields": {
+            "date_sent": "2020-09-16T19:56:39.877Z",
+            "recipients": "Courtney.Thomassen@L3Harris.com",
+            "email_succeeded": true,
+            "case": "update",
+            "project": 3,
+            "pa_number": "70AE"
+        }
+    },
+    {
+        "model": "tiering.emaillog",
+        "pk": 16,
+        "fields": {
+            "date_sent": "2020-09-16T19:56:39.887Z",
+            "recipients": "Michael.C.Mullings@L3Harris.com",
+            "email_succeeded": true,
+            "case": "update",
+            "project": 4,
+            "pa_number": "1234"
+        }
+    },
+    {
+        "model": "tiering.emaillog",
+        "pk": 17,
+        "fields": {
+            "date_sent": "2020-09-16T19:56:45.829Z",
+            "recipients": "Sabrina.Dion@L3Harris.com",
+            "email_succeeded": false,
+            "case": "request_update",
+            "project": 1,
+            "pa_number": "90TR"
+        }
+    },
+    {
+        "model": "tiering.emaillog",
+        "pk": 18,
+        "fields": {
+            "date_sent": "2020-09-16T19:56:45.836Z",
+            "recipients": "Sandy.Deaton@L3Harris.com",
+            "email_succeeded": false,
+            "case": "update",
+            "project": 2,
+            "pa_number": "CR41"
+        }
+    },
+    {
+        "model": "tiering.emaillog",
+        "pk": 19,
+        "fields": {
+            "date_sent": "2020-09-16T19:56:45.842Z",
+            "recipients": "Haley.Prengaman@L3Harris.com",
+            "email_succeeded": false,
+            "case": "update",
+            "project": 3,
+            "pa_number": "70AE"
+        }
+    },
+    {
+        "model": "tiering.emaillog",
+        "pk": 20,
+        "fields": {
+            "date_sent": "2020-09-16T19:56:45.849Z",
+            "recipients": "Kevin.Davis@L3Harris.com",
+            "email_succeeded": false,
+            "case": "ingest",
+            "project": 4,
+            "pa_number": "1234"
+        }
+    }
+]

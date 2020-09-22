@@ -43,6 +43,7 @@ def calculate_tiering(request):
     print("--- Incoming project (dict) ---")
     print(data)
     print("-------------------------------")
+
     if "irad_current_fy_cost" not in data:
         data["irad_current_fy_cost"] = None
     elif data["irad_current_fy_cost"] == "NaN":
@@ -68,21 +69,6 @@ def calculate_tiering(request):
 
     print(f"save_as_new = {save_as_new}")
 
-    # Initializing Finance Manager to None
-    finance_manager = None
- 
-    try:
-        # Tries connection to PMEOMDWH Database
-        # Gets PA Number/Project ID from current data on UI
-        pa = data["pa_number"]
-        # PMEO entry with given PA Number if it exists
-        pmeo_entry = PMM.objects.get(project_id=pa)
-        # Finance Manager from PMEO entry
-        finance_manager = pmeo_entry.finance_manager
-
-    except (Exception, psycopg2.Error) as error :
-        LOGGER.error("PMEOMDWH Connection failed or entry does not exist", error)
-
     if not save_as_new:
         try:
             # Get if already exists
@@ -105,13 +91,6 @@ def calculate_tiering(request):
             project.pa_number = data["pa_number"]
             project.division = data["division"]
             project.mp = data["mp"]
-            if finance_manager is not None:
-                # Sets the Finance Manager to be the one retrieved from PMEO
-                if project.finance_manager != finance_manager:
-                    project.finance_manager = finance_manager
-            else:
-                # Otherwise Not Specified is set, which means it doesn't exist on PMEO for the given PA Number
-                project.finance_manager = "Not Specified"
             project.contract_type = data["contract_type"]
             project.customer = data["customer"]
             project.dependency = data["dependency"]

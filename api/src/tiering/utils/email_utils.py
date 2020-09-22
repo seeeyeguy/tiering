@@ -5,7 +5,9 @@ from tiering.models.gcsdwh import (
     ContractManagerMapping as CMM,
 )
 from tiering.settings import DATABASES
+
 LOGGER = logging.getLogger(__name__)
+
 
 def get_program_manager_email_list(pa_number: str) -> []:
     """Given a pa_number, return the email addresses for the associated
@@ -22,21 +24,14 @@ def get_program_manager_email_list(pa_number: str) -> []:
     if not pa_number:
         return []
 
-    rows = []     
+    rows = []
     try:
-        #Tries connection to GCH Database
-        dbHost = DATABASES['gcsdwh']['HOST']
-        dbUsername = DATABASES['gcsdwh']['USER']
-        dbPassword = DATABASES['gcsdwh']['PASSWORD']
-        dbdriver = DATABASES['gcsdwh']['OPTIONS']['driver']
-        cnxn = pyodbc.connect('DRIVER={%s};SERVER=%s;DATABASE=%s;UID=%s;PWD=%s' % (dbdriver, dbHost, PMM, dbUsername, dbPassword))            
         rows = PMM.objects.filter(pa_number=str(pa_number))
 
     except pyodbc.Error as ex:
-            sqlstate = ex.args[0]
-            if sqlstate == '28000':
-                LOGGER.error("GCH Connection failed: check password")              
-
+        sqlstate = ex.args[0]
+        if sqlstate == "28000":
+            LOGGER.error("GCH Connection failed: check password")
 
     if not rows:
         return []
@@ -69,19 +64,14 @@ def get_contract_manager_email_list(pa_number: str) -> []:
     if not pa_number:
         return []
 
-    rows = [] 
+    rows = []
     try:
-        dbHost = DATABASES['gcsdwh']['HOST']
-        dbUsername = DATABASES['gcsdwh']['USER']
-        dbPassword = DATABASES['gcsdwh']['PASSWORD']
-        dbdriver = DATABASES['gcsdwh']['OPTIONS']['driver']
-        cnxn = pyodbc.connect('DRIVER={%s};SERVER=%s;DATABASE=%s;UID=%s;PWD=%s' % (dbdriver, dbHost, CMM, dbUsername, dbPassword))      
         rows = CMM.objects.filter(pa_number=str(pa_number))
 
     except pyodbc.Error as ex:
-            sqlstate = ex.args[0]
-            if sqlstate == '28000':
-                LOGGER.error("GCH Connection failed: check password")   
+        sqlstate = ex.args[0]
+        if sqlstate == "28000":
+            LOGGER.error("GCH Connection failed: check password")
 
     if not rows:
         return []
@@ -96,8 +86,63 @@ def get_contract_manager_email_list(pa_number: str) -> []:
             address = f"{fname}.{lname}@l3harris.com"
             email_list.append(address)
 
-    return email_list       
-
-      
+    return email_list
 
 
+def get_contract_manager(pa_number: str) -> str:
+    """Given a pa_number, return the name for the associated
+    contract_manager(s).
+
+    Return:
+    Either an empty str if the contract_manager is not known, or a str
+    of the name needed by the caller.
+    """
+    if not pa_number:
+        return "No PA number given"
+
+    cm = ""
+    try:
+
+        cm_exists = CMM.objects.filter(pa_number=str(pa_number)).exists()
+        if cm_exists:
+            cm_instance = CMM.objects.get(pa_number=str(pa_number))
+            cm = cm_instance.contract_manager
+            return cm
+
+    except pyodbc.Error as ex:
+        sqlstate = ex.args[0]
+        if sqlstate == "28000":
+            LOGGER.error("GCH Connection failed: check password")
+
+    if not cm:
+        cm = "Not Specified"
+        return cm
+
+
+def get_program_manager(pa_number: str) -> str:
+    """Given a pa_number, return the name for the associated
+    program_manager(s).
+
+    Return:
+    Either an empty str if the program_manager is not known, or a str
+    of the name needed by the caller.
+    """
+    if not pa_number:
+        return "No PA Number given"
+
+    pm = ""
+    try:
+        pm_exists = PMM.objects.filter(pa_number=str(pa_number)).exists()
+        if pm_exists:
+            pm_instance = PMM.objects.get(pa_number=str(pa_number))
+            pm = pm_instance.program_manager
+            return pm
+
+    except pyodbc.Error as ex:
+        sqlstate = ex.args[0]
+        if sqlstate == "28000":
+            LOGGER.error("GCH Connection failed: check password")
+
+    if not pm:
+        pm = "Not Specified"
+        return pm

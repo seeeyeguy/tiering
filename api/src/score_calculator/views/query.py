@@ -17,6 +17,7 @@ from score_calculator.utils.revisions import (
     convert_revision_to_json_serializable,
     query_changes_in_daterange,
 )
+from score_calculator.utils.query import filter_email_log
 
 LOGGER = logging.getLogger(__name__)
 
@@ -179,3 +180,16 @@ def search_projects(request):
             break
 
     return JsonResponse(data={"projects": ret, "nResults": n_results})
+
+
+@csrf_exempt
+@use_authentication
+@tiering_users_only
+def search_email_log(request):
+    """ Searches email log according to supplied filter parameters """
+
+    data = json.load(request)
+    LOGGER.info("Search emails, query: %s", data)
+
+    return JsonResponse(filter_email_log(data, 100))
+

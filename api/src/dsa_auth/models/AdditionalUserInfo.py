@@ -18,4 +18,7 @@ class AdditionalUserInfo(models.Model):
 
 
     def __str__(self):
-        return "<AdditionalUserInfo: %s>" % user.email
+        if self.user:
+            return "<AdditionalUserInfo: %s>" % self.user.email
+        else:
+            return "<AdditionalUserInfo: UnregisteredUser>"
