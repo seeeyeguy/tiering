@@ -214,7 +214,8 @@ def program_contracts_name(request):
     pa = data["pa_number"]
     program_manager = get_program_manager(pa)
     contracts_manager = get_contract_manager(pa)
-    results = json.dumps(
-        {"ProgramManager": program_manager, "ContractsManager": contracts_manager}
+    return JsonResponse(
+        {"ProgramManager": program_manager, "ContractsManager": contracts_manager},
+        safe=False,
     )
-    return JsonResponse(results, safe=False)
+

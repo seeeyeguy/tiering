@@ -109,8 +109,8 @@ const ProjectInfo = ({
       .then(resp => {
         if (resp.status === 200) {
           setWarningText("");
-          setProgramManager(JSON.parse(resp.data).ProgramManager);
-          setContractsManager(JSON.parse(resp.data).ContractsManager);
+          setProgramManager(resp.data.ProgramManager);
+          setContractsManager(resp.data.ContractsManager);
         } else if (resp.status === 409) {
           // Case GCH Database is not online
           setWarningText(`Error: ${resp.data}`);
