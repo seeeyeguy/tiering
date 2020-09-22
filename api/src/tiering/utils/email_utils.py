@@ -26,15 +26,6 @@ def get_program_manager_email_list(pa_number: str) -> []:
 
     rows = []
     try:
-        # Tries connection to GCH Database
-        dbHost = DATABASES["gcsdwh"]["HOST"]
-        dbUsername = DATABASES["gcsdwh"]["USER"]
-        dbPassword = DATABASES["gcsdwh"]["PASSWORD"]
-        dbdriver = DATABASES["gcsdwh"]["OPTIONS"]["driver"]
-        cnxn = pyodbc.connect(
-            "DRIVER={%s};SERVER=%s;DATABASE=%s;UID=%s;PWD=%s"
-            % (dbdriver, dbHost, PMM, dbUsername, dbPassword)
-        )
         rows = PMM.objects.filter(pa_number=str(pa_number))
 
     except pyodbc.Error as ex:
@@ -75,14 +66,6 @@ def get_contract_manager_email_list(pa_number: str) -> []:
 
     rows = []
     try:
-        dbHost = DATABASES["gcsdwh"]["HOST"]
-        dbUsername = DATABASES["gcsdwh"]["USER"]
-        dbPassword = DATABASES["gcsdwh"]["PASSWORD"]
-        dbdriver = DATABASES["gcsdwh"]["OPTIONS"]["driver"]
-        cnxn = pyodbc.connect(
-            "DRIVER={%s};SERVER=%s;DATABASE=%s;UID=%s;PWD=%s"
-            % (dbdriver, dbHost, CMM, dbUsername, dbPassword)
-        )
         rows = CMM.objects.filter(pa_number=str(pa_number))
 
     except pyodbc.Error as ex:
