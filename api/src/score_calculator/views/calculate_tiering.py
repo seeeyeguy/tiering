@@ -1,8 +1,4 @@
 import json
-import psycopg2
-import logging
-import pyodbc
-from tiering.settings import DATABASES
 
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
@@ -12,11 +8,6 @@ from score_calculator.models.ProjectTable import ProjectTable, SOURCE_USER_ENTER
 import score_calculator.utils.tiering_calculation as tiering_calculator
 from score_calculator.utils.notification import send_email
 from tiering.controllers.job_queue import enqueue_job
-from tiering.models.pmeomdwh import PMEOMDWHMapping as PMM
-from django.db import connections
-
-
-LOGGER = logging.getLogger(__name__)
 
 @csrf_exempt
 @use_authentication
@@ -73,7 +64,6 @@ def calculate_tiering(request):
         try:
             # Get if already exists
             project = ProjectTable.objects.get(id=data["project"])
-            
             data["id"] = data["project"]
             del data["project"]
             

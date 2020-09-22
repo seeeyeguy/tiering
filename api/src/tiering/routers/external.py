@@ -35,5 +35,4 @@ class ReadOnlyRouter:
 
         if app_label == "support":
             return False
-
         return db == "default"

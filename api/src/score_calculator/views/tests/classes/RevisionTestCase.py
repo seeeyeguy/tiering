@@ -49,7 +49,6 @@ class RevisionTestCase(APITestCase):
             sector= "Space Systems",
             division= "ISR South",
             mp= None,
-            finance_manager= None,
             project_type= "Irad",
             irad_current_fy_cost= 10.0,
             fy19_cost_score= 0.0,
