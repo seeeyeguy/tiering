@@ -121,9 +121,6 @@ const ProjectInfo = ({
           setWarningText(`Error: ${resp.data}`);
         }
       });
-  }, [paNumber]);
-
-  React.useEffect(() => {
     axios
       .post(API.SCORE_CALCULATOR.v1.FINANCE_NAME, {
         pa_number: paNumber,

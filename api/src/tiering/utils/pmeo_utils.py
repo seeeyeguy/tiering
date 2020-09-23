@@ -9,7 +9,8 @@ LOGGER = logging.getLogger(__name__)
 
 
 def get_finance_manager(pa_number: str) -> str:
-    """Given a pa_number, return the name for the associated
+    """
+    Given a pa_number, return the name for the associated
     finance_manager(s).
 
     Return:
@@ -26,11 +27,14 @@ def get_finance_manager(pa_number: str) -> str:
         # Tries connection to PMEOMDWH Database
         # Check if PMEO entry exists
         pmeo_entry_exists = PMM.objects.filter(project_id=str(pa_number)).exists()
+        LOGGER.debug("PMEO Exists: ", pmeo_entry_exists)
         if pmeo_entry_exists:
             # PMEO entry
             pmeo_entry = PMM.objects.get(project_id=str(pa_number))
+            LOGGER.debug("PMEO Entry: ", pmeo_entry)
             # Finance Manager from PMEO entry
             finance_manager = pmeo_entry.finance_manager
+            LOGGER.debug("Finance Manager: ", finance_manager)
             return finance_manager
 
     except (Exception, psycopg2.Error) as error :
