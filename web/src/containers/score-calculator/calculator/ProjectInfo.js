@@ -77,6 +77,7 @@ const ProjectInfo = ({
   const [warningText, setWarningText] = React.useState("");
   const [ProgramManager, setProgramManager] = React.useState("");
   const [ContractsManager, setContractsManager] = React.useState("");
+  const [FinanceManager, setFinanceManager] = React.useState("");
 
   React.useEffect(() => {
     if (
@@ -116,6 +117,22 @@ const ProjectInfo = ({
           setWarningText(`Error: ${resp.data}`);
           setProgramManager("GCH DataBase is down");
           setContractsManager("GCH DataBase is down");
+        } else {
+          setWarningText(`Error: ${resp.data}`);
+        }
+      });
+    axios
+      .post(API.SCORE_CALCULATOR.v1.FINANCE_NAME, {
+        pa_number: paNumber,
+      })
+      .then(resp => {
+        if (resp.status === 200) {
+          setWarningText("");
+          setFinanceManager(resp.data.FinanceManager);
+        } else if (resp.status === 409) {
+          // Case PMEO Database is not online
+          setWarningText(`Error: ${resp.data}`);
+          setFinanceManager("PMEO Database is down");
         } else {
           setWarningText(`Error: ${resp.data}`);
         }
@@ -209,13 +226,13 @@ const ProjectInfo = ({
             value={
               division
                 ? {
-                    label: division,
-                    value: division,
-                  }
+                  label: division,
+                  value: division,
+                }
                 : {
-                    label: "Defensive Solutions",
-                    value: "Defensive Solutions",
-                  }
+                  label: "Defensive Solutions",
+                  value: "Defensive Solutions",
+                }
             }
             onChange={divisionOnChange}
             isdisabled={!(project || forceCreateNew)}
@@ -232,6 +249,14 @@ const ProjectInfo = ({
             title="Program Manager"
             value={ProgramManager || "Not Specified"}
             onChange={setProgramManager}
+            debounce={true}
+            readOnly
+            disabled
+          />
+          <InputField
+            title="Finance Manager"
+            value={FinanceManager || "Not Specified"}
+            onChange={setFinanceManager}
             debounce={true}
             readOnly
             disabled
@@ -272,8 +297,8 @@ const ProjectInfo = ({
           projectType === PROJECT_TYPE.PROGRAM
             ? { label: "Program", value: PROJECT_TYPE.PROGRAM }
             : projectType === PROJECT_TYPE.IRAD
-            ? { label: "IR&D", value: PROJECT_TYPE.IRAD }
-            : { label: "Proposal", value: PROJECT_TYPE.PROPOSAL }
+              ? { label: "IR&D", value: PROJECT_TYPE.IRAD }
+              : { label: "Proposal", value: PROJECT_TYPE.PROPOSAL }
         }
         onChange={onChangeProjectType}
         options={[

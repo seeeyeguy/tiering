@@ -10,6 +10,7 @@ from reversion.models import Version
 from dsa_auth.decorators import tiering_users_only, use_authentication
 from tiering.utils.tabletools import get_unique
 from tiering.utils.email_utils import get_contract_manager, get_program_manager
+from tiering.utils.pmeo_utils import get_finance_manager
 from score_calculator.models.ProjectTable import ProjectTable
 from score_calculator.models.SummaryHelper import SummaryHelper
 from score_calculator.models.ProposalSummaryHelper import ProposalSummaryHelper
@@ -219,3 +220,15 @@ def program_contracts_name(request):
         safe=False,
     )
 
+@csrf_exempt
+@use_authentication
+@tiering_users_only
+def finance_name(request):
+    """ Get the finance manager for a specific project """
+    data = json.load(request)
+    pa = data["pa_number"]
+    finance_manager = get_finance_manager(pa)
+    return JsonResponse(
+        {"FinanceManager": finance_manager},
+        safe=False,
+    )

@@ -1,5 +1,5 @@
 import os
-from tiering.models.external_models import ExternalModel, GCSDWHModel
+from tiering.models.external_models import ExternalModel, GCSDWHModel, PMEOMDWHModel
 
 
 class ReadOnlyRouter:
@@ -11,6 +11,8 @@ class ReadOnlyRouter:
         if issubclass(model, ExternalModel):
             if issubclass(model, GCSDWHModel):
                 return "gcsdwh"
+            elif issubclass(model, PMEOMDWHModel):
+                return "pmeomdwh"
             return "support"
         return "default"
 
@@ -26,7 +28,7 @@ class ReadOnlyRouter:
 
     def allow_migrate(self, db, app_label, model_name=None, **hints):
         """Only migrate the default (local) DB."""
-        # @TODO: fix this app_label in a way that allows tiering to use two
+        # @TODO: fix this app_label in a way that allows tiering to use two or more
         # DBs (external and internal) seamlessly and w/o crashing everything
         if os.getenv("ENV") == "test":
             return True

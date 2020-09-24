@@ -64,7 +64,6 @@ def calculate_tiering(request):
         try:
             # Get if already exists
             project = ProjectTable.objects.get(id=data["project"])
-
             data["id"] = data["project"]
             del data["project"]
             
