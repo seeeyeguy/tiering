@@ -1,9 +1,7 @@
 import logging
+import psycopg2
 import pyodbc
-from tiering.models.pmeomdwh import (
-    PMEOMDWHMapping as PMM,
-)
-from tiering.settings import DATABASES
+from tiering.models.pmeomdwh import PMEOMDWHMapping as PMM
 
 LOGGER = logging.getLogger(__name__)
 
@@ -22,23 +20,23 @@ def get_finance_manager(pa_number: str) -> str:
 
     # Initializing Finance Manager to None
     finance_manager = None
- 
+
     try:
         # Tries connection to PMEOMDWH Database
         # Check if PMEO entry exists
         pmeo_entry_exists = PMM.objects.filter(project_id=str(pa_number)).exists()
-        LOGGER.debug("PMEO Exists: ", pmeo_entry_exists)
+        LOGGER.debug("PMEO Exists: %s", pmeo_entry_exists)
         if pmeo_entry_exists:
             # PMEO entry
             pmeo_entry = PMM.objects.get(project_id=str(pa_number))
-            LOGGER.debug("PMEO Entry: ", pmeo_entry)
+            LOGGER.debug("PMEO Entry: %s", pmeo_entry)
             # Finance Manager from PMEO entry
             finance_manager = pmeo_entry.finance_manager
-            LOGGER.debug("Finance Manager: ", finance_manager)
+            LOGGER.debug("Finance Manager: %s", finance_manager)
             return finance_manager
 
-    except (Exception, psycopg2.Error) as error :
-        LOGGER.error("PMEOMDWH Connection failed or entry does not exist", error)
+    except (Exception, psycopg2.Error) as error:
+        LOGGER.error("PMEOMDWH Connection failed or entry does not exist %s", error)
 
     if finance_manager is None:
         finance_manager = "Not Specified"
