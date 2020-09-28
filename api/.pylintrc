@@ -20,3 +20,6 @@ disable=
     invalid-name,
     missing-module-docstring,
     broad-except,
+
+[TYPECHECK]
+ignored-modules=rest_framework

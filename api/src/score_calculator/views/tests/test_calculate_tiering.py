@@ -1,7 +1,6 @@
 import json
 
 from django.urls import reverse
-from django.http import HttpResponse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
@@ -216,8 +215,9 @@ class TestUpdate(APITestCase):
     def test_save_new(self):
         """ Test saving a valid, new program """
 
+        original_id = 1
         args = {
-            "project": 4,
+            "project": original_id,
             "last_edited_at": "2020-04-15T16:50:14.556Z",
             "last_edited_by": "Unknown",
             "is_active": True,
@@ -260,11 +260,13 @@ class TestUpdate(APITestCase):
             "proposed_tier_justification": "Write some justification here",
             "override_tier": None,
             "save": True,
+            "forceCreateNew": True,
         }
 
         resp = self.client.post(self.CALCULATE_URL, args, format="json")
 
         self.assertEqual(resp.status_code, status.HTTP_200_OK)
+        self.assertNotEqual(json.loads(resp.content)["id"], original_id)
 
     def test_save_existing(self):
         """ Test saving a valid, existing program """
