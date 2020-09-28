@@ -1,7 +1,6 @@
 import json
 
 from django.urls import reverse
-from django.http import HttpResponse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
