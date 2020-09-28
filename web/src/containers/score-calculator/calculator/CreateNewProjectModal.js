@@ -26,12 +26,12 @@ const Modal = styled.div`
 `;
 
 const Link = styled.a`
+  color: var(--color-data-blue-darker) !important;
   &:hover {
-    color: var(--color-data-blue);
+    color: var(--color-data-blue) !important;
     text-decoration: underline;
   }
 `;
-
 const CreateNewProjectModal = ({
   visible,
   buttonCancelAction,
