@@ -390,16 +390,10 @@ class Calculator extends Component {
     if (projectNameEdited) {
       this.setState({ saveModalVisible: true });
     } else {
-      this.saveToDatabase();
-    }
-  };
-
-  handleSaving = () => {
-    const { project_name_edited } = this.state;
-    if (project_name_edited) {
-      // Display Modal to determine behavior
-    } else {
-      this.saveToDatabase();
+      this.saveToDatabase().then(() => {
+        const { proj_description } = this.state;
+        this.setState({ oldName: proj_description });
+      });
     }
   };
 
@@ -927,10 +921,10 @@ class Calculator extends Component {
                 this.setState({ newProjectModalVisible: x })
               }
               toggleVisibleModals={() => {
-                  this.setState({
-                      newProjectModalVisible: !newProjectModalVisible,
-                      searchProjectsModalVisible: !searchProjectsModalVisible
-                  })
+                this.setState({
+                  newProjectModalVisible: !newProjectModalVisible,
+                  searchProjectsModalVisible: !searchProjectsModalVisible,
+                });
               }}
             />
             <CostField
@@ -1140,12 +1134,24 @@ class Calculator extends Component {
           oldName={oldName}
           buttonCancelAction={() => this.setState({ saveModalVisible: false })}
           buttonSaveAction={() => {
-            this.saveToDatabase();
-            this.setState({ saveModalVisible: false });
+            const { proj_description } = this.state;
+            this.saveToDatabase().then(() => {
+              this.setState({
+                saveModalVisible: false,
+                oldName: proj_description,
+                projectNameEdited: false,
+              });
+            });
           }}
           buttonCreateAction={() => {
-            this.saveToDatabase(true);
-            this.setState({ saveModalVisible: false });
+            const { proj_description } = this.state;
+            this.saveToDatabase(true).then(() => {
+              this.setState({
+                saveModalVisible: false,
+                oldName: proj_description,
+                projectNameEdited: false,
+              });
+            });
           }}
         />
       </>
