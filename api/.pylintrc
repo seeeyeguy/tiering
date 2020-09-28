@@ -17,7 +17,9 @@ disable=
     R0902, # too-many-instance-attributes
     R0903, # too few public methods
     R0914, # too-many-locals
-    import-error,
     invalid-name,
     missing-module-docstring,
     broad-except,
+
+[TYPECHECK]
+ignored-modules=rest_framework
