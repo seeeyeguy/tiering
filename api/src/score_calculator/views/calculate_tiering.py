@@ -33,7 +33,7 @@ def calculate_tiering(request):
         Endpoint also kicks off Post-Save workflows concerning emails."""
 
     data = json.load(request)
-    save = False
+    save = data["save"] if "save" in data else False
 
     data = remove_keys_from_dict(data, ["save"])
 
@@ -68,7 +68,7 @@ def calculate_tiering(request):
             if "original_source" not in data:
                 data["original_source"] = SOURCE_USER_ENTERED
 
-            update_model_from_dict(project, data, commit=True)
+            update_model_from_dict(project, data, commit=False)
 
         except ProjectTable.DoesNotExist:
             data = remove_keys_from_dict(data, ["save", "project"])
@@ -82,6 +82,7 @@ def calculate_tiering(request):
 
     if save_as_new:
         # Ensure this is a __new__ project
+        data = remove_keys_from_dict(data, ["project"])
         project = ProjectTable(**data)
 
     results = tiering_calculator.calculate_tiering(
