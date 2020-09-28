@@ -12,7 +12,6 @@ import Overrides from "./Overrides";
 import ResultsSection from "./ResultsSection";
 import UserIdentification from "./UserIdentification";
 import SelectSaveActionModal from "./SelectSaveActionModal";
-import SelectLoadOrCreateModal from "./SelectLoadOrCreateModal";
 import Comment from "./Comment";
 
 import * as API from "./api";
@@ -67,7 +66,6 @@ class Calculator extends Component {
       buttonSave: BUTTON_STATE.STANDBY,
       buttonIsActive: BUTTON_STATE.STANDBY,
       forceCreateNew: false,
-      selectActionModalVisible: false,
       newProjectModalVisible: false,
       searchProjectsModalVisible: false,
       user: null,
@@ -129,7 +127,7 @@ class Calculator extends Component {
         });
     } else {
       this.setState({
-        selectActionModalVisible: true,
+        searchProjectsModalVisible: true,
       });
     }
 
@@ -561,7 +559,6 @@ class Calculator extends Component {
       buttonIsActive,
       searchProjectsModalVisible,
       forceCreateNew,
-      selectActionModalVisible,
       newProjectModalVisible,
       comments,
     } = this.state;
@@ -929,6 +926,12 @@ class Calculator extends Component {
               setNewProjectModalVisible={x =>
                 this.setState({ newProjectModalVisible: x })
               }
+              toggleVisibleModals={() => {
+                  this.setState({
+                      newProjectModalVisible: !newProjectModalVisible,
+                      searchProjectsModalVisible: !searchProjectsModalVisible
+                  })
+              }}
             />
             <CostField
               project={project}
@@ -1143,24 +1146,6 @@ class Calculator extends Component {
           buttonCreateAction={() => {
             this.saveToDatabase(true);
             this.setState({ saveModalVisible: false });
-          }}
-        />
-        <SelectLoadOrCreateModal
-          visible={selectActionModalVisible}
-          actionCancel={() => {
-            this.setState({
-              selectActionModalVisible: false,
-            });
-          }}
-          actionNewProjectModal={() => {
-            this.setState({
-              newProjectModalVisible: true,
-            });
-          }}
-          actionSearchProjectsModal={() => {
-            this.setState({
-              searchProjectsModalVisible: true,
-            });
           }}
         />
       </>

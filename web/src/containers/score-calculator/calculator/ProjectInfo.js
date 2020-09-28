@@ -64,6 +64,7 @@ const ProjectInfo = ({
   loadProjectByNameAndPA,
   newProjectModalVisible,
   setNewProjectModalVisible,
+  toggleVisibleModals,
 }) => {
   const paValid = !project || paNumber;
   const segments = Object.keys(SegmentSectorDivisionMapping).sort();
@@ -162,6 +163,7 @@ const ProjectInfo = ({
         setSearchTerm={term => setSearchTerm(term)}
         setProject={projectOnChange}
         projectLastEditedTime={projectLastEditedTime}
+        switchToCreateAction={toggleVisibleModals}
       />
       {/* New Project Modal */}
       <CreateNewProjectModal
@@ -169,6 +171,7 @@ const ProjectInfo = ({
         buttonCancelAction={() => setNewProjectModalVisible(false)}
         initializeNewProject={initializeNewProject}
         loadProjectByNameAndPA={loadProjectByNameAndPA}
+        switchToSearchAction={toggleVisibleModals}
       />
       {/* Rest of page/original component */}
       <div className="columns is-mobile">
@@ -226,13 +229,13 @@ const ProjectInfo = ({
             value={
               division
                 ? {
-                  label: division,
-                  value: division,
-                }
+                    label: division,
+                    value: division,
+                  }
                 : {
-                  label: "Defensive Solutions",
-                  value: "Defensive Solutions",
-                }
+                    label: "Defensive Solutions",
+                    value: "Defensive Solutions",
+                  }
             }
             onChange={divisionOnChange}
             isdisabled={!(project || forceCreateNew)}
@@ -297,8 +300,8 @@ const ProjectInfo = ({
           projectType === PROJECT_TYPE.PROGRAM
             ? { label: "Program", value: PROJECT_TYPE.PROGRAM }
             : projectType === PROJECT_TYPE.IRAD
-              ? { label: "IR&D", value: PROJECT_TYPE.IRAD }
-              : { label: "Proposal", value: PROJECT_TYPE.PROPOSAL }
+            ? { label: "IR&D", value: PROJECT_TYPE.IRAD }
+            : { label: "Proposal", value: PROJECT_TYPE.PROPOSAL }
         }
         onChange={onChangeProjectType}
         options={[

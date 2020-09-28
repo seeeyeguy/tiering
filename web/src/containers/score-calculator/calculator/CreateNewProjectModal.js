@@ -25,11 +25,19 @@ const Modal = styled.div`
   min-width: 45rem;
 `;
 
+const Link = styled.a`
+  &:hover {
+    color: var(--color-data-blue);
+    text-decoration: underline;
+  }
+`;
+
 const CreateNewProjectModal = ({
   visible,
   buttonCancelAction,
   initializeNewProject,
   loadProjectByNameAndPA,
+  switchToSearchAction,
 }) => {
   const [projectName, setProjectName] = React.useState("");
   const [paNumber, setPaNumber] = React.useState("");
@@ -108,11 +116,16 @@ const CreateNewProjectModal = ({
             value={paNumber}
             onChange={e => setPaNumber(e.target.value)}
           />
+        </section>
+        <section className="modal-card-body has-text-centered">
           {warningText ? (
             <div className="is-fullwidth has-text-centered">
               <TextEmphasis>{warningText}</TextEmphasis>
             </div>
           ) : null}
+          <Link className="subtitle is-6" onClick={switchToSearchAction}>
+            Click here to Search Projects instead
+          </Link>
         </section>
         <footer className="modal-card-foot">
           {/* Cancel button, simply closes the modal without actually making any API calls */}
