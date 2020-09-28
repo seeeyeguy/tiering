@@ -6,13 +6,16 @@ from django.views.decorators.csrf import csrf_exempt
 from dsa_auth.decorators import tiering_users_only, use_authentication
 from score_calculator.models.ProjectTable import ProjectTable, SOURCE_USER_ENTERED
 import score_calculator.utils.tiering_calculation as tiering_calculator
-from score_calculator.utils.notification import send_email
 from tiering.controllers.job_queue import enqueue_job
+
 
 @csrf_exempt
 @use_authentication
 @tiering_users_only
 def calculate_tiering(request):
+    """ View to perform Tiering Calculation & saving of new/edited projects.
+        Endpoint also kicks off Post-Save workflows concerning emails."""
+
     data = json.load(request)
     save = False
 
@@ -21,10 +24,11 @@ def calculate_tiering(request):
         del data["save"]
 
     save_as_new = False
-    if "create_new" in data and data["create_new"]:
+    if (
+        "forceCreateNew" in data
+        and data["forceCreateNew"]
+    ):
         save_as_new = True
-
-        del data["create_new"]
 
         if "project" in data:
             del data["project"]
@@ -66,7 +70,7 @@ def calculate_tiering(request):
             project = ProjectTable.objects.get(id=data["project"])
             data["id"] = data["project"]
             del data["project"]
-            
+
             # Update Fields
             project.proj_description = data["proj_description"]
             project.sector = data["sector"]
@@ -94,8 +98,12 @@ def calculate_tiering(request):
             project.program_type = data["program_type"]
             project.solution_type = data["solution_type"]
             project.teaming_content = data["teaming_content"]
-            project.international_domestic_commercial = data["international_domestic_commercial"]
-            project.total_discretionary_investment = data["total_discretionary_investment"]
+            project.international_domestic_commercial = data[
+                "international_domestic_commercial"
+            ]
+            project.total_discretionary_investment = data[
+                "total_discretionary_investment"
+            ]
             project.sole_source = data["sole_source"]
             project.prime_vs_sub = data["prime_vs_sub"]
             project.proposed_tier = data["proposed_tier"]
