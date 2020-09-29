@@ -5,10 +5,6 @@ from reversion.models import Revision
 
 from score_calculator.models.ProjectTable import ProjectTable
 
-# To Do: Actually fix these issues
-# pylint: disable=R1702 # too many nested blocks
-# pylint: disable=R0912 # too many branches
-
 
 LOGGER = logging.getLogger(__name__)
 
