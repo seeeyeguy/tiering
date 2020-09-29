@@ -5,6 +5,10 @@ from reversion.models import Revision
 
 from score_calculator.models.ProjectTable import ProjectTable
 
+# To Do: Actually fix these issues
+# pylint: disable=R1702 # too many nested blocks
+# pylint: disable=R0912 # too many branches
+
 
 LOGGER = logging.getLogger(__name__)
 
@@ -85,12 +89,11 @@ def query_changes_in_daterange(
         if not project:
             # Project was deleted. Skip revision.
             continue
-        elif project.proj_description is None:
+
+        if project.proj_description is None:
             project_id = f"<Unnamed> ({project.pa_number})"
 
         project_id = f"{project.proj_description} ({project.pa_number})"
-        revision_data = Version.objects.get(id=revision.id).field_dict
-        last_edited_by = revision_data["last_edited_by"]
 
         # Handle initialization case when we have not yet seen this project
         if project_id not in all_projects_in_range.keys():
@@ -108,6 +111,7 @@ def query_changes_in_daterange(
                     len_results,
                 )
                 break
+
     if new_only:
         len_results = 0
         filtered_results = {}
@@ -130,11 +134,12 @@ def query_changes_in_daterange(
                 if MAX_N_RESULTS > 0:
                     if len_results >= MAX_N_RESULTS:
                         LOGGER.info(
-                            "Truncating results to first %d revisions for performance reasons",
+                            "Truncating results to first %d revisions for\
+                                performance reasons",
                             len_results,
                         )
                         break
 
         return filtered_results
-    else:
-        return all_projects_in_range
+
+    return all_projects_in_range
