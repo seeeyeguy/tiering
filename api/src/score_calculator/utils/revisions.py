@@ -15,7 +15,7 @@ def convert_revision_to_json_serializable(rev):
     version = Version.objects.get(id=rev.id)
     version_data = version.field_dict
     if (version_data["comments"]) is None:
-        version_data["comments"]= ""
+        version_data["comments"] = ""
 
     return {
         "id": version.object.id,
@@ -81,14 +81,14 @@ def query_changes_in_daterange(
 
     for revision in all_revisions_in_range:
         project = Version.objects.get(id=revision.id).object
-        project_id = f"{project.proj_description} ({project.pa_number})"
-        
+
         if not project:
             # Project was deleted. Skip revision.
             continue
         elif project.proj_description is None:
             project_id = f"<Unnamed> ({project.pa_number})"
 
+        project_id = f"{project.proj_description} ({project.pa_number})"
         revision_data = Version.objects.get(id=revision.id).field_dict
         last_edited_by = revision_data["last_edited_by"]
 
