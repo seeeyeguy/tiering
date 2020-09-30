@@ -1,14 +1,9 @@
-from collections import defaultdict
 from datetime import timedelta, datetime
 import logging
-import pyodbc
-import requests
 
 import django_rq
 from django_rq import job as job_decorator
-from rq.job import Job
-from rq.registry import ScheduledJobRegistry
-from rq.registry import StartedJobRegistry
+from pyodbc import Error as pyodbc_error
 
 from score_calculator.models.ProjectTable import ProjectTable
 from score_calculator.utils.notification import send_email
@@ -20,9 +15,9 @@ LOGGER = logging.getLogger(__name__)
 @job_decorator("default")
 def send_email_wrapper(project_id):
     """
-    Callable RQ task to get parameters in the right format before sending email 
+    Callable RQ task to get parameters in the right format before sending email
 
-    Parameters: 
+    Parameters:
         - project_id: project id for a specific Project in ProjectTable model
     """
     try:
@@ -32,12 +27,39 @@ def send_email_wrapper(project_id):
         success = send_email(project)
 
         if not success:
-            # No recipient for email. Try again in 30 days.
+            # No recipient for email. Try again in 1 day.
             enqueue_job(
-                project_id, delay=timedelta(days=30), job_function=send_email_wrapper
+                project_id, delay=timedelta(days=1), job_function=send_email_wrapper
             )
 
-    except pyodbc.Error as ex:
+    except pyodbc_error as ex:
+        sqlstate = ex.args[0]
+        if sqlstate == "28000":
+            LOGGER.info("GCS Connection failed: check password")
+    except ProjectTable.DoesNotExist:
+        raise PMOException("That project doesn't exist", status=500)
+
+
+@job_decorator("default")
+def retry_failed_ingest_email(project_id):
+    """ RQ job to retry failed ingest email.
+        Queues up another instance of itself on failure. """
+
+    try:
+        project = ProjectTable.objects.get(pk=project_id)
+        LOGGER.info("Calling send_email for project %s...", project)
+
+        success = send_email(project, "ingest")
+
+        if not success:
+            # No recipient for email. Try again in 1 day.
+            enqueue_job(
+                project_id,
+                delay=timedelta(days=1),
+                job_function=retry_failed_ingest_email,
+            )
+
+    except pyodbc_error as ex:
         sqlstate = ex.args[0]
         if sqlstate == "28000":
             LOGGER.info("GCS Connection failed: check password")
