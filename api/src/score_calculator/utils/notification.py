@@ -6,6 +6,7 @@ import logging
 import smtplib
 
 from tiering.settings import SERVER, FROM, PORT
+from tiering.models.EmailLog import EmailLog
 from tiering.utils.email_utils import (
     get_program_manager_email_list as getpm,
     get_contract_manager_email_list as getcm,
@@ -20,17 +21,20 @@ def send_email(project, use_case="update", TO=None, force_send_email=False):
     """
     SendEmail function is used to send email to program managers if any change
     is made in tiering system
-    Param:
+    Parameters:
         - project <ProjectTable>: Model object of project email is about
         - use_case <string>: Variable to specify different templates depending
-                    on the use case. Possible values are "update" (default) or
-                    "ingest".
+                    on the use case. Possible values are "update" (default),
+                    "ingest", or "request_update".
         - TO <list> or None: Recipient list. If None provided reach out to 
                     GCS DWH to determine recipients. If something provided as
                     parameter use that instead verbatim. Used for testing.
         - force_send_mail <bool>: If passed True, short-circuit the logic
                     that prevents mail being sent outside of prod configuration.
                     Used for testing.
+    Return value(s):
+        - Case email was sent: True
+        - Case no recipients found: False
     """
 
     ENV = getenv("ENV", "test")
@@ -55,6 +59,13 @@ def send_email(project, use_case="update", TO=None, force_send_email=False):
 
     # Stakeholders requested noop on empty recipient list
     if not TO:
+        EmailLog.objects.create(
+            recipients=str(TO),
+            email_succeeded=False,
+            case=use_case,
+            project=project,
+            pa_number=project.pa_number,
+        )
         return False
 
     # Expected format for `TO` is "email1, email2, email3..."
@@ -102,6 +113,24 @@ If you are not the manager for this project then please email {FROM} to inform u
 
 Thank you
         """
+    # Case: Project not edited in last 12 months
+    elif use_case == "request_update":
+        message[
+            "Subject"
+        ] = f"""Tiering requires an update to project '{project.proj_description}'"""
+
+        # Plain text email template
+        text = f"""\
+Hello,
+
+Your project "{NAME}" ({project.pa_number}) is marked active in Tieirng, but has not been updated in the last 12 months. 
+Please log into Tiering, ensure all information is up to date and accurate, and press the "Save" button at the bottom of the screen.
+Until the project is updated, you will continue to recieve these emails every month. 
+You can view this project at the following URL: {url}
+If you are not the manager for this project then please email {FROM} to inform us of this error.
+
+Thank you
+        """
     else:
         print("use_case not valid")
         raise ValueError
@@ -118,6 +147,14 @@ Thank you
         LOGGER.info("TO: %s", ";".join(TO))
         LOGGER.info(text)
         LOGGER.info("\n\n")
+
+    EmailLog.objects.create(
+        recipients=str(TO),
+        email_succeeded=True,
+        case=use_case,
+        project=project,
+        pa_number=project.pa_number,
+    )
 
     # Signal success
     return True

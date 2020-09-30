@@ -2,11 +2,13 @@ version: "3.7"
 services:
     redis:
         image: "redis"
-        command: redis-server
+        command: redis-server --appendonly yes
         environment:
             - REDIS_REPLICATION_MODE=master
-        # Django API Server
+        volumes:
+            - ./redis-data:/data
 
+    # Django API Server
     api:
         image: "tiering-api-fakeprod"
         build:
@@ -30,6 +32,11 @@ services:
             - GCS_DW_HOST=${GCS_DW_HOST}
             - GCS_DW_USER=${GCS_DW_USER}
             - GCS_DW_PASSWORD=${GCS_DW_PASSWORD}
+            - PMEOMDWH_DATABASE=${PMEOMDWH_DATABASE}
+            - PMEOMDWH_USER=${PMEOMDWH_USER}
+            - PMEOMDWH_PASSWORD=${PMEOMDWH_PASSWORD}
+            - PMEOMDWH_HOST=${PMEOMDWH_HOST}
+            - PMEOMDWH_PORT=${PMEOMDWH_PORT}
             - OIDC_RP_CLIENT_ID=${OIDC_RP_CLIENT_ID}
             - OIDC_RP_CLIENT_SECRET=${OIDC_RP_CLIENT_SECRET}
             - OIDC_OP_AUTHORIZATION_ENDPOINT=${OIDC_OP_AUTHORIZATION_ENDPOINT}

@@ -128,7 +128,7 @@ export const saveAsNewTiering = state => {
     .post(API.SCORE_CALCULATOR.v1.CALCULATE_TIERING, {
       ...filteredState,
       save: true,
-      create_new: true,
+      forceCreateNew: true,
     })
     .catch(resp => conditionallyRedirect(resp))
     .then(resp => resp.data)

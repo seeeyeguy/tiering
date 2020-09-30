@@ -12,7 +12,6 @@ import Overrides from "./Overrides";
 import ResultsSection from "./ResultsSection";
 import UserIdentification from "./UserIdentification";
 import SelectSaveActionModal from "./SelectSaveActionModal";
-import SelectLoadOrCreateModal from "./SelectLoadOrCreateModal";
 import Comment from "./Comment";
 
 import * as API from "./api";
@@ -67,7 +66,6 @@ class Calculator extends Component {
       buttonSave: BUTTON_STATE.STANDBY,
       buttonIsActive: BUTTON_STATE.STANDBY,
       forceCreateNew: false,
-      selectActionModalVisible: false,
       newProjectModalVisible: false,
       searchProjectsModalVisible: false,
       user: null,
@@ -129,7 +127,7 @@ class Calculator extends Component {
         });
     } else {
       this.setState({
-        selectActionModalVisible: true,
+        searchProjectsModalVisible: true,
       });
     }
 
@@ -392,16 +390,10 @@ class Calculator extends Component {
     if (projectNameEdited) {
       this.setState({ saveModalVisible: true });
     } else {
-      this.saveToDatabase();
-    }
-  };
-
-  handleSaving = () => {
-    const { project_name_edited } = this.state;
-    if (project_name_edited) {
-      // Display Modal to determine behavior
-    } else {
-      this.saveToDatabase();
+      this.saveToDatabase().then(() => {
+        const { proj_description } = this.state;
+        this.setState({ oldName: proj_description });
+      });
     }
   };
 
@@ -561,7 +553,6 @@ class Calculator extends Component {
       buttonIsActive,
       searchProjectsModalVisible,
       forceCreateNew,
-      selectActionModalVisible,
       newProjectModalVisible,
       comments,
     } = this.state;
@@ -929,6 +920,12 @@ class Calculator extends Component {
               setNewProjectModalVisible={x =>
                 this.setState({ newProjectModalVisible: x })
               }
+              toggleVisibleModals={() => {
+                this.setState({
+                  newProjectModalVisible: !newProjectModalVisible,
+                  searchProjectsModalVisible: !searchProjectsModalVisible,
+                });
+              }}
             />
             <CostField
               project={project}
@@ -1137,29 +1134,23 @@ class Calculator extends Component {
           oldName={oldName}
           buttonCancelAction={() => this.setState({ saveModalVisible: false })}
           buttonSaveAction={() => {
-            this.saveToDatabase();
-            this.setState({ saveModalVisible: false });
+            const { proj_description } = this.state;
+            this.saveToDatabase().then(() => {
+              this.setState({
+                saveModalVisible: false,
+                oldName: proj_description,
+                projectNameEdited: false,
+              });
+            });
           }}
           buttonCreateAction={() => {
-            this.saveToDatabase(true);
-            this.setState({ saveModalVisible: false });
-          }}
-        />
-        <SelectLoadOrCreateModal
-          visible={selectActionModalVisible}
-          actionCancel={() => {
-            this.setState({
-              selectActionModalVisible: false,
-            });
-          }}
-          actionNewProjectModal={() => {
-            this.setState({
-              newProjectModalVisible: true,
-            });
-          }}
-          actionSearchProjectsModal={() => {
-            this.setState({
-              searchProjectsModalVisible: true,
+            const { proj_description } = this.state;
+            this.saveToDatabase(true).then(() => {
+              this.setState({
+                saveModalVisible: false,
+                oldName: proj_description,
+                projectNameEdited: false,
+              });
             });
           }}
         />

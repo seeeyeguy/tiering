@@ -27,6 +27,14 @@ const Modal = styled.div`
   min-width: 80rem;
 `;
 
+const Link = styled.a`
+  color: var(--color-data-blue-darker) !important;
+  &:hover {
+    color: var(--color-data-blue) !important;
+    text-decoration: underline;
+  }
+`;
+
 const varNamesToHumanLegible = {
   pa_number: "PA Number",
   proj_description: "Project Name",
@@ -43,6 +51,7 @@ const selectOptions = Object.keys(varNamesToHumanLegible).map(key => ({
 const SelectProjectModal = ({
   visible,
   buttonCancelAction,
+  switchToCreateAction,
   searchType,
   setSearchType,
   searchTerm,
@@ -156,7 +165,11 @@ const SelectProjectModal = ({
           <br />
           <label className="subtitle is-5">
             Click a row to open that project
-          </label>
+          </label>{" "}
+          <br />
+          <Link className="subtitle is-6" onClick={switchToCreateAction}>
+            Can't find your project? Click here to create it!
+          </Link>
         </section>
         <footer className="modal-card-foot">
           {/* Cancel button, simply closes the modal without actually making any API calls */}

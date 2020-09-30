@@ -15,7 +15,7 @@ def convert_revision_to_json_serializable(rev):
     version = Version.objects.get(id=rev.id)
     version_data = version.field_dict
     if (version_data["comments"]) is None:
-        version_data["comments"]= ""
+        version_data["comments"] = ""
 
     return {
         "id": version.object.id,
@@ -81,16 +81,15 @@ def query_changes_in_daterange(
 
     for revision in all_revisions_in_range:
         project = Version.objects.get(id=revision.id).object
-        project_id = f"{project.proj_description} ({project.pa_number})"
-        
+
         if not project:
             # Project was deleted. Skip revision.
             continue
-        elif project.proj_description is None:
+
+        if project.proj_description is None:
             project_id = f"<Unnamed> ({project.pa_number})"
 
-        revision_data = Version.objects.get(id=revision.id).field_dict
-        last_edited_by = revision_data["last_edited_by"]
+        project_id = f"{project.proj_description} ({project.pa_number})"
 
         # Handle initialization case when we have not yet seen this project
         if project_id not in all_projects_in_range.keys():
@@ -108,6 +107,7 @@ def query_changes_in_daterange(
                     len_results,
                 )
                 break
+
     if new_only:
         len_results = 0
         filtered_results = {}
@@ -130,11 +130,12 @@ def query_changes_in_daterange(
                 if MAX_N_RESULTS > 0:
                     if len_results >= MAX_N_RESULTS:
                         LOGGER.info(
-                            "Truncating results to first %d revisions for performance reasons",
+                            "Truncating results to first %d revisions for\
+                                performance reasons",
                             len_results,
                         )
                         break
 
         return filtered_results
-    else:
-        return all_projects_in_range
+
+    return all_projects_in_range
