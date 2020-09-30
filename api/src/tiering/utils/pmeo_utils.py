@@ -41,3 +41,75 @@ def get_finance_manager(pa_number: str) -> str:
     if finance_manager is None:
         finance_manager = "Not Specified"
         return finance_manager
+
+def get_start_date(pa_number: str) -> str:
+    """
+    Given a pa_number, return the start date 
+    associated with it.
+
+    Return:
+    Either an empty str if the start date is not known, 
+    or str of the start date.
+    """
+    if not pa_number:
+        return "Not Specified"
+
+    # Initializing Start date to None
+    start_date = None
+
+    try:
+        # Tries connection to PMEOMDWH Database
+        # Check if PMEO entry exists
+        pmeo_entry_exists = PMM.objects.filter(project_id=str(pa_number)).exists()
+        LOGGER.debug("PMEO Exists: %s", pmeo_entry_exists)
+        if pmeo_entry_exists:
+            # PMEO entry
+            pmeo_entry = PMM.objects.get(project_id=str(pa_number))
+            LOGGER.debug("PMEO Entry: %s", pmeo_entry)
+            # Start date from PMEO entry
+            start_date = pmeo_entry.start_dt.strftime("%m/%d/%Y")
+            LOGGER.debug("Start Date: %s", start_date)
+            return start_date
+
+    except (Exception, psycopg2.Error) as error:
+        LOGGER.error("PMEOMDWH Connection failed or entry does not exist %s", error)
+
+    if start_date is None:
+        start_date = "Not Specified"
+        return start_date
+
+def get_end_date(pa_number: str) -> str:
+    """
+    Given a pa_number, return the end date 
+    associated with it.
+
+    Return:
+    Either an empty str if the end date is not known, 
+    or str of the end date.
+    """
+    if not pa_number:
+        return "Not Specified"
+
+    # Initializing End date to None
+    end_date = None
+
+    try:
+        # Tries connection to PMEOMDWH Database
+        # Check if PMEO entry exists
+        pmeo_entry_exists = PMM.objects.filter(project_id=str(pa_number)).exists()
+        LOGGER.debug("PMEO Exists: %s", pmeo_entry_exists)
+        if pmeo_entry_exists:
+            # PMEO entry
+            pmeo_entry = PMM.objects.get(project_id=str(pa_number))
+            LOGGER.debug("PMEO Entry: %s", pmeo_entry)
+            # End date from PMEO entry
+            end_date = pmeo_entry.end_dt.strftime("%m/%d/%Y")
+            LOGGER.debug("End Date: %s", end_date)
+            return end_date
+
+    except (Exception, psycopg2.Error) as error:
+        LOGGER.error("PMEOMDWH Connection failed or entry does not exist %s", error)
+
+    if end_date is None:
+        end_date = "Not Specified"
+        return end_date

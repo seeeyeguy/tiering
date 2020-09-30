@@ -79,6 +79,8 @@ const ProjectInfo = ({
   const [ProgramManager, setProgramManager] = React.useState("");
   const [ContractsManager, setContractsManager] = React.useState("");
   const [FinanceManager, setFinanceManager] = React.useState("");
+  const [StartDate, setStartDate] = React.useState("");
+  const [EndDate, setEndDate] = React.useState("");
 
   React.useEffect(() => {
     if (
@@ -134,6 +136,38 @@ const ProjectInfo = ({
           // Case PMEO Database is not online
           setWarningText(`Error: ${resp.data}`);
           setFinanceManager("PMEO Database is down");
+        } else {
+          setWarningText(`Error: ${resp.data}`);
+        }
+      });
+    axios
+      .post(API.SCORE_CALCULATOR.v1.START_DATE, {
+        pa_number: paNumber,
+      })
+      .then(resp => {
+        if (resp.status === 200) {
+          setWarningText("");
+          setStartDate(resp.data.StartDate);
+        } else if (resp.status === 409) {
+          // Case PMEO Database is not online
+          setWarningText(`Error: ${resp.data}`);
+          setStartDate("PMEO Database is down");
+        } else {
+          setWarningText(`Error: ${resp.data}`);
+        }
+      });
+    axios
+      .post(API.SCORE_CALCULATOR.v1.END_DATE, {
+        pa_number: paNumber,
+      })
+      .then(resp => {
+        if (resp.status === 200) {
+          setWarningText("");
+          setEndDate(resp.data.EndDate);
+        } else if (resp.status === 409) {
+          // Case PMEO Database is not online
+          setWarningText(`Error: ${resp.data}`);
+          setEndDate("PMEO Database is down");
         } else {
           setWarningText(`Error: ${resp.data}`);
         }
@@ -198,6 +232,14 @@ const ProjectInfo = ({
       <EqualColumns>
         <>
           <InputField
+            title="Start Date"
+            value={StartDate || "Not Specified"}
+            onChange={setStartDate}
+            debounce={true}
+            readOnly
+            disabled
+          />
+          <InputField
             className={paValid ? "" : "is-invalid"}
             placeholder={paValid ? "" : "PA is required"}
             title="PA Number"
@@ -229,13 +271,13 @@ const ProjectInfo = ({
             value={
               division
                 ? {
-                    label: division,
-                    value: division,
-                  }
+                  label: division,
+                  value: division,
+                }
                 : {
-                    label: "Defensive Solutions",
-                    value: "Defensive Solutions",
-                  }
+                  label: "Defensive Solutions",
+                  value: "Defensive Solutions",
+                }
             }
             onChange={divisionOnChange}
             isdisabled={!(project || forceCreateNew)}
@@ -266,6 +308,14 @@ const ProjectInfo = ({
           />
         </>
         <>
+          <InputField
+            title="End Date"
+            value={EndDate || "Not Specified"}
+            onChange={setEndDate}
+            debounce={true}
+            readOnly
+            disabled
+          />
           <InputField
             title="Opportunity / CRM ID"
             value={opCrmID || ""}
@@ -300,8 +350,8 @@ const ProjectInfo = ({
           projectType === PROJECT_TYPE.PROGRAM
             ? { label: "Program", value: PROJECT_TYPE.PROGRAM }
             : projectType === PROJECT_TYPE.IRAD
-            ? { label: "IR&D", value: PROJECT_TYPE.IRAD }
-            : { label: "Proposal", value: PROJECT_TYPE.PROPOSAL }
+              ? { label: "IR&D", value: PROJECT_TYPE.IRAD }
+              : { label: "Proposal", value: PROJECT_TYPE.PROPOSAL }
         }
         onChange={onChangeProjectType}
         options={[

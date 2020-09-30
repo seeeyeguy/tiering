@@ -10,7 +10,7 @@ from reversion.models import Version
 from dsa_auth.decorators import tiering_users_only, use_authentication
 from tiering.utils.tabletools import get_unique
 from tiering.utils.email_utils import get_contract_manager, get_program_manager
-from tiering.utils.pmeo_utils import get_finance_manager
+from tiering.utils.pmeo_utils import get_finance_manager, get_start_date, get_end_date
 from score_calculator.models.ProjectTable import ProjectTable
 from score_calculator.models.SummaryHelper import SummaryHelper
 from score_calculator.models.ProposalSummaryHelper import ProposalSummaryHelper
@@ -158,6 +158,8 @@ def get_dropdowns(request):
 
 
 @csrf_exempt
+@use_authentication
+@csrf_exempt
 def get_proposal_dropdowns(request):
     """ Returns a JSON repr of various proposal dropdown lists used on the front end """
     return JsonResponse(
@@ -220,6 +222,7 @@ def program_contracts_name(request):
         safe=False,
     )
 
+
 @csrf_exempt
 @use_authentication
 @tiering_users_only
@@ -230,5 +233,33 @@ def finance_name(request):
     finance_manager = get_finance_manager(pa)
     return JsonResponse(
         {"FinanceManager": finance_manager},
+        safe=False,
+    )
+
+
+@csrf_exempt
+@use_authentication
+@tiering_users_only
+def start_date(request):
+    """ Get the start date for a specific project """
+    data = json.load(request)
+    pa = data["pa_number"]
+    start_date = get_start_date(pa)
+    return JsonResponse(
+        {"StartDate": start_date},
+        safe=False,
+    )
+
+
+@csrf_exempt
+@use_authentication
+@tiering_users_only
+def end_date(request):
+    """ Get the end date for a specific project """
+    data = json.load(request)
+    pa = data["pa_number"]
+    end_date = get_end_date(pa)
+    return JsonResponse(
+        {"EndDate": end_date},
         safe=False,
     )

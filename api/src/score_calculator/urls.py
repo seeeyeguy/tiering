@@ -32,8 +32,9 @@ urlpatterns = [
         views.program_contracts_name,
         name="program_contracts_name",
     ),
-    path_generator("finance_name", views.finance_name, name="finance_name",
-    ),
+    path_generator("finance_name", views.finance_name, name="finance_name"),
+    path_generator("start_date", views.start_date, name="start_date"),
+    path_generator("end_date", views.end_date, name="end_date"),
     path_generator("dropdown_options", views.get_dropdowns, name="dropdown_options"),
     path_generator(
         "proposal_dropdown_options",
