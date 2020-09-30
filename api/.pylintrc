@@ -22,4 +22,4 @@ disable=
     broad-except,
 
 [TYPECHECK]
-ignored-modules=rest_framework, revision
+ignored-modules=rest_framework, revision, pyodbc

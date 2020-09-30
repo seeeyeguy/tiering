@@ -1,5 +1,4 @@
 import json
-from os import getenv
 from datetime import date, timedelta
 
 from django.db import transaction
@@ -8,8 +7,8 @@ import reversion
 from dateutil import parser
 
 from score_calculator.models.ProjectTable import ProjectTable, SOURCE_PIMT
-from score_calculator.utils.job_queue import enqueue_job, retry_failed_ingest_email
 from score_calculator.utils.notification import send_email
+from tiering.controllers.job_queue import enqueue_job, retry_failed_ingest_email
 from tiering.models.IngestLog import IngestLog
 
 
@@ -42,7 +41,7 @@ def get_next_date_range():
     latest_ingest_end_date = FIRST_EVER_DATE
 
     # If not first run, skip until end of last ingest
-    if len(IngestLog.objects.all()):
+    if IngestLog.objects.all():
         latest_ingest_end_date = IngestLog.objects.latest(
             "ingest_end_date"
         ).ingest_end_date
@@ -73,7 +72,10 @@ def run():
     projects = []
 
     print(
-        f"Found {len(results)} new or changed projects in PIM for date range {start_date} --> {end_date}. Filtering..."
+        (
+            f"Found {len(results)} new or changed projects in "
+            + f"PIM for date range {start_date} --> {end_date}. Filtering..."
+        )
     )
 
     for result in results:
@@ -85,22 +87,13 @@ def run():
         skip = False
 
         if result["segment"] not in VALID_SEGMENTS:
-            # print(
-            #     f"Skipping {result['project_id']} because {result['segment']} is not a valid Segment"
-            # )
             skip = True
 
         for filter_out in REMOVE_PAS_STARTING_WITH:
             if result["project_id"].lower().startswith(filter_out.lower()):
-                # print(
-                #     f"Skipping {result['project_id']} because it starts with {filter_out}"
-                # )
                 skip = True
 
         if result["contract_type"].lower() not in VALID_CONTRACT_TYPES:
-            # print(
-            #     f"Skipping {result['project_id']} because {result['contract_type']} is not a valid Contract Type"
-            # )
             skip = True
 
         if skip:
@@ -111,14 +104,12 @@ def run():
             result["project_name"] = project_name["ProjectName"]["project_name"]
 
         if ProjectTable.objects.filter(pa_number=result["project_id"]).count() == 0:
-            # print(result)
-
             projects.append(
                 ProjectTable(
                     proj_description=result["project_name"],
                     pa_number=result["project_id"],
                     project_type=(
-                        "IRAD" if result["contract_type"] is "IRAD" else "Pgm"
+                        "IRAD" if result["contract_type"] == "IRAD" else "Pgm"
                     ),
                     mp=result["major_project"],
                     segment=result["segment"],

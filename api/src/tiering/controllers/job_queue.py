@@ -1,14 +1,9 @@
-from collections import defaultdict
 from datetime import timedelta, datetime
 import logging
-import pyodbc
-import requests
 
 import django_rq
 from django_rq import job as job_decorator
-from rq.job import Job
-from rq.registry import ScheduledJobRegistry
-from rq.registry import StartedJobRegistry
+from pyodbc import Error as pyodbc_error
 
 from score_calculator.models.ProjectTable import ProjectTable
 from score_calculator.utils.notification import send_email
@@ -22,7 +17,7 @@ def send_email_wrapper(project_id):
     """
     Callable RQ task to get parameters in the right format before sending email
 
-    Parameters: 
+    Parameters:
         - project_id: project id for a specific Project in ProjectTable model
     """
     try:
@@ -37,7 +32,7 @@ def send_email_wrapper(project_id):
                 project_id, delay=timedelta(days=1), job_function=send_email_wrapper
             )
 
-    except pyodbc.Error as ex:
+    except pyodbc_error as ex:
         sqlstate = ex.args[0]
         if sqlstate == "28000":
             LOGGER.info("GCS Connection failed: check password")
@@ -64,7 +59,7 @@ def retry_failed_ingest_email(project_id):
                 job_function=retry_failed_ingest_email,
             )
 
-    except pyodbc.Error as ex:
+    except pyodbc_error as ex:
         sqlstate = ex.args[0]
         if sqlstate == "28000":
             LOGGER.info("GCS Connection failed: check password")
