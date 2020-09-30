@@ -1,6 +1,6 @@
 import json
 from os import getenv
-from datetime import date
+from datetime import date, timedelta
 
 from django.db import transaction
 import requests
@@ -8,6 +8,7 @@ import reversion
 from dateutil import parser
 
 from score_calculator.models.ProjectTable import ProjectTable, SOURCE_PIMT
+from score_calculator.utils.job_queue import enqueue_job, retry_failed_ingest_email
 from score_calculator.utils.notification import send_email
 from tiering.models.IngestLog import IngestLog
 
@@ -139,10 +140,17 @@ def run():
         for project in projects:
             with reversion.create_revision():
                 project.save()
-                send_email(project, "ingest")
                 reversion.set_comment(
                     "%s (%s)" % (project.last_edited_at, project.last_edited_by)
                 )
+                success = send_email(project, "ingest")
+                if not success:
+                    # Try again tomorrow
+                    enqueue_job(
+                        project.id,
+                        delay=timedelta(days=1),
+                        job_function=retry_failed_ingest_email,
+                    )
 
         # Insert into Ingest Logging Table
         IngestLog.objects.create(
