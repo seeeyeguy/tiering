@@ -79,6 +79,7 @@ const ProjectInfo = ({
   const [ProgramManager, setProgramManager] = React.useState("");
   const [ContractsManager, setContractsManager] = React.useState("");
   const [FinanceManager, setFinanceManager] = React.useState("");
+  const [BusinessUnit, setBusinessUnit] = React.useState("");
 
   React.useEffect(() => {
     if (
@@ -134,6 +135,22 @@ const ProjectInfo = ({
           // Case PMEO Database is not online
           setWarningText(`Error: ${resp.data}`);
           setFinanceManager("PMEO Database is down");
+        } else {
+          setWarningText(`Error: ${resp.data}`);
+        }
+      });
+    axios
+      .post(API.SCORE_CALCULATOR.v1.BUSINESS_UNIT, {
+        pa_number: paNumber,
+      })
+      .then(resp => {
+        if (resp.status === 200) {
+          setWarningText("");
+          setBusinessUnit(resp.data.BusinessUnit);
+        } else if (resp.status === 409) {
+          // Case PMEO Database is not online
+          setWarningText(`Error: ${resp.data}`);
+          setBusinessUnit("PMEO Database is down");
         } else {
           setWarningText(`Error: ${resp.data}`);
         }
@@ -229,13 +246,13 @@ const ProjectInfo = ({
             value={
               division
                 ? {
-                    label: division,
-                    value: division,
-                  }
+                  label: division,
+                  value: division,
+                }
                 : {
-                    label: "Defensive Solutions",
-                    value: "Defensive Solutions",
-                  }
+                  label: "Defensive Solutions",
+                  value: "Defensive Solutions",
+                }
             }
             onChange={divisionOnChange}
             isdisabled={!(project || forceCreateNew)}
@@ -284,12 +301,19 @@ const ProjectInfo = ({
             onChange={sectorOnChange}
             isdisabled={!(project || forceCreateNew)}
           />
-
           <InputField
             title="Major Program"
             value={majorProgram || ""}
             onChange={majorProgramOnChange}
             disabled={!(project || forceCreateNew)}
+          />
+          <InputField
+            title="Business Unit / Product Line"
+            value={BusinessUnit || "Not Specified"}
+            onChange={setBusinessUnit}
+            debounce={true}
+            readOnly
+            disabled
           />
         </>
       </EqualColumns>
@@ -300,8 +324,8 @@ const ProjectInfo = ({
           projectType === PROJECT_TYPE.PROGRAM
             ? { label: "Program", value: PROJECT_TYPE.PROGRAM }
             : projectType === PROJECT_TYPE.IRAD
-            ? { label: "IR&D", value: PROJECT_TYPE.IRAD }
-            : { label: "Proposal", value: PROJECT_TYPE.PROPOSAL }
+              ? { label: "IR&D", value: PROJECT_TYPE.IRAD }
+              : { label: "Proposal", value: PROJECT_TYPE.PROPOSAL }
         }
         onChange={onChangeProjectType}
         options={[

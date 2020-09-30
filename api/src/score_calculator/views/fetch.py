@@ -10,7 +10,7 @@ from reversion.models import Version
 from dsa_auth.decorators import tiering_users_only, use_authentication
 from tiering.utils.tabletools import get_unique
 from tiering.utils.email_utils import get_contract_manager, get_program_manager
-from tiering.utils.pmeo_utils import get_finance_manager
+from tiering.utils.pmeo_utils import get_finance_manager, get_business_unit
 from score_calculator.models.ProjectTable import ProjectTable
 from score_calculator.models.SummaryHelper import SummaryHelper
 from score_calculator.models.ProposalSummaryHelper import ProposalSummaryHelper
@@ -157,6 +157,8 @@ def get_dropdowns(request):
     )
 
 
+@use_authentication
+@tiering_users_only
 @csrf_exempt
 def get_proposal_dropdowns(request):
     """ Returns a JSON repr of various proposal dropdown lists used on the front end """
@@ -230,5 +232,19 @@ def finance_name(request):
     finance_manager = get_finance_manager(pa)
     return JsonResponse(
         {"FinanceManager": finance_manager},
+        safe=False,
+    )
+
+
+@csrf_exempt
+@use_authentication
+@tiering_users_only
+def business_unit(request):
+    """ Get the business unit for a specific project """
+    data = json.load(request)
+    pa = data["pa_number"]
+    business_unit = get_business_unit(pa)
+    return JsonResponse(
+        {"BusinessUnit": business_unit},
         safe=False,
     )

@@ -34,6 +34,8 @@ urlpatterns = [
     ),
     path_generator("finance_name", views.finance_name, name="finance_name",
     ),
+    path_generator("business_unit", views.business_unit, name="business_unit",
+    ),
     path_generator("dropdown_options", views.get_dropdowns, name="dropdown_options"),
     path_generator(
         "proposal_dropdown_options",
