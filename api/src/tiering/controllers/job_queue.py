@@ -32,9 +32,11 @@ def send_email_wrapper(project_id):
         success = send_email(project)
 
         if not success:
-            # No recipient for email. Try again in 30 days.
+            # No recipient for email. Try again in 1 day.
             enqueue_job(
-                project_id, delay=timedelta(days=30), job_function=send_email_wrapper
+                project_id,
+                delay=timedelta(days=1),
+                job_function=send_email_wrapper,
             )
 
     except pyodbc.Error as ex:
