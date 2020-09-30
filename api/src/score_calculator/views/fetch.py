@@ -10,7 +10,7 @@ from reversion.models import Version
 from dsa_auth.decorators import tiering_users_only, use_authentication
 from tiering.utils.tabletools import get_unique
 from tiering.utils.email_utils import get_contract_manager, get_program_manager
-from tiering.utils.pmeo_utils import get_finance_manager, get_start_date, get_end_date
+from tiering.utils.pmeo_utils import get_finance_manager, get_start_date, get_end_date, get_contract_value
 from score_calculator.models.ProjectTable import ProjectTable
 from score_calculator.models.SummaryHelper import SummaryHelper
 from score_calculator.models.ProposalSummaryHelper import ProposalSummaryHelper
@@ -261,5 +261,19 @@ def end_date(request):
     end_date = get_end_date(pa)
     return JsonResponse(
         {"EndDate": end_date},
+        safe=False,
+    )
+
+
+@csrf_exempt
+@use_authentication
+@tiering_users_only
+def contract_value(request):
+    """ Get the contract value for a specific project """
+    data = json.load(request)
+    pa = data["pa_number"]
+    contract_value = get_contract_value(pa)
+    return JsonResponse(
+        {"ContractValue": contract_value},
         safe=False,
     )

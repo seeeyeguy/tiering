@@ -81,6 +81,7 @@ const ProjectInfo = ({
   const [FinanceManager, setFinanceManager] = React.useState("");
   const [StartDate, setStartDate] = React.useState("");
   const [EndDate, setEndDate] = React.useState("");
+  const [ContractValue, setContractValue] = React.useState("");
 
   React.useEffect(() => {
     if (
@@ -168,6 +169,22 @@ const ProjectInfo = ({
           // Case PMEO Database is not online
           setWarningText(`Error: ${resp.data}`);
           setEndDate("PMEO Database is down");
+        } else {
+          setWarningText(`Error: ${resp.data}`);
+        }
+      });
+    axios
+      .post(API.SCORE_CALCULATOR.v1.CONTRACT_VALUE, {
+        pa_number: paNumber,
+      })
+      .then(resp => {
+        if (resp.status === 200) {
+          setWarningText("");
+          setContractValue(resp.data.ContractValue);
+        } else if (resp.status === 409) {
+          // Case PMEO Database is not online
+          setWarningText(`Error: ${resp.data}`);
+          setContractValue("PMEO Database is down");
         } else {
           setWarningText(`Error: ${resp.data}`);
         }
@@ -334,12 +351,19 @@ const ProjectInfo = ({
             onChange={sectorOnChange}
             isdisabled={!(project || forceCreateNew)}
           />
-
           <InputField
             title="Major Program"
             value={majorProgram || ""}
             onChange={majorProgramOnChange}
             disabled={!(project || forceCreateNew)}
+          />
+          <InputField
+            title="Contract Value"
+            value={ContractValue || "Not Specified"}
+            onChange={setContractValue}
+            debounce={true}
+            readOnly
+            disabled
           />
         </>
       </EqualColumns>

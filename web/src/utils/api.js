@@ -23,6 +23,7 @@ const api = {
       FINANCE_NAME: "/score_calculator/v1/finance_name",
       START_DATE: "/score_calculator/v1/start_date",
       END_DATE: "/score_calculator/v1/end_date",
+      CONTRACT_VALUE: "/score_calculator/v1/contract_value",
       DROPDOWN_OPTIONS: "/score_calculator/v1/dropdown_options",
       PROPOSAL_DROPDOWN_OPTIONS:
         "/score_calculator/v1/proposal_dropdown_options",

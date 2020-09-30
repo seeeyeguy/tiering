@@ -49,7 +49,7 @@ def get_start_date(pa_number: str) -> str:
 
     Return:
     Either an empty str if the start date is not known, 
-    or str of the start date.
+    or the start date.
     """
     if not pa_number:
         return "Not Specified"
@@ -85,7 +85,7 @@ def get_end_date(pa_number: str) -> str:
 
     Return:
     Either an empty str if the end date is not known, 
-    or str of the end date.
+    or the end date.
     """
     if not pa_number:
         return "Not Specified"
@@ -113,3 +113,39 @@ def get_end_date(pa_number: str) -> str:
     if end_date is None:
         end_date = "Not Specified"
         return end_date
+
+def get_contract_value(pa_number: str) -> str:
+    """
+    Given a pa_number, return the contract value
+    associated with it.
+
+    Return:
+    Either an empty str if the contract value is not known, 
+    or str of the contract value.
+    """
+    if not pa_number:
+        return "Not Specified"
+
+    # Initializing contract_value to None
+    contract_value = None
+
+    try:
+        # Tries connection to PMEOMDWH Database
+        # Check if PMEO entry exists
+        pmeo_entry_exists = PMM.objects.filter(project_id=str(pa_number)).exists()
+        LOGGER.debug("PMEO Exists: %s", pmeo_entry_exists)
+        if pmeo_entry_exists:
+            # PMEO entry
+            pmeo_entry = PMM.objects.get(project_id=str(pa_number))
+            LOGGER.debug("PMEO Entry: %s", pmeo_entry)
+            # Contract value from PMEO entry
+            contract_value = pmeo_entry.contract_value
+            LOGGER.debug("Contract Value: %s", contract_value)
+            return contract_value
+
+    except (Exception, psycopg2.Error) as error:
+        LOGGER.error("PMEOMDWH Connection failed or entry does not exist %s", error)
+
+    if contract_value is None:
+        contract_value = "Not Specified"
+        return contract_value
