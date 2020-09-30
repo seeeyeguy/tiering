@@ -1,10 +1,10 @@
 import json
 from datetime import date, timedelta
+from dateutil import parser
 
 from django.db import transaction
 import requests
 import reversion
-from dateutil import parser
 
 from score_calculator.models.ProjectTable import ProjectTable, SOURCE_PIMT
 from score_calculator.utils.notification import send_email
