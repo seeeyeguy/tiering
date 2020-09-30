@@ -460,6 +460,9 @@ def calculate_tiering(project, save=False, save_as_new=False):
         if project.mp is "":
             project.mp = None
 
+        if project.business_unit is "":
+            project.business_unit = None
+
         if project.division is "":
             project.division = None
 

@@ -16,6 +16,7 @@ class ProjectTable(models.Model):
     sector = models.TextField()
     division = models.TextField(blank=True, null=True)
     mp = models.CharField(max_length=50, blank=True, null=True)
+    business_unit = models.TextField(blank=True, null=True)
     project_type = models.CharField(max_length=50)
     irad_current_fy_cost = models.FloatField(blank=True, null=True)
     fy19_cost_score = models.FloatField(blank=True, null=True)
