@@ -59,17 +59,17 @@ class ProjectTable(models.Model):
     def __str__(self):
         return_result = ""
         if self.pa_number and self.proj_description:
-            return_result = f"{self.proj_description} ({self.pa_number}) \
-                    [{self.last_edited_by} @ {self.last_edited_at}]"
+            return_result = f"{self.proj_description} ({self.pa_number}) "
+            return_result += f"[{self.last_edited_by} @ {self.last_edited_at}]"
         elif self.proj_description:
-            return_result = f"{self.proj_description} (???) \
-                    [{self.last_edited_by} @ {self.last_edited_at}]"
+            return_result = f"{self.proj_description} (???) "
+            return_result += f"[{self.last_edited_by} @ {self.last_edited_at}]"
         elif self.pa_number:
-            return_result = f"??? ({self.pa_number}) \
-                    [{self.last_edited_by} @ {self.last_edited_at}]"
+            return_result = f"??? ({self.pa_number}) "
+            return_result += f"[{self.last_edited_by} @ {self.last_edited_at}]"
         else:
-            return_result = f"??? (???) \
-                    [{self.last_edited_by} @ {self.last_edited_at}]"
+            return_result = "??? (???) "
+            return_result += f"[{self.last_edited_by} @ {self.last_edited_at}]"
         return return_result
 
     def save_without_date_update(self):
