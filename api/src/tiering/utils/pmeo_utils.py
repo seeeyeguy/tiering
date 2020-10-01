@@ -1,6 +1,5 @@
 import logging
 import psycopg2
-import pyodbc
 from tiering.models.pmeomdwh import PMEOMDWHMapping as PMM
 
 LOGGER = logging.getLogger(__name__)
@@ -40,7 +39,7 @@ def get_finance_manager(pa_number: str) -> str:
 
     if finance_manager is None:
         finance_manager = "Not Specified"
-        return finance_manager
+    return finance_manager
 
 def get_business_unit(pa_number: str) -> str:
     """
@@ -76,4 +75,4 @@ def get_business_unit(pa_number: str) -> str:
 
     if business_unit is None:
         business_unit = "Not Specified"
-        return business_unit
+    return business_unit

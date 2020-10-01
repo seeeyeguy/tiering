@@ -8,13 +8,13 @@ from django.views.decorators.csrf import csrf_exempt
 from reversion.models import Version
 
 from dsa_auth.decorators import tiering_users_only, use_authentication
-from tiering.utils.tabletools import get_unique
-from tiering.utils.email_utils import get_contract_manager, get_program_manager
-from tiering.utils.pmeo_utils import get_finance_manager, get_business_unit
+from score_calculator.utils.revisions import get_revisions_for_project
 from score_calculator.models.ProjectTable import ProjectTable
 from score_calculator.models.SummaryHelper import SummaryHelper
 from score_calculator.models.ProposalSummaryHelper import ProposalSummaryHelper
-from score_calculator.utils.revisions import get_revisions_for_project
+from tiering.utils.tabletools import get_unique
+from tiering.utils.email_utils import get_contract_manager, get_program_manager
+from tiering.utils.pmeo_utils import get_finance_manager, get_business_unit
 
 LOGGER = logging.getLogger(__name__)
 
@@ -44,12 +44,16 @@ def sort_tiering_options(elements):
         num_1 = int(el1.split()[0])
         num_2 = int(el2.split()[0])
 
+        value = 0
+
         if num_1 < num_2:
-            return -1
+            value = -1
         elif num_1 > num_2:
-            return 1
+            value = 1
         else:
-            return 0
+            value = 0
+
+        return value
 
     return sorted(elements, key=cmp_to_key(compare))
 
@@ -66,11 +70,11 @@ def fetch_project_data(request):
     """ Get a single project, either by name (latest version)
         or by version_id (specified version) """
     data = json.load(request)
-    LOGGER.info(f"Request data: {data}")
+    LOGGER.info("Request data: %s", data)
 
     # Load a specific version of a project
     if "version_id" in data:
-        LOGGER.info(f"Load project version: {data['version_id']}")
+        LOGGER.info("Load project version: %s", data['version_id'])
         version = Version.objects.get(id=data["version_id"])
 
         ret = version.field_dict
@@ -79,10 +83,10 @@ def fetch_project_data(request):
         return JsonResponse(data=ret)
 
     # Load the latest version of a project
-    elif "project_id" in data:
+    if "project_id" in data:
         # Obtains ID from the most recent change
         project_id = data["project_id"]
-        LOGGER.info(f"Load project: {project_id}")
+        LOGGER.info("Load project: %s", project_id)
 
         try:
             row = ProjectTable.objects.get(id=project_id)
@@ -97,18 +101,20 @@ def fetch_project_data(request):
         except ProjectTable.DoesNotExist:
             return JsonResponse(data={})
 
-    elif "proj_description" in data and "pa_number" in data:
+    if "proj_description" in data and "pa_number" in data:
         try:
+            return_response = ""
             filtered = ProjectTable.objects.filter(
                 proj_description=data["proj_description"], pa_number=data["pa_number"]
             )
             if len(filtered) > 1:
-                return HttpResponse(
-                    "Multiple projects have that PA/Name combination! This should not happen!",
+                return_response = HttpResponse(
+                    "Multiple projects have that PA/Name combination! \
+                    This should not happen!",
                     status=500,
                 )
-            elif len(filtered) == 0:
-                return HttpResponse(
+            if len(filtered) == 0:
+                return_response = HttpResponse(
                     "No projects have that PA/Name combination", status=400
                 )
 
@@ -121,11 +127,12 @@ def fetch_project_data(request):
 
             ret["project_id"] = row.id
 
-            return JsonResponse(data=ret)
+            return_response = JsonResponse(data=ret)
+
+            return return_response
         except ProjectTable.DoesNotExist:
             return JsonResponse(data={})
 
-    # Todo: is there an else?
     return HttpResponse(status=500)
 
 
@@ -243,8 +250,8 @@ def business_unit(request):
     """ Get the business unit for a specific project """
     data = json.load(request)
     pa = data["pa_number"]
-    business_unit = get_business_unit(pa)
+    business = get_business_unit(pa)
     return JsonResponse(
-        {"BusinessUnit": business_unit},
+        {"BusinessUnit": business},
         safe=False,
     )

@@ -4,7 +4,7 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
+    """business_unit field addition."""
     dependencies = [
         ('score_calculator', '0018_projecttable_comments'),
     ]

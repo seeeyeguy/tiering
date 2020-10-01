@@ -1,24 +1,15 @@
 import math
-from datetime import datetime
 
 import reversion
 
-from tiering.utils.pmo_exception import PMOException
-from score_calculator.models.ProjectTable import ProjectTable
 from score_calculator.models.SummaryHelper import SummaryHelper
 from score_calculator.models.ProposalSummaryHelper import ProposalSummaryHelper
 
 from score_calculator.models.AsCostRange import AsCostRange
-from score_calculator.models.AsOiRange import AsOiRange
-from score_calculator.models.AsRevenueRange import AsRevenueRange
 
 from score_calculator.models.CsCostRange import CsCostRange
-from score_calculator.models.CsOiRange import CsOiRange
-from score_calculator.models.CsRevenueRange import CsRevenueRange
 
 from score_calculator.models.ImsCostRange import ImsCostRange
-from score_calculator.models.ImsOiRange import ImsOiRange
-from score_calculator.models.ImsRevenueRange import ImsRevenueRange
 
 from score_calculator.models.SasCostRange import SasCostRange
 from score_calculator.models.SasOiRange import SasOiRange
@@ -26,6 +17,7 @@ from score_calculator.models.SasRevenueRange import SasRevenueRange
 
 
 def get_weight_contract_type(project):
+    """Returns the weight of contract_type."""
     weight_contract_type = SummaryHelper.objects.get(
         contract_type=project.contract_type
     ).weight
@@ -34,30 +26,35 @@ def get_weight_contract_type(project):
 
 
 def get_weight_customer(project):
+    """Returns the weight of customer."""
     weight_customer = SummaryHelper.objects.get(customer=project.customer).weight
 
     return weight_customer
 
 
 def get_weight_schedule(project):
+    """Returns the weight of schedule."""
     weight_schedule = SummaryHelper.objects.get(schedule=project.schedule).weight
 
     return weight_schedule
 
 
 def get_weight_technical(project):
+    """Returns the weight of technical."""
     weight_technical = SummaryHelper.objects.get(technical=project.technical).weight
 
     return weight_technical
 
 
 def get_weight_dependency(project):
+    """Returns the weight of dependency."""
     weight_dependency = SummaryHelper.objects.get(dependency=project.dependency).weight
 
     return weight_dependency
 
 
 def get_weight_sub_k_sc(project):
+    """Returns the weight of sub_k_sc."""
     weight_sub_k_sc = SummaryHelper.objects.get(
         sub_k_suppply_chain=project.sub_k_sc
     ).weight
@@ -66,18 +63,21 @@ def get_weight_sub_k_sc(project):
 
 
 def get_weight_mr(project):
+    """Returns the weight of mr."""
     weight_mr = SummaryHelper.objects.get(management_reserve=project.mr).weight
 
     return weight_mr
 
 
 def get_weight_strategic(project):
+    """Returns the weight of strategic."""
     weight_strategic = SummaryHelper.objects.get(strategic=project.strategic).weight
 
     return weight_strategic
 
 
 def get_weight_proposal_contract_type(project):
+    """Returns the weight of proposal_contract_type."""
     weight_proposal_contract_type = ProposalSummaryHelper.objects.get(
         proposal_contract_type=project.proposal_contract_type
     ).weight
@@ -86,6 +86,7 @@ def get_weight_proposal_contract_type(project):
 
 
 def get_weight_strategic_importance(project):
+    """Returns the weight of strategic_importance."""
     weight_strategic_importance = ProposalSummaryHelper.objects.get(
         strategic_importance=project.strategic_importance
     ).weight
@@ -94,6 +95,7 @@ def get_weight_strategic_importance(project):
 
 
 def get_weight_program_type(project):
+    """Returns the weight of program_type."""
     weight_program_type = ProposalSummaryHelper.objects.get(
         program_type=project.program_type
     ).weight
@@ -102,6 +104,7 @@ def get_weight_program_type(project):
 
 
 def get_weight_solution_type(project):
+    """Returns the weight of solution_type."""
     weight_solution_type = ProposalSummaryHelper.objects.get(
         solution_type=project.solution_type
     ).weight
@@ -110,6 +113,7 @@ def get_weight_solution_type(project):
 
 
 def get_weight_teaming_content(project):
+    """Returns the weight of teaming_content."""
     weight_teaming_content = ProposalSummaryHelper.objects.get(
         teaming_content=project.teaming_content
     ).weight
@@ -118,6 +122,7 @@ def get_weight_teaming_content(project):
 
 
 def get_weight_international_domestic_commercial(project):
+    """Returns the weight of international_domestic_commercial."""
     weight_international_domestic_commercial = ProposalSummaryHelper.objects.get(
         international_domestic_commercial=project.international_domestic_commercial
     ).weight
@@ -126,6 +131,7 @@ def get_weight_international_domestic_commercial(project):
 
 
 def get_weight_total_discretionary_investment(project):
+    """Returns the weight of total_discretionary_investment."""
     weight_total_discretionary_investment = ProposalSummaryHelper.objects.get(
         total_discretionary_investment=project.total_discretionary_investment
     ).weight
@@ -133,23 +139,8 @@ def get_weight_total_discretionary_investment(project):
     return weight_total_discretionary_investment
 
 
-def get_weight_sole_source(project):
-    weight_sole_source = ProposalSummaryHelper.objects.get(
-        sole_source=project.sole_source
-    ).weight
-
-    return weight_sole_source
-
-
-def get_weight_prime_vs_sub(project):
-    weight_prime_vs_sub = ProposalSummaryHelper.objects.get(
-        prime_vs_sub=project.prime_vs_sub
-    ).weight
-
-    return weight_prime_vs_sub
-
-
 def calculate_irad_cost_score(project):
+    """Returns the irad cost score."""
     cost = project.irad_current_fy_cost
 
     cost = float(cost) if float(cost) < 999999 else 999998
@@ -187,6 +178,7 @@ def calculate_irad_cost_score(project):
 
 
 def calculate_program_cost_score(project):
+    """Returns the program cost score."""
     revenue = project.annual_revenue_in_millions
     oi = project.annual_oi_annual_gross_margin_in_millions
 
@@ -248,18 +240,19 @@ def calculate_program_cost_score(project):
 
 
 def calculate_proposal_estimated_program_value(project):
+    """Returns the proposal estimated program value."""
     # The proposal program value set equal to the annual revenue belonging to a program
     program_value = project.annual_revenue_in_millions
-    
+
     program_value = float(program_value) if float(program_value) < 999999 else 999998
     program_value = float(program_value) if float(program_value) > -999999 else -999998
 
     try:
-        # e_value is the estimated program value as per proposal calculation requirements (in millions)
+        # e_value is the estimated program value as per proposal calculation
+        # requirements (in millions)
         e_value = 0
-        if program_value <= 1:
-            e_value = 0
-        elif program_value <= 5:
+
+        if 1 < program_value <= 5:
             e_value = 0.09
         elif program_value <= 25:
             e_value = 0.18
@@ -280,7 +273,8 @@ def calculate_proposal_estimated_program_value(project):
         elif program_value > 500:
             e_value = 5.25
 
-        # If it's marked as Prime, the e_value will be reduced by aprox. 0.4286, or multiplied by 0.5714
+        # If it's marked as Prime, the e_value will be reduced by aprox. 0.4286,
+        # or multiplied by 0.5714
         if project.prime_vs_sub == "9 - Prime":
             e_value = e_value * 0.5714
             new_e_value = round(e_value, 2)
@@ -291,8 +285,10 @@ def calculate_proposal_estimated_program_value(project):
     return e_value
 
 
-# On calculate_tiering function, add proposal validation and weight measurements
+# On calculate_tiering function, add proposal validation and weight
+# measurements
 def calculate_tiering(project, save=False, save_as_new=False):
+    """Returns the tiering calculation."""
     is_valid = True
 
     if project.project_type.lower() == "irad" and project.irad_current_fy_cost is None:
@@ -306,12 +302,13 @@ def calculate_tiering(project, save=False, save_as_new=False):
         print("Invalid 2")
     elif project.project_type.lower() == "proposal" and (
         project.annual_revenue_in_millions is None):
-        is_valie = False
+        is_valid = False
         print("Invalid 3")
 
     # Verify we have values for all required fields for Program and/or IRAD
-    if (project.project_type.lower() == "program" or project.project_type.lower() == "irad"):
-        
+    if (project.project_type.lower() == "program" or
+        project.project_type.lower() == "irad"):
+
         if not (
             project.contract_type
             and project.customer
@@ -337,7 +334,7 @@ def calculate_tiering(project, save=False, save_as_new=False):
             print("project.segment = %s" % str(project.segment))
 
     # Verify we have values for required fields for Proposal
-    elif (project.project_type == "proposal"):
+    elif project.project_type == "proposal":
         if not (
             project.proposal_contract_type
             and project.strategic_importance
@@ -348,27 +345,32 @@ def calculate_tiering(project, save=False, save_as_new=False):
             and project.total_discretionary_investment
             and project.sole_source
             and project.prime_vs_sub
-        ): 
+        ):
             is_valid = False
             print("Invalid 5")
             print("project.proj_description = %s" % str(project.proj_description))
-            print("project.proposal_contract_type = %s" % str(project.proposal_contract_type))
-            print("project.strategic_importance = %s" % str(project.strategic_importance))
+            print("project.proposal_contract_type = %s" %
+                    str(project.proposal_contract_type))
+            print("project.strategic_importance = %s" %
+                    str(project.strategic_importance))
             print("project.program_type = %s" % str(project.program_type))
             print("project.solution_type = %s" % str(project.solution_type))
             print("project.teaming_content = %s" % str(project.teaming_content))
-            print("project.international_domestic_commercial = %s" % str(project.international_domestic_commercial))
-            print("project.total_discretionary_investment = %s" % str(project.total_discretionary_investment))
+            print("project.international_domestic_commercial = %s" %
+                    str(project.international_domestic_commercial))
+            print("project.total_discretionary_investment = %s" %
+                    str(project.total_discretionary_investment))
             print("project.sole_source = %s" % str(project.sole_source))
             print("project.prime_vs_sub = %s" % str(project.prime_vs_sub))
-               
+
     # Initializing variables
     impact = 0
     risk = 0
     e_value = 0
 
     # Measurements for Program and Irad projects
-    if ((is_valid) and (project.project_type.lower() == "pgm" or project.project_type.lower() == "irad")):
+    if ((is_valid) and (project.project_type.lower() == "pgm"
+        or project.project_type.lower() == "irad")):
         weight_contract_type = get_weight_contract_type(project)
         weight_customer = get_weight_customer(project)
         weight_schedule = get_weight_schedule(project)
@@ -397,20 +399,20 @@ def calculate_tiering(project, save=False, save_as_new=False):
         )
 
     # Measurements for Proposal project
-    elif ((is_valid) and (project.project_type.lower() == "proposal")):            
+    elif ((is_valid) and (project.project_type.lower() == "proposal")):
         weight_proposal_contract_type = get_weight_proposal_contract_type(project)
         weight_strategic_importance = get_weight_strategic_importance(project)
         weight_program_type = get_weight_program_type(project)
         weight_solution_type = get_weight_solution_type(project)
         weight_teaming_content = get_weight_teaming_content(project)
-        weight_international_domestic_commercial = get_weight_international_domestic_commercial(project)
-        weight_total_discretionary_investment = get_weight_total_discretionary_investment(project)
-        weight_sole_source = get_weight_sole_source(project)
-        weight_prime_vs_sub = get_weight_prime_vs_sub(project)
+        weight_international_domestic_commercial = \
+        get_weight_international_domestic_commercial(project)
+        weight_total_discretionary_investment = \
+        get_weight_total_discretionary_investment(project)
 
         e_value = 0
         e_value = calculate_proposal_estimated_program_value(project)
-        
+
         # risk will be the combined score for Proposal
         risk = (
             (weight_proposal_contract_type * 0.15)
@@ -428,22 +430,24 @@ def calculate_tiering(project, save=False, save_as_new=False):
         if project.prime_vs_sub == "9 - Prime":
             risk = risk + 1.96
 
+    return_result = {}
     if is_valid:
         if project.project_type.lower() == "proposal":
             # risk for proposal is used for accumulated score
             combined_score = e_value + risk
             combined_score = round(combined_score, 1)
             risk = combined_score
-        elif project.project_type.lower() == "pgm" or project.project_type.lower() == "irad":
+        elif (project.project_type.lower() == "pgm"
+                or project.project_type.lower() == "irad"):
             combined_score = round(impact * 0.5 + risk * 0.5)
 
         tier = 0
 
-        if 0 <= combined_score and combined_score < 3:
+        if 0 <= combined_score < 3:
             tier = 4
-        elif 3 <= combined_score and combined_score < 5:
+        elif 3 <= combined_score < 5:
             tier = 3
-        elif 5 <= combined_score and combined_score < 8:
+        elif 5 <= combined_score < 8:
             tier = 2
         elif combined_score >= 8:
             tier = 1
@@ -454,32 +458,32 @@ def calculate_tiering(project, save=False, save_as_new=False):
         project.calculated_tier = tier
 
         # Empty string --> None
-        if project.proposed_tier is "":
+        if project.proposed_tier == "":
             project.proposed_tier = None
 
-        if project.mp is "":
+        if project.mp == "":
             project.mp = None
 
-        if project.business_unit is "":
+        if project.business_unit == "":
             project.business_unit = None
 
-        if project.division is "":
+        if project.division == "":
             project.division = None
 
-        if project.opportunity_id is "":
+        if project.opportunity_id == "":
             project.opportunity_id = None
 
-        if project.pa_number is "":
+        if project.pa_number == "":
             project.pa_number = None
 
         if (
             project.override_tier is not None
-            and project.override_tier is not ""
+            and project.override_tier != ""
         ):
             project.final_tier = int(project.override_tier)
         elif (
             project.proposed_tier is not None
-            and project.proposed_tier is not ""
+            and project.proposed_tier != ""
         ):
             project.final_tier = int(project.proposed_tier)
         else:
@@ -487,23 +491,24 @@ def calculate_tiering(project, save=False, save_as_new=False):
 
         if save:
             # Sanitize any reamaining data issues
-            if project.irad_current_fy_cost is "" or (
+            if project.irad_current_fy_cost == "" or (
                 project.irad_current_fy_cost is not None
                 and math.isnan(project.irad_current_fy_cost)
             ):
                 project.irad_current_fy_cost = None
-            if project.annual_revenue_in_millions is "" or (
+            if project.annual_revenue_in_millions == "" or (
                 project.annual_revenue_in_millions
                 and math.isnan(project.annual_revenue_in_millions)
             ):
                 project.annual_revenue_in_millions = None
 
             # AOIAGMIM is currently String, ToDo: Make it Float
-            if project.annual_oi_annual_gross_margin_in_millions is "":
+            if project.annual_oi_annual_gross_margin_in_millions == "":
                 project.annual_oi_annual_gross_margin_in_millions = None
 
             # Save using django-reversion revision block
-            # See following for more information: https://django-reversion.readthedocs.io/en/stable/api.html
+            # See following for more information:
+            # https://django-reversion.readthedocs.io/en/stable/api.html
             with reversion.create_revision():
                 if save_as_new:
                     # Force Django to perform an Insert rather than an update
@@ -518,7 +523,7 @@ def calculate_tiering(project, save=False, save_as_new=False):
                     "%s (%s)" % (project.last_edited_at, project.last_edited_by)
                 )
 
-        return {
+        return_result = {
             "id": project.id,
             "risk": project.risk,
             "impact": project.impact,
@@ -526,14 +531,16 @@ def calculate_tiering(project, save=False, save_as_new=False):
             "tier": project.calculated_tier,
             "final_tier": project.final_tier,
         }
+
     else:
         print("Program was invalid!")
+        return_result = {
+            "id": None,
+            "risk": None,
+            "impact": None,
+            "combined_score": None,
+            "tier": None,
+            "final_tier": None,
+        }
 
-    return {
-        "id": None,
-        "risk": None,
-        "impact": None,
-        "combined_score": None,
-        "tier": None,
-        "final_tier": None,
-    }
+    return return_result
