@@ -309,38 +309,13 @@ const ProjectInfo = ({
             onChange={majorProgramOnChange}
             disabled={!(project || forceCreateNew)}
           />
-          {BusinessUnit !== "Not Specified" ? (
-            <InputField
-              title="Business Unit / Product Line (Option 1)"
-              value={BusinessUnit}
-              onChange={setBusinessUnit}
-              debounce={true}
-              readOnly
-              disabled
-            />
-          ) : (
-              <InputField
-                title="Business Unit / Product Line (Option 1)"
-                value={businessUnit || ""}
-                onChange={businessUnitOnChange}
-                disabled={!(project || forceCreateNew)}
-              />
-            )}
-          {BusinessUnit !== "Not Specified" && businessUnit === "" ? (
-            <InputField
-              title="Business Unit / Product Line (Option 2)"
-              value={BusinessUnit}
-              onChange={businessUnitOnChange}
-              debounce={true}
-            />
-          ) : (
-              <InputField
-                title="Business Unit / Product Line (Option 2)"
-                value={businessUnit}
-                onChange={businessUnitOnChange}
-                disabled={!(project || forceCreateNew)}
-              />
-            )}
+          <InputField
+            title="Business Unit / Product Line"
+            value={businessUnit || BusinessUnit}
+            onChange={businessUnitOnChange}
+            disabled={!(project || forceCreateNew)}
+            debounce={true}
+          />
         </>
       </EqualColumns>
       <Select
