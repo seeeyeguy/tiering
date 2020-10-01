@@ -1,5 +1,5 @@
 {
-  "python.pythonPath": "./.venv/bin/python",
+  "python.pythonPath": "./api/.venv/bin/python",
   "python.formatting.provider": "black",
   "editor.formatOnSave": true,
   "python.linting.mypyEnabled": false,
@@ -14,5 +14,4 @@
   "python.linting.enabled": true,
   "git.ignoreLimitWarning": true,
   "prettier.tabWidth": 4,
-  "terminal.integrated.shell.linux": "/bin/bash"
 }

@@ -15,7 +15,10 @@ class TestProjectTable(TestCase):
         irad = ProjectTable.objects.get(proj_description="Eidolon")
         program_str = str(program)
         program_str = " ".join(program_str.split())
+        expected_program = "Alexandria (6C58, 61EU) \
+[Unknown @ 2020-04-15 16:50:14.556000+00:00]"
         irad_str = str(irad)
         irad_str = " ".join(irad_str.split())
-        self.assertEqual(program_str, "Alexandria (6C58, 61EU) [Unknown @ 2020-04-15 16:50:14.556000+00:00]")
-        self.assertEqual(irad_str, "Eidolon (10LR) [Unknown @ 2020-01-01 00:00:00+00:00]")
+        expected_irad = "Eidolon (10LR) [Unknown @ 2020-01-01 00:00:00+00:00]"
+        self.assertEqual(program_str, expected_program)
+        self.assertEqual(irad_str, expected_irad)
