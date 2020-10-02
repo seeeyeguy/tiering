@@ -116,12 +116,8 @@ const ProjectInfo = ({
           setWarningText("");
           setProgramManager(resp.data.ProgramManager);
           setContractsManager(resp.data.ContractsManager);
-        } else if (resp.status === 409) {
-          // Case GCH Database is not online
-          setWarningText(`Error: ${resp.data}`);
-          setProgramManager("GCH DataBase is down");
-          setContractsManager("GCH DataBase is down");
         } else {
+          // Case GCH Database is not online
           setWarningText(`Error: ${resp.data}`);
         }
       });
@@ -133,11 +129,8 @@ const ProjectInfo = ({
         if (resp.status === 200) {
           setWarningText("");
           setFinanceManager(resp.data.FinanceManager);
-        } else if (resp.status === 409) {
-          // Case PMEO Database is not online
-          setWarningText(`Error: ${resp.data}`);
-          setFinanceManager("PMEO Database is down");
         } else {
+          // Case PMEO Database is not online
           setWarningText(`Error: ${resp.data}`);
         }
       });
@@ -149,11 +142,8 @@ const ProjectInfo = ({
         if (resp.status === 200) {
           setWarningText("");
           setBusinessUnit(resp.data.BusinessUnit);
-        } else if (resp.status === 409) {
-          // Case PMEO Database is not online
-          setWarningText(`Error: ${resp.data}`);
-          setBusinessUnit("PMEO Database is down");
         } else {
+          // Case PMEO Database is not online
           setWarningText(`Error: ${resp.data}`);
         }
       });
