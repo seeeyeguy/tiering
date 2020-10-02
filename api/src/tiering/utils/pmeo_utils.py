@@ -11,7 +11,7 @@ def get_finance_manager(pa_number: str) -> str:
     finance_manager(s).
 
     Return:
-    Either an empty str if the finance_manager is not known, or an str
+    Either an empty str if the finance_manager is not known, or a str
     of the name needed by the caller.
     """
     if not pa_number:
@@ -47,7 +47,7 @@ def get_business_unit(pa_number: str) -> str:
     with it.
 
     Return:
-    Either an empty str if the business_unit is not known, or an str
+    Either an empty str if the business_unit is not known, or a str
     of the business_unit needed by the caller.
     """
     if not pa_number:
