@@ -13,7 +13,6 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
-from django.contrib import admin
 from django.urls import path, include
 
 from tiering.utils.path_generator import path_generator
@@ -32,8 +31,7 @@ urlpatterns = [
         views.program_contracts_name,
         name="program_contracts_name",
     ),
-    path_generator("finance_name", views.finance_name, name="finance_name",
-    ),
+    path_generator("finance_name", views.finance_name, name="finance_name"),
     path_generator("dropdown_options", views.get_dropdowns, name="dropdown_options"),
     path_generator(
         "proposal_dropdown_options",
@@ -68,13 +66,6 @@ urlpatterns = [
         views.validate_partial_project,
         name="validate_partial_project",
     ),
-    path_generator(
-        "delete_project",
-        views.delete_project,
-        name="delete_project",
-    ),
+    path_generator("delete_project", views.delete_project, name="delete_project"),
     path("django-rq/", include("django_rq.urls")),
 ]
-
-
-from django.contrib.auth import views as auth_views

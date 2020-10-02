@@ -35,4 +35,3 @@ class TestDelete(RevisionTestCase):
         for version in remaining_versions:
             project = version.object
             self.assertIsInstance(project, ProjectTable)
-

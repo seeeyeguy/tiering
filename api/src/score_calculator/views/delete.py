@@ -1,11 +1,10 @@
 import json
 import logging
 
-from django.http import HttpResponse, JsonResponse
+from django.http import HttpResponse
 from django.views.decorators.csrf import csrf_exempt
 from rest_framework import status
 from reversion.models import Version
-from reversion.models import Revision
 
 from score_calculator.models.ProjectTable import ProjectTable
 from dsa_auth.decorators import tiering_admins_only, use_authentication
