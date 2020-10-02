@@ -19,10 +19,6 @@ def delete_project(request):
     """ Delete a project and all its revisions """
 
     data = json.load(request)
-
-    print("--- delete_project ---")
-    print(data)
-
     project_id = data["project"]
     LOGGER.info("Delete project with id = %d", project_id)
 
