@@ -1,6 +1,5 @@
 import logging
 import psycopg2
-import pyodbc
 from tiering.models.pmeomdwh import PMEOMDWHMapping as PMM
 
 LOGGER = logging.getLogger(__name__)
@@ -40,15 +39,15 @@ def get_finance_manager(pa_number: str) -> str:
 
     if finance_manager is None:
         finance_manager = "Not Specified"
-        return finance_manager
+    return finance_manager
 
 def get_start_date(pa_number: str) -> str:
     """
-    Given a pa_number, return the start date 
+    Given a pa_number, return the start date
     associated with it.
 
     Return:
-    Either an empty str if the start date is not known, 
+    Either an empty str if the start date is not known,
     or the start date.
     """
     if not pa_number:
@@ -76,15 +75,15 @@ def get_start_date(pa_number: str) -> str:
 
     if start_date is None:
         start_date = "Not Specified"
-        return start_date
+    return start_date
 
 def get_end_date(pa_number: str) -> str:
     """
-    Given a pa_number, return the end date 
+    Given a pa_number, return the end date
     associated with it.
 
     Return:
-    Either an empty str if the end date is not known, 
+    Either an empty str if the end date is not known,
     or the end date.
     """
     if not pa_number:
@@ -112,7 +111,7 @@ def get_end_date(pa_number: str) -> str:
 
     if end_date is None:
         end_date = "Not Specified"
-        return end_date
+    return end_date
 
 def get_contract_value(pa_number: str) -> str:
     """
@@ -120,7 +119,7 @@ def get_contract_value(pa_number: str) -> str:
     associated with it.
 
     Return:
-    Either an empty str if the contract value is not known, 
+    Either an empty str if the contract value is not known,
     or str of the contract value.
     """
     if not pa_number:
@@ -148,4 +147,4 @@ def get_contract_value(pa_number: str) -> str:
 
     if contract_value is None:
         contract_value = "Not Specified"
-        return contract_value
+    return contract_value

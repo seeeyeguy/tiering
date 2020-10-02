@@ -13,11 +13,10 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
-from django.contrib import admin
 from django.urls import path, include
 
-from tiering.utils.path_generator import path_generator
 from score_calculator import views
+from tiering.utils.path_generator import path_generator
 
 urlpatterns = [
     # Endpoints go here
@@ -72,6 +71,3 @@ urlpatterns = [
     ),
     path("django-rq/", include("django_rq.urls")),
 ]
-
-
-from django.contrib.auth import views as auth_views
