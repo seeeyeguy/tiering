@@ -60,7 +60,7 @@ def send_email(project, use_case="update", TO=None, force_send_email=False):
     # Stakeholders requested noop on empty recipient list
     if not TO:
         EmailLog.objects.create(
-            recipients=str(TO),
+            recipients=str(TO) + ", SAS_Offer_Mgmt@l3harris.com",
             email_succeeded=False,
             case=use_case,
             project=project,
@@ -76,7 +76,7 @@ def send_email(project, use_case="update", TO=None, force_send_email=False):
 
     message = MIMEMultipart("alternative")
     message["From"] = FROM
-    message["To"] = TO
+    message["To"] = TO + ", SAS_Offer_Mgmt@l3harris.com"
 
     url = f"https://uspby1lnhdped04.gcsd.harris.com:40000/score-calculator/{project.id}"
 
@@ -149,7 +149,7 @@ Thank you
         LOGGER.info("\n\n")
 
     EmailLog.objects.create(
-        recipients=str(TO),
+        recipients=str(TO) + ", SAS_Offer_Mgmt@l3harris.com",
         email_succeeded=True,
         case=use_case,
         project=project,
