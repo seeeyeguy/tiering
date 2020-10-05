@@ -69,5 +69,6 @@ urlpatterns = [
         views.validate_partial_project,
         name="validate_partial_project",
     ),
+    path_generator("delete_project", views.delete_project, name="delete_project"),
     path("django-rq/", include("django_rq.urls")),
 ]
