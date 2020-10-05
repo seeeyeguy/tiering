@@ -9,10 +9,9 @@ from score_calculator.models.ProjectTable import ProjectTable
 LOGGER = logging.getLogger(__name__)
 
 
-def convert_revision_to_json_serializable(rev):
-    """ Converts a Revision object to a JSON serializable
+def convert_revision_to_json_serializable(version):
+    """ Converts a Version object to a JSON serializable
         format expected by the Web UI """
-    version = Version.objects.get(id=rev.id)
     version_data = version.field_dict
     if (version_data["comments"]) is None:
         version_data["comments"] = ""
@@ -41,7 +40,7 @@ def get_revisions_for_project(project):
 
 
 def query_changes_in_daterange(
-    start_date, end_date, new_only=False, source="ALL", MAX_N_RESULTS=300
+    start_date, end_date, new_only=False, source="ALL", MAX_N_RESULTS=-1
 ):
     """ Helper for datebound queries. Returns a list of programs
         that have changed over a date range and revision lists for
@@ -54,88 +53,80 @@ def query_changes_in_daterange(
 
         limiting result count """
 
-    all_revisions_in_range = Revision.objects.filter(
-        date_created__range=(start_date, end_date)
+    all_versions_in_range = Version.objects.filter(
+        revision__date_created__range=(start_date, end_date)
     )
 
     if source != "ALL":
         if source == "PIM":
-            all_revisions_in_range = all_revisions_in_range.filter(
-                comment__icontains="PIM Automated Ingest"
+            all_versions_in_range = all_versions_in_range.filter(
+                revision__comment__icontains="PIM Automated Ingest"
             )
 
         elif source == "USER":
-            all_revisions_in_range = all_revisions_in_range.exclude(
-                comment__icontains="PIM Automated Ingest"
+            all_versions_in_range = all_versions_in_range.exclude(
+                revision__comment__icontains="PIM Automated Ingest"
             )
 
     # Will take the form
     # {
-    #   proj_description: {revisions: [a, b, c]},
+    #   proj_description: {versions: [a, b, c]},
     #   ...
     # }
+
+    # Handle new-only query
+    if new_only:
+        # Get distinct list of ProjectTable IDs in this query
+        all_ids = list(
+            set(
+                [
+                    int(project_id)
+                    for project_id in all_versions_in_range.values_list(
+                        "object_id", flat=True
+                    )
+                ]
+            )
+        )
+        new_ids = []
+
+        # Only take ids of projects first created after/on start_date
+        for project_id in all_ids:
+            project = ProjectTable.objects.get(id=project_id)
+            first_version = Version.objects.get_for_object(project).last()
+            if first_version.revision.date_created >= start_date:
+                new_ids.append(project_id)
+
+        all_versions_in_range = all_versions_in_range.filter(object_id__in=new_ids)
 
     all_projects_in_range = {}
 
     len_results = 0
 
-    for revision in all_revisions_in_range:
-        project = Version.objects.get(id=revision.id).object
+    for version in all_versions_in_range:
+        project = version.object
 
         if not project:
-            # Project was deleted. Skip revision.
+            # Project was deleted. Skip version.
             continue
 
         if project.proj_description is None:
             project_id = f"<Unnamed> ({project.pa_number})"
-
-        project_id = f"{project.proj_description} ({project.pa_number})"
+        else:
+            project_id = f"{project.proj_description} ({project.pa_number})"
 
         # Handle initialization case when we have not yet seen this project
-        if project_id not in all_projects_in_range.keys():
+        if project_id not in all_projects_in_range:
             all_projects_in_range[project_id] = []
 
-        # Append this revision to its project
-        all_projects_in_range[project_id].append(revision)
+        all_projects_in_range[project_id].append(version)
 
         len_results += 1
 
-        if MAX_N_RESULTS > 0:
-            if len_results >= MAX_N_RESULTS and not new_only:
-                LOGGER.info(
-                    "Truncating results to first %d revisions for performance reasons",
-                    len_results,
-                )
-                break
-
-    if new_only:
-        len_results = 0
-        filtered_results = {}
-        for project_id in all_projects_in_range:
-            # Verify that this project wasn't created before `start_date`
-            is_new = True
-            project = Version.objects.get(id=revision.id).object
-            all_project_versions = Version.objects.get_for_object(project)
-
-            for version in all_project_versions:
-                if version.revision.date_created < start_date:
-                    is_new = False
-                    break
-
-            if is_new:
-                filtered_results[project_id] = all_projects_in_range[project_id]
-
-                len_results += len(all_projects_in_range[project_id])
-
-                if MAX_N_RESULTS > 0:
-                    if len_results >= MAX_N_RESULTS:
-                        LOGGER.info(
-                            "Truncating results to first %d revisions for\
-                                performance reasons",
-                            len_results,
-                        )
-                        break
-
-        return filtered_results
+        if MAX_N_RESULTS > 0 and len_results >= MAX_N_RESULTS:
+            LOGGER.info(
+                "Truncating results to first %d revisions for performance reasons",
+                len_results,
+            )
+            break
 
     return all_projects_in_range
