@@ -46,7 +46,7 @@ def send_email(project, use_case="update", TO=None, force_send_email=False):
             + " with force_send_email=True and fixed TO parameters in production!",
             status=400,
         )
-    elif MODE == "dev" and force_send_email and not TO:
+    if MODE == "dev" and force_send_email and not TO:
         raise PMOException(
             "User Error: send_email should not be used"
             + " with force_send_email=True and real PM/CM recipients in dev!",
