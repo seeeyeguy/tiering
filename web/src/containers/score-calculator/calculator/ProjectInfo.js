@@ -2,19 +2,39 @@ import React from "react";
 import styled from "styled-components";
 import { TitledBox, EqualColumns } from "@pmo-common/react-components";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faSearch, faPlus } from "@fortawesome/free-solid-svg-icons";
+import {
+  faSearch,
+  faPlus,
+  faTrashAlt,
+} from "@fortawesome/free-solid-svg-icons";
 
 import { Select, InputField } from "../../../components/StyledComponents";
+import Button from "../../../components/Button";
 import { PROJECT_TYPE } from "./CostFields";
 import { makeSelectOptions } from "../../../utils/fieldHelpers";
 import IsActiveToggle from "./IsActiveToggle";
 import SegmentSectorDivisionMapping from "./resources/segmentSectorDivisionMapping.json";
 import SelectProjectModal from "./SelectProjectModal";
 import CreateNewProjectModal from "./CreateNewProjectModal";
+import DeleteProjectModal from "./DeleteProjectModal";
+import { deleteProject } from "./api";
+import { GetIsAdmin } from "../../api";
 
 import axios from "axios";
 
 import API from "../../../utils/api";
+
+const DeleteButton = styled.button`
+  position: absolute !important;
+  right: 0.75em !important;
+  top: 2.75em !important;
+  width: fit-content;
+  border: none !important;
+  background-color: transparent !important;
+  &:disabled {
+    color: var(--color-light-grey-darker) !important;
+  }
+`;
 
 const TopRightHoverable = styled.div`
   position: absolute;
@@ -72,6 +92,8 @@ const ProjectInfo = ({
   const segments = Object.keys(SegmentSectorDivisionMapping).sort();
   const [searchType, setSearchType] = React.useState("pa_number");
   const [searchTerm, setSearchTerm] = React.useState("");
+  const [deleteModalVisible, setDeleteModalVisible] = React.useState(false);
+  const [userIsAdmin, setUserIsAdmin] = React.useState(false);
 
   const [sectors, setSectors] = React.useState([]);
   const [divisions, setDivisions] = React.useState([]);
@@ -103,6 +125,9 @@ const ProjectInfo = ({
   React.useEffect(() => {
     axios.get(API.TIERING.v1.GET_MODE).then(resp => {
       setMode(resp.data.mode);
+    });
+    GetIsAdmin().then(resp => {
+      setUserIsAdmin(resp.is_admin);
     });
   }, []);
 
@@ -184,7 +209,7 @@ const ProjectInfo = ({
       />
       {/* Rest of page/original component */}
       <div className="columns is-mobile">
-        <div className="column">
+        <div className="column" style={{ position: "relative" }}>
           <InputField
             title="Project Name"
             className={project && !projectName ? "is-invalid" : ""}
@@ -193,6 +218,25 @@ const ProjectInfo = ({
             debounce={true}
             disabled={!(project || forceCreateNew)}
           />
+          {userIsAdmin ? (
+            <DeleteButton
+              className="button is-inverted is-danger"
+              onClick={() => setDeleteModalVisible(true)}
+              disabled={!project}
+              tabIndex="-1"
+              title={
+                project
+                  ? projectName
+                    ? `Delete ${projectName}`
+                    : "Delete Project"
+                  : ""
+              }
+            >
+              <FontAwesomeIcon icon={faTrashAlt} /> &nbsp;
+            </DeleteButton>
+          ) : (
+            <></>
+          )}
         </div>
         <div className="column is-4">
           <IsActiveToggle
@@ -325,6 +369,16 @@ const ProjectInfo = ({
           { label: "Proposal", value: PROJECT_TYPE.PROPOSAL },
         ]}
         isdisabled={!(project || forceCreateNew)}
+      />
+      <DeleteProjectModal
+        projectName={projectName}
+        visible={deleteModalVisible}
+        deleteProject={() => {
+          deleteProject(project)
+            .then(() => projectOnChange(null))
+            .then(() => setDeleteModalVisible(false));
+        }}
+        buttonCancelAction={() => setDeleteModalVisible(false)}
       />
     </TitledBox>
   );
