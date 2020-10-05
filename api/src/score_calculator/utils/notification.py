@@ -61,7 +61,7 @@ def send_email(project, use_case="update", TO=None, force_send_email=False):
     # Stakeholders requested noop on empty recipient list
     if not TO:
         EmailLog.objects.create(
-            recipients=str(TO) + ", SAS_Offer_Mgmt@l3harris.com",
+            recipients=str(TO),
             email_succeeded=False,
             case=use_case,
             project=project,
@@ -151,7 +151,7 @@ Thank you
         LOGGER.info("\n\n")
 
     EmailLog.objects.create(
-        recipients=str(TO) + ", SAS_Offer_Mgmt@l3harris.com",
+        recipients=str(TO),
         email_succeeded=True,
         case=use_case,
         project=project,
