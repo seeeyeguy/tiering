@@ -14,8 +14,7 @@ from score_calculator.models.ProposalSummaryHelper import ProposalSummaryHelper
 from score_calculator.utils.revisions import get_revisions_for_project
 from tiering.utils.tabletools import get_unique
 from tiering.utils.email_utils import get_contract_manager, get_program_manager
-from tiering.utils.pmeo_utils import get_finance_manager, get_start_date
-from tiering.utils.pmeo_utils import get_end_date, get_contract_value, get_business_unit
+from tiering.utils.pmeo_utils import get_pmeo_data
 
 LOGGER = logging.getLogger(__name__)
 
@@ -240,13 +239,14 @@ def pmeo_data(request):
     """ Get the fields from PMEOMDWH for a specific project """
     data = json.load(request)
     pa = data["pa_number"]
-    finance_manager = get_finance_manager(pa)
-    start_dt = get_start_date(pa)
-    end_dt = get_end_date(pa)
-    contract_vl = get_contract_value(pa)
-    business = get_business_unit(pa)
+    result = get_pmeo_data(pa)
+    finance_mgr = result["finance_mgr"]
+    start_dt = result["start_dt"]
+    end_dt = result["end_dt"]
+    contract_vl = result["contract_vl"]
+    business = result["business"]
     return JsonResponse(
-        {"FinanceManager": finance_manager,
+        {"FinanceManager": finance_mgr,
          "StartDate": start_dt,
          "EndDate": end_dt,
          "ContractValue": contract_vl,

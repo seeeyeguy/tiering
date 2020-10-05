@@ -184,4 +184,74 @@ def get_business_unit(pa_number: str) -> str:
     if business_unit is None:
         business_unit = "Not Specified"
     return business_unit
-    
+
+def get_pmeo_data(pa_number: str) -> str:
+    """
+    Given a pa_number, return the pmeo_data associated
+    with it.
+
+    Return:
+    Either an empty str if no connection to PMEO is established, or a str
+    of the fields needed by the caller.
+    """
+    if not pa_number:
+        return "Not Specified"
+
+    # Initializing Fields to None
+    finance_manager = None
+    start_date = None
+    end_date = None
+    contract_value = None
+    business_unit = None
+    result = dict()
+    try:
+        # Tries connection to PMEOMDWH Database
+
+        # PMEO entry
+        pmeo_entry = PMM.objects.get(project_id=str(pa_number))
+        LOGGER.debug("PMEO Entry: %s", pmeo_entry)
+        # Fields from PMEO entry
+        finance_manager = pmeo_entry.finance_manager
+        start_date = pmeo_entry.start_dt.strftime("%m/%d/%Y")
+        end_date = pmeo_entry.end_dt.strftime("%m/%d/%Y")
+        contract_value = pmeo_entry.contract_value
+        business_unit = pmeo_entry.business
+        LOGGER.debug("Finance Manager: %s", finance_manager)
+        LOGGER.debug("Start Date: %s", start_date)
+        LOGGER.debug("End Date: %s", end_date)
+        LOGGER.debug("Contract Value: %s", contract_value)
+        LOGGER.debug("Business Unit: %s", business_unit)
+        result['finance_mgr'] = finance_manager
+        result['start_dt'] = start_date
+        result['end_dt'] = end_date
+        result['contract_vl'] = contract_value
+        result['business'] = business_unit
+        return result
+
+    except PMM.DoesNotExist:
+        LOGGER.error("PMM Object with that PA does not exist")
+    except (Exception, psycopg2.Error) as error:
+        LOGGER.error("PMEOMDWH Connection failed or entry does not exist %s", error)
+
+    if finance_manager is None:
+        finance_manager = "Not Specified"
+
+    if start_date is None:
+        start_date = "Not Specified"
+
+    if end_date is None:
+        end_date = "Not Specified"
+
+    if contract_value is None:
+        contract_value = "Not Specified"
+
+    if business_unit is None:
+        business_unit = "Not Specified"
+
+    result['finance_mgr'] = finance_manager
+    result['start_dt'] = start_date
+    result['end_dt'] = end_date
+    result['contract_vl'] = contract_value
+    result['business'] = business_unit
+
+    return result
