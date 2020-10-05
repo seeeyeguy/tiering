@@ -74,7 +74,7 @@ def fetch_project_data(request):
 
     # Load a specific version of a project
     if "version_id" in data:
-        LOGGER.info("Load project version: %s", data['version_id'])
+        LOGGER.info("Load project version: %i", data['version_id'])
         version = Version.objects.get(id=data["version_id"])
 
         ret = version.field_dict
@@ -86,7 +86,7 @@ def fetch_project_data(request):
     if "project_id" in data:
         # Obtains ID from the most recent change
         project_id = data["project_id"]
-        LOGGER.info("Load project: %s", project_id)
+        LOGGER.info("Load project: %i", project_id)
 
         try:
             row = ProjectTable.objects.get(id=project_id)
