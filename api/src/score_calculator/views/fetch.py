@@ -15,7 +15,7 @@ from score_calculator.utils.revisions import get_revisions_for_project
 from tiering.utils.tabletools import get_unique
 from tiering.utils.email_utils import get_contract_manager, get_program_manager
 from tiering.utils.pmeo_utils import get_finance_manager, get_start_date
-from tiering.utils.pmeo_utils import get_end_date, get_contract_value
+from tiering.utils.pmeo_utils import get_end_date, get_contract_value, get_business_unit
 
 LOGGER = logging.getLogger(__name__)
 
@@ -165,6 +165,8 @@ def get_dropdowns(request):
     )
 
 
+@use_authentication
+@tiering_users_only
 @csrf_exempt
 @use_authentication
 @csrf_exempt
@@ -242,10 +244,12 @@ def pmeo_data(request):
     start_dt = get_start_date(pa)
     end_dt = get_end_date(pa)
     contract_vl = get_contract_value(pa)
+    business = get_business_unit(pa)
     return JsonResponse(
         {"FinanceManager": finance_manager,
          "StartDate": start_dt,
          "EndDate": end_dt,
-         "ContractValue": contract_vl},
+         "ContractValue": contract_vl,
+         "BusinessUnit": business},
         safe=False,
     )

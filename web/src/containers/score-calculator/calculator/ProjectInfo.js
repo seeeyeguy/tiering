@@ -78,6 +78,8 @@ const ProjectInfo = ({
   divisionOnChange,
   majorProgram,
   majorProgramOnChange,
+  businessUnit,
+  businessUnitOnChange,
   searchProjectsModalVisible,
   setSearchProjectsModalVisible,
   initializeNewProject,
@@ -104,6 +106,7 @@ const ProjectInfo = ({
   const [StartDate, setStartDate] = React.useState("");
   const [EndDate, setEndDate] = React.useState("");
   const [ContractValue, setContractValue] = React.useState("");
+  const [BusinessUnit, setBusinessUnit] = React.useState("");
 
   React.useEffect(() => {
     if (
@@ -141,12 +144,8 @@ const ProjectInfo = ({
           setWarningText("");
           setProgramManager(resp.data.ProgramManager);
           setContractsManager(resp.data.ContractsManager);
-        } else if (resp.status === 409) {
-          // Case GCH Database is not online
-          setWarningText(`Error: ${resp.data}`);
-          setProgramManager("GCH DataBase is down");
-          setContractsManager("GCH DataBase is down");
         } else {
+          // Case GCH Database is not online
           setWarningText(`Error: ${resp.data}`);
         }
       });
@@ -158,11 +157,21 @@ const ProjectInfo = ({
         if (resp.status === 200) {
           setWarningText("");
           setFinanceManager(resp.data.FinanceManager);
-        } else if (resp.status === 409) {
+        } else {
           // Case PMEO Database is not online
           setWarningText(`Error: ${resp.data}`);
-          setFinanceManager("PMEO Database is down");
+        }
+      });
+    axios
+      .post(API.SCORE_CALCULATOR.v1.PMEO_DATA, {
+        pa_number: paNumber,
+      })
+      .then(resp => {
+        if (resp.status === 200) {
+          setWarningText("");
+          setBusinessUnit(resp.data.BusinessUnit);
         } else {
+          // Case PMEO Database is not online
           setWarningText(`Error: ${resp.data}`);
         }
       });
@@ -174,11 +183,8 @@ const ProjectInfo = ({
         if (resp.status === 200) {
           setWarningText("");
           setStartDate(resp.data.StartDate);
-        } else if (resp.status === 409) {
-          // Case PMEO Database is not online
-          setWarningText(`Error: ${resp.data}`);
-          setStartDate("PMEO Database is down");
         } else {
+          // Case PMEO Database is not online
           setWarningText(`Error: ${resp.data}`);
         }
       });
@@ -190,11 +196,8 @@ const ProjectInfo = ({
         if (resp.status === 200) {
           setWarningText("");
           setEndDate(resp.data.EndDate);
-        } else if (resp.status === 409) {
-          // Case PMEO Database is not online
-          setWarningText(`Error: ${resp.data}`);
-          setEndDate("PMEO Database is down");
         } else {
+          // Case PMEO Database is not online
           setWarningText(`Error: ${resp.data}`);
         }
       });
@@ -206,11 +209,8 @@ const ProjectInfo = ({
         if (resp.status === 200) {
           setWarningText("");
           setContractValue(resp.data.ContractValue);
-        } else if (resp.status === 409) {
-          // Case PMEO Database is not online
-          setWarningText(`Error: ${resp.data}`);
-          setContractValue("PMEO Database is down");
         } else {
+          // Case PMEO Database is not online
           setWarningText(`Error: ${resp.data}`);
         }
       });
@@ -334,6 +334,13 @@ const ProjectInfo = ({
             }
             onChange={divisionOnChange}
             isdisabled={!(project || forceCreateNew)}
+          />
+          <InputField
+            title="Business Unit / Product Line"
+            value={businessUnit || BusinessUnit}
+            onChange={businessUnitOnChange}
+            disabled={!(project || forceCreateNew)}
+            debounce={true}
           />
           <InputField
             title="Contracts Manager"

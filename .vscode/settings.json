@@ -12,6 +12,6 @@
     "**/.mypy_cache": true
   },
   "python.linting.enabled": true,
-"git.ignoreLimitWarning": true,
-"prettier.tabWidth": 4
+  "git.ignoreLimitWarning": true,
+  "prettier.tabWidth": 4,
 }
