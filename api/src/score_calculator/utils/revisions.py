@@ -1,7 +1,6 @@
 import logging
 
 from reversion.models import Version
-from reversion.models import Revision
 
 from score_calculator.models.ProjectTable import ProjectTable
 
@@ -78,14 +77,12 @@ def query_changes_in_daterange(
     if new_only:
         # Get distinct list of ProjectTable IDs in this query
         all_ids = list(
-            set(
-                [
-                    int(project_id)
-                    for project_id in all_versions_in_range.values_list(
-                        "object_id", flat=True
-                    )
-                ]
-            )
+            {
+                int(project_id)
+                for project_id in all_versions_in_range.values_list(
+                    "object_id", flat=True
+                )
+            }
         )
         new_ids = []
 
@@ -122,7 +119,7 @@ def query_changes_in_daterange(
 
         len_results += 1
 
-        if MAX_N_RESULTS > 0 and len_results >= MAX_N_RESULTS:
+        if 0 < MAX_N_RESULTS <= len_results:
             LOGGER.info(
                 "Truncating results to first %d revisions for performance reasons",
                 len_results,
