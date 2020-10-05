@@ -47,13 +47,10 @@ def sort_tiering_options(elements):
         value = 0
 
         if num_1 < num_2:
-            value = -1
-        elif num_1 > num_2:
-            value = 1
-        else:
-            value = 0
-
-        return value
+            return -1
+        if num_1 > num_2:
+            return 1
+        return 0
 
     return sorted(elements, key=cmp_to_key(compare))
 
@@ -70,25 +67,25 @@ def fetch_project_data(request):
     """ Get a single project, either by name (latest version)
         or by version_id (specified version) """
     data = json.load(request)
-    LOGGER.info("Request data: %s", data)
+    LOGGER.info("Request data: %s", str(data))
 
     # Load a specific version of a project
-    if "version_id" in data:
-        LOGGER.info("Load project version: %i", data["version_id"])
-        version = Version.objects.get(id=data["version_id"])
+    try:
+        if "version_id" in data:
+            LOGGER.info("Load project version: %d", data["version_id"])
+            version = Version.objects.get(id=data["version_id"])
 
-        ret = version.field_dict
-        ret["version_id"] = version.id
+            ret = version.field_dict
+            ret["version_id"] = version.id
 
-        return JsonResponse(data=ret)
+            return JsonResponse(data=ret)
 
-    # Load the latest version of a project
-    if "project_id" in data:
-        # Obtains ID from the most recent change
-        project_id = data["project_id"]
-        LOGGER.info("Load project: %i", project_id)
+        # Load the latest version of a project
+        if "project_id" in data:
+            # Obtains ID from the most recent change
+            project_id = data["project_id"]
+            LOGGER.info("Load project: %d", project_id)
 
-        try:
             row = ProjectTable.objects.get(id=project_id)
             ret = model_to_dict(row)
 
@@ -98,23 +95,13 @@ def fetch_project_data(request):
             ret["project_id"] = row.id
 
             return JsonResponse(data=ret)
-        except ProjectTable.DoesNotExist:
-            return JsonResponse(data={})
 
-    if "proj_description" in data and "pa_number" in data:
-        try:
-            return_response = ""
+        if "proj_description" in data and "pa_number" in data:
             filtered = ProjectTable.objects.filter(
                 proj_description=data["proj_description"], pa_number=data["pa_number"]
             )
-            if len(filtered) > 1:
-                return_response = HttpResponse(
-                    "Multiple projects have that PA/Name combination! \
-                    This should not happen!",
-                    status=500,
-                )
             if len(filtered) == 0:
-                return_response = HttpResponse(
+                return HttpResponse(
                     "No projects have that PA/Name combination", status=400
                 )
 
@@ -127,11 +114,10 @@ def fetch_project_data(request):
 
             ret["project_id"] = row.id
 
-            return_response = JsonResponse(data=ret)
+            return JsonResponse(data=ret)
 
-            return return_response
-        except ProjectTable.DoesNotExist:
-            return JsonResponse(data={})
+    except ProjectTable.DoesNotExist:
+        return JsonResponse(data={})
 
     return HttpResponse(status=500)
 

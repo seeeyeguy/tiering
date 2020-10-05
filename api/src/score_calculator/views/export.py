@@ -1,24 +1,16 @@
-from dateutil.parser import parse
-from functools import cmp_to_key
 import json
 import logging
+from dateutil.parser import parse
 import pandas as pd
 from xlsxwriter.utility import xl_rowcol_to_cell
 
-from django.forms.models import model_to_dict
-from django.http import JsonResponse, HttpResponse
+from django.http import HttpResponse
 from django.views.decorators.csrf import csrf_exempt
 from reversion.models import Version
 
 from dsa_auth.decorators import tiering_users_only, use_authentication
-from tiering.utils.tabletools import get_unique
 from tiering.utils.excel_utils import autofit_columns, apply_color_diff, str_to_error
-from score_calculator.models.ProjectTable import ProjectTable
-from score_calculator.models.SummaryHelper import SummaryHelper
-from score_calculator.utils.revisions import (
-    get_versions_for_project,
-    query_changes_in_daterange,
-)
+from score_calculator.utils.revisions import query_changes_in_daterange
 from score_calculator.utils.query import filter_email_log
 
 
@@ -33,8 +25,10 @@ def create_file_download_http_response(f):
         with open(f, "rb") as fileptr:
             response = HttpResponse(
                 fileptr.read(),
-                # pylint: disable=line-too-long
-                content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                content_type=(
+                    "application/vnd.openxmlformats-"
+                    "officedocument.spreadsheetml.sheet"
+                ),
             )
             response["Content-Disposition"] = 'attachment; filename="%s"' % str(f[5:])
             LOGGER.info("Sending File(%s) to Client", f)
@@ -129,7 +123,10 @@ def get_query_export(request):
 
             else:
                 LOGGER.exception(
-                    "Something is very broken with project %s (%d)'s revision history: %s",
+                    (
+                        "Something is very broken with project %s "
+                        "(%d)'s revision history: %s"
+                    ),
                     obj["proj_description"],
                     obj["version_id"],
                     all_versions,
@@ -190,6 +187,7 @@ def get_query_export(request):
         str(end_date)[0:10],
     )
 
+    # pylint: disable=abstract-class-instantiated
     writer = pd.ExcelWriter(
         TMP_FILE_NAME,
         engine="xlsxwriter",
@@ -263,6 +261,7 @@ def get_email_log_export(request):
 
     TMP_FILE_NAME = "/tmp/tiering_email_export.xlsx"
 
+    # pylint: disable=abstract-class-instantiated
     writer = pd.ExcelWriter(
         TMP_FILE_NAME,
         engine="xlsxwriter",

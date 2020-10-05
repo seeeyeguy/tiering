@@ -28,7 +28,7 @@ def convert_version_to_json_serializable(version):
     }
 
 
-def get_versions_for_project(project): 
+def get_versions_for_project(project):
     """ Given a project get all it's versions """
 
     versions = Version.objects.get_for_object(project)
