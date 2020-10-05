@@ -249,14 +249,6 @@ const ProjectInfo = ({
       <EqualColumns>
         <>
           <InputField
-            title="Start Date"
-            value={StartDate || "Not Specified"}
-            onChange={setStartDate}
-            debounce={true}
-            readOnly
-            disabled
-          />
-          <InputField
             className={paValid ? "" : "is-invalid"}
             placeholder={paValid ? "" : "PA is required"}
             title="PA Number"
@@ -326,14 +318,6 @@ const ProjectInfo = ({
         </>
         <>
           <InputField
-            title="End Date"
-            value={EndDate || "Not Specified"}
-            onChange={setEndDate}
-            debounce={true}
-            readOnly
-            disabled
-          />
-          <InputField
             title="Opportunity / CRM ID"
             value={opCrmID || ""}
             onChange={opCrmIDOnChange}
@@ -361,6 +345,22 @@ const ProjectInfo = ({
             title="Contract Value"
             value={ContractValue || "Not Specified"}
             onChange={setContractValue}
+            debounce={true}
+            readOnly
+            disabled
+          />
+          <InputField
+            title="Start Date"
+            value={StartDate || "Not Specified"}
+            onChange={setStartDate}
+            debounce={true}
+            readOnly
+            disabled
+          />
+          <InputField
+            title="End Date"
+            value={EndDate || "Not Specified"}
+            onChange={setEndDate}
             debounce={true}
             readOnly
             disabled
