@@ -157,57 +157,9 @@ const ProjectInfo = ({
         if (resp.status === 200) {
           setWarningText("");
           setFinanceManager(resp.data.FinanceManager);
-        } else {
-          // Case PMEO Database is not online
-          setWarningText(`Error: ${resp.data}`);
-        }
-      });
-    axios
-      .post(API.SCORE_CALCULATOR.v1.PMEO_DATA, {
-        pa_number: paNumber,
-      })
-      .then(resp => {
-        if (resp.status === 200) {
-          setWarningText("");
           setBusinessUnit(resp.data.BusinessUnit);
-        } else {
-          // Case PMEO Database is not online
-          setWarningText(`Error: ${resp.data}`);
-        }
-      });
-    axios
-      .post(API.SCORE_CALCULATOR.v1.PMEO_DATA, {
-        pa_number: paNumber,
-      })
-      .then(resp => {
-        if (resp.status === 200) {
-          setWarningText("");
           setStartDate(resp.data.StartDate);
-        } else {
-          // Case PMEO Database is not online
-          setWarningText(`Error: ${resp.data}`);
-        }
-      });
-    axios
-      .post(API.SCORE_CALCULATOR.v1.PMEO_DATA, {
-        pa_number: paNumber,
-      })
-      .then(resp => {
-        if (resp.status === 200) {
-          setWarningText("");
           setEndDate(resp.data.EndDate);
-        } else {
-          // Case PMEO Database is not online
-          setWarningText(`Error: ${resp.data}`);
-        }
-      });
-    axios
-      .post(API.SCORE_CALCULATOR.v1.PMEO_DATA, {
-        pa_number: paNumber,
-      })
-      .then(resp => {
-        if (resp.status === 200) {
-          setWarningText("");
           setContractValue(resp.data.ContractValue);
         } else {
           // Case PMEO Database is not online
