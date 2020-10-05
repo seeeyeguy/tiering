@@ -193,3 +193,9 @@ export const getUser = () => {
 export const getMode = () => {
   return axios.get(API.TIERING.v1.GET_MODE).then(resp => resp.data);
 };
+
+export const deleteProject = projectId => {
+  return axios.post(API.SCORE_CALCULATOR.v1.DELETE_PROJECT, {
+    project: projectId,
+  });
+};
