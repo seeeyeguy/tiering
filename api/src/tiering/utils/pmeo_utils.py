@@ -194,8 +194,16 @@ def get_pmeo_data(pa_number: str) -> str:
     Either an empty str if no connection to PMEO is established, or a str
     of the fields needed by the caller.
     """
+    
+    result = dict()
+    result['finance_mgr'] = "Not Specified"
+    result['start_dt'] = "Not Specified"
+    result['end_dt'] = "Not Specified"
+    result['contract_vl'] = "Not Specified"
+    result['business'] = "Not Specified"
+
     if not pa_number:
-        return "Not Specified"
+        return result
 
     # Initializing Fields to None
     finance_manager = None
@@ -203,7 +211,7 @@ def get_pmeo_data(pa_number: str) -> str:
     end_date = None
     contract_value = None
     business_unit = None
-    result = dict()
+    
     try:
         # Tries connection to PMEOMDWH Database
 
