@@ -2,11 +2,11 @@ import json
 import logging
 from dateutil.parser import parse
 import pandas as pd
-from xlsxwriter.utility import xl_rowcol_to_cell
 
 from django.http import HttpResponse
 from django.views.decorators.csrf import csrf_exempt
 from reversion.models import Version
+from xlsxwriter.utility import xl_rowcol_to_cell
 
 from dsa_auth.decorators import tiering_users_only, use_authentication
 from tiering.utils.excel_utils import autofit_columns, apply_color_diff, str_to_error
