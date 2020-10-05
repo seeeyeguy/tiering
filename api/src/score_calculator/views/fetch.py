@@ -234,54 +234,18 @@ def program_contracts_name(request):
 @csrf_exempt
 @use_authentication
 @tiering_users_only
-def finance_name(request):
-    """ Get the finance manager for a specific project """
+def pmeo_data(request):
+    """ Get the fields from PMEOMDWH for a specific project """
     data = json.load(request)
     pa = data["pa_number"]
     finance_manager = get_finance_manager(pa)
-    return JsonResponse(
-        {"FinanceManager": finance_manager},
-        safe=False,
-    )
-
-
-@csrf_exempt
-@use_authentication
-@tiering_users_only
-def start_date(request):
-    """ Get the start date for a specific project """
-    data = json.load(request)
-    pa = data["pa_number"]
     start_dt = get_start_date(pa)
-    return JsonResponse(
-        {"StartDate": start_dt},
-        safe=False,
-    )
-
-
-@csrf_exempt
-@use_authentication
-@tiering_users_only
-def end_date(request):
-    """ Get the end date for a specific project """
-    data = json.load(request)
-    pa = data["pa_number"]
     end_dt = get_end_date(pa)
+    contract_vl = get_contract_value(pa)
     return JsonResponse(
-        {"EndDate": end_dt},
-        safe=False,
-    )
-
-
-@csrf_exempt
-@use_authentication
-@tiering_users_only
-def contract_value(request):
-    """ Get the contract value for a specific project """
-    data = json.load(request)
-    pa = data["pa_number"]
-    contract = get_contract_value(pa)
-    return JsonResponse(
-        {"ContractValue": contract},
+        {"FinanceManager": finance_manager,
+         "StartDate": start_dt,
+         "EndDate": end_dt,
+         "ContractValue": contract_vl},
         safe=False,
     )

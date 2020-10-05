@@ -151,7 +151,7 @@ const ProjectInfo = ({
         }
       });
     axios
-      .post(API.SCORE_CALCULATOR.v1.FINANCE_NAME, {
+      .post(API.SCORE_CALCULATOR.v1.PMEO_DATA, {
         pa_number: paNumber,
       })
       .then(resp => {
@@ -167,7 +167,7 @@ const ProjectInfo = ({
         }
       });
     axios
-      .post(API.SCORE_CALCULATOR.v1.START_DATE, {
+      .post(API.SCORE_CALCULATOR.v1.PMEO_DATA, {
         pa_number: paNumber,
       })
       .then(resp => {
@@ -183,7 +183,7 @@ const ProjectInfo = ({
         }
       });
     axios
-      .post(API.SCORE_CALCULATOR.v1.END_DATE, {
+      .post(API.SCORE_CALCULATOR.v1.PMEO_DATA, {
         pa_number: paNumber,
       })
       .then(resp => {
@@ -199,7 +199,7 @@ const ProjectInfo = ({
         }
       });
     axios
-      .post(API.SCORE_CALCULATOR.v1.CONTRACT_VALUE, {
+      .post(API.SCORE_CALCULATOR.v1.PMEO_DATA, {
         pa_number: paNumber,
       })
       .then(resp => {
@@ -277,8 +277,8 @@ const ProjectInfo = ({
               <FontAwesomeIcon icon={faTrashAlt} /> &nbsp;
             </DeleteButton>
           ) : (
-            <></>
-          )}
+              <></>
+            )}
         </div>
         <div className="column is-4">
           <IsActiveToggle
