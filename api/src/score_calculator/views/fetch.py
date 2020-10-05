@@ -74,7 +74,7 @@ def fetch_project_data(request):
 
     # Load a specific version of a project
     if "version_id" in data:
-        LOGGER.info("Load project version: %i", data['version_id'])
+        LOGGER.info("Load project version: %i", data["version_id"])
         version = Version.objects.get(id=data["version_id"])
 
         ret = version.field_dict
@@ -214,7 +214,7 @@ def fetch_revision_list(request):
 
     project = ProjectTable.objects.get(id=project_id)
 
-    return JsonResponse(data=get_revisions_for_project(project), safe=False)
+    return JsonResponse(data=get_versions_for_project(project), safe=False)
 
 
 @csrf_exempt
@@ -246,10 +246,12 @@ def pmeo_data(request):
     contract_vl = result["contract_vl"]
     business = result["business"]
     return JsonResponse(
-        {"FinanceManager": finance_mgr,
-         "StartDate": start_dt,
-         "EndDate": end_dt,
-         "ContractValue": contract_vl,
-         "BusinessUnit": business},
+        {
+            "FinanceManager": finance_mgr,
+            "StartDate": start_dt,
+            "EndDate": end_dt,
+            "ContractValue": contract_vl,
+            "BusinessUnit": business,
+        },
         safe=False,
     )

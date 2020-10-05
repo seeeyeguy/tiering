@@ -14,7 +14,7 @@ from score_calculator.models.ProjectTable import ProjectTable
 from score_calculator.models.SummaryHelper import SummaryHelper
 from score_calculator.models.ProposalSummaryHelper import ProposalSummaryHelper
 from score_calculator.utils.revisions import (
-    convert_revision_to_json_serializable,
+    convert_version_to_json_serializable,
     query_changes_in_daterange,
 )
 from score_calculator.utils.query import filter_email_log
@@ -62,10 +62,10 @@ def get_changed_in_daterange(request):
 
     # results takes the form
     # {
-    #   "proj_description": [<Revision>, <Revision>, <Revision>],
+    #   "proj_description": [<Version>, <Version>, <Version>],
     #   ...
     # }
-    # We must transform the Revision objects into something
+    # We must transform the Version objects into something
     # json-serializable before returning them
 
     results = query_changes_in_daterange(start_date, end_date, new_only, source)
@@ -74,7 +74,7 @@ def get_changed_in_daterange(request):
 
     for program_name in results:
         results_serializable[program_name] = [
-            convert_revision_to_json_serializable(rev) for rev in results[program_name]
+            convert_version_to_json_serializable(rev) for rev in results[program_name]
         ]
 
     return JsonResponse(data=results_serializable)

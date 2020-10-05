@@ -16,7 +16,7 @@ from tiering.utils.excel_utils import autofit_columns, apply_color_diff, str_to_
 from score_calculator.models.ProjectTable import ProjectTable
 from score_calculator.models.SummaryHelper import SummaryHelper
 from score_calculator.utils.revisions import (
-    get_revisions_for_project,
+    get_versions_for_project,
     query_changes_in_daterange,
 )
 from score_calculator.utils.query import filter_email_log
@@ -102,11 +102,7 @@ def get_query_export(request):
     all_revisions = []
     for key in results:
         # "proj_description": [<Revision>, <Revision>, <Revision>],
-        for revision in results[key]:
-            # revision.id is lookup to Version
-            # version.object is the row from ProjectTable
-
-            version = Version.objects.get(revision_id=revision.id)
+        for version in results[key]:
             obj = version.field_dict
 
             # Add in the version id  & prev versionn id to simplify diff
@@ -251,14 +247,17 @@ def get_email_log_export(request):
             "date_sent",
             "id",
         ]
-    ].rename({
-        "project": "Project Name",
-        "pa_number": "PA Number",
-        "recipients": "Recipients",
-        "case": "Type of Email",
-        "email_succeeded": "Email was Sent?",
-        "date_sent": "Email Attempt Date"
-    }, axis=1)
+    ].rename(
+        {
+            "project": "Project Name",
+            "pa_number": "PA Number",
+            "recipients": "Recipients",
+            "case": "Type of Email",
+            "email_succeeded": "Email was Sent?",
+            "date_sent": "Email Attempt Date",
+        },
+        axis=1,
+    )
 
     emails_pdf = emails_pdf.drop("id", axis=1)
 
@@ -275,7 +274,9 @@ def get_email_log_export(request):
     workbook = writer.book
     worksheet = writer.sheets["emails"]
     worksheet = autofit_columns(emails_pdf, worksheet, workbook)
-    worksheet = str_to_error(emails_pdf, worksheet, workbook, "Recipients", "[]", "No email recipients")
+    worksheet = str_to_error(
+        emails_pdf, worksheet, workbook, "Recipients", "[]", "No email recipients"
+    )
 
     writer.save()
 

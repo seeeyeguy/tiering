@@ -8,7 +8,7 @@ from score_calculator.models.ProjectTable import ProjectTable
 LOGGER = logging.getLogger(__name__)
 
 
-def convert_revision_to_json_serializable(version):
+def convert_version_to_json_serializable(version):
     """ Converts a Version object to a JSON serializable
         format expected by the Web UI """
     version_data = version.field_dict
@@ -28,14 +28,12 @@ def convert_revision_to_json_serializable(version):
     }
 
 
-def get_revisions_for_project(project):
-    """ Given a project get all it's revisions """
+def get_versions_for_project(project): 
+    """ Given a project get all it's versions """
 
     versions = Version.objects.get_for_object(project)
 
-    return [
-        convert_revision_to_json_serializable(version.revision) for version in versions
-    ]
+    return [convert_version_to_json_serializable(version) for version in versions]
 
 
 def query_changes_in_daterange(
