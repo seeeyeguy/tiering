@@ -206,11 +206,11 @@ def get_pmeo_data(pa_number: str) -> str:
         return result
 
     # Initializing Fields to None
-    finance_manager = None
-    start_date = None
-    end_date = None
-    contract_value = None
-    business_unit = None
+    finance_manager = "Not Specified"
+    start_date = "Not Specified"
+    end_date = "Not Specified"
+    contract_value = "Not Specified"
+    business_unit = "Not Specified"
 
     pmeo_entry = None
 
@@ -237,21 +237,6 @@ def get_pmeo_data(pa_number: str) -> str:
     LOGGER.debug("End Date: %s", end_date)
     LOGGER.debug("Contract Value: %s", contract_value)
     LOGGER.debug("Business Unit: %s", business_unit)
-
-    if finance_manager is None:
-        finance_manager = "Not Specified"
-
-    if start_date is None:
-        start_date = "Not Specified"
-
-    if end_date is None:
-        end_date = "Not Specified"
-
-    if contract_value is None:
-        contract_value = "Not Specified"
-
-    if business_unit is None:
-        business_unit = "Not Specified"
 
     result['finance_mgr'] = finance_manager
     result['start_dt'] = start_date
