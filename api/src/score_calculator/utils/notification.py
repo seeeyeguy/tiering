@@ -137,7 +137,8 @@ Thank you
     else:
         print("use_case not valid")
         raise ValueError
-    TO = TO + ", SAS_Offer_Mgmt@l3harris.com"
+    if MODE == "prod":
+        TO = TO + ", SAS_Offer_Mgmt@l3harris.com"
     email_message = MIMEText(text, "plain")
     message.attach(email_message)
 
