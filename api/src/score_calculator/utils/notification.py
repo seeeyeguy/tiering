@@ -78,6 +78,7 @@ def send_email(project, use_case="update", TO=None, force_send_email=False):
     message = MIMEMultipart("alternative")
     message["From"] = FROM
     message["To"] = TO + ", SAS_Offer_Mgmt@l3harris.com"
+    message["CC"] = ["SAS_Offer_Mgmt@l3harris.com"]
 
     url = f"https://uspby1lnhdped04.gcsd.harris.com:40000/score-calculator/{project.id}"
 
