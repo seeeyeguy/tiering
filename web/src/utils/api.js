@@ -20,7 +20,7 @@ const api = {
       FETCH_PROJECT_DATA: "/score_calculator/v1/fetch_project_data",
       CALCULATE_TIERING: "/score_calculator/v1/calculate_tiering",
       PROGRAM_CONTRACTS_NAME: "/score_calculator/v1/program_contracts_name",
-      FINANCE_NAME: "/score_calculator/v1/finance_name",
+      PMEO_DATA: "/score_calculator/v1/pmeo_data",
       DROPDOWN_OPTIONS: "/score_calculator/v1/dropdown_options",
       PROPOSAL_DROPDOWN_OPTIONS:
         "/score_calculator/v1/proposal_dropdown_options",

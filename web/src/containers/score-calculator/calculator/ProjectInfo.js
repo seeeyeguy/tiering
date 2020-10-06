@@ -78,6 +78,8 @@ const ProjectInfo = ({
   divisionOnChange,
   majorProgram,
   majorProgramOnChange,
+  businessUnit,
+  businessUnitOnChange,
   searchProjectsModalVisible,
   setSearchProjectsModalVisible,
   initializeNewProject,
@@ -101,6 +103,10 @@ const ProjectInfo = ({
   const [ProgramManager, setProgramManager] = React.useState("");
   const [ContractsManager, setContractsManager] = React.useState("");
   const [FinanceManager, setFinanceManager] = React.useState("");
+  const [StartDate, setStartDate] = React.useState("");
+  const [EndDate, setEndDate] = React.useState("");
+  const [ContractValue, setContractValue] = React.useState("");
+  const [BusinessUnit, setBusinessUnit] = React.useState("");
 
   React.useEffect(() => {
     if (
@@ -138,28 +144,25 @@ const ProjectInfo = ({
           setWarningText("");
           setProgramManager(resp.data.ProgramManager);
           setContractsManager(resp.data.ContractsManager);
-        } else if (resp.status === 409) {
-          // Case GCH Database is not online
-          setWarningText(`Error: ${resp.data}`);
-          setProgramManager("GCH DataBase is down");
-          setContractsManager("GCH DataBase is down");
         } else {
+          // Case GCH Database is not online
           setWarningText(`Error: ${resp.data}`);
         }
       });
     axios
-      .post(API.SCORE_CALCULATOR.v1.FINANCE_NAME, {
+      .post(API.SCORE_CALCULATOR.v1.PMEO_DATA, {
         pa_number: paNumber,
       })
       .then(resp => {
         if (resp.status === 200) {
           setWarningText("");
           setFinanceManager(resp.data.FinanceManager);
-        } else if (resp.status === 409) {
-          // Case PMEO Database is not online
-          setWarningText(`Error: ${resp.data}`);
-          setFinanceManager("PMEO Database is down");
+          setBusinessUnit(resp.data.BusinessUnit);
+          setStartDate(resp.data.StartDate);
+          setEndDate(resp.data.EndDate);
+          setContractValue(resp.data.ContractValue);
         } else {
+          // Case PMEO Database is not online
           setWarningText(`Error: ${resp.data}`);
         }
       });
@@ -226,8 +229,8 @@ const ProjectInfo = ({
               <FontAwesomeIcon icon={faTrashAlt} /> &nbsp;
             </DeleteButton>
           ) : (
-            <></>
-          )}
+              <></>
+            )}
         </div>
         <div className="column is-4">
           <IsActiveToggle
@@ -273,16 +276,23 @@ const ProjectInfo = ({
             value={
               division
                 ? {
-                    label: division,
-                    value: division,
-                  }
+                  label: division,
+                  value: division,
+                }
                 : {
-                    label: "Defensive Solutions",
-                    value: "Defensive Solutions",
-                  }
+                  label: "Defensive Solutions",
+                  value: "Defensive Solutions",
+                }
             }
             onChange={divisionOnChange}
             isdisabled={!(project || forceCreateNew)}
+          />
+          <InputField
+            title="Business Unit / Product Line"
+            value={businessUnit || BusinessUnit}
+            onChange={businessUnitOnChange}
+            disabled={!(project || forceCreateNew)}
+            debounce={true}
           />
           <InputField
             title="Contracts Manager"
@@ -328,12 +338,35 @@ const ProjectInfo = ({
             onChange={sectorOnChange}
             isdisabled={!(project || forceCreateNew)}
           />
-
           <InputField
             title="Major Program"
             value={majorProgram || ""}
             onChange={majorProgramOnChange}
             disabled={!(project || forceCreateNew)}
+          />
+          <InputField
+            title="Contract Value"
+            value={ContractValue || "Not Specified"}
+            onChange={setContractValue}
+            debounce={true}
+            readOnly
+            disabled
+          />
+          <InputField
+            title="Start Date"
+            value={StartDate || "Not Specified"}
+            onChange={setStartDate}
+            debounce={true}
+            readOnly
+            disabled
+          />
+          <InputField
+            title="End Date"
+            value={EndDate || "Not Specified"}
+            onChange={setEndDate}
+            debounce={true}
+            readOnly
+            disabled
           />
         </>
       </EqualColumns>
@@ -344,8 +377,8 @@ const ProjectInfo = ({
           projectType === PROJECT_TYPE.PROGRAM
             ? { label: "Program", value: PROJECT_TYPE.PROGRAM }
             : projectType === PROJECT_TYPE.IRAD
-            ? { label: "IR&D", value: PROJECT_TYPE.IRAD }
-            : { label: "Proposal", value: PROJECT_TYPE.PROPOSAL }
+              ? { label: "IR&D", value: PROJECT_TYPE.IRAD }
+              : { label: "Proposal", value: PROJECT_TYPE.PROPOSAL }
         }
         onChange={onChangeProjectType}
         options={[

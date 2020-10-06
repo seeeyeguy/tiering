@@ -15,8 +15,8 @@ Including another URLconf
 """
 from django.urls import path, include
 
-from tiering.utils.path_generator import path_generator
 from score_calculator import views
+from tiering.utils.path_generator import path_generator
 
 urlpatterns = [
     # Endpoints go here
@@ -31,7 +31,7 @@ urlpatterns = [
         views.program_contracts_name,
         name="program_contracts_name",
     ),
-    path_generator("finance_name", views.finance_name, name="finance_name"),
+    path_generator("pmeo_data", views.pmeo_data, name="pmeo_data"),
     path_generator("dropdown_options", views.get_dropdowns, name="dropdown_options"),
     path_generator(
         "proposal_dropdown_options",

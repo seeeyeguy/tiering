@@ -36,6 +36,7 @@ class Calculator extends Component {
       pa_number: null,
       division: "Mission Solutions",
       mp: null,
+      business_unit: null,
       contract_type: null,
       customer: null,
       dependency: null,
@@ -503,6 +504,7 @@ class Calculator extends Component {
       opportunity_id,
       division,
       mp,
+      business_unit,
       customer,
       customers,
       dependency,
@@ -616,6 +618,7 @@ class Calculator extends Component {
                   annual_oi_annual_gross_margin_in_millions: null,
                   opportunity_id: null,
                   mp: null,
+                  business_unit: null,
                   // Set other page controls to defaults
                   oldName: null,
                   projectNameEdited: false,
@@ -686,6 +689,7 @@ class Calculator extends Component {
                         pa_number: null,
                         division: "Mission Solutions",
                         mp: null,
+                        business_unit: null,
                         proposed_tier: null,
                         proposed_tier_justification: null,
                         override_tier: null,
@@ -798,6 +802,7 @@ class Calculator extends Component {
                     pa_number: null,
                     division: "Mission Solutions",
                     mp: null,
+                    business_unit: null,
                     proposed_tier: null,
                     proposed_tier_justification: null,
                     override_tier: null,
@@ -912,6 +917,8 @@ class Calculator extends Component {
               divisionOnChange={opt => this.setState({ division: opt.value })}
               majorProgram={mp}
               majorProgramOnChange={e => this.setState({ mp: e.target.value })}
+              businessUnit={business_unit}
+              businessUnitOnChange={e => this.setState({ business_unit: e.target.value })}
               searchProjectsModalVisible={searchProjectsModalVisible}
               setSearchProjectsModalVisible={x =>
                 this.setState({ searchProjectsModalVisible: x })
