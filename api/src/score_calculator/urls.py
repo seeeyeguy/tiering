@@ -58,7 +58,9 @@ urlpatterns = [
     path_generator("diff_versions", views.diff_versions, name="diff_versions"),
     path_generator("search_projects", views.search_projects, name="search_projects"),
     path_generator("search_email_log", views.search_email_log, name="search_email_log"),
-    path_generator("check_if_pa_active", views.check_if_pa_active, name="check_if_pa_active"),
+    path_generator(
+        "check_if_pa_active", views.check_if_pa_active, name="check_if_pa_active"
+    ),
     path_generator(
         "get_email_log_export", views.get_email_log_export, name="get_email_log_export"
     ),

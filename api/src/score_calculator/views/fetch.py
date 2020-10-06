@@ -135,7 +135,7 @@ def fetch_project_data(request):
 @use_authentication
 @tiering_users_only
 def check_if_pa_active(request):
-    """ Checks if a given PA is active according to PMEO MD 
+    """ Checks if a given PA is active according to PMEO MD
         request is expected to contain the key `pa_number`
         Response will supply a JSON of the following form:
         {

@@ -4,16 +4,15 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
+    """ Django Auto-generated migration """
 
-    dependencies = [
-        ('score_calculator', '0019_projecttable_business_unit'),
-    ]
+    dependencies = [("score_calculator", "0019_projecttable_business_unit")]
 
     operations = [
         migrations.AddField(
-            model_name='projecttable',
-            name='is_active_locked',
+            model_name="projecttable",
+            name="is_active_locked",
             field=models.BooleanField(default=False),
             preserve_default=False,
-        ),
+        )
     ]
