@@ -11,7 +11,7 @@ from dsa_auth.decorators import tiering_users_only, use_authentication
 from score_calculator.models.ProjectTable import ProjectTable
 from score_calculator.models.SummaryHelper import SummaryHelper
 from score_calculator.models.ProposalSummaryHelper import ProposalSummaryHelper
-from score_calculator.utils.revisions import get_revisions_for_project
+from score_calculator.utils.revisions import get_versions_for_project
 from tiering.utils.tabletools import get_unique
 from tiering.utils.email_utils import get_contract_manager, get_program_manager
 from tiering.utils.pmeo_utils import get_pmeo_data
@@ -43,8 +43,6 @@ def sort_tiering_options(elements):
 
         num_1 = int(el1.split()[0])
         num_2 = int(el2.split()[0])
-
-        value = 0
 
         if num_1 < num_2:
             return -1
