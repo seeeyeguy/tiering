@@ -12,6 +12,7 @@ from score_calculator.models.ProjectTable import ProjectTable
 from score_calculator.models.SummaryHelper import SummaryHelper
 from score_calculator.models.ProposalSummaryHelper import ProposalSummaryHelper
 from score_calculator.utils.revisions import get_versions_for_project
+from tiering.models.pmeomdwh import PMEOMDWHMapping
 from tiering.utils.tabletools import get_unique
 from tiering.utils.email_utils import get_contract_manager, get_program_manager
 from tiering.utils.pmeo_utils import get_pmeo_data
@@ -78,21 +79,16 @@ def fetch_project_data(request):
 
             return JsonResponse(data=ret)
 
+        # Methods that involve reading from the ProjectTable
+        project = None
+
         # Load the latest version of a project
         if "project_id" in data:
             # Obtains ID from the most recent change
             project_id = data["project_id"]
             LOGGER.info("Load project: %d", project_id)
 
-            row = ProjectTable.objects.get(id=project_id)
-            ret = model_to_dict(row)
-
-            # Add datetime data ommitted by Django's model_to_dict
-            ret["last_edited_at"] = row.last_edited_at
-
-            ret["project_id"] = row.id
-
-            return JsonResponse(data=ret)
+            project = ProjectTable.objects.get(id=project_id)
 
         if "proj_description" in data and "pa_number" in data:
             filtered = ProjectTable.objects.filter(
@@ -103,21 +99,73 @@ def fetch_project_data(request):
                     "No projects have that PA/Name combination", status=400
                 )
 
-            row = filtered[0]
+            project = filtered[0]
 
-            ret = model_to_dict(row)
+        # Reach out to PMEO MD and ensure is_active & is_active_locked
+        # are correctly set in Tiering
+        pmeo_query = PMEOMDWHMapping.objects.filter(project_id=project.pa_number)
+        if pmeo_query.exists():
+            # So far every entry only has 1 PA
+            # If this ever changes Tiering might be in trouble.
+            pmeo_row = pmeo_query[0]
 
-            # Add datetime data ommitted by Django's model_to_dict
-            ret["last_edited_at"] = row.last_edited_at
+            # pmeo_row.project_status is in ['active', 'inactive']
+            project.is_active = pmeo_row.project_status == "active"
+            project.is_active_locked = True
+        else:
+            project.is_active_locked = False
 
-            ret["project_id"] = row.id
+        project.save()
 
-            return JsonResponse(data=ret)
+        ret = model_to_dict(project)
+
+        # Add datetime data ommitted by Django's model_to_dict
+        ret["last_edited_at"] = project.last_edited_at
+        ret["project_id"] = project.id
+
+        return JsonResponse(data=ret)
 
     except ProjectTable.DoesNotExist:
         return JsonResponse(data={})
 
     return HttpResponse(status=500)
+
+
+@csrf_exempt
+@use_authentication
+@tiering_users_only
+def check_if_pa_active(request):
+    """ Checks if a given PA is active according to PMEO MD 
+        request is expected to contain the key `pa_number`
+        Response will supply a JSON of the following form:
+        {
+            "is_active": Boolean or None,
+            "is_active_locked": Boolean
+        }
+
+        "is_active" is set to match the whatever PMEO MD dictates
+            if the PA is found. It is None if the PA is not found.
+
+        "is_active_locked" is True if the PA was found in PMEO MD
+            and False otherwise.
+    """
+    data = json.load(request)
+
+    # Initial assumptions/fallback case
+    is_active = None
+    is_active_locked = False
+
+    pmeo_query = PMEOMDWHMapping.objects.filter(project_id=data["pa_number"])
+
+    if pmeo_query.exists():
+        pmeo_row = pmeo_query[0]
+
+        is_active_locked = True
+        is_active = pmeo_row.project_status == "active"
+
+    return JsonResponse(
+        data={"is_active": is_active, "is_active_locked": is_active_locked}
+    )
 
 
 @csrf_exempt

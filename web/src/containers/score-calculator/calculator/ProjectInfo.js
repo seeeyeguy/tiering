@@ -17,7 +17,7 @@ import SegmentSectorDivisionMapping from "./resources/segmentSectorDivisionMappi
 import SelectProjectModal from "./SelectProjectModal";
 import CreateNewProjectModal from "./CreateNewProjectModal";
 import DeleteProjectModal from "./DeleteProjectModal";
-import { deleteProject } from "./api";
+import { deleteProject, checkIfPAActive } from "./api";
 import { GetIsAdmin } from "../../api";
 
 import axios from "axios";
@@ -63,6 +63,9 @@ const ProjectInfo = ({
   projectOnChange,
   projectType,
   isActive,
+  activityButtonLocked,
+  setActive,
+  setActivityButtonLocked,
   toggleIsActive,
   toggleState,
   paNumber,
@@ -135,6 +138,12 @@ const ProjectInfo = ({
   }, []);
 
   React.useEffect(() => {
+    checkIfPAActive(paNumber).then(resp => {
+        setActivityButtonLocked(resp.is_active_locked);
+        if (resp.is_active !== null) {
+          setActive(resp.is_active);
+        }
+      });  
     axios
       .post(API.SCORE_CALCULATOR.v1.PROGRAM_CONTRACTS_NAME, {
         pa_number: paNumber,
@@ -142,8 +151,8 @@ const ProjectInfo = ({
       .then(resp => {
         if (resp.status === 200) {
           setWarningText("");
-          setProgramManager(resp.data.ProgramManager);
-          setContractsManager(resp.data.ContractsManager);
+          setProgramManager(resp.data.ProgramManager.replace(",", ", "));
+          setContractsManager(resp.data.ContractsManager.replace(",", ", "));
         } else {
           // Case GCH Database is not online
           setWarningText(`Error: ${resp.data}`);
@@ -156,7 +165,7 @@ const ProjectInfo = ({
       .then(resp => {
         if (resp.status === 200) {
           setWarningText("");
-          setFinanceManager(resp.data.FinanceManager);
+          setFinanceManager(resp.data.FinanceManager.replace(",", ", "));
           setBusinessUnit(resp.data.BusinessUnit);
           setStartDate(resp.data.StartDate);
           setEndDate(resp.data.EndDate);
@@ -229,8 +238,8 @@ const ProjectInfo = ({
               <FontAwesomeIcon icon={faTrashAlt} /> &nbsp;
             </DeleteButton>
           ) : (
-              <></>
-            )}
+            <></>
+          )}
         </div>
         <div className="column is-4">
           <IsActiveToggle
@@ -239,6 +248,7 @@ const ProjectInfo = ({
             project={project}
             toggleState={toggleState}
             forceCreateNew={forceCreateNew}
+            disableButton={activityButtonLocked}
           />
         </div>
       </div>
@@ -276,13 +286,13 @@ const ProjectInfo = ({
             value={
               division
                 ? {
-                  label: division,
-                  value: division,
-                }
+                    label: division,
+                    value: division,
+                  }
                 : {
-                  label: "Defensive Solutions",
-                  value: "Defensive Solutions",
-                }
+                    label: "Defensive Solutions",
+                    value: "Defensive Solutions",
+                  }
             }
             onChange={divisionOnChange}
             isdisabled={!(project || forceCreateNew)}
@@ -377,8 +387,8 @@ const ProjectInfo = ({
           projectType === PROJECT_TYPE.PROGRAM
             ? { label: "Program", value: PROJECT_TYPE.PROGRAM }
             : projectType === PROJECT_TYPE.IRAD
-              ? { label: "IR&D", value: PROJECT_TYPE.IRAD }
-              : { label: "Proposal", value: PROJECT_TYPE.PROPOSAL }
+            ? { label: "IR&D", value: PROJECT_TYPE.IRAD }
+            : { label: "Proposal", value: PROJECT_TYPE.PROPOSAL }
         }
         onChange={onChangeProjectType}
         options={[
