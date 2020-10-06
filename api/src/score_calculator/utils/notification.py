@@ -71,14 +71,14 @@ def send_email(project, use_case="update", TO=None, force_send_email=False):
 
     # Expected format for `TO` is "email1, email2, email3..."
     TO = ", ".join(TO)
-
+    CC = ["SAS_Offer_Mgmt@l3harris.com"]
     TIME = project.last_edited_at.strftime("%m/%d/%Y at %I:%M:%S %p")
     NAME = project.proj_description or "(Unnamed)"
 
     message = MIMEMultipart("alternative")
     message["From"] = FROM
-    message["To"] = TO + ", SAS_Offer_Mgmt@l3harris.com"
-    message["Cc"] = ["SAS_Offer_Mgmt@l3harris.com"]
+    message["To"] = TO
+    message["Cc"] = ", ".join(CC)
 
     url = f"https://uspby1lnhdped04.gcsd.harris.com:40000/score-calculator/{project.id}"
 
@@ -143,7 +143,7 @@ Thank you
 
     if force_send_email or (MODE == "prod" and ENV != "test"):
         with smtplib.SMTP(SERVER, PORT) as server:
-            server.sendmail(FROM, TO, message.as_string())
+            server.sendmail(FROM, TO + CC, message.as_string())
     else:
         LOGGER.info("\n\nEmail to send:")
         LOGGER.info("FROM: %s", FROM)
