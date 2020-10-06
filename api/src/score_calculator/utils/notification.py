@@ -137,13 +137,13 @@ Thank you
     else:
         print("use_case not valid")
         raise ValueError
-
+    TO = TO + ", SAS_Offer_Mgmt@l3harris.com"
     email_message = MIMEText(text, "plain")
     message.attach(email_message)
 
     if force_send_email or (MODE == "prod" and ENV != "test"):
         with smtplib.SMTP(SERVER, PORT) as server:
-            server.sendmail(FROM, TO + CC, message.as_string())
+            server.sendmail(FROM, TO, message.as_string())
     else:
         LOGGER.info("\n\nEmail to send:")
         LOGGER.info("FROM: %s", FROM)
