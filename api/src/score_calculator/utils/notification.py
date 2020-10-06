@@ -101,10 +101,10 @@ Thank you
 
     # Case: project imported from PIM
     elif use_case == "ingest":
-        message[
-            "Subject"
-        ] = f"""Tiering requires more information" + "
-        about your project '{project.proj_description}'"""
+        message["Subject"] = (
+            "Tiering requires more information "
+            f"about your project '{project.proj_description}'"
+        )
 
         # Plain text email template
         text = f"""\
