@@ -1,23 +1,20 @@
-from dateutil.parser import parse
 import json
 import logging
+from dateutil.parser import parse
 
 from django.forms.models import model_to_dict
 from django.http import JsonResponse, HttpResponse
 from django.views.decorators.csrf import csrf_exempt
-from reversion.models import Revision
 from reversion.models import Version
 
 from dsa_auth.decorators import tiering_users_only, use_authentication
-from tiering.utils.tabletools import get_unique
 from score_calculator.models.ProjectTable import ProjectTable
-from score_calculator.models.SummaryHelper import SummaryHelper
-from score_calculator.models.ProposalSummaryHelper import ProposalSummaryHelper
 from score_calculator.utils.revisions import (
-    convert_revision_to_json_serializable,
+    convert_version_to_json_serializable,
     query_changes_in_daterange,
 )
 from score_calculator.utils.query import filter_email_log
+
 
 LOGGER = logging.getLogger(__name__)
 
@@ -53,7 +50,10 @@ def get_changed_in_daterange(request):
         source = data["source"]
 
     LOGGER.info(
-        "Get changes in date range:\n  - [%s --> %s] \n  - [new only = %s] , [source = %s]",
+        (
+            "Get changes in date range:\n  - [%s --> %s]"
+            "\n  - [new only = %s] , [source = %s]"
+        ),
         start_date,
         end_date,
         new_only,
@@ -62,10 +62,10 @@ def get_changed_in_daterange(request):
 
     # results takes the form
     # {
-    #   "proj_description": [<Revision>, <Revision>, <Revision>],
+    #   "proj_description": [<Version>, <Version>, <Version>],
     #   ...
     # }
-    # We must transform the Revision objects into something
+    # We must transform the Version objects into something
     # json-serializable before returning them
 
     results = query_changes_in_daterange(start_date, end_date, new_only, source)
@@ -74,7 +74,7 @@ def get_changed_in_daterange(request):
 
     for program_name in results:
         results_serializable[program_name] = [
-            convert_revision_to_json_serializable(rev) for rev in results[program_name]
+            convert_version_to_json_serializable(rev) for rev in results[program_name]
         ]
 
     return JsonResponse(data=results_serializable)
@@ -92,7 +92,7 @@ def diff_versions(request):
     data = json.load(request)
     version_1 = data["version_1"]
     version_2 = data["version_2"]
-    LOGGER.info(f"Want diff between versions {version_1} and {version_2}...")
+    LOGGER.info("Want diff between versions %d and %d...", version_1, version_2)
 
     dict_1 = Version.objects.get(id=version_1).field_dict
     dict_2 = Version.objects.get(id=version_2).field_dict
@@ -136,30 +136,30 @@ def search_projects(request):
         behavior. Assumes desired search type is String Contains """
 
     data = json.load(request)
-    LOGGER.info(f"Search projects, query: {data}")
+    LOGGER.info("Search projects, query: %s", str(data))
     # Start with everything
     projects = ProjectTable.objects.order_by("-last_edited_at")
 
     # Filter by all given parameters
     if "pa_number" in data:
         projects = projects.filter(pa_number__contains=data["pa_number"])
-        LOGGER.info(f"Filtered by PA, # results: {len(projects)}")
+        LOGGER.info("Filtered by PA, # results: %d", len(projects))
 
     if "proj_description" in data:
         projects = projects.filter(proj_description__contains=data["proj_description"])
-        LOGGER.info(f"Filtered by Name, # results: {len(projects)}")
+        LOGGER.info("Filtered by Name, # results: %d", len(projects))
 
     if "calculated_tier" in data:
         projects = projects.filter(calculated_tier__contains=data["calculated_tier"])
-        LOGGER.info(f"Filtered by Calc'd Tier, # results: {len(projects)}")
+        LOGGER.info("Filtered by Calc'd Tier, # results: %d", len(projects))
 
     if "final_tier" in data:
         projects = projects.filter(final_tier__contains=data["final_tier"])
-        LOGGER.info(f"Filtered by Final Tier, # results: {len(projects)}")
+        LOGGER.info("Filtered by Final Tier, # results: %d", len(projects))
 
     if "last_edited_by" in data:
         projects = projects.filter(last_edited_by__contains=data["last_edited_by"])
-        LOGGER.info(f"Filtered by Last Editor, # results: {len(projects)}")
+        LOGGER.info("Filtered by Last Editor, # results: %d", len(projects))
 
     # Convert to JSON serializable format
     ret = []
@@ -192,4 +192,3 @@ def search_email_log(request):
     LOGGER.info("Search emails, query: %s", data)
 
     return JsonResponse(filter_email_log(data, 100))
-
