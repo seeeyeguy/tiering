@@ -38,6 +38,15 @@ const RightEdgeWrapper = styled.div`
   }
 `;
 
+const LeftEdgeWrapper = styled.div`
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  color: var(--color-stealth);
+  font-weight: bold;
+  font-size: 20px;
+`;
+
 const BigChangeQueryPanel = ({
   startDate,
   endDate,
@@ -77,6 +86,9 @@ const BigChangeQueryPanel = ({
           status={buttonStatus}
           downloadButtonOnClick={downloadButtonOnClick}
         />
+        <LeftEdgeWrapper>
+          Records: {Object.keys(revisions).length}
+        </LeftEdgeWrapper>
         <RightEdgeWrapper onClick={onChevronClick}>
           Go to Side-by-Side Diff View &nbsp;
           <FontAwesomeIcon icon={faChevronUp} />
