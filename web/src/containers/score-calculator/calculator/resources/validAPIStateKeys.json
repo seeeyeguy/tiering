@@ -61,6 +61,7 @@
     "final_tier",
     "last_edited_by",
     "is_active",
+    "is_active_locked",
     "forceCreateNew",
     "comments"
   ]
