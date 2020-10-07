@@ -28,6 +28,5 @@ def get_if_pa_active(pa_number: str, segment: str):
             "is_active": pmeo_row.project_status == "active",
             "is_active_locked": True,
         }
-    else:
-        return {"is_active": None, "is_active_locked": False}
 
+    return {"is_active": None, "is_active_locked": False}

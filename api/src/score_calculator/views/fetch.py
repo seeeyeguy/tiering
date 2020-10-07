@@ -133,7 +133,7 @@ def check_if_pa_active(request):
     """ Checks if a given PA is active in the given Segment
         according to PMEO MD request is expected to contain
         the key `pa_number`
-        
+
         Response will supply a JSON of the following form:
         {
             "is_active": Boolean or None,
