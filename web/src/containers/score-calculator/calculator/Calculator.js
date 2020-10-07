@@ -146,7 +146,13 @@ class Calculator extends Component {
 
   handleRecalculate = (event, stateVar, isInput = false) => {
     const eventValue =
-      event != null ? (isInput ? event.target.value : event.value) : null;
+      event != null
+        ? isInput
+          ? stateVar == "pa_number"
+            ? event.target.value.toUpperCase()
+            : event.target.value
+          : event.value
+        : null;
 
     this.setState({ [stateVar]: eventValue });
     let requiredKeys = ["annual_revenue_in_millions", "project_type"];
