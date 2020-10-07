@@ -144,6 +144,9 @@ const ProjectInfo = ({
         setActive(resp.is_active);
       }
     });
+  }, [paNumber, segment]);
+
+  React.useEffect(() => {
     axios
       .post(API.SCORE_CALCULATOR.v1.PROGRAM_CONTRACTS_NAME, {
         pa_number: paNumber,
