@@ -12,7 +12,7 @@ from score_calculator.models.ProjectTable import ProjectTable
 from score_calculator.models.SummaryHelper import SummaryHelper
 from score_calculator.models.ProposalSummaryHelper import ProposalSummaryHelper
 from score_calculator.utils.revisions import get_versions_for_project
-from tiering.models.pmeomdwh import PMEOMDWHMapping
+from tiering.controllers.pmeo_metadata import get_if_pa_active
 from tiering.utils.tabletools import get_unique
 from tiering.utils.email_utils import get_contract_manager, get_program_manager
 from tiering.utils.pmeo_utils import get_pmeo_data
@@ -103,14 +103,9 @@ def fetch_project_data(request):
 
         # Reach out to PMEO MD and ensure is_active & is_active_locked
         # are correctly set in Tiering
-        pmeo_query = PMEOMDWHMapping.objects.filter(project_id=project.pa_number)
-        if pmeo_query.exists():
-            # So far every entry only has 1 PA
-            # If this ever changes Tiering might be in trouble.
-            pmeo_row = pmeo_query[0]
-
-            # pmeo_row.project_status is in ['active', 'inactive']
-            project.is_active = pmeo_row.project_status == "active"
+        pa_active = get_if_pa_active(project.pa_number, project.segment)
+        if pa_active["is_active_locked"]:
+            project.is_active = pa_active["is_active"]
             project.is_active_locked = True
         else:
             project.is_active_locked = False
@@ -135,8 +130,10 @@ def fetch_project_data(request):
 @use_authentication
 @tiering_users_only
 def check_if_pa_active(request):
-    """ Checks if a given PA is active according to PMEO MD
-        request is expected to contain the key `pa_number`
+    """ Checks if a given PA is active in the given Segment
+        according to PMEO MD request is expected to contain
+        the key `pa_number`
+        
         Response will supply a JSON of the following form:
         {
             "is_active": Boolean or None,
@@ -155,13 +152,12 @@ def check_if_pa_active(request):
     is_active = None
     is_active_locked = False
 
-    pmeo_query = PMEOMDWHMapping.objects.filter(project_id=data["pa_number"])
-
-    if pmeo_query.exists():
-        pmeo_row = pmeo_query[0]
-
+    pa_active = get_if_pa_active(data["pa_number"], data["segment"])
+    if pa_active["is_active_locked"]:
+        is_active = pa_active["is_active"]
         is_active_locked = True
-        is_active = pmeo_row.project_status == "active"
+    else:
+        is_active_locked = False
 
     return JsonResponse(
         data={"is_active": is_active, "is_active_locked": is_active_locked}

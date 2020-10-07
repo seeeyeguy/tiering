@@ -138,12 +138,12 @@ const ProjectInfo = ({
   }, []);
 
   React.useEffect(() => {
-    checkIfPAActive(paNumber).then(resp => {
-        setActivityButtonLocked(resp.is_active_locked);
-        if (resp.is_active !== null) {
-          setActive(resp.is_active);
-        }
-      });  
+    checkIfPAActive(paNumber, segment).then(resp => {
+      setActivityButtonLocked(resp.is_active_locked);
+      if (resp.is_active !== null) {
+        setActive(resp.is_active);
+      }
+    });
     axios
       .post(API.SCORE_CALCULATOR.v1.PROGRAM_CONTRACTS_NAME, {
         pa_number: paNumber,
@@ -151,8 +151,8 @@ const ProjectInfo = ({
       .then(resp => {
         if (resp.status === 200) {
           setWarningText("");
-          setProgramManager(resp.data.ProgramManager.replace(",", ", "));
-          setContractsManager(resp.data.ContractsManager.replace(",", ", "));
+          setProgramManager(resp.data.ProgramManager);
+          setContractsManager(resp.data.ContractsManager);
         } else {
           // Case GCH Database is not online
           setWarningText(`Error: ${resp.data}`);
@@ -165,7 +165,7 @@ const ProjectInfo = ({
       .then(resp => {
         if (resp.status === 200) {
           setWarningText("");
-          setFinanceManager(resp.data.FinanceManager.replace(",", ", "));
+          setFinanceManager(resp.data.FinanceManager);
           setBusinessUnit(resp.data.BusinessUnit);
           setStartDate(resp.data.StartDate);
           setEndDate(resp.data.EndDate);
