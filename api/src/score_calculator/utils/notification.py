@@ -1,4 +1,3 @@
-from datetime import datetime
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from os import getenv
@@ -26,7 +25,7 @@ def send_email(project, use_case="update", TO=None, force_send_email=False):
         - use_case <string>: Variable to specify different templates depending
                     on the use case. Possible values are "update" (default),
                     "ingest", or "request_update".
-        - TO <list> or None: Recipient list. If None provided reach out to 
+        - TO <list> or None: Recipient list. If None provided reach out to
                     GCS DWH to determine recipients. If something provided as
                     parameter use that instead verbatim. Used for testing.
         - force_send_mail <bool>: If passed True, short-circuit the logic
@@ -43,12 +42,14 @@ def send_email(project, use_case="update", TO=None, force_send_email=False):
     # Some simple checks of how the function is being invoked to avoid wierd behavior.
     if MODE == "prod" and force_send_email and TO:
         raise PMOException(
-            "User Error: send_email should not be used with force_send_email=True and fixed TO parameters in production!",
+            "User Error: send_email should not be used"
+            + " with force_send_email=True and fixed TO parameters in production!",
             status=400,
         )
-    elif MODE == "dev" and force_send_email and not TO:
+    if MODE == "dev" and force_send_email and not TO:
         raise PMOException(
-            "User Error: send_email should not be used with force_send_email=True and real PM/CM recipients in dev!",
+            "User Error: send_email should not be used"
+            + " with force_send_email=True and real PM/CM recipients in dev!",
             status=400,
         )
 
@@ -70,13 +71,14 @@ def send_email(project, use_case="update", TO=None, force_send_email=False):
 
     # Expected format for `TO` is "email1, email2, email3..."
     TO = ", ".join(TO)
-
+    CC = ["SAS_Offer_Mgmt@l3harris.com"]
     TIME = project.last_edited_at.strftime("%m/%d/%Y at %I:%M:%S %p")
     NAME = project.proj_description or "(Unnamed)"
 
     message = MIMEMultipart("alternative")
     message["From"] = FROM
     message["To"] = TO
+    message["Cc"] = ", ".join(CC)
 
     url = f"https://uspby1lnhdped04.gcsd.harris.com:40000/score-calculator/{project.id}"
 
@@ -99,9 +101,10 @@ Thank you
 
     # Case: project imported from PIM
     elif use_case == "ingest":
-        message[
-            "Subject"
-        ] = f"""Tiering requires more information about your project '{project.proj_description}'"""
+        message["Subject"] = (
+            "Tiering requires more information "
+            f"about your project '{project.proj_description}'"
+        )
 
         # Plain text email template
         text = f"""\
@@ -134,7 +137,8 @@ Thank you
     else:
         print("use_case not valid")
         raise ValueError
-
+    if MODE == "prod":
+        TO = TO + ", SAS_Offer_Mgmt@l3harris.com"
     email_message = MIMEText(text, "plain")
     message.attach(email_message)
 
