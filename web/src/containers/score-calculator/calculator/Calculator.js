@@ -148,7 +148,7 @@ class Calculator extends Component {
     const eventValue =
       event != null
         ? isInput
-          ? stateVar == "pa_number"
+          ? stateVar === "pa_number"
             ? event.target.value.toUpperCase()
             : event.target.value
           : event.value
