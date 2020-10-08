@@ -53,6 +53,7 @@ const BigChangeQueryPanel = ({
   queryType,
   source,
   revisions,
+  records,
   setSource,
   setStartDate,
   setEndDate,
@@ -87,7 +88,7 @@ const BigChangeQueryPanel = ({
           downloadButtonOnClick={downloadButtonOnClick}
         />
         <LeftEdgeWrapper>
-          Records: {Object.keys(revisions).length}
+          Records: {records}
         </LeftEdgeWrapper>
         <RightEdgeWrapper onClick={onChevronClick}>
           Go to Side-by-Side Diff View &nbsp;

@@ -17,7 +17,7 @@ const ChangeAppRoot = ({ mode }) => {
   );
 
   const [state, setState] = useChangeQuery();
-  const { startDate, endDate, queryType, source, revisions } = state;
+  const { startDate, endDate, queryType, source, revisions, records } = state;
   const [revisionsLoading, setRevisionsLoading] = useState(true);
   const [buttonStatus, setButtonStatus] = React.useState(BUTTON_STATE.STANDBY);
 
@@ -39,6 +39,13 @@ const ChangeAppRoot = ({ mode }) => {
       `Setting revisions! Got ${Object.keys(revisions).length} results!`
     );
     setState({ ...state, revisions: revisions });
+  };
+
+  const setRecords = records => {
+    console.log(
+       `Setting number of records! Got ${records} records!`
+    );
+    setState({ ...state, records: records });
   };
 
   const setQueryType = queryType => {
@@ -68,6 +75,15 @@ const ChangeAppRoot = ({ mode }) => {
     }
   }, [startDate, endDate, queryType, source]);
 
+  React.useEffect(() => {
+    console.log("Setting the number of records!");
+    let records = 0;
+    for(const [project, revs] of Object.entries(revisions)){
+      records += revs.length;
+    }
+    setRecords(records);
+  }, [revisions]);
+
   const downloadButtonOnClick = async () => {
     setButtonStatus(BUTTON_STATE.PROCESSING);
     await API.getQueryExport(
@@ -90,6 +106,7 @@ const ChangeAppRoot = ({ mode }) => {
           queryType={queryType}
           source={source}
           revisions={revisions}
+          records={records}
           setSource={setSource}
           setStartDate={setStartDate}
           setEndDate={setEndDate}
