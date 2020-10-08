@@ -9,6 +9,7 @@ SOURCE_PIMT = "PIMT"
 @reversion.register()
 class ProjectTable(models.Model):
     """Schema of the ProjectTable."""
+
     opportunity_id = models.TextField(blank=True, null=True)
     contract_number = models.CharField(max_length=50, blank=True, null=True)
     pa_number = models.CharField(max_length=50, blank=True, null=True)
@@ -54,22 +55,29 @@ class ProjectTable(models.Model):
     last_edited_at = models.DateTimeField(auto_now=True)
     is_active = models.BooleanField()
     original_source = models.CharField(max_length=20)
-    comments =  models.TextField(blank=True, null=True)
+    comments = models.TextField(blank=True, null=True)
 
     def __str__(self):
         return_result = ""
         if self.pa_number and self.proj_description:
-            return_result = (f"{self.proj_description} ({self.pa_number}) "
-                             f"[{self.last_edited_by} @ {self.last_edited_at}]")
+            return_result = (
+                f"{self.proj_description} ({self.pa_number}) "
+                f"[{self.last_edited_by} @ {self.last_edited_at}]"
+            )
         elif self.proj_description:
-            return_result = (f"{self.proj_description} (???) "
-                             f"[{self.last_edited_by} @ {self.last_edited_at}]")
+            return_result = (
+                f"{self.proj_description} (???) "
+                f"[{self.last_edited_by} @ {self.last_edited_at}]"
+            )
         elif self.pa_number:
-            return_result = (f"??? ({self.pa_number}) "
-                             f"[{self.last_edited_by} @ {self.last_edited_at}]")
+            return_result = (
+                f"??? ({self.pa_number}) "
+                f"[{self.last_edited_by} @ {self.last_edited_at}]"
+            )
         else:
-            return_result = ("??? (???) "
-                             f"[{self.last_edited_by} @ {self.last_edited_at}]")
+            return_result = (
+                "??? (???) " f"[{self.last_edited_by} @ {self.last_edited_at}]"
+            )
         return return_result
 
     def save_without_date_update(self):
@@ -85,6 +93,7 @@ class ProjectTable(models.Model):
 
     class Meta:
         """Meta of the ProjectTable class."""
+
         # If MODE is dev, manage table, else do not
         managed = True
         db_table = "tiering_projects_all_columns"
