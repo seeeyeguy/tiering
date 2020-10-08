@@ -65,8 +65,8 @@ export const customerToolTip = (
 
 export const scheduleToolTip = (
   <p>
-    Guideline: &lt;5% (No Slack), 5% (Little Slack), 10% (Adequate Slack),
-    &gt;15% (Significant Slack)
+    Guideline: <br/> - &lt;5% (No Slack), <br/> - 5% (Little Slack), <br/> - 10% (Adequate Slack),
+    <br/> - &gt;15% (Significant Slack)
   </p>
 );
 
