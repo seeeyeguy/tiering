@@ -5,7 +5,7 @@ import { EqualColumns } from "@pmo-common/react-components";
 import {
   Select,
   InputField,
-  StyledTable,
+  StyledTable
 } from "../../../components/StyledComponents";
 import * as API from "./api";
 
@@ -40,12 +40,12 @@ const varNamesToHumanLegible = {
   proj_description: "Project Name",
   calculated_tier: "Calculated Tier",
   final_tier: "Final Tier",
-  last_edited_by: "Last Edited By",
+  last_edited_by: "Last Edited By"
 };
 
 const selectOptions = Object.keys(varNamesToHumanLegible).map(key => ({
   label: varNamesToHumanLegible[key],
-  value: key,
+  value: key
 }));
 
 const SelectProjectModal = ({
@@ -57,7 +57,7 @@ const SelectProjectModal = ({
   searchTerm,
   setSearchTerm,
   setProject,
-  projectLastEditedTime,
+  projectLastEditedTime
 }) => {
   const query = searchTerm ? { [searchType]: searchTerm } : {};
   const [results, setResults] = React.useState([]);
@@ -108,7 +108,7 @@ const SelectProjectModal = ({
               options={selectOptions}
               value={{
                 label: varNamesToHumanLegible[searchType],
-                value: searchType,
+                value: searchType
               }}
               isClearable={false}
               onChange={event => setSearchType(event.value)}

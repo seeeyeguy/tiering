@@ -283,11 +283,11 @@ const ProjectInfo = ({
               division
                 ? {
                     label: division,
-                    value: division,
+                    value: division
                   }
                 : {
                     label: "Defensive Solutions",
-                    value: "Defensive Solutions",
+                    value: "Defensive Solutions"
                   }
             }
             onChange={divisionOnChange}
