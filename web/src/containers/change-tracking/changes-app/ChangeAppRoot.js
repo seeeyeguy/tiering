@@ -77,19 +77,9 @@ const ChangeAppRoot = ({ mode }) => {
 
   React.useEffect(() => {
     console.log("Setting the number of records!");
-    //const length_list = Object.keys(revisions).map(function(key) {
-    //  return revisions[key].length;
-    //})
-    //const records = length_list.reduce(function (acc, length) {
-    //  return acc + length;
-    //}, 0);
     const records = Object.keys(revisions).map(function(key) {
       return revisions[key].length
     }).reduce(function (acc, length) {return acc + length;}, 0);
-    //let records = 0;
-    //for(const [project, revs] of Object.entries(revisions)){
-    //  records += revs.length;
-    //}
     setRecords(records);
   }, [revisions]);
 
