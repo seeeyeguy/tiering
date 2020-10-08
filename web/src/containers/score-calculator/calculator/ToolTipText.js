@@ -106,7 +106,7 @@ export const strategicToolTip = (
 export const proposalValueToolTip = (
   <p>
     If your proposal has range pricing select the highest value expected to be
-    approved. Example a proposal with range pricing of $100 - 200M would be
+    approved. Example a proposal with range pricing of $100M - $200M would be
     entered as $200.
   </p>
 );
@@ -148,7 +148,7 @@ export const intDomComToolTip = (
 export const totalDiscInvToolTip = (
   <p>
     Committed Discretionay Investment (B&P, Direct Sale, IRAD, & Capital)
-    guidelines (L ~ $1M, M~$5, H~$10M)
+    <br/> guidelines: <br/> - Low ~ $1M, <br/> - Medium ~$5M, <br/> - High ~$10M
   </p>
 );
 

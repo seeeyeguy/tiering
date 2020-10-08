@@ -256,6 +256,7 @@ const ProjectInfo = ({
             title="PA Number"
             value={paNumber || ""}
             onChange={paNumberOnChange}
+            style={{"text-transform":"uppercase"}}
             debounce={true}
             disabled={!(project || forceCreateNew)}
           />
