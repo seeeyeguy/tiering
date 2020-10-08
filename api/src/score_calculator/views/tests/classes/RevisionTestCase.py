@@ -43,7 +43,6 @@ class RevisionTestCase(APITestCase):
             last_edited_at="2020-01-01T00:00:00.000Z",
             last_edited_by="PIM Automated Ingest",
             is_active=True,
-            is_active_locked=False,
             opportunity_id=None,
             contract_number=None,
             pa_number="4NTR",
