@@ -3,7 +3,6 @@ from rest_framework.test import APITestCase
 from score_calculator.models.ProjectTable import ProjectTable
 import score_calculator.utils.tiering_calculation as tiering_calculator
 
-
 class RevisionTestCase(APITestCase):
     """ Test the Fetch endpoints """
 
@@ -24,7 +23,9 @@ class RevisionTestCase(APITestCase):
         "score_calculator/models/fixtures/SummaryHelper.json",
     ]
 
+    # pylint: disable=R0201 # Method could be a function (no-self-use)
     def setUp(self):
+        """ Overload of 'init' method to generate fixture data """
         project_alexandria = ProjectTable.objects.get(proj_description="Alexandria")
         project_eidolon = ProjectTable.objects.get(proj_description="Eidolon")
         project_legend = ProjectTable.objects.get(proj_description="Legend")
@@ -42,6 +43,7 @@ class RevisionTestCase(APITestCase):
             last_edited_at="2020-01-01T00:00:00.000Z",
             last_edited_by="PIM Automated Ingest",
             is_active=True,
+            is_active_locked=False,
             opportunity_id=None,
             contract_number=None,
             pa_number="4NTR",
