@@ -27,7 +27,7 @@ def get_finance_manager(pa_number: str) -> str:
         LOGGER.debug("PMEO Exists: %s", pmeo_entry_exists)
         if pmeo_entry_exists:
             # PMEO entry
-            pmeo_entry = PMM.objects.get(project_id=str(pa_number))
+            pmeo_entry = PMM.objects.filter(project_id=str(pa_number))[0]
             LOGGER.debug("PMEO Entry: %s", pmeo_entry)
             # Finance Manager from PMEO entry
             finance_manager = pmeo_entry.finance_manager
@@ -40,6 +40,7 @@ def get_finance_manager(pa_number: str) -> str:
     if finance_manager is None:
         finance_manager = "Not Specified"
     return finance_manager
+
 
 def get_start_date(pa_number: str) -> str:
     """
@@ -63,7 +64,7 @@ def get_start_date(pa_number: str) -> str:
         LOGGER.debug("PMEO Exists: %s", pmeo_entry_exists)
         if pmeo_entry_exists:
             # PMEO entry
-            pmeo_entry = PMM.objects.get(project_id=str(pa_number))
+            pmeo_entry = PMM.objects.filter(project_id=str(pa_number))[0]
             LOGGER.debug("PMEO Entry: %s", pmeo_entry)
             # Start date from PMEO entry
             start_date = pmeo_entry.start_dt.strftime("%m/%d/%Y")
@@ -76,6 +77,7 @@ def get_start_date(pa_number: str) -> str:
     if start_date is None:
         start_date = "Not Specified"
     return start_date
+
 
 def get_end_date(pa_number: str) -> str:
     """
@@ -99,7 +101,7 @@ def get_end_date(pa_number: str) -> str:
         LOGGER.debug("PMEO Exists: %s", pmeo_entry_exists)
         if pmeo_entry_exists:
             # PMEO entry
-            pmeo_entry = PMM.objects.get(project_id=str(pa_number))
+            pmeo_entry = PMM.objects.filter(project_id=str(pa_number))[0]
             LOGGER.debug("PMEO Entry: %s", pmeo_entry)
             # End date from PMEO entry
             end_date = pmeo_entry.end_dt.strftime("%m/%d/%Y")
@@ -112,6 +114,7 @@ def get_end_date(pa_number: str) -> str:
     if end_date is None:
         end_date = "Not Specified"
     return end_date
+
 
 def get_contract_value(pa_number: str) -> str:
     """
@@ -135,7 +138,7 @@ def get_contract_value(pa_number: str) -> str:
         LOGGER.debug("PMEO Exists: %s", pmeo_entry_exists)
         if pmeo_entry_exists:
             # PMEO entry
-            pmeo_entry = PMM.objects.get(project_id=str(pa_number))
+            pmeo_entry = PMM.objects.filter(project_id=str(pa_number))[0]
             LOGGER.debug("PMEO Entry: %s", pmeo_entry)
             # Contract value from PMEO entry
             contract_value = pmeo_entry.contract_value
@@ -148,6 +151,7 @@ def get_contract_value(pa_number: str) -> str:
     if contract_value is None:
         contract_value = "Not Specified"
     return contract_value
+
 
 def get_business_unit(pa_number: str) -> str:
     """
@@ -171,7 +175,7 @@ def get_business_unit(pa_number: str) -> str:
         LOGGER.debug("PMEO Exists: %s", pmeo_entry_exists)
         if pmeo_entry_exists:
             # PMEO entry
-            pmeo_entry = PMM.objects.get(project_id=str(pa_number))
+            pmeo_entry = PMM.objects.filter(project_id=str(pa_number))[0]
             LOGGER.debug("PMEO Entry: %s", pmeo_entry)
             # Business Unit from PMEO entry
             business_unit = pmeo_entry.business
@@ -185,6 +189,7 @@ def get_business_unit(pa_number: str) -> str:
         business_unit = "Not Specified"
     return business_unit
 
+
 def get_pmeo_data(pa_number: str) -> str:
     """
     Given a pa_number, return the pmeo_data associated
@@ -196,11 +201,11 @@ def get_pmeo_data(pa_number: str) -> str:
     """
 
     result = dict()
-    result['finance_mgr'] = "Not Specified"
-    result['start_dt'] = "Not Specified"
-    result['end_dt'] = "Not Specified"
-    result['contract_vl'] = "Not Specified"
-    result['business'] = "Not Specified"
+    result["finance_mgr"] = "Not Specified"
+    result["start_dt"] = "Not Specified"
+    result["end_dt"] = "Not Specified"
+    result["contract_vl"] = "Not Specified"
+    result["business"] = "Not Specified"
 
     if not pa_number:
         return result
@@ -218,7 +223,7 @@ def get_pmeo_data(pa_number: str) -> str:
         # Tries connection to PMEOMDWH Database
 
         # PMEO entry
-        pmeo_entry = PMM.objects.get(project_id=str(pa_number))
+        pmeo_entry = PMM.objects.filter(project_id=str(pa_number))[0]
         LOGGER.debug("PMEO Entry: %s", pmeo_entry)
 
     except PMM.DoesNotExist:
@@ -228,20 +233,29 @@ def get_pmeo_data(pa_number: str) -> str:
     # Fields from PMEO entry
     if pmeo_entry:
         finance_manager = pmeo_entry.finance_manager
-        start_date = pmeo_entry.start_dt.strftime("%m/%d/%Y")
-        end_date = pmeo_entry.end_dt.strftime("%m/%d/%Y")
         contract_value = pmeo_entry.contract_value
         business_unit = pmeo_entry.business
+
+        if pmeo_entry.start_dt:
+            start_date = pmeo_entry.start_dt.strftime("%m/%d/%Y")
+        else:
+            start_date = None
+
+        if pmeo_entry.end_dt:
+            start_date = pmeo_entry.end_dt.strftime("%m/%d/%Y")
+        else:
+            end_date = None
+
     LOGGER.debug("Finance Manager: %s", finance_manager)
     LOGGER.debug("Start Date: %s", start_date)
     LOGGER.debug("End Date: %s", end_date)
     LOGGER.debug("Contract Value: %s", contract_value)
     LOGGER.debug("Business Unit: %s", business_unit)
 
-    result['finance_mgr'] = finance_manager
-    result['start_dt'] = start_date
-    result['end_dt'] = end_date
-    result['contract_vl'] = contract_value
-    result['business'] = business_unit
+    result["finance_mgr"] = finance_manager
+    result["start_dt"] = start_date
+    result["end_dt"] = end_date
+    result["contract_vl"] = contract_value
+    result["business"] = business_unit
 
     return result

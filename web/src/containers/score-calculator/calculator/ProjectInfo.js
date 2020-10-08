@@ -17,7 +17,7 @@ import SegmentSectorDivisionMapping from "./resources/segmentSectorDivisionMappi
 import SelectProjectModal from "./SelectProjectModal";
 import CreateNewProjectModal from "./CreateNewProjectModal";
 import DeleteProjectModal from "./DeleteProjectModal";
-import { deleteProject } from "./api";
+import { deleteProject, checkIfPAActive } from "./api";
 import { GetIsAdmin } from "../../api";
 
 import axios from "axios";
@@ -63,6 +63,9 @@ const ProjectInfo = ({
   projectOnChange,
   projectType,
   isActive,
+  activityButtonLocked,
+  setActive,
+  setActivityButtonLocked,
   toggleIsActive,
   toggleState,
   paNumber,
@@ -133,6 +136,15 @@ const ProjectInfo = ({
       setUserIsAdmin(resp.is_admin);
     });
   }, []);
+
+  React.useEffect(() => {
+    checkIfPAActive(paNumber, segment).then(resp => {
+      setActivityButtonLocked(resp.is_active_locked);
+      if (resp.is_active !== null) {
+        setActive(resp.is_active);
+      }
+    });
+  }, [paNumber, segment]);
 
   React.useEffect(() => {
     axios
@@ -229,8 +241,8 @@ const ProjectInfo = ({
               <FontAwesomeIcon icon={faTrashAlt} /> &nbsp;
             </DeleteButton>
           ) : (
-              <></>
-            )}
+            <></>
+          )}
         </div>
         <div className="column is-4">
           <IsActiveToggle
@@ -239,6 +251,7 @@ const ProjectInfo = ({
             project={project}
             toggleState={toggleState}
             forceCreateNew={forceCreateNew}
+            disableButton={activityButtonLocked}
           />
         </div>
       </div>
@@ -250,6 +263,7 @@ const ProjectInfo = ({
             title="PA Number"
             value={paNumber || ""}
             onChange={paNumberOnChange}
+            style={{"text-transform":"uppercase"}}
             debounce={true}
             disabled={!(project || forceCreateNew)}
           />
@@ -276,13 +290,13 @@ const ProjectInfo = ({
             value={
               division
                 ? {
-                  label: division,
-                  value: division,
-                }
+                    label: division,
+                    value: division,
+                  }
                 : {
-                  label: "Defensive Solutions",
-                  value: "Defensive Solutions",
-                }
+                    label: "Defensive Solutions",
+                    value: "Defensive Solutions",
+                  }
             }
             onChange={divisionOnChange}
             isdisabled={!(project || forceCreateNew)}
@@ -377,8 +391,8 @@ const ProjectInfo = ({
           projectType === PROJECT_TYPE.PROGRAM
             ? { label: "Program", value: PROJECT_TYPE.PROGRAM }
             : projectType === PROJECT_TYPE.IRAD
-              ? { label: "IR&D", value: PROJECT_TYPE.IRAD }
-              : { label: "Proposal", value: PROJECT_TYPE.PROPOSAL }
+            ? { label: "IR&D", value: PROJECT_TYPE.IRAD }
+            : { label: "Proposal", value: PROJECT_TYPE.PROPOSAL }
         }
         onChange={onChangeProjectType}
         options={[
