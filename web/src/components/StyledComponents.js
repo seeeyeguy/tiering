@@ -9,7 +9,7 @@ import {
   InputField as BaseInputField,
   TextAreaField as BaseTextAreaField
 } from "@pmo-common/react-components";
-import styles from "../styles/global.css"
+import "../styles/global.css";
 // eslint-disable-next-line import/no-unresolved
 import VirtualizedSelectField from "react-select-virtualized";
 
