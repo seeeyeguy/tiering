@@ -70,19 +70,17 @@ body {
     background: var(--color-medium-grey-light);
 }
 
-.tippy {
-    background-color: var(--color-light-grey-light) !important;
+.tippy-tooltip {
+    background-color: var(--color-stealth) !important;
     background-clip: padding-box;
     border: 1px solid rgba(0, 8, 16, .15);
-    color: var(--color-stealth);
+    color: var(--color-light-grey-light);
     box-shadow: 0 3px 14px -.5px rgba(0, 8, 16, .08);
     text-align: left;
-    font-size: 1em;
-    font-weight: bold;
     white-space: normal;
 
 }
 
-.tippy {
-    background-color: var(--color-light-grey-light) !important;
+.tippy-backdrop {
+    background-color: var(--color-stealth) !important;
 }
