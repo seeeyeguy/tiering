@@ -9,7 +9,7 @@ import {
   InputField as BaseInputField,
   TextAreaField as BaseTextAreaField
 } from "@pmo-common/react-components";
-
+import styles from "../styles/global.css"
 // eslint-disable-next-line import/no-unresolved
 import VirtualizedSelectField from "react-select-virtualized";
 
@@ -272,7 +272,9 @@ export const InfoField = ({
       >
         <Tippy
           content={hoverText}
+          className={styles.tippy}
           placement={placement || "bottom-end"}
+          // style={{}}
           // The [,] array below tells Tippy to "use default values"
           // eslint-disable-next-line no-sparse-arrays
           delay={delay || [,]}

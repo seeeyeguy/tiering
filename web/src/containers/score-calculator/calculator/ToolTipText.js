@@ -4,7 +4,7 @@ import React from "react";
 /**
  * 0: General Info
  */
-export const projectNameToolTip = <p>What is the name of this project</p>;
+export const projectNameToolTip = <p>What is the name of this project?</p>;
 
 export const paNumberToolTip = (
   <p>
@@ -26,23 +26,21 @@ export const opportunityCRMToolTip = (
 
 export const majorProgramToolTip = (
   <p>
-    Optional field that allows the user to tie this prjoect in to a family or
+    Optional field that allows the user to tie this project in to a family of
     other progects.
   </p>
 );
 
 export const contractValueToolTip = (
-  <p>
-    The currently recorded contract value as recorded in PeopleSoft for the PA
-  </p>
+  <p>The current contract value as recorded in PeopleSoft for the PA.</p>
 );
 
 export const startDateToolTip = (
-  <p>The recorded Start date for this PA in PeopleSoft</p>
+  <p>The recorded start date for this PA in PeopleSoft.</p>
 );
 
 export const endDateToolTip = (
-  <p>The recorded End date for this PA in PeopleSoft</p>
+  <p>The recorded end date for this PA in PeopleSoft.</p>
 );
 
 /**
@@ -59,14 +57,15 @@ export const contractTypeToolTip = (
 export const customerToolTip = (
   <p>
     How is the customer relationship? How hard do we anticipate working with
-    this customer will be? How is our relationship on existing program?
+    this customer will be? How is our relationship on existing programs?
   </p>
 );
 
 export const scheduleToolTip = (
   <p>
-    Guideline: <br/> - &lt; 5% (No Slack), <br/> - 5% (Little Slack), <br/> - 10% (Adequate Slack),
-    <br/> - &gt; 15% (Significant Slack)
+    Guideline: <br /> - &lt; 5% (No Slack), <br /> - 5% (Little Slack), <br /> -
+    10% (Adequate Slack),
+    <br /> - &gt; 15% (Significant Slack)
   </p>
 );
 
@@ -77,14 +76,14 @@ export const technicalToolTip = (
 export const dependencyToolTip = (
   <p>
     Dependency could refer to your dependency on another effort to be successful
-    or how much dependency do others have on you (examples are IRAD or Capital).
+    or how much dependency others have on you (examples are IRAD or Capital).
   </p>
 );
 
 export const mrToolTip = (
   <p>
-    How would you describe your Management Reserve (MR) levels (Adequate MR is
-    sufficient to cover your program Risk Exposure)?
+    How would you describe your Management Reserve (MR) level? Adequate MR is
+    sufficient to cover your program Risk Exposure.
   </p>
 );
 
@@ -107,22 +106,15 @@ export const proposalValueToolTip = (
   <p>
     If your proposal has range pricing select the highest value expected to be
     approved. Example a proposal with range pricing of $100M - $200M would be
-    entered as $200.
-  </p>
-);
-
-export const strategicImpToolTip = (
-  <p>
-    What is the strategic importance of this proposal (potential follow on
-    efforts, new business area, etc.)?
+    entered as 200.
   </p>
 );
 
 export const programTypeToolTip = (
   <p>
-    What type of program is it? If there is a combination of program types
-    select the selet the response with highest number. Example A development and
-    production contract would select Development.
+    What type of program is it? If there is a combination of program types,
+    select the response with the highest number (e.g. a development and
+    production contract would select "Development").
   </p>
 );
 
@@ -133,7 +125,7 @@ export const solutionTypeToolTip = (
 export const teamingContentToolTip = (
   <p>
     Teaming content refers to what portion of the work that was awarded to
-    L3Harris is being executed by other companies (either as a team mate, or a
+    L3Harris is being executed by other companies (either as a teammate, or a
     sub-contract to L3Harris).
   </p>
 );
@@ -148,12 +140,13 @@ export const intDomComToolTip = (
 export const totalDiscInvToolTip = (
   <p>
     Committed Discretionay Investment (B&P, Direct Sale, IRAD, & Capital)
-    <br/> guidelines: <br/> - Low ~ $1M, <br/> - Medium ~$5M, <br/> - High ~$10M
+    <br /> guidelines: <br /> - Low ~$1M, <br /> - Medium ~$5M, <br /> - High
+    ~$10M
   </p>
 );
 
 export const soleSourceToolTip = <p>Is this a sole source proposal?</p>;
 
 export const primeSubToolTip = (
-  <p> Is L3Harris the Prime or a sub for this proposal?</p>
+  <p> Is L3Harris the Prime or a Sub for this proposal?</p>
 );

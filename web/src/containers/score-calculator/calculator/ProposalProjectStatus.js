@@ -75,7 +75,7 @@ const ProposalProjectStatus = ({
           />
           <StatusSelect
             title="Strategic Importance"
-            hoverText={TIP.strategicImpToolTip}
+            hoverText={TIP.strategicToolTip}
             value={strategicImportance}
             project={project}
             optionsArr={strategicImportances}
