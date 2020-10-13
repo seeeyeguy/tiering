@@ -3,6 +3,7 @@ from rest_framework.test import APITestCase
 from score_calculator.models.ProjectTable import ProjectTable
 import score_calculator.utils.tiering_calculation as tiering_calculator
 
+
 class RevisionTestCase(APITestCase):
     """ Test the Fetch endpoints """
 

@@ -5,10 +5,14 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faSearch,
   faPlus,
-  faTrashAlt,
+  faTrashAlt
 } from "@fortawesome/free-solid-svg-icons";
-
-import { Select, InputField } from "../../../components/StyledComponents";
+import * as TIP from "./ToolTipText";
+import {
+  Select,
+  InputField,
+  InfoField
+} from "../../../components/StyledComponents";
 import Button from "../../../components/Button";
 import { PROJECT_TYPE } from "./CostFields";
 import { makeSelectOptions } from "../../../utils/fieldHelpers";
@@ -89,7 +93,7 @@ const ProjectInfo = ({
   loadProjectByNameAndPA,
   newProjectModalVisible,
   setNewProjectModalVisible,
-  toggleVisibleModals,
+  toggleVisibleModals
 }) => {
   const paValid = !project || paNumber;
   const segments = Object.keys(SegmentSectorDivisionMapping).sort();
@@ -149,7 +153,7 @@ const ProjectInfo = ({
   React.useEffect(() => {
     axios
       .post(API.SCORE_CALCULATOR.v1.PROGRAM_CONTRACTS_NAME, {
-        pa_number: paNumber,
+        pa_number: paNumber
       })
       .then(resp => {
         if (resp.status === 200) {
@@ -163,7 +167,7 @@ const ProjectInfo = ({
       });
     axios
       .post(API.SCORE_CALCULATOR.v1.PMEO_DATA, {
-        pa_number: paNumber,
+        pa_number: paNumber
       })
       .then(resp => {
         if (resp.status === 200) {
@@ -216,8 +220,9 @@ const ProjectInfo = ({
       {/* Rest of page/original component */}
       <div className="columns is-mobile">
         <div className="column" style={{ position: "relative" }}>
-          <InputField
+          <InfoField
             title="Project Name"
+            hoverText={TIP.projectNameToolTip}
             className={project && !projectName ? "is-invalid" : ""}
             value={projectName || ""}
             onChange={e => projectNameOnChange(e.target.value)}
@@ -257,13 +262,14 @@ const ProjectInfo = ({
       </div>
       <EqualColumns>
         <>
-          <InputField
+          <InfoField
             className={paValid ? "" : "is-invalid"}
+            hoverText={TIP.paNumberToolTip}
             placeholder={paValid ? "" : "PA is required"}
             title="PA Number"
             value={paNumber || ""}
             onChange={paNumberOnChange}
-            style={{"text-transform":"uppercase"}}
+            style={{ "text-transform": "uppercase" }}
             debounce={true}
             disabled={!(project || forceCreateNew)}
           />
@@ -274,7 +280,7 @@ const ProjectInfo = ({
             options={makeSelectOptions(segments)}
             value={{
               label: segment,
-              value: segment,
+              value: segment
             }}
             onChange={segmentOnChange}
             isdisabled={!(project || forceCreateNew)}
@@ -291,11 +297,11 @@ const ProjectInfo = ({
               division
                 ? {
                     label: division,
-                    value: division,
+                    value: division
                   }
                 : {
                     label: "Defensive Solutions",
-                    value: "Defensive Solutions",
+                    value: "Defensive Solutions"
                   }
             }
             onChange={divisionOnChange}
@@ -334,8 +340,9 @@ const ProjectInfo = ({
           />
         </>
         <>
-          <InputField
+          <InfoField
             title="Opportunity / CRM ID"
+            hoverText={TIP.opportunityCRMToolTip}
             value={opCrmID || ""}
             onChange={opCrmIDOnChange}
             disabled={!(project || forceCreateNew)}
@@ -347,35 +354,39 @@ const ProjectInfo = ({
             options={makeSelectOptions(sectors)}
             value={{
               label: sector,
-              value: sector,
+              value: sector
             }}
             onChange={sectorOnChange}
             isdisabled={!(project || forceCreateNew)}
           />
-          <InputField
+          <InfoField
             title="Major Program"
+            hoverText={TIP.majorProgramToolTip}
             value={majorProgram || ""}
             onChange={majorProgramOnChange}
             disabled={!(project || forceCreateNew)}
           />
-          <InputField
+          <InfoField
             title="Contract Value"
+            hoverText={TIP.contractValueToolTip}
             value={ContractValue || "Not Specified"}
             onChange={setContractValue}
             debounce={true}
             readOnly
             disabled
           />
-          <InputField
+          <InfoField
             title="Start Date"
+            hoverText={TIP.startDateToolTip}
             value={StartDate || "Not Specified"}
             onChange={setStartDate}
             debounce={true}
             readOnly
             disabled
           />
-          <InputField
+          <InfoField
             title="End Date"
+            hoverText={TIP.endDateToolTip}
             value={EndDate || "Not Specified"}
             onChange={setEndDate}
             debounce={true}
@@ -398,7 +409,7 @@ const ProjectInfo = ({
         options={[
           { label: "Program", value: PROJECT_TYPE.PROGRAM },
           { label: "IR&D", value: PROJECT_TYPE.IRAD },
-          { label: "Proposal", value: PROJECT_TYPE.PROPOSAL },
+          { label: "Proposal", value: PROJECT_TYPE.PROPOSAL }
         ]}
         isdisabled={!(project || forceCreateNew)}
       />
