@@ -269,7 +269,7 @@ const ProjectInfo = ({
             title="PA Number"
             value={paNumber || ""}
             onChange={paNumberOnChange}
-            style={{"text-transform":"uppercase"}}
+            style={{ "text-transform": "uppercase" }}
             debounce={true}
             disabled={!(project || forceCreateNew)}
           />
@@ -297,11 +297,11 @@ const ProjectInfo = ({
               division
                 ? {
                     label: division,
-                    value: division,
+                    value: division
                   }
                 : {
                     label: "Defensive Solutions",
-                    value: "Defensive Solutions",
+                    value: "Defensive Solutions"
                   }
             }
             onChange={divisionOnChange}

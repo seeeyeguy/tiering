@@ -70,7 +70,7 @@ body {
     background: var(--color-medium-grey-light);
 }
 
-.tippy-tooltip {
+.tippy {
     background-color: var(--color-light-grey-light) !important;
     background-clip: padding-box;
     border: 1px solid rgba(0, 8, 16, .15);
@@ -83,6 +83,6 @@ body {
 
 }
 
-.tippy-backdrop {
+.tippy {
     background-color: var(--color-light-grey-light) !important;
 }
