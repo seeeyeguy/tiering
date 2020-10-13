@@ -4,7 +4,7 @@ from tiering.models.gcsdwh import (
     ProgramManagerMapping as PMM,
     ContractManagerMapping as CMM,
 )
-from tiering.settings import DATABASES
+
 
 LOGGER = logging.getLogger(__name__)
 
@@ -146,3 +146,26 @@ def get_program_manager(pa_number: str) -> str:
     if not pm:
         pm = "Not Specified"
         return pm
+
+
+def get_missing_program_manager() -> []:
+    """Return a list of missing program_manager(s).
+
+    Return:
+    Either an empty [] if all the program_manager are known
+    or a list of instances
+    where program_manger is missing
+    """
+
+    pm_missing = []
+    try:
+        pm_missing = PMM.objects.filter(project_manager=None)
+        return pm_missing
+
+    except pyodbc.Error as ex:
+        sqlstate = ex.args[0]
+        if sqlstate == "28000":
+            LOGGER.error("GCH Connection failed: check password")
+
+    return pm_missing
+

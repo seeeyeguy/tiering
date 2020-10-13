@@ -30,6 +30,7 @@ const api = {
       VALIDATE_PARIAL_PROJECT: "/score_calculator/v1/validate_partial_project",
       SEARCH_EMAIL_LOG: "/score_calculator/v1/search_email_log",
       EXPORT_EMAIL_LOG: "/score_calculator/v1/get_email_log_export",
+      EXPORT_MISSING_PM: "/score_calculator/v1/get_missing_pm_export",
       DELETE_PROJECT: "/score_calculator/v1/delete_project",
       CHECK_IF_PA_ACTIVE: "/score_calculator/v1/check_if_pa_active",
     },

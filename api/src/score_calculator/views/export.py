@@ -12,6 +12,7 @@ from dsa_auth.decorators import tiering_users_only, use_authentication
 from tiering.utils.excel_utils import autofit_columns, apply_color_diff, str_to_error
 from score_calculator.utils.revisions import query_changes_in_daterange
 from score_calculator.utils.query import filter_email_log
+from tiering.utils.email_utils import get_missing_program_manager
 
 
 LOGGER = logging.getLogger(__name__)
@@ -276,6 +277,47 @@ def get_email_log_export(request):
     worksheet = str_to_error(
         emails_pdf, worksheet, workbook, "Recipients", "[]", "No email recipients"
     )
+
+    writer.save()
+
+    LOGGER.info(emails_pdf)
+
+    return create_file_download_http_response(TMP_FILE_NAME)
+
+
+@csrf_exempt
+@use_authentication
+@tiering_users_only
+def get_missing_pm_export():
+    """ Generate a file download of the specified email log query """
+
+    ret = get_missing_program_manager()
+    print(ret)
+
+    # List of dictionaries
+    emails = ret["emails"]
+
+    # Convert to pandas df
+    emails_pdf = pd.DataFrame(emails)[
+        ["pa_number", "project", "program_manager", "id"]
+    ].rename({"pa_number": "PA Number", "project": "Project Name"}, axis=1)
+
+    emails_pdf = emails_pdf.drop("id", axis=1)
+
+    TMP_FILE_NAME = "/tmp/tiering_missing_program.xlsx"
+
+    # pylint: disable=abstract-class-instantiated
+    writer = pd.ExcelWriter(
+        TMP_FILE_NAME,
+        engine="xlsxwriter",
+        options={"remove_timezone": True, "nan_inf_to_errors": True},
+    )
+
+    emails_pdf.to_excel(writer, sheet_name="missing", index=False, na_rep="")
+
+    workbook = writer.book
+    worksheet = writer.sheets["missing"]
+    worksheet = autofit_columns(emails_pdf, worksheet, workbook)
 
     writer.save()
 
