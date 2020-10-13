@@ -199,3 +199,12 @@ export const deleteProject = projectId => {
     project: projectId,
   });
 };
+
+export const checkIfPAActive = (paNumber, segment) => {
+  return axios
+    .post(API.SCORE_CALCULATOR.v1.CHECK_IF_PA_ACTIVE, {
+      pa_number: paNumber,
+      segment: segment,
+    })
+    .then(resp => resp.data);
+};

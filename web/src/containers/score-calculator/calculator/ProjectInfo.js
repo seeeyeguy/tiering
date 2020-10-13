@@ -21,7 +21,7 @@ import SegmentSectorDivisionMapping from "./resources/segmentSectorDivisionMappi
 import SelectProjectModal from "./SelectProjectModal";
 import CreateNewProjectModal from "./CreateNewProjectModal";
 import DeleteProjectModal from "./DeleteProjectModal";
-import { deleteProject } from "./api";
+import { deleteProject, checkIfPAActive } from "./api";
 import { GetIsAdmin } from "../../api";
 
 import axios from "axios";
@@ -67,6 +67,9 @@ const ProjectInfo = ({
   projectOnChange,
   projectType,
   isActive,
+  activityButtonLocked,
+  setActive,
+  setActivityButtonLocked,
   toggleIsActive,
   toggleState,
   paNumber,
@@ -137,6 +140,15 @@ const ProjectInfo = ({
       setUserIsAdmin(resp.is_admin);
     });
   }, []);
+
+  React.useEffect(() => {
+    checkIfPAActive(paNumber, segment).then(resp => {
+      setActivityButtonLocked(resp.is_active_locked);
+      if (resp.is_active !== null) {
+        setActive(resp.is_active);
+      }
+    });
+  }, [paNumber, segment]);
 
   React.useEffect(() => {
     axios
@@ -244,6 +256,7 @@ const ProjectInfo = ({
             project={project}
             toggleState={toggleState}
             forceCreateNew={forceCreateNew}
+            disableButton={activityButtonLocked}
           />
         </div>
       </div>

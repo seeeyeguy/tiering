@@ -1,4 +1,7 @@
 import React from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faLock, faLockOpen } from "@fortawesome/free-solid-svg-icons";
+
 import { BUTTON_STATE } from "../../../components/Button";
 
 const IsActiveToggle = ({
@@ -7,25 +10,40 @@ const IsActiveToggle = ({
   toggleState,
   project,
   forceCreateNew,
+  disableButton,
   ...rest
 }) => {
   return (
     <>
-      <label className="label">Project State</label>
+      <label className="label">
+        Project State{" "}
+        {project ? (
+          disableButton ? (
+            <FontAwesomeIcon
+              icon={faLock}
+              title="PA Activity Status supplied by PMEO Metadata"
+            />
+          ) : (
+            <FontAwesomeIcon
+              icon={faLockOpen}
+              title="PA not found in PMEO Metadata, please supply Project State manually"
+            />
+          )
+        ) : (
+          <></>
+        )}
+      </label>
       <div className="field ">
         {project || forceCreateNew ? (
           toggleState === BUTTON_STATE.PROCESSING ? (
-            <button
-              className="button is-fullwidth is-loading"
-              disabled
-              {...rest}
-            />
+            <button className="button is-fullwidth is-loading" {...rest} />
           ) : (
             <button
               className={`button is-fullwidth ${
                 isActive ? "is-success" : "is-danger"
               }`}
               onClick={toggleIsActive}
+              disabled={disableButton}
               {...rest}
             >
               <span>{isActive ? "Active" : "Inactive"}</span>
