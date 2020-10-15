@@ -2,16 +2,16 @@ import React from "react";
 
 import Button from "../../../components/Button";
 
-const DownloadButton = ({ status, downloadButtonOnClick }) => {
+const DownloadMissingButton = ({ status, downloadButtonOnClick }) => {
   return (
     <Button
       status={status}
       style={{ marginBottom: "2.5rem", fontSize: "1.25em" }}
       onClick={() => downloadButtonOnClick()}
     >
-      Export Complete Filtered Email Log as Excel File
+      Export Missing Program Managers and Contracts
     </Button>
   );
 };
 
-export default DownloadButton;
+export default DownloadMissingButton;

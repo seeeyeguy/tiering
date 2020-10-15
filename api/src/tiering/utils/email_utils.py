@@ -159,7 +159,8 @@ def get_missing_program_manager() -> []:
 
     pm_missing = []
     try:
-        pm_missing = PMM.objects.filter(project_manager=None)
+        pm_missing = PMM.objects.filter(program_manager=None)
+        print(pm_missing)
         return pm_missing
 
     except pyodbc.Error as ex:

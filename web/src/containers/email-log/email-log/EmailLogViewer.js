@@ -8,6 +8,7 @@ import { Select, InputField } from "../../../components/StyledComponents";
 import EmailTable from "./EmailTable";
 import * as API from "./api";
 import DownloadButton from "./DownloadButton";
+import DownloadMissingButton from "./DownloadMissing";
 import { BUTTON_STATE } from "../../../components/Button";
 
 const getOneMonthAgo = () => {
@@ -51,7 +52,9 @@ const EmailLogViewer = () => {
 
   // Button status
   const [buttonStatus, setButtonStatus] = useState(BUTTON_STATE.STANDBY);
-
+  const [buttonMissingStatus, setbuttonMissingStatus] = useState(
+    BUTTON_STATE.STANDBY
+  );
   // Emails to render
   const [emails, setEmails] = useState(null);
 
@@ -111,6 +114,14 @@ const EmailLogViewer = () => {
       .then(() => setButtonStatus(BUTTON_STATE.DOWNLOAD_COMPLETE))
       .then(async () => await sleep(200))
       .then(() => setButtonStatus(BUTTON_STATE.STANDBY));
+  };
+
+  const downloadMissingExcelExport = () => {
+    setbuttonMissingStatus(BUTTON_STATE.PROCESSING);
+    API.getMissingExport()
+      .then(() => setbuttonMissingStatus(BUTTON_STATE.DOWNLOAD_COMPLETE))
+      .then(async () => await sleep(200))
+      .then(() => setbuttonMissingStatus(BUTTON_STATE.STANDBY));
   };
 
   return (
@@ -199,6 +210,10 @@ const EmailLogViewer = () => {
       <DownloadButton
         downloadButtonOnClick={downloadExcelExport}
         status={buttonStatus}
+      />
+      <DownloadMissingButton
+        downloadButtonOnClick={downloadMissingExcelExport}
+        status={buttonMissingStatus}
       />
     </>
   );
