@@ -238,7 +238,7 @@ def send_new_projects_email(new_projects, force_send_email=False):
         pm_email = ", ".join(getpm(pa_number))
         cm_email =",".join(getcm(pa_number))
 
-        if not fm_name == "Not Specified":        
+        if fm_name and not fm_name == "Not Specified":        
             #Get FM email by extracting information from the FM's name
             fm_name_split = fm_name.split(",")
             fm_last_name = fm_name_split[0].split(" ")[0].strip()
