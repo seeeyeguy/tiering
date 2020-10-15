@@ -31,6 +31,7 @@ def filter_email_log(search_parameters, limit=100):
             "New from PIM": "ingest",
             "User Edit": "update",
             "Request for Annual Update": "request_update",
+            "New Project Added": "project_added"
         }[search_parameters["emailType"]]
         emails = emails.filter(case=emailType)
 
