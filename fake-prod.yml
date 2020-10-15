@@ -48,6 +48,12 @@ services:
             - RUN_SETUP_DJANGO=true
             - GROUP_TIERING_USERS=${GROUP_TIERING_USERS}
             - GROUP_TIERING_ADMINS=${GROUP_TIERING_ADMINS}
+            - FDW_DATABASE=${FDW_DATABASE}
+            - FDW_USER=${FDW_USER}
+            - FDW_PASSWORD=${FDW_PASSWORD}
+            - FDW_HOST=${FDW_HOST}
+            - FDW_PORT=${FDW_PORT}
+
         volumes:
             - /scratchnobackup/ssl/tiering/:/etc/tiering/ssl/
             - /etc/ssl/certs/ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt:ro

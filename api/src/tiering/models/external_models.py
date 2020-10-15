@@ -35,3 +35,9 @@ class PMEOMDWHModel(ExternalModel):
 
     class Meta(ExternalModel.Meta):
         abstract = True
+
+class CRMModel(ExternalModel):
+    """A class for read-only CRM ata housed in FDW Warehouse."""
+
+    class Meta(ExternalModel.Meta):
+        abstract = True

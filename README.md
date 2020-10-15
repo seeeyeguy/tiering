@@ -73,6 +73,16 @@ USER=<YOUR USER NAME>
 UID=<YOUR ID, GET WITH `id `whoami``- its the first number>
 GROUP_TIERING_USERS=<some LDAP Group>
 GROUP_TIERING_ADMINS=<some LDAP Group>
+PMEOMDWH_DATABASE=PMEOMDWH
+PMEOMDWH_USER=meta_guest
+PMEOMDWH_PASSWORD=${Get from another developer}
+PMEOMDWH_HOST=172.23.136.132
+PMEOMDWH_PORT=35432 
+FDW_DATABASE=FDW
+FDW_USER=SVC_PMEO_TIER
+FDW_PASSWORD=${Get from another developer}
+FDW_HOST=USROC7ORASDB01P.cs.myharris.net
+FDW_PORT=1526
 HOST_NAME=<Your machine's HOST_NAME where you are running containers from>
 ```
 

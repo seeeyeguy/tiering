@@ -1,4 +1,5 @@
 certifi==2018.11.29
+cx-oracle==8.0.1
 Django==2.1.5
 django-auth-ldap==2.1.0
 django-cors-headers

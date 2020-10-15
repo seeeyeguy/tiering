@@ -18,6 +18,14 @@ RUN buildDeps="gcc python-dev libssl-dev libsasl2-dev libldap2-dev" && \
     sed -i "s/\(CipherString *= *\).*/\1DEFAULT@SECLEVEL=1 /" "/etc/ssl/openssl.cnf" && \
     apt-get install --fix-missing -y $buildDeps netcat gcc unixodbc-dev
 
+WORKDIR /opt/oracle
+RUN wget https://download.oracle.com/otn_software/linux/instantclient/instantclient-basiclite-linuxx64.zip && \
+    unzip instantclient-basiclite-linuxx64.zip && rm -f instantclient-basiclite-linuxx64.zip && \
+    cd /opt/oracle/instantclient* && rm -f *jdbc* *occi* *mysql* *README *jar uidrvci genezi adrci && \
+    echo /opt/oracle/instantclient* > /etc/ld.so.conf.d/oracle-instantclient.conf && ldconfig
+
+WORKDIR ${APPDIR}
+
 RUN pip install --upgrade pip && \
     pip install -r requirements.txt && \
     apt-get remove -y $buildDeps && \
