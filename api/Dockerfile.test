@@ -9,8 +9,6 @@ RUN apt-get update && apt-get install -my wget gnupg libaio1 apt-transport-https
 RUN curl https://packages.microsoft.com/keys/microsoft.asc | apt-key add -
 RUN curl https://packages.microsoft.com/config/debian/9/prod.list > /etc/apt/sources.list.d/mssql-release.list
 
-ADD requirements.txt .
-ADD requirements.dev.txt .
 RUN buildDeps="gcc python-dev libssl-dev libsasl2-dev libldap2-dev" && \
     apt-get clean all && \
     apt-get update && \
@@ -27,6 +25,8 @@ RUN wget https://download.oracle.com/otn_software/linux/instantclient/instantcli
 
 WORKDIR ${APPDIR}
 
+ADD requirements.txt .
+ADD requirements.dev.txt .
 RUN pip install --upgrade pip && \
     pip install -r requirements.txt && \
     pip install -r requirements.dev.txt && \
