@@ -291,18 +291,7 @@ def get_email_log_export(request):
 def get_missing_pm_export(request):
     """ Generate a file download of the specified email log query """
 
-    ret = get_missing_program_manager()
-    print(ret)
-
-    # List of dictionaries
-    emails = ret["emails"]
-
-    # Convert to pandas df
-    emails_pdf = pd.DataFrame(emails)[
-        ["pa_number", "project", "program_manager", "id"]
-    ].rename({"pa_number": "PA Number", "project": "Project Name"}, axis=1)
-
-    emails_pdf = emails_pdf.drop("id", axis=1)
+    emails_pdf = get_missing_program_manager()
 
     TMP_FILE_NAME = "/tmp/tiering_missing_program.xlsx"
 

@@ -1,10 +1,13 @@
 import logging
+from django.db.models import Q
 import pyodbc
 from tiering.models.gcsdwh import (
     ProgramManagerMapping as PMM,
     ContractManagerMapping as CMM,
 )
-
+from tiering.models.pmeomdwh import PMEOMDWHMapping
+from score_calculator.models.ProjectTable import ProjectTable
+import pandas as pd
 
 LOGGER = logging.getLogger(__name__)
 
@@ -149,18 +152,46 @@ def get_program_manager(pa_number: str) -> str:
 
 
 def get_missing_program_manager() -> []:
-    """Return a list of missing program_manager(s).
+    """Return a list of missing program_manager(s) and contracts managers
 
     Return:
     Either an empty [] if all the program_manager are known
     or a list of instances
-    where program_manger is missing
+    where program_manager is missing
     """
 
     pm_missing = []
     try:
-        pm_missing = PMM.objects.filter(program_manager=None)
-        print(pm_missing)
+        pas = [pa[0] for pa in ProjectTable.objects.all().values_list("pa_number")]
+        pm_missing = pd.DataFrame.from_records(
+            PMEOMDWHMapping.objects.filter(
+                Q(project_manager=None) or Q(contract_manager=None), project_id__in=pas
+            ).values(
+                "project_id",
+                "project_name",
+                "project_manager",
+                "contract_manager",
+                "finance_manager",
+            ),
+            columns=[
+                "project_id",
+                "project_name",
+                "project_manager",
+                "contract_manager",
+                "finance_manager",
+            ],
+        )
+        pm_missing = pm_missing.rename(
+            {
+                "project_id": "PA Number",
+                "project_name": "Project Name",
+                "project_manager": "Program Manager",
+                "contract_manager": "Contracts Manager",
+                "finance_manager": "Finance Manager",
+            },
+            axis=1,
+        )
+
         return pm_missing
 
     except pyodbc.Error as ex:
@@ -169,4 +200,3 @@ def get_missing_program_manager() -> []:
             LOGGER.error("GCH Connection failed: check password")
 
     return pm_missing
-
