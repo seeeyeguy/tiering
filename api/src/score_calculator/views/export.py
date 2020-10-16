@@ -287,9 +287,8 @@ def get_email_log_export(request):
 
 @csrf_exempt
 @use_authentication
-@tiering_users_only
 def get_missing_pm_export(request):
-    """ Generate a file download of the specified email log query """
+    """ Generate a file download for missing program managers or contracts manager """
 
     emails_pdf = get_missing_program_manager()
 
