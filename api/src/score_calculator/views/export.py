@@ -1,18 +1,18 @@
 import json
 import logging
+from django.views.decorators.csrf import csrf_exempt
+from django.http import HttpResponse
 from dateutil.parser import parse
 import pandas as pd
 
-from django.http import HttpResponse
-from django.views.decorators.csrf import csrf_exempt
 from reversion.models import Version
 from xlsxwriter.utility import xl_rowcol_to_cell
 
 from dsa_auth.decorators import tiering_users_only, use_authentication
 from tiering.utils.excel_utils import autofit_columns, apply_color_diff, str_to_error
+from tiering.utils.email_utils import get_missing_program_manager
 from score_calculator.utils.revisions import query_changes_in_daterange
 from score_calculator.utils.query import filter_email_log
-from tiering.utils.email_utils import get_missing_program_manager
 
 
 LOGGER = logging.getLogger(__name__)
