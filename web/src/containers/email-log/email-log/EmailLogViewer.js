@@ -52,7 +52,7 @@ const EmailLogViewer = () => {
 
   // Button status
   const [buttonStatus, setButtonStatus] = useState(BUTTON_STATE.STANDBY);
-  const [buttonMissingStatus, setbuttonMissingStatus] = useState(
+  const [buttonMissingStatus, setButtonMissingStatus] = useState(
     BUTTON_STATE.STANDBY
   );
   // Emails to render
@@ -117,11 +117,11 @@ const EmailLogViewer = () => {
   };
 
   const downloadMissingExcelExport = () => {
-    setbuttonMissingStatus(BUTTON_STATE.PROCESSING);
+    setButtonMissingStatus(BUTTON_STATE.PROCESSING);
     API.getMissingExport()
-      .then(() => setbuttonMissingStatus(BUTTON_STATE.DOWNLOAD_COMPLETE))
+      .then(() => setButtonMissingStatus(BUTTON_STATE.DOWNLOAD_COMPLETE))
       .then(async () => await sleep(200))
-      .then(() => setbuttonMissingStatus(BUTTON_STATE.STANDBY));
+      .then(() => setButtonMissingStatus(BUTTON_STATE.STANDBY));
   };
 
   return (
