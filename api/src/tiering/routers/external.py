@@ -1,5 +1,11 @@
+# pylint: disable=R0201 # Unused self variable
 import os
-from tiering.models.external_models import ExternalModel, GCSDWHModel, PMEOMDWHModel
+from tiering.models.external_models import (
+    ExternalModel,
+    GCSDWHModel,
+    PMEOMDWHModel,
+    CRMModel,
+)
 
 
 class ReadOnlyRouter:
@@ -11,8 +17,10 @@ class ReadOnlyRouter:
         if issubclass(model, ExternalModel):
             if issubclass(model, GCSDWHModel):
                 return "gcsdwh"
-            elif issubclass(model, PMEOMDWHModel):
+            if issubclass(model, PMEOMDWHModel):
                 return "pmeomdwh"
+            if issubclass(model, CRMModel):
+                return "crm"
             return "support"
         return "default"
 
