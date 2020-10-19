@@ -4,7 +4,7 @@
 branch_name=$(git branch | grep "*" | sed "s/\* //")
 
 # If branch is not dev, do not increment version
-if [[ $branch_name != "PMO-156-with-version-increment" ]]
+if [[ $branch_name != "dev" ]]
     then
         exit 0
 fi
