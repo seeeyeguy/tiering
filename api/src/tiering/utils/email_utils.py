@@ -1,5 +1,7 @@
 import logging
+from typing import Union
 from django.db.models import Q
+from pandas import DataFrame
 import pandas as pd
 import pyodbc
 from tiering.models.gcsdwh import (
@@ -148,12 +150,13 @@ def get_program_manager(pa_number: str) -> str:
             LOGGER.error("GCH Connection failed: check password")
 
 
-def get_missing_program_contracts_manager() -> []:
-    """Return a list of missing program_manager(s) and contracts managers
+def get_missing_program_contracts_manager() -> Union[list, DataFrame]:
+    """Return a Dataframe or list
+    of missing program_manager(s) and contracts managers
 
     Return:
     Either an empty [] if there are no results
-    or a list of instances
+    or a Dataframe of instances
     where program_manager or contracts managers are missing
     """
 
