@@ -1,8 +1,8 @@
 const versionInfo = {
     major_version: 1,
-    minor_version: 5,
-    version_string: "1.5",
-    dev_version_string: "1.6 beta",
+    minor_version: 0,
+    version_string: "1.0",
+    dev_version_string: "1.1 beta",
 };
 
 export default versionInfo;
