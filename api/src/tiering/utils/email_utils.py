@@ -1,5 +1,6 @@
 import logging
 from django.db.models import Q
+import pandas as pd
 import pyodbc
 from tiering.models.gcsdwh import (
     ProgramManagerMapping as PMM,
@@ -7,7 +8,6 @@ from tiering.models.gcsdwh import (
 )
 from tiering.models.pmeomdwh import PMEOMDWHMapping
 from score_calculator.models.ProjectTable import ProjectTable
-import pandas as pd
 
 LOGGER = logging.getLogger(__name__)
 
@@ -112,14 +112,13 @@ def get_contract_manager(pa_number: str) -> str:
             cm = cm_instance.contract_manager
             return cm
 
+        cm = "Not Specified"
+        return cm
+
     except pyodbc.Error as ex:
         sqlstate = ex.args[0]
         if sqlstate == "28000":
             LOGGER.error("GCH Connection failed: check password")
-
-    if not cm:
-        cm = "Not Specified"
-        return cm
 
 
 def get_program_manager(pa_number: str) -> str:
@@ -140,24 +139,22 @@ def get_program_manager(pa_number: str) -> str:
             pm_instance = PMM.objects.get(pa_number=str(pa_number))
             pm = pm_instance.program_manager
             return pm
+        pm = "Not Specified"
+        return pm
 
     except pyodbc.Error as ex:
         sqlstate = ex.args[0]
         if sqlstate == "28000":
             LOGGER.error("GCH Connection failed: check password")
 
-    if not pm:
-        pm = "Not Specified"
-        return pm
-
 
 def get_missing_program_manager() -> []:
     """Return a list of missing program_manager(s) and contracts managers
 
     Return:
-    Either an empty [] if all the program_manager are known
+    Either an empty [] if there are no results 
     or a list of instances
-    where program_manager is missing
+    where program_manager or contratcs managers is missing
     """
 
     pm_missing = []
@@ -198,5 +195,3 @@ def get_missing_program_manager() -> []:
         sqlstate = ex.args[0]
         if sqlstate == "28000":
             LOGGER.error("GCH Connection failed: check password")
-
-    return pm_missing
