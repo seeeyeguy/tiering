@@ -10,6 +10,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faUser } from "@fortawesome/free-solid-svg-icons";
 import API from "../utils/api";
 import { GetIsAdmin } from "../containers/api";
+import versionInfo from "../utils/version"
 
 const NavBarBurger = ({ navMenu, navBarBurgerRef, children }) => {
   const [isActive, setActive] = useState(false);
@@ -112,6 +113,25 @@ const Styled = {
                                   supported by Chrome, Opera and Firefox */
   `,
 
+  H1: styled.h1`
+    font-size: small;
+    font-weight: bold;
+    align-self: center;
+    display: flex;
+    margin: 0;
+    padding-left: 5px;
+    color: var(--color-light-grey-light);
+
+    /* The below disabled selecting this text */
+    -webkit-touch-callout: none; /* iOS Safari */
+    -webkit-user-select: none; /* Safari */
+    -khtml-user-select: none; /* Konqueror HTML */
+    -moz-user-select: none; /* Old versions of Firefox */
+    -ms-user-select: none; /* Internet Explorer/Edge */
+    user-select: none; /* Non-prefixed version, currently
+                                  supported by Chrome, Opera and Firefox */
+  `,
+
   NavLink: styled.div`
     -webkit-user-select: none; /* Chrome/Safari */
     -moz-user-select: none; /* Firefox */
@@ -161,7 +181,17 @@ const Styled = {
 };
 
 const Navbar = ({ user, linkLogout }) => {
+  const [mode, setMode] = useState(null);
   const [userIsAdmin, setUserIsAdmin] = useState(false);
+  useEffect(() => {
+    axios
+      .get(API.TIERING.v1.GET_MODE)
+      .then(resp => resp.data)
+      .then(resp => {
+        setMode(resp.mode);
+      });
+  }, [mode]);
+
   useEffect(() => {
     GetIsAdmin().then(resp => {
       setUserIsAdmin(resp.is_admin);
@@ -182,6 +212,9 @@ const Navbar = ({ user, linkLogout }) => {
 
         <span className="navbar-item" key="Common Activity Codes">
           <Styled.H2>Tiering</Styled.H2>
+        </span>
+        <span className="navbar-item" key="Version">
+          <Styled.H1>v{mode === "dev" ? versionInfo.dev_version_string : versionInfo.version_string}</Styled.H1>
         </span>
         <NavBarBurger navMenu={navBar.menu} navBarBurgerRef={navBar.hamburger}>
           <span aria-hidden="true" />
@@ -215,8 +248,8 @@ const Navbar = ({ user, linkLogout }) => {
               <Styled.NavLink>Email Log</Styled.NavLink>
             </NavBarItem>
           ) : (
-            <></>
-          )}
+              <></>
+            )}
           {/* User at the end */}
         </div>
         <Styled.UserInfo>
@@ -227,8 +260,8 @@ const Navbar = ({ user, linkLogout }) => {
                 window.location.reload();
               });
             }}
-            // Does not seem to work
-            // href={linkLogout}
+          // Does not seem to work
+          // href={linkLogout}
           >
             Sign Out
           </a>
