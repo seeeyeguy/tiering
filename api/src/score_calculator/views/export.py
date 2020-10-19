@@ -8,9 +8,13 @@ import pandas as pd
 from reversion.models import Version
 from xlsxwriter.utility import xl_rowcol_to_cell
 
-from dsa_auth.decorators import tiering_users_only, use_authentication
+from dsa_auth.decorators import (
+    tiering_users_only,
+    use_authentication,
+    tiering_admins_only,
+)
 from tiering.utils.excel_utils import autofit_columns, apply_color_diff, str_to_error
-from tiering.utils.email_utils import get_missing_program_manager
+from tiering.utils.email_utils import get_missing_program_contracts_manager
 from score_calculator.utils.revisions import query_changes_in_daterange
 from score_calculator.utils.query import filter_email_log
 
@@ -287,10 +291,11 @@ def get_email_log_export(request):
 
 @csrf_exempt
 @use_authentication
+@tiering_admins_only
 def get_missing_pm_export(request):
     """ Generate a file download for missing program managers or contracts manager """
 
-    emails_pdf = get_missing_program_manager()
+    emails_pdf = get_missing_program_contracts_manager()
 
     TMP_FILE_NAME = "/tmp/tiering_missing_program.xlsx"
 

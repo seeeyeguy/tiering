@@ -148,13 +148,13 @@ def get_program_manager(pa_number: str) -> str:
             LOGGER.error("GCH Connection failed: check password")
 
 
-def get_missing_program_manager() -> []:
+def get_missing_program_contracts_manager() -> []:
     """Return a list of missing program_manager(s) and contracts managers
 
     Return:
-    Either an empty [] if there are no results 
+    Either an empty [] if there are no results
     or a list of instances
-    where program_manager or contratcs managers is missing
+    where program_manager or contracts managers are missing
     """
 
     pm_missing = []
