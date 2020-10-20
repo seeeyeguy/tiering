@@ -6,6 +6,7 @@ branch_name=$(git branch | grep "*" | sed "s/\* //")
 # If branch is not dev, do not increment version
 if [[ $branch_name != "dev" ]]
     then
+        echo "ERROR: update_version.sh should only be executed on dev"
         exit 0
 fi
 
