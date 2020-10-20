@@ -236,7 +236,7 @@ def send_new_projects_email(new_projects, force_send_email=False):
         cm_name = getcmname(pa_number)
         fm_name = getfmname(pa_number)
         pm_email = ", ".join(getpm(pa_number))
-        cm_email =",".join(getcm(pa_number))
+        cm_email = ",".join(getcm(pa_number))
 
         if fm_name and not fm_name == "Not Specified":        
             #Get FM email by extracting information from the FM's name
@@ -258,7 +258,7 @@ def send_new_projects_email(new_projects, force_send_email=False):
         html_row_text = """
 <tr><td> %s </td><td> %s </td><td> %s Email:%s</td><td> %s Email:%s</td><td> %s Email:%s</td><td> %s </td><td> %s </td><td> %s </td><td> %s</td></tr>
 
-        """ % (pa_number,p_name,pm_name,pm_email,cm_name,cm_email,fm_name,fm_email,contract_value,start_date,end_date,date_created)
+        """ % (pa_number, p_name, pm_name, pm_email, cm_name, cm_email, fm_name, fm_email, contract_value, start_date, end_date, date_created)
         
         html_text +=  html_row_text  
 
