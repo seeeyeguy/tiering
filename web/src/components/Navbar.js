@@ -100,6 +100,7 @@ const Styled = {
     display: flex;
     margin: 0;
     padding-left: 5px;
+    padding-right: 5px;
     text-transform: uppercase;
     color: var(--color-light-grey-light);
 
@@ -119,7 +120,7 @@ const Styled = {
     align-self: center;
     display: flex;
     margin: 0;
-    padding-left: 5px;
+    padding-left: 0px;
     color: var(--color-light-grey-light);
 
     /* The below disabled selecting this text */
@@ -212,8 +213,6 @@ const Navbar = ({ user, linkLogout }) => {
 
         <span className="navbar-item" key="Common Activity Codes">
           <Styled.H2>Tiering</Styled.H2>
-        </span>
-        <span className="navbar-item" key="Version">
           <Styled.H1>v{mode === "dev" ? versionInfo.dev_version_string : versionInfo.version_string}</Styled.H1>
         </span>
         <NavBarBurger navMenu={navBar.menu} navBarBurgerRef={navBar.hamburger}>
