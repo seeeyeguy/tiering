@@ -276,7 +276,7 @@ def send_new_projects_email(new_projects, force_send_email=False):
     message["Cc"] = ", ".join(CC)
     message[
         "Subject"
-    ] = f"Notification of new projects added in Tiering system" + today
+    ] = f"Notification of new projects added in Tiering system " + today
 
     if MODE == "prod":
         TO = TO + ", SAS_Offer_Mgmt@l3harris.com"
