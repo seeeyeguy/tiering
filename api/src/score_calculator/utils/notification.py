@@ -258,7 +258,7 @@ def send_new_projects_email(new_projects, force_send_email=False):
 
         #Create html row text for the table
         html_row_text = """
-<tr><td> %s </td><td> %s </td><td> %s Email: %s</td><td> %s Email: %s</td><td> %s Email:%s</td><td> %s </td><td> %s </td><td> %s </td><td> %s</td></tr>
+<tr><td> %s </td><td> %s </td><td> %s <br>Email: %s</td><td> %s <br>Email: %s</td><td> %s <br>Email: %s</td><td> %s </td><td> %s </td><td> %s </td><td> %s</td></tr>
 
         """ % (pa_number, p_name, pm_name, pm_email, cm_name, cm_email,
                fm_name, fm_email, contract_value, start_date, end_date,
