@@ -16,9 +16,11 @@ def email_if_less_than_one_day_old():
     """
     try:
         # Today's date
+        # pylint: disable=no-value-for-parameter
         today = UTC.localize(datetime.now())
 
         # Yesterday's date
+        # pylint: disable=no-value-for-parameter
         yesterday = UTC.localize(datetime.now() - timedelta(days=1))
 
         #Retrieve a dictionary with newly created projects

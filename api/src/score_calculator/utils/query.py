@@ -31,7 +31,7 @@ def filter_email_log(search_parameters, limit=100):
             "New from PIM": "ingest",
             "User Edit": "update",
             "Request for Annual Update": "request_update",
-            "New Project Added": "project_added"
+            "New Project Added": "project_added",
         }[search_parameters["emailType"]]
         emails = emails.filter(case=emailType)
 
@@ -39,7 +39,7 @@ def filter_email_log(search_parameters, limit=100):
         emails = emails.filter(recipients__contains=search_parameters["recipients"])
 
     if "result" in search_parameters and search_parameters["result"] != "All":
-        result = True if search_parameters["result"] == "Only Successes" else False
+        result = search_parameters["result"] == "Only Successes"
         emails = emails.filter(email_succeeded=result)
 
     # Convert to JSON serializable format
