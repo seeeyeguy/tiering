@@ -32,7 +32,7 @@ def email_if_less_than_one_day_old():
             new_projects = []
             #Loop throught the keys of the new_projects dictionary to extract
             #the pa numbers
-            for key in projects.keys():
+            for key in projects:
                 #The pa number is enclosed within a parenthesis pair.
                 #The first split retrieves the string element to the
                 #right of the opening parenthesis '('. The second

@@ -287,10 +287,8 @@ def send_new_projects_email(new_projects, force_send_email=False):
     else:
         LOGGER.info("\n\nEmail to send:")
         LOGGER.info("FROM: %s", FROM)
-        LOGGER.info("TO: %s", TO)
-        LOGGER.info("CC: %s", ";".join(CC))
-        LOGGER.info(html_text)
-        LOGGER.info("\n\n")
+        LOGGER.info("TO: %s CC: %s", TO, ";".join(CC))
+        LOGGER.info("%s \n\n", html_text)
 
     #Create EmailLogs
     for project_added in new_projects:
