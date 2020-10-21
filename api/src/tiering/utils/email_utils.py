@@ -106,16 +106,14 @@ def get_contract_manager(pa_number: str) -> str:
     if not pa_number:
         return "No PA number given"
 
-    cm = ""
+    cm = "Not Specified"
     try:
 
         cm_exists = CMM.objects.filter(pa_number=str(pa_number)).exists()
         if cm_exists:
             cm_instance = CMM.objects.get(pa_number=str(pa_number))
             cm = cm_instance.contract_manager
-            return cm
 
-        cm = "Not Specified"
         return cm
 
     except pyodbc.Error as ex:
@@ -135,14 +133,12 @@ def get_program_manager(pa_number: str) -> str:
     if not pa_number:
         return "No PA Number given"
 
-    pm = ""
+    pm = "Not Specified"
     try:
         pm_exists = PMM.objects.filter(pa_number=str(pa_number)).exists()
         if pm_exists:
             pm_instance = PMM.objects.get(pa_number=str(pa_number))
             pm = pm_instance.program_manager
-            return pm
-        pm = "Not Specified"
         return pm
 
     except pyodbc.Error as ex:
