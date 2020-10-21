@@ -4,6 +4,7 @@ from django.db.models import Q
 from pandas import DataFrame
 import pandas as pd
 import pyodbc
+import numpy as np
 from tiering.models.gcsdwh import (
     ProgramManagerMapping as PMM,
     ContractManagerMapping as CMM,
@@ -163,9 +164,18 @@ def get_missing_program_contracts_manager() -> Union[list, DataFrame]:
     pm_missing = []
     try:
         pas = [pa[0] for pa in ProjectTable.objects.all().values_list("pa_number")]
+        pa_in_both = [
+            pa[0]
+            for pa in PMEOMDWHMapping.objects.filter(project_id__in=pas).values_list(
+                "project_id"
+            )
+        ]
+        missing_PMEO = [pa for pa in pas if pa not in pa_in_both]
+
         pm_missing = pd.DataFrame.from_records(
             PMEOMDWHMapping.objects.filter(
-                Q(project_manager=None) or Q(contract_manager=None), project_id__in=pas
+                (Q(project_manager=None) | Q(contract_manager=None))
+                & Q(project_id__in=pas)
             ).values(
                 "project_id",
                 "project_name",
@@ -181,6 +191,20 @@ def get_missing_program_contracts_manager() -> Union[list, DataFrame]:
                 "finance_manager",
             ],
         )
+        pm_missing["Found in PMEO Meta Data"] = "YES"
+        for pa in missing_PMEO:
+            pa_instance = ProjectTable.objects.filter(pa_number=pa)[0]
+            name = pa_instance.proj_description
+            pa = pa_instance.pa_number
+            pm_missing = pm_missing.append(
+                {
+                    "project_id": pa,
+                    "project_name": name,
+                    "Found in PMEO Meta Data": "NO",
+                },
+                ignore_index=True,
+            )
+
         pm_missing = pm_missing.rename(
             {
                 "project_id": "PA Number",
