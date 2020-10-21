@@ -4,7 +4,6 @@ from django.db.models import Q
 from pandas import DataFrame
 import pandas as pd
 import pyodbc
-import numpy as np
 from tiering.models.gcsdwh import (
     ProgramManagerMapping as PMM,
     ContractManagerMapping as CMM,
