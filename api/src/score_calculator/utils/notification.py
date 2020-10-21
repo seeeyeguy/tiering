@@ -3,12 +3,21 @@ from email.mime.multipart import MIMEMultipart
 from os import getenv
 import logging
 import smtplib
-
+from datetime import date
 from tiering.settings import SERVER, FROM, PORT
 from tiering.models.EmailLog import EmailLog
 from tiering.utils.email_utils import (
     get_program_manager_email_list as getpm,
     get_contract_manager_email_list as getcm,
+    get_program_manager as getpmname,
+    get_contract_manager as getcmname,
+)
+
+from tiering.utils.pmeo_utils import (
+    get_start_date,
+    get_end_date,
+    get_contract_value,
+    get_finance_manager as getfmname,
 )
 from tiering.utils.pmo_exception import PMOException
 
@@ -162,3 +171,131 @@ Thank you
 
     # Signal success
     return True
+
+def send_new_projects_email(new_projects, force_send_email=False):
+    """
+    Function is used to send email to BOOTS team if any new
+    projects were added in the Tiering system.
+    Parameters:
+        - new_projects <list>: List containing containing ProjectTable model
+                    objects of which an email will be sent about.
+        - force_send_mail <bool>: If passed True, short-circuit the logic
+                    that prevents mail being sent outside of prod configuration.
+                    Used for testing.
+    """
+
+    ENV = getenv("ENV", "test")
+    MODE = getenv("MODE", "dev")
+
+    #Email list for the BOOTS team
+    TO = ['boots@l3harris.com']
+
+    # Some simple checks of how the function is being invoked to avoid wierd behavior.
+    if MODE == "prod" and force_send_email and TO:
+        raise PMOException(
+            "User Error: send_email should not be used"
+            + " with force_send_email=True and fixed TO parameters in production!",
+            status=400,
+        )
+    if MODE == "dev" and force_send_email and not TO:
+        raise PMOException(
+            "User Error: send_email should not be used"
+            + " with force_send_email=True and real PM/CM recipients in dev!",
+            status=400,
+        )
+
+    #Use case of the email.
+    use_case = "project_added"
+
+    # Expected format for `TO` is "email1, email2, email3..."
+    TO = ", ".join(TO)
+    CC = ["SAS_Offer_Mgmt@l3harris.com"]
+
+    #Today's date
+    today = date.today().strftime("%m/%d/%Y")
+
+    # HTML text email template
+    html_text = """
+<html>
+<head>
+<title> Project Information </title>
+</head>
+<body>
+<p> Hello,
+<br>There was a change made in Tiering system. The following projects were added to Tiering today (%s):
+</p>
+<table border = "1">
+<tr><th>PA</th><th>Project Name</th><th>PM</th><th>CM</th><th>FM</th><th>Contract Value</th><th>Start Date</th><th>End Date</th><th>Date Created</th></tr>
+    """ % (today)
+    #Loop through the new projects
+    for n_project in new_projects:
+        #Name of the project
+        p_name = n_project.proj_description or "(Unamed)"
+        # PA number for the new project
+        pa_number = n_project.pa_number
+        #The the names and emails of the POCs of the new project
+        pm_name = getpmname(pa_number)
+        cm_name = getcmname(pa_number)
+        fm_name = getfmname(pa_number)
+        pm_email = ", ".join(getpm(pa_number))
+        cm_email = ",".join(getcm(pa_number))
+
+        if fm_name and not fm_name == "Not Specified":
+            #Get FM email by extracting information from the FM's name
+            fm_name_split = fm_name.split(",")
+            fm_last_name = fm_name_split[0].split(" ")[0].strip()
+            fm_first_name = fm_name_split[1].split(" ")[0].strip()
+            fm_email = f"{fm_first_name}.{fm_last_name}@l3harris.com"
+        else:
+            fm_email = ""
+        #Get the contract value of the new project
+        contract_value = get_contract_value(pa_number)
+        #Get start and end dates of the project
+        start_date = get_start_date(pa_number)
+        end_date = get_end_date(pa_number)
+        #Date of the creation of the new project.
+        date_created = n_project.last_edited_at.strftime("%m/%d/%Y")
+
+        #Create html row text for the table
+        html_row_text = """
+<tr><td> %s </td><td> %s </td><td> %s <br>Email: %s</td><td> %s <br>Email: %s</td><td> %s <br>Email: %s</td><td> %s </td><td> %s </td><td> %s </td><td> %s</td></tr>
+
+        """ % (pa_number, p_name, pm_name, pm_email, cm_name, cm_email,
+               fm_name, fm_email, contract_value, start_date, end_date,
+               date_created)
+
+        html_text += html_row_text
+
+    #Finish the html text
+    html_text += "</table><p> Thank you </p></body></html>"
+
+    #Create message to be sent.
+    message = MIMEMultipart("alternative", None, [MIMEText(html_text, 'html')])
+    message["From"] = FROM
+    message["To"] = TO
+    message["Cc"] = ", ".join(CC)
+    message[
+        "Subject"
+    ] = f"Notification of new projects added in Tiering system " + today
+
+    if MODE == "prod":
+        TO = TO + ", SAS_Offer_Mgmt@l3harris.com"
+
+    if force_send_email or (MODE == "prod" and ENV != "test"):
+        with smtplib.SMTP(SERVER, PORT) as server:
+            server.sendmail(FROM, TO, message.as_string())
+    else:
+        LOGGER.info("\n\nEmail to send:")
+        LOGGER.info("FROM: %s", FROM)
+        LOGGER.info("TO: %s CC: %s", TO, ";".join(CC))
+        LOGGER.info("%s \n\n", html_text)
+
+    #Create EmailLogs
+    for project_added in new_projects:
+        EmailLog.objects.create(
+            recipients=str(TO),
+            email_succeeded=True,
+            case=use_case,
+            project=project_added,
+            pa_number=project_added.pa_number,
+        )

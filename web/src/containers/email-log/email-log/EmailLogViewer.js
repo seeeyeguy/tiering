@@ -70,6 +70,7 @@ const EmailLogViewer = () => {
     "New from PIM",
     "Request for Annual Update",
     "User Edit",
+    "New Project Added"
   ]);
 
   // Update emails whenever filter options change
@@ -189,10 +190,10 @@ const EmailLogViewer = () => {
             {loading
               ? "Processing Query..."
               : emails
-              ? emails["nResults"] <= 100
-                ? `Found ${emails["nResults"]} results`
-                : `Showing first 100 results / ${emails["nResults"]} total results`
-              : "No results found!"}
+                ? emails["nResults"] <= 100
+                  ? `Found ${emails["nResults"]} results`
+                  : `Showing first 100 results / ${emails["nResults"]} total results`
+                : "No results found!"}
           </label>
         </div>
       </TitledBox>
