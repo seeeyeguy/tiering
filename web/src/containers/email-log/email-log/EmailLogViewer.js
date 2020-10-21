@@ -1,7 +1,11 @@
 import React, { useState, useEffect } from "react";
 
-import { TitledBox, Columns, Column } from "@pmo-common/react-components";
-
+import {
+  TitledBox,
+  Columns,
+  Column,
+  EqualColumns,
+} from "@pmo-common/react-components";
 import DateRangePicker from "../../../components/DateRangePicker";
 import { makeSelectOptions } from "../../../utils/fieldHelpers";
 import { Select, InputField } from "../../../components/StyledComponents";
@@ -207,14 +211,16 @@ const EmailLogViewer = () => {
           </label>
         </div>
       </TitledBox>
-      <DownloadButton
-        downloadButtonOnClick={downloadExcelExport}
-        status={buttonStatus}
-      />
-      <DownloadMissingButton
-        downloadButtonOnClick={downloadMissingExcelExport}
-        status={buttonMissingStatus}
-      />
+      <EqualColumns>
+        <DownloadButton
+          downloadButtonOnClick={downloadExcelExport}
+          status={buttonStatus}
+        />
+        <DownloadMissingButton
+          downloadButtonOnClick={downloadMissingExcelExport}
+          status={buttonMissingStatus}
+        />
+      </EqualColumns>
     </>
   );
 };
