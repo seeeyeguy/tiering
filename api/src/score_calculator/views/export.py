@@ -13,6 +13,7 @@ from dsa_auth.decorators import (
     use_authentication,
     tiering_admins_only,
 )
+from tiering.utils.pmo_exception import PMOException
 from tiering.utils.excel_utils import autofit_columns, apply_color_diff, str_to_error
 from tiering.utils.email_utils import get_missing_program_contracts_manager
 from score_calculator.utils.revisions import query_changes_in_daterange
@@ -296,6 +297,8 @@ def get_missing_pm_export(request):
     """ Generate a file download for missing program managers or contracts manager """
 
     emails_pdf = get_missing_program_contracts_manager()
+    if not emails_pdf:
+        raise PMOException("ProjectTable does not exist", status=500)
 
     TMP_FILE_NAME = "/tmp/tiering_missing_program.xlsx"
 
