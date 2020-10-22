@@ -297,7 +297,7 @@ def get_missing_pm_export(request):
     """ Generate a file download for missing program managers or contracts manager """
 
     emails_pdf = get_missing_program_contracts_manager()
-    if not emails_pdf:
+    if emails_pdf.empty:
         raise PMOException("ProjectTable does not exist", status=500)
 
     TMP_FILE_NAME = "/tmp/tiering_missing_program.xlsx"
