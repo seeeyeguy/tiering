@@ -1,13 +1,18 @@
 import React, { useState, useEffect } from "react";
 
-import { TitledBox, Columns, Column } from "@pmo-common/react-components";
-
+import {
+  TitledBox,
+  Columns,
+  Column,
+  EqualColumns,
+} from "@pmo-common/react-components";
 import DateRangePicker from "../../../components/DateRangePicker";
 import { makeSelectOptions } from "../../../utils/fieldHelpers";
 import { Select, InputField } from "../../../components/StyledComponents";
 import EmailTable from "./EmailTable";
 import * as API from "./api";
 import DownloadButton from "./DownloadButton";
+import DownloadMissingButton from "./DownloadMissing";
 import { BUTTON_STATE } from "../../../components/Button";
 
 const getOneMonthAgo = () => {
@@ -51,7 +56,9 @@ const EmailLogViewer = () => {
 
   // Button status
   const [buttonStatus, setButtonStatus] = useState(BUTTON_STATE.STANDBY);
-
+  const [buttonMissingStatus, setButtonMissingStatus] = useState(
+    BUTTON_STATE.STANDBY
+  );
   // Emails to render
   const [emails, setEmails] = useState(null);
 
@@ -112,6 +119,14 @@ const EmailLogViewer = () => {
       .then(() => setButtonStatus(BUTTON_STATE.DOWNLOAD_COMPLETE))
       .then(async () => await sleep(200))
       .then(() => setButtonStatus(BUTTON_STATE.STANDBY));
+  };
+
+  const downloadMissingExcelExport = () => {
+    setButtonMissingStatus(BUTTON_STATE.PROCESSING);
+    API.getMissingExport()
+      .then(() => setButtonMissingStatus(BUTTON_STATE.DOWNLOAD_COMPLETE))
+      .then(async () => await sleep(200))
+      .then(() => setButtonMissingStatus(BUTTON_STATE.STANDBY));
   };
 
   return (
@@ -197,10 +212,16 @@ const EmailLogViewer = () => {
           </label>
         </div>
       </TitledBox>
-      <DownloadButton
-        downloadButtonOnClick={downloadExcelExport}
-        status={buttonStatus}
-      />
+      <EqualColumns>
+        <DownloadButton
+          downloadButtonOnClick={downloadExcelExport}
+          status={buttonStatus}
+        />
+        <DownloadMissingButton
+          downloadButtonOnClick={downloadMissingExcelExport}
+          status={buttonMissingStatus}
+        />
+      </EqualColumns>
     </>
   );
 };

@@ -1,15 +1,21 @@
 import json
 import logging
+from django.views.decorators.csrf import csrf_exempt
+from django.http import HttpResponse
 from dateutil.parser import parse
 import pandas as pd
 
-from django.http import HttpResponse
-from django.views.decorators.csrf import csrf_exempt
 from reversion.models import Version
 from xlsxwriter.utility import xl_rowcol_to_cell
 
-from dsa_auth.decorators import tiering_users_only, use_authentication
+from dsa_auth.decorators import (
+    tiering_users_only,
+    use_authentication,
+    tiering_admins_only,
+)
+from tiering.utils.pmo_exception import PMOException
 from tiering.utils.excel_utils import autofit_columns, apply_color_diff, str_to_error
+from tiering.utils.email_utils import get_missing_program_contracts_manager
 from score_calculator.utils.revisions import query_changes_in_daterange
 from score_calculator.utils.query import filter_email_log
 
@@ -276,6 +282,38 @@ def get_email_log_export(request):
     worksheet = str_to_error(
         emails_pdf, worksheet, workbook, "Recipients", "[]", "No email recipients"
     )
+
+    writer.save()
+
+    LOGGER.info(emails_pdf)
+
+    return create_file_download_http_response(TMP_FILE_NAME)
+
+
+@csrf_exempt
+@use_authentication
+@tiering_admins_only
+def get_missing_pm_export(request):
+    """ Generate a file download for missing program managers or contracts manager """
+
+    emails_pdf = get_missing_program_contracts_manager()
+    if not emails_pdf:
+        raise PMOException("ProjectTable does not exist", status=500)
+
+    TMP_FILE_NAME = "/tmp/tiering_missing_program.xlsx"
+
+    # pylint: disable=abstract-class-instantiated
+    writer = pd.ExcelWriter(
+        TMP_FILE_NAME,
+        engine="xlsxwriter",
+        options={"remove_timezone": True, "nan_inf_to_errors": True},
+    )
+
+    emails_pdf.to_excel(writer, sheet_name="missing", index=False, na_rep="")
+
+    workbook = writer.book
+    worksheet = writer.sheets["missing"]
+    worksheet = autofit_columns(emails_pdf, worksheet, workbook)
 
     writer.save()
 

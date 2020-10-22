@@ -27,6 +27,11 @@ urlpatterns = [
         "calculate_tiering", views.calculate_tiering, name="calculate_tiering"
     ),
     path_generator(
+        "get_missing_pm_export",
+        views.get_missing_pm_export,
+        name="get_missing_pm_export",
+    ),
+    path_generator(
         "program_contracts_name",
         views.program_contracts_name,
         name="program_contracts_name",
