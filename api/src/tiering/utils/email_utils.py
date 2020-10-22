@@ -1,5 +1,4 @@
 import logging
-from typing import Union
 from django.db.models import Q
 from pandas import DataFrame
 import pandas as pd
@@ -146,7 +145,7 @@ def get_program_manager(pa_number: str) -> str:
             LOGGER.error("GCH Connection failed: check password")
 
 
-def get_missing_program_contracts_manager() -> Union[list, DataFrame]:
+def get_missing_program_contracts_manager() -> DataFrame:
     """Return a Dataframe or list
     of missing program_manager(s) and contracts managers
 
@@ -156,7 +155,7 @@ def get_missing_program_contracts_manager() -> Union[list, DataFrame]:
     where program_manager or contracts managers are missing
     """
 
-    pm_missing = []
+    pm_missing = pd.DataFrame()
     try:
         pas = [pa[0] for pa in ProjectTable.objects.all().values_list("pa_number")]
         pa_in_both = [
