@@ -14,17 +14,17 @@ from dsa_auth.decorators import (
     use_authentication,
     tiering_admins_only,
 )
-from tiering.utils.pmo_exception import PMOException
-from tiering.utils.excel_utils import autofit_columns, apply_color_diff, str_to_error
-from tiering.utils.email_utils import get_missing_program_contracts_manager
 from score_calculator.models.ProjectTable import ProjectTable
 from score_calculator.utils.revisions import query_changes_in_daterange
 from score_calculator.utils.query import filter_email_log
-from tiering.utils.pmeo_utils import get_finance_manager
 from tiering.utils.email_utils import (
+    get_missing_program_contracts_manager,
     get_contract_manager_email_list,
     get_program_manager_email_list,
 )
+from tiering.utils.excel_utils import autofit_columns, apply_color_diff, str_to_error
+from tiering.utils.pmo_exception import PMOException
+from tiering.utils.pmeo_utils import get_finance_manager
 
 
 LOGGER = logging.getLogger(__name__)
@@ -327,6 +327,7 @@ def get_missing_pm_export(request):
     LOGGER.info(emails_pdf)
 
     return create_file_download_http_response(TMP_FILE_NAME)
+
 
 @csrf_exempt
 @use_authentication
