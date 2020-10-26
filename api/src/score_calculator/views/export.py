@@ -343,19 +343,24 @@ def export_complete_project_table_plus_people(request):
         p_dict = model_to_dict(project)
         p_dict["last_edited_at"] = str(project.last_edited_at)
         try:
-            p_dict["contract_manager"] = get_contract_manager_email_list(
-                project.pa_number
+            contract_manager = get_contract_manager_email_list(project.pa_number)
+            p_dict["contract_manager"] = (
+                ", ".join(contract_manager) if contract_manager else ""
             )
         except IndexError:
             pass
         try:
-            p_dict["program_manager"] = get_program_manager_email_list(
-                project.pa_number
+            program_manager = get_program_manager_email_list(project.pa_number)
+            p_dict["program_manager"] = (
+                ", ".join(program_manager) if program_manager else ""
             )
         except IndexError:
             pass
         try:
-            p_dict["finance_manager"] = get_finance_manager(project.pa_number)
+            finance_manager = get_finance_manager(project.pa_number)
+            p_dict["finance_manager"] = (
+                finance_manager if finance_manager != "Not Specified" else ""
+            )
         except IndexError:
             pass
 
@@ -379,6 +384,7 @@ def export_complete_project_table_plus_people(request):
         "division",
     ]
 
+    cols.remove("id")
     for column in first_columns:
         cols.remove(column)
 
