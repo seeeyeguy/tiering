@@ -56,6 +56,9 @@ const EmailLogViewer = () => {
 
   // Button status
   const [buttonStatus, setButtonStatus] = useState(BUTTON_STATE.STANDBY);
+  const [buttonExportAllStatus, setButtonExportAllStatus] = useState(
+    BUTTON_STATE.STANDBY
+  );
   const [buttonMissingStatus, setButtonMissingStatus] = useState(
     BUTTON_STATE.STANDBY
   );
@@ -77,7 +80,7 @@ const EmailLogViewer = () => {
     "New from PIM",
     "Request for Annual Update",
     "User Edit",
-    "New Project Added"
+    "New Project Added",
   ]);
 
   // Update emails whenever filter options change
@@ -127,6 +130,14 @@ const EmailLogViewer = () => {
       .then(() => setButtonMissingStatus(BUTTON_STATE.DOWNLOAD_COMPLETE))
       .then(async () => await sleep(200))
       .then(() => setButtonMissingStatus(BUTTON_STATE.STANDBY));
+  };
+
+  const downloadCompleteExcelExport = () => {
+    setButtonExportAllStatus(BUTTON_STATE.PROCESSING);
+    API.getCompleteExport()
+      .then(() => setButtonExportAllStatus(BUTTON_STATE.DOWNLOAD_COMPLETE))
+      .then(async () => await sleep(200))
+      .then(() => setButtonExportAllStatus(BUTTON_STATE.STANDBY));
   };
 
   return (
@@ -205,19 +216,28 @@ const EmailLogViewer = () => {
             {loading
               ? "Processing Query..."
               : emails
-                ? emails["nResults"] <= 100
-                  ? `Found ${emails["nResults"]} results`
-                  : `Showing first 100 results / ${emails["nResults"]} total results`
-                : "No results found!"}
+              ? emails["nResults"] <= 100
+                ? `Found ${emails["nResults"]} results`
+                : `Showing first 100 results / ${emails["nResults"]} total results`
+              : "No results found!"}
           </label>
         </div>
       </TitledBox>
+      <DownloadButton
+        title="Export Complete Filtered Email Log as Excel File"
+        downloadButtonOnClick={downloadExcelExport}
+        status={buttonStatus}
+      />
       <EqualColumns>
         <DownloadButton
-          downloadButtonOnClick={downloadExcelExport}
-          status={buttonStatus}
+          title="Export Complete Tiering Table"
+          downloadButtonOnClick={downloadCompleteExcelExport}
+          color="is-warning"
+          status={buttonExportAllStatus}
         />
-        <DownloadMissingButton
+        <DownloadButton
+          title="Export Missing Contact Info"
+          color="is-info"
           downloadButtonOnClick={downloadMissingExcelExport}
           status={buttonMissingStatus}
         />

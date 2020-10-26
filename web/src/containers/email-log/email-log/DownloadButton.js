@@ -2,14 +2,20 @@ import React from "react";
 
 import Button from "../../../components/Button";
 
-const DownloadButton = ({ status, downloadButtonOnClick }) => {
+const DownloadButton = ({
+  title,
+  status,
+  downloadButtonOnClick,
+  color = null,
+}) => {
   return (
     <Button
       status={status}
-      style={{ marginBottom: "2.5rem", fontSize: "1.25em" }}
+      style={{ marginBottom: "1rem", fontSize: "1.25em" }}
       onClick={() => downloadButtonOnClick()}
+      color={color}
     >
-      Export Complete Filtered Email Log as Excel File
+      {title}
     </Button>
   );
 };

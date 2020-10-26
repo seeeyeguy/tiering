@@ -33,6 +33,7 @@ const api = {
       EXPORT_MISSING_PM: "/score_calculator/v1/get_missing_pm_export",
       DELETE_PROJECT: "/score_calculator/v1/delete_project",
       CHECK_IF_PA_ACTIVE: "/score_calculator/v1/check_if_pa_active",
+      COMPLETE_DATA_EXPORT: "/score_calculator/v1/get_complete_projects_export",
     },
   },
   CHANGE_TRACKING: {
