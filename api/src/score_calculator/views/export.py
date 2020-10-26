@@ -1,5 +1,6 @@
 import json
 import logging
+from django.forms.models import model_to_dict
 from django.views.decorators.csrf import csrf_exempt
 from django.http import HttpResponse
 from dateutil.parser import parse
@@ -13,11 +14,17 @@ from dsa_auth.decorators import (
     use_authentication,
     tiering_admins_only,
 )
-from tiering.utils.pmo_exception import PMOException
-from tiering.utils.excel_utils import autofit_columns, apply_color_diff, str_to_error
-from tiering.utils.email_utils import get_missing_program_contracts_manager
+from score_calculator.models.ProjectTable import ProjectTable
 from score_calculator.utils.revisions import query_changes_in_daterange
 from score_calculator.utils.query import filter_email_log
+from tiering.utils.email_utils import (
+    get_missing_program_contracts_manager,
+    get_contract_manager_email_list,
+    get_program_manager_email_list,
+)
+from tiering.utils.excel_utils import autofit_columns, apply_color_diff, str_to_error
+from tiering.utils.pmo_exception import PMOException
+from tiering.utils.pmeo_utils import get_finance_manager
 
 
 LOGGER = logging.getLogger(__name__)
@@ -318,5 +325,91 @@ def get_missing_pm_export(request):
     writer.save()
 
     LOGGER.info(emails_pdf)
+
+    return create_file_download_http_response(TMP_FILE_NAME)
+
+
+@csrf_exempt
+@use_authentication
+@tiering_admins_only
+def export_complete_project_table_plus_people(request):
+    """ Generate data dump of Tiering table + Contract/Program/Finance Managers """
+    TMP_FILE_NAME = "/tmp/tiering_data_dump.xlsx"
+
+    all_projects = ProjectTable.objects.all()
+    all_projects_lod = []
+
+    for project in all_projects:
+        p_dict = model_to_dict(project)
+        p_dict["last_edited_at"] = str(project.last_edited_at)
+        try:
+            contract_manager = get_contract_manager_email_list(project.pa_number)
+            p_dict["contract_manager"] = (
+                ", ".join(contract_manager) if contract_manager else ""
+            )
+        except IndexError:
+            pass
+        try:
+            program_manager = get_program_manager_email_list(project.pa_number)
+            p_dict["program_manager"] = (
+                ", ".join(program_manager) if program_manager else ""
+            )
+        except IndexError:
+            pass
+        try:
+            finance_manager = get_finance_manager(project.pa_number)
+            p_dict["finance_manager"] = (
+                finance_manager if finance_manager != "Not Specified" else ""
+            )
+        except IndexError:
+            pass
+
+        all_projects_lod.append(p_dict)
+
+    df = pd.DataFrame(all_projects_lod)
+
+    cols = list(df.columns)
+
+    first_columns = [
+        "proj_description",
+        "pa_number",
+        "final_tier",
+        "calculated_tier",
+        "contract_manager",
+        "program_manager",
+        "finance_manager",
+        "is_active",
+        "segment",
+        "sector",
+        "division",
+    ]
+
+    cols.remove("id")
+    for column in first_columns:
+        cols.remove(column)
+
+    cols = first_columns + cols
+
+    # Reorder columns
+    df = df[cols]
+
+    df = df.sort_values(by=["pa_number", "final_tier"])
+
+    # pylint: disable=abstract-class-instantiated
+    writer = pd.ExcelWriter(
+        TMP_FILE_NAME,
+        engine="xlsxwriter",
+        options={"remove_timezone": True, "nan_inf_to_errors": True},
+    )
+
+    SHEET_NAME = "Tiering Data Dump"
+
+    df.to_excel(writer, sheet_name=SHEET_NAME, index=False)
+
+    workbook = writer.book
+    worksheet = writer.sheets[SHEET_NAME]
+    worksheet = autofit_columns(df, worksheet, workbook)
+
+    writer.save()
 
     return create_file_download_http_response(TMP_FILE_NAME)
