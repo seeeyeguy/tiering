@@ -33,7 +33,6 @@ if [ "$RUN_SETUP_DJANGO" = "true" ]; then
     python manage.py loaddata score_calculator/models/fixtures/SasRevenueRange.json
 
     python manage.py loaddata score_calculator/models/fixtures/ProjectTable.json
-    python manage.py loaddata score_calculator/models/fixtures/Reversion.json
     python manage.py loaddata score_calculator/models/fixtures/SummaryHelper.json
     python manage.py loaddata score_calculator/models/fixtures/ProposalSummaryHelper.json
 
