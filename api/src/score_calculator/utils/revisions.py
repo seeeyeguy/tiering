@@ -18,6 +18,7 @@ def convert_version_to_json_serializable(version):
     return {
         "id": version.object.id,
         "version_id": version.id,
+        "comment": version.revision.comment,
         "comments": version_data["comments"],
         "proj_description": version_data["proj_description"],
         "final_tier": version_data["final_tier"],
