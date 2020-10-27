@@ -122,16 +122,6 @@ function App() {
         }
       });
 
-    axios
-      .get(API.TIERING.v1.GET_MODE)
-      .then(resp => resp.data)
-      .then(resp => {
-        setMode(resp.mode);
-        if (!resp.sign_in) {
-          setUseSignIn(false);
-          setUser("Developer");
-        }
-      });
   }, [mode, useSignIn]);
 
   useEffect(() => {
@@ -145,6 +135,10 @@ function App() {
       .then(resp => resp.data)
       .then(resp => {
         setMode(resp.mode);
+        if (!resp.sign_in) {
+            setUseSignIn(false);
+            setUser("Developer");
+          }
       });
   }, []);
 
