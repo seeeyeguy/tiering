@@ -22,6 +22,7 @@ const makeTableRows = emails => {
         ingest: "New from PIM",
         update: "User Edit",
         request_update: "Request for Annual Update",
+        project_added: "New Project Added",
       }[email.case];
 
       const recipients = email.recipients.replace("[", "").replace("]", "");
@@ -72,8 +73,8 @@ const ResultsTable = ({ emails, loading }) => {
               </div>
             </Centered>
           ) : (
-            makeTableRows(emails)
-          )}
+              makeTableRows(emails)
+            )}
         </tbody>
       </table>
     </StyledTable>

@@ -1,15 +1,25 @@
 /* eslint-disable camelcase */
 import React from "react";
 import { EqualColumns, TitledBox } from "@pmo-common/react-components";
-import { Select } from "../../../components/StyledComponents";
+import { Select, InfoField } from "../../../components/StyledComponents";
+import * as TIP from "./ToolTipText";
 import { makeSelectOptions } from "../../../utils/fieldHelpers";
 
-const StatusSelect = ({ title, value, project, optionsArr, ...rest }) => {
+const StatusSelect = ({
+  title,
+  hoverText,
+  value,
+  project,
+  optionsArr,
+  ...rest
+}) => {
   const invalid = project != null && value == null;
 
   return (
-    <Select
+    <InfoField
       title={title}
+      hoverText={hoverText}
+      isSelect
       className={invalid ? "is-invalid" : ""}
       isClearable={false}
       options={makeSelectOptions(optionsArr)}
@@ -48,7 +58,7 @@ const ProposalProjectStatus = ({
   primeVsSub,
   primeVsSubs,
   primeVsSubOnChange,
-  forceCreateNew,
+  forceCreateNew
 }) => {
   return (
     <TitledBox title="Proposal Project Status">
@@ -56,6 +66,7 @@ const ProposalProjectStatus = ({
         <>
           <StatusSelect
             title="Contract Type"
+            hoverText={TIP.contractTypeToolTip}
             value={proposalContractType}
             project={project}
             optionsArr={proposalContractTypes}
@@ -64,6 +75,7 @@ const ProposalProjectStatus = ({
           />
           <StatusSelect
             title="Strategic Importance"
+            hoverText={TIP.strategicToolTip}
             value={strategicImportance}
             project={project}
             optionsArr={strategicImportances}
@@ -72,6 +84,7 @@ const ProposalProjectStatus = ({
           />
           <StatusSelect
             title="Program Type"
+            hoverText={TIP.programTypeToolTip}
             value={programType}
             project={project}
             optionsArr={programTypes}
@@ -80,6 +93,7 @@ const ProposalProjectStatus = ({
           />
           <StatusSelect
             title="Solution Type"
+            hoverText={TIP.solutionTypeToolTip}
             value={solutionType}
             project={project}
             optionsArr={solutionTypes}
@@ -88,6 +102,7 @@ const ProposalProjectStatus = ({
           />
           <StatusSelect
             title="Teaming Content"
+            hoverText={TIP.teamingContentToolTip}
             value={teamingContent}
             project={project}
             optionsArr={teamingContents}
@@ -98,6 +113,7 @@ const ProposalProjectStatus = ({
         <>
           <StatusSelect
             title="International/Domestic/Commercial"
+            hoverText={TIP.intDomComToolTip}
             value={internationalDomesticCommercial}
             project={project}
             optionsArr={internationalDomesticCommercials}
@@ -106,6 +122,7 @@ const ProposalProjectStatus = ({
           />
           <StatusSelect
             title="Total Discretionary Investment"
+            hoverText={TIP.totalDiscInvToolTip}
             value={totalDiscretionaryInvestment}
             project={project}
             optionsArr={totalDiscretionaryInvestments}
@@ -114,6 +131,7 @@ const ProposalProjectStatus = ({
           />
           <StatusSelect
             title="Sole Source"
+            hoverText={TIP.soleSourceToolTip}
             value={soleSource}
             project={project}
             optionsArr={soleSources}
@@ -122,6 +140,7 @@ const ProposalProjectStatus = ({
           />
           <StatusSelect
             title="Prime vs Sub"
+            hoverText={TIP.primeSubToolTip}
             value={primeVsSub}
             project={project}
             optionsArr={primeVsSubs}

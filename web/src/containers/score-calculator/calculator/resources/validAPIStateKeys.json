@@ -9,6 +9,7 @@
     "sector",
     "division",
     "mp",
+    "business_unit",
     "project_type",
     "irad_current_fy_cost",
     "fy19_cost_score",
@@ -60,6 +61,7 @@
     "final_tier",
     "last_edited_by",
     "is_active",
+    "is_active_locked",
     "forceCreateNew",
     "comments"
   ]

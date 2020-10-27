@@ -193,7 +193,15 @@ if MODE == "dev":
             "PASSWORD": os.getenv("PMEOMDWH_PASSWORD"),
             "HOST": os.getenv("PMEOMDWH_HOST"),
             "PORT": os.getenv("PMEOMDWH_PORT"),
-            "OPTIONS": {'options': '-c search_path=prod'},
+            "OPTIONS": {"options": "-c search_path=prod"},
+        },
+        "crm": {
+            "ENGINE": "django.db.backends.oracle",
+            "NAME": os.getenv("FDW_DATABASE"),
+            "USER": os.getenv("FDW_USER"),
+            "PASSWORD": os.getenv("FDW_PASSWORD"),
+            "HOST": os.getenv("FDW_HOST"),
+            "PORT": os.getenv("FDW_PORT"),
         },
     }
 
@@ -225,7 +233,7 @@ else:  # Assume "prod"
             "PASSWORD": os.getenv("PMEOMDWH_PASSWORD"),
             "HOST": os.getenv("PMEOMDWH_HOST"),
             "PORT": os.getenv("PMEOMDWH_PORT"),
-            "OPTIONS": {'options': '-c search_path=prod'},
+            "OPTIONS": {"options": "-c search_path=prod"},
         },
     }
 
@@ -244,7 +252,10 @@ if os.getenv("ENV") == "test":
         "NAME": "test_pmeomdwh.db",
     }
 
-    # WIP to allow running tests outside containers, not yet functional outside containers
+    DATABASES["crm"] = {"ENGINE": "django.db.backends.sqlite3", "NAME": "test_crm.db"}
+
+    # WIP to allow running tests outside containers,
+    # not yet functional outside containers
     # DATABASES["default"] = {
     #     "ENGINE": "django.db.backends.sqlite3",
     #     "NAME": "test_django.db",
@@ -258,7 +269,10 @@ if os.getenv("ENV") == "test":
 
 AUTH_PASSWORD_VALIDATORS = [
     {
-        "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"
+        "NAME": (
+            "django.contrib.auth.password_validation"
+            ".UserAttributeSimilarityValidator"
+        )
     },
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},

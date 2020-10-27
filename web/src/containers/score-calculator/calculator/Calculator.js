@@ -36,6 +36,7 @@ class Calculator extends Component {
       pa_number: null,
       division: "Mission Solutions",
       mp: null,
+      business_unit: null,
       contract_type: null,
       customer: null,
       dependency: null,
@@ -63,6 +64,7 @@ class Calculator extends Component {
       last_edited_by: null,
       last_edited_at: null,
       is_active: false,
+      is_active_locked: false,
       buttonSave: BUTTON_STATE.STANDBY,
       buttonIsActive: BUTTON_STATE.STANDBY,
       forceCreateNew: false,
@@ -144,7 +146,13 @@ class Calculator extends Component {
 
   handleRecalculate = (event, stateVar, isInput = false) => {
     const eventValue =
-      event != null ? (isInput ? event.target.value : event.value) : null;
+      event != null
+        ? isInput
+          ? stateVar === "pa_number"
+            ? event.target.value.toUpperCase()
+            : event.target.value
+          : event.value
+        : null;
 
     this.setState({ [stateVar]: eventValue });
     let requiredKeys = ["annual_revenue_in_millions", "project_type"];
@@ -503,6 +511,7 @@ class Calculator extends Component {
       opportunity_id,
       division,
       mp,
+      business_unit,
       customer,
       customers,
       dependency,
@@ -549,6 +558,7 @@ class Calculator extends Component {
       last_editor,
       last_edited_at,
       is_active,
+      is_active_locked,
       buttonSave,
       buttonIsActive,
       searchProjectsModalVisible,
@@ -576,6 +586,7 @@ class Calculator extends Component {
                   pa_number: pa,
                   forceCreateNew: true,
                   is_active: true,
+                  is_active_locked: false,
                   // Set all dropdowns to highest value
                   contract_type: contract_types.slice(-1)[0],
                   customer: customers.slice(-1)[0],
@@ -616,6 +627,7 @@ class Calculator extends Component {
                   annual_oi_annual_gross_margin_in_millions: null,
                   opportunity_id: null,
                   mp: null,
+                  business_unit: null,
                   // Set other page controls to defaults
                   oldName: null,
                   projectNameEdited: false,
@@ -686,6 +698,7 @@ class Calculator extends Component {
                         pa_number: null,
                         division: "Mission Solutions",
                         mp: null,
+                        business_unit: null,
                         proposed_tier: null,
                         proposed_tier_justification: null,
                         override_tier: null,
@@ -798,6 +811,7 @@ class Calculator extends Component {
                     pa_number: null,
                     division: "Mission Solutions",
                     mp: null,
+                    business_unit: null,
                     proposed_tier: null,
                     proposed_tier_justification: null,
                     override_tier: null,
@@ -850,6 +864,11 @@ class Calculator extends Component {
                 }
               }}
               isActive={is_active}
+              activityButtonLocked={is_active_locked}
+              setActive={value => this.setState({ is_active: value })}
+              setActivityButtonLocked={value =>
+                this.setState({ is_active_locked: value })
+              }
               toggleIsActive={async () => {
                 const {
                   is_active,
@@ -912,6 +931,10 @@ class Calculator extends Component {
               divisionOnChange={opt => this.setState({ division: opt.value })}
               majorProgram={mp}
               majorProgramOnChange={e => this.setState({ mp: e.target.value })}
+              businessUnit={business_unit}
+              businessUnitOnChange={e =>
+                this.setState({ business_unit: e.target.value })
+              }
               searchProjectsModalVisible={searchProjectsModalVisible}
               setSearchProjectsModalVisible={x =>
                 this.setState({ searchProjectsModalVisible: x })

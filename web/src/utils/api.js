@@ -20,7 +20,7 @@ const api = {
       FETCH_PROJECT_DATA: "/score_calculator/v1/fetch_project_data",
       CALCULATE_TIERING: "/score_calculator/v1/calculate_tiering",
       PROGRAM_CONTRACTS_NAME: "/score_calculator/v1/program_contracts_name",
-      FINANCE_NAME: "/score_calculator/v1/finance_name",
+      PMEO_DATA: "/score_calculator/v1/pmeo_data",
       DROPDOWN_OPTIONS: "/score_calculator/v1/dropdown_options",
       PROPOSAL_DROPDOWN_OPTIONS:
         "/score_calculator/v1/proposal_dropdown_options",
@@ -30,6 +30,10 @@ const api = {
       VALIDATE_PARIAL_PROJECT: "/score_calculator/v1/validate_partial_project",
       SEARCH_EMAIL_LOG: "/score_calculator/v1/search_email_log",
       EXPORT_EMAIL_LOG: "/score_calculator/v1/get_email_log_export",
+      EXPORT_MISSING_PM: "/score_calculator/v1/get_missing_pm_export",
+      DELETE_PROJECT: "/score_calculator/v1/delete_project",
+      CHECK_IF_PA_ACTIVE: "/score_calculator/v1/check_if_pa_active",
+      COMPLETE_DATA_EXPORT: "/score_calculator/v1/get_complete_projects_export",
     },
   },
   CHANGE_TRACKING: {

@@ -5,6 +5,7 @@
         "fields": {
             "last_edited_at": "2020-04-15T16:50:14.556Z",
             "last_edited_by": "Unknown",
+            "is_active_locked": false,
             "is_active": true,
             "opportunity_id": null,
             "contract_number": "CN005293",
@@ -43,6 +44,7 @@
         "fields": {
             "last_edited_at": "2020-04-15T16:50:14.556Z",
             "last_edited_by": "Unknown",
+            "is_active_locked": false,
             "is_active": false,
             "opportunity_id": null,
             "contract_number": "CN005492",
@@ -81,6 +83,7 @@
         "fields": {
             "last_edited_at": "2020-01-01T00:00:00.000Z",
             "last_edited_by": "Unknown",
+            "is_active_locked": false,
             "is_active": false,
             "opportunity_id": null,
             "contract_number": null,

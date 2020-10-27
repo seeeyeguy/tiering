@@ -63,6 +63,12 @@ services:
             - RUN_SETUP_DJANGO=true
             - GROUP_TIERING_USERS=${GROUP_TIERING_USERS}
             - GROUP_TIERING_ADMINS=${GROUP_TIERING_ADMINS}
+            - FDW_DATABASE=${FDW_DATABASE}
+            - FDW_USER=${FDW_USER}
+            - FDW_PASSWORD=${FDW_PASSWORD}
+            - FDW_HOST=${FDW_HOST}
+            - FDW_PORT=${FDW_PORT}
+
         ports:
             - ${PORT_API}:8080
         volumes:

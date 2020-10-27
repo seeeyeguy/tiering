@@ -1,15 +1,25 @@
 /* eslint-disable camelcase */
 import React from "react";
 import { EqualColumns, TitledBox } from "@pmo-common/react-components";
-import { Select } from "../../../components/StyledComponents";
+import { Select, InfoField } from "../../../components/StyledComponents";
+import * as TIP from "./ToolTipText";
 import { makeSelectOptions } from "../../../utils/fieldHelpers";
 
-const StatusSelect = ({ title, value, project, optionsArr, ...rest }) => {
+const StatusSelect = ({
+  title,
+  hoverText,
+  value,
+  project,
+  optionsArr,
+  ...rest
+}) => {
   const invalid = project != null && value == null;
 
   return (
-    <Select
+    <InfoField
       title={title}
+      hoverText={hoverText}
+      isSelect
       className={invalid ? "is-invalid" : ""}
       isClearable={false}
       options={makeSelectOptions(optionsArr)}
@@ -45,7 +55,7 @@ const ProjectStatus = ({
   technical,
   technicals,
   technicalOnChange,
-  forceCreateNew,
+  forceCreateNew
 }) => {
   return (
     <TitledBox title="Project Status">
@@ -53,6 +63,7 @@ const ProjectStatus = ({
         <>
           <StatusSelect
             title="Contract Type"
+            hoverText={TIP.contractTypeToolTip}
             value={contractType}
             project={project}
             optionsArr={contractTypes}
@@ -61,6 +72,7 @@ const ProjectStatus = ({
           />
           <StatusSelect
             title="Customer"
+            hoverText={TIP.customerToolTip}
             value={customer}
             project={project}
             optionsArr={customers}
@@ -69,6 +81,7 @@ const ProjectStatus = ({
           />
           <StatusSelect
             title="Schedule"
+            hoverText={TIP.scheduleToolTip}
             value={schedule}
             project={project}
             optionsArr={schedules}
@@ -77,6 +90,7 @@ const ProjectStatus = ({
           />
           <StatusSelect
             title="Technical"
+            hoverText={TIP.technicalToolTip}
             value={technical}
             project={project}
             optionsArr={technicals}
@@ -87,6 +101,7 @@ const ProjectStatus = ({
         <>
           <StatusSelect
             title="Dependency"
+            hoverText={TIP.dependencyToolTip}
             value={dependency}
             project={project}
             optionsArr={dependencies}
@@ -96,6 +111,7 @@ const ProjectStatus = ({
 
           <StatusSelect
             title="Sub K/SC"
+            hoverText={TIP.subKSCToolTip}
             value={sub_k_sc}
             project={project}
             optionsArr={sub_k_scs}
@@ -105,6 +121,7 @@ const ProjectStatus = ({
 
           <StatusSelect
             title="MR"
+            hoverText={TIP.mrToolTip}
             value={mr}
             project={project}
             optionsArr={mrs}
@@ -114,6 +131,7 @@ const ProjectStatus = ({
 
           <StatusSelect
             title="Strategic"
+            hoverText={TIP.strategicToolTip}
             value={strategic}
             project={project}
             optionsArr={strategics}

@@ -1,13 +1,14 @@
 import React, { useState } from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faInfoCircle } from "@fortawesome/free-solid-svg-icons";
 import styled from "styled-components";
 import Tippy from "@tippy.js/react";
 import {
   TitledBox as BaseTitledBox,
   SelectField,
   InputField as BaseInputField,
-  TextAreaField as BaseTextAreaField,
+  TextAreaField as BaseTextAreaField
 } from "@pmo-common/react-components";
-
 // eslint-disable-next-line import/no-unresolved
 import VirtualizedSelectField from "react-select-virtualized";
 
@@ -225,8 +226,79 @@ const InvisibleTippyOverlay = styled.div`
   pointer-events: none;
 `;
 
+const faIconInfoBoxStyle = {
+  position: "absolute",
+  top: "15px",
+  right: "20px",
+  fontSize: "1em"
+};
+
 export const InputField = ({ className, ...rest }) => {
   return <StyledInputField className={`input ${className}`} {...rest} />;
+};
+
+const defaultIconColor = "var(--color-light-gray-darkest)";
+
+export const InfoField = ({
+  isSelect,
+  hoverText,
+  placement,
+  reposition = false,
+  top,
+  right,
+  iconColor,
+  noBottomPad,
+  delay,
+  ...rest
+}) => {
+  return (
+    <div
+      style={{
+        position: "relative",
+        paddingBottom: noBottomPad ? "0px" : "10px"
+      }}
+    >
+      <div
+        style={
+          reposition
+            ? {
+                ...faIconStyleField,
+                top: top || defaultTop,
+                right: right || defaultRightShift
+              }
+            : { ...faIconStyleField }
+        }
+      >
+        <Tippy
+          content={hoverText}
+          placement={placement || "bottom-end"}
+          // style={{}}
+          // The [,] array below tells Tippy to "use default values"
+          // eslint-disable-next-line no-sparse-arrays
+          delay={delay || [,]}
+        >
+          <span tabIndex="0">
+            <FontAwesomeIcon
+              className="fas"
+              icon={faInfoCircle}
+              style={{ color: iconColor || defaultIconColor }}
+            />
+          </span>
+        </Tippy>
+      </div>
+      <>{isSelect ? <Select {...rest} /> : <InputField {...rest} />}</>
+    </div>
+  );
+};
+
+const defaultTop = "0px";
+const defaultTopShift = "3px";
+const defaultRightShift = "2px";
+
+const faIconStyleField = {
+  ...faIconInfoBoxStyle,
+  top: defaultTopShift,
+  right: defaultRightShift
 };
 
 export const TextAreaField = ({ className, ...rest }) => {

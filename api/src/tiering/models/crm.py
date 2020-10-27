@@ -1,0 +1,36 @@
+from django.db import models
+from tiering.models.external_models import CRMModel
+
+
+class CRM(CRMModel):
+    """ Local representation of the remote view PM_CRM_OPPORTUNITY_TIER_VIEW
+        located in FDW. Contains data relevant to pursuits. """
+
+    estimated_value = models.DecimalField(
+        db_column="ESTIMATED_VALUE", max_digits=14, decimal_places=2
+    )
+    business_arrange = models.CharField(
+        db_column="ELOGIC_BUSINESS_ARRANGE_NAME", max_length=200
+    )
+    competition_type = models.CharField(
+        db_column="ELOGIC_COMPETITION_TYPE_NAME", max_length=200
+    )
+    contract_type = models.CharField(
+        db_column="ELOGIC_CONTRACT_TYPE_NAME", max_length=200
+    )
+    opportunity_id = models.CharField(
+        db_column="ELOGIC_OPPORTUNITY_ID", max_length=600, primary_key=True
+    )
+    business_area = models.CharField(
+        db_column="ELOGIC_BUSINESS_AREA_NAME", max_length=200
+    )
+    place_of_performance = models.CharField(
+        db_column="PLACE_OF_PERFORMANCE_NAME", max_length=200
+    )
+    commercial_govt = models.CharField(
+        db_column="ELOGIC_COMMERCIAL_GOVT_NAME", max_length=40
+    )
+
+    class Meta(CRMModel.Meta):
+        managed = False  # Read-Only connection to FDW.
+        db_table = '"busana"."PM_CRM_OPPORTUNITY_TIER_VIEW"'

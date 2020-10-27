@@ -8,13 +8,14 @@ from django.views.decorators.csrf import csrf_exempt
 from reversion.models import Version
 
 from dsa_auth.decorators import tiering_users_only, use_authentication
-from tiering.utils.tabletools import get_unique
-from tiering.utils.email_utils import get_contract_manager, get_program_manager
-from tiering.utils.pmeo_utils import get_finance_manager
 from score_calculator.models.ProjectTable import ProjectTable
 from score_calculator.models.SummaryHelper import SummaryHelper
 from score_calculator.models.ProposalSummaryHelper import ProposalSummaryHelper
-from score_calculator.utils.revisions import get_revisions_for_project
+from score_calculator.utils.revisions import get_versions_for_project
+from tiering.controllers.pmeo_metadata import get_if_pa_active
+from tiering.utils.tabletools import get_unique
+from tiering.utils.email_utils import get_contract_manager, get_program_manager
+from tiering.utils.pmeo_utils import get_pmeo_data
 
 LOGGER = logging.getLogger(__name__)
 
@@ -46,10 +47,9 @@ def sort_tiering_options(elements):
 
         if num_1 < num_2:
             return -1
-        elif num_1 > num_2:
+        if num_1 > num_2:
             return 1
-        else:
-            return 0
+        return 0
 
     return sorted(elements, key=cmp_to_key(compare))
 
@@ -66,67 +66,102 @@ def fetch_project_data(request):
     """ Get a single project, either by name (latest version)
         or by version_id (specified version) """
     data = json.load(request)
-    LOGGER.info(f"Request data: {data}")
+    LOGGER.info("Request data: %s", str(data))
 
     # Load a specific version of a project
-    if "version_id" in data:
-        LOGGER.info(f"Load project version: {data['version_id']}")
-        version = Version.objects.get(id=data["version_id"])
+    try:
+        if "version_id" in data:
+            LOGGER.info("Load project version: %d", data["version_id"])
+            version = Version.objects.get(id=data["version_id"])
 
-        ret = version.field_dict
-        ret["version_id"] = version.id
-
-        return JsonResponse(data=ret)
-
-    # Load the latest version of a project
-    elif "project_id" in data:
-        # Obtains ID from the most recent change
-        project_id = data["project_id"]
-        LOGGER.info(f"Load project: {project_id}")
-
-        try:
-            row = ProjectTable.objects.get(id=project_id)
-            ret = model_to_dict(row)
-
-            # Add datetime data ommitted by Django's model_to_dict
-            ret["last_edited_at"] = row.last_edited_at
-
-            ret["project_id"] = row.id
+            ret = version.field_dict
+            ret["version_id"] = version.id
 
             return JsonResponse(data=ret)
-        except ProjectTable.DoesNotExist:
-            return JsonResponse(data={})
 
-    elif "proj_description" in data and "pa_number" in data:
-        try:
+        # Methods that involve reading from the ProjectTable
+        project = None
+
+        # Load the latest version of a project
+        if "project_id" in data:
+            # Obtains ID from the most recent change
+            project_id = data["project_id"]
+            LOGGER.info("Load project: %d", project_id)
+
+            project = ProjectTable.objects.get(id=project_id)
+
+        if "proj_description" in data and "pa_number" in data:
             filtered = ProjectTable.objects.filter(
                 proj_description=data["proj_description"], pa_number=data["pa_number"]
             )
-            if len(filtered) > 1:
-                return HttpResponse(
-                    "Multiple projects have that PA/Name combination! This should not happen!",
-                    status=500,
-                )
-            elif len(filtered) == 0:
+            if len(filtered) == 0:
                 return HttpResponse(
                     "No projects have that PA/Name combination", status=400
                 )
 
-            row = filtered[0]
+            project = filtered[0]
 
-            ret = model_to_dict(row)
+        # Reach out to PMEO MD and ensure is_active & is_active_locked
+        # are correctly set in Tiering
+        pa_active = get_if_pa_active(project.pa_number, project.segment)
+        if pa_active["is_active_locked"]:
+            project.is_active = pa_active["is_active"]
+            project.is_active_locked = True
+        else:
+            project.is_active_locked = False
 
-            # Add datetime data ommitted by Django's model_to_dict
-            ret["last_edited_at"] = row.last_edited_at
+        project.save()
 
-            ret["project_id"] = row.id
+        ret = model_to_dict(project)
 
-            return JsonResponse(data=ret)
-        except ProjectTable.DoesNotExist:
-            return JsonResponse(data={})
+        # Add datetime data ommitted by Django's model_to_dict
+        ret["last_edited_at"] = project.last_edited_at
+        ret["project_id"] = project.id
 
-    # Todo: is there an else?
+        return JsonResponse(data=ret)
+
+    except ProjectTable.DoesNotExist:
+        return JsonResponse(data={})
+
     return HttpResponse(status=500)
+
+
+@csrf_exempt
+@use_authentication
+@tiering_users_only
+def check_if_pa_active(request):
+    """ Checks if a given PA is active in the given Segment
+        according to PMEO MD request is expected to contain
+        the key `pa_number`
+
+        Response will supply a JSON of the following form:
+        {
+            "is_active": Boolean or None,
+            "is_active_locked": Boolean
+        }
+
+        "is_active" is set to match the whatever PMEO MD dictates
+            if the PA is found. It is None if the PA is not found.
+
+        "is_active_locked" is True if the PA was found in PMEO MD
+            and False otherwise.
+    """
+    data = json.load(request)
+
+    # Initial assumptions/fallback case
+    is_active = None
+    is_active_locked = False
+
+    pa_active = get_if_pa_active(data["pa_number"], data["segment"])
+    if pa_active["is_active_locked"]:
+        is_active = pa_active["is_active"]
+        is_active_locked = True
+    else:
+        is_active_locked = False
+
+    return JsonResponse(
+        data={"is_active": is_active, "is_active_locked": is_active_locked}
+    )
 
 
 @csrf_exempt
@@ -157,6 +192,10 @@ def get_dropdowns(request):
     )
 
 
+@use_authentication
+@tiering_users_only
+@csrf_exempt
+@use_authentication
 @csrf_exempt
 def get_proposal_dropdowns(request):
     """ Returns a JSON repr of various proposal dropdown lists used on the front end """
@@ -203,7 +242,7 @@ def fetch_revision_list(request):
 
     project = ProjectTable.objects.get(id=project_id)
 
-    return JsonResponse(data=get_revisions_for_project(project), safe=False)
+    return JsonResponse(data=get_versions_for_project(project), safe=False)
 
 
 @csrf_exempt
@@ -220,15 +259,27 @@ def program_contracts_name(request):
         safe=False,
     )
 
+
 @csrf_exempt
 @use_authentication
 @tiering_users_only
-def finance_name(request):
-    """ Get the finance manager for a specific project """
+def pmeo_data(request):
+    """ Get the fields from PMEOMDWH for a specific project """
     data = json.load(request)
     pa = data["pa_number"]
-    finance_manager = get_finance_manager(pa)
+    result = get_pmeo_data(pa)
+    finance_mgr = result["finance_mgr"]
+    start_dt = result["start_dt"]
+    end_dt = result["end_dt"]
+    contract_vl = result["contract_vl"]
+    business = result["business"]
     return JsonResponse(
-        {"FinanceManager": finance_manager},
+        {
+            "FinanceManager": finance_mgr,
+            "StartDate": start_dt,
+            "EndDate": end_dt,
+            "ContractValue": contract_vl,
+            "BusinessUnit": business,
+        },
         safe=False,
     )

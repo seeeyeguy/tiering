@@ -5,12 +5,10 @@ ENV PYTHONPATH ${APPDIR}
 ENV PYTHONUNBUFFERED 1
 
 # Support for MSSQL ODBC
-RUN apt-get update && apt-get install -my wget gnupg apt-transport-https ca-certificates curl
+RUN apt-get update && apt-get install -my wget gnupg libaio1 apt-transport-https ca-certificates curl
 RUN curl https://packages.microsoft.com/keys/microsoft.asc | apt-key add -
 RUN curl https://packages.microsoft.com/config/debian/9/prod.list > /etc/apt/sources.list.d/mssql-release.list
 
-ADD requirements.txt .
-ADD requirements.dev.txt .
 RUN buildDeps="gcc python-dev libssl-dev libsasl2-dev libldap2-dev" && \
     apt-get clean all && \
     apt-get update && \
@@ -19,6 +17,16 @@ RUN buildDeps="gcc python-dev libssl-dev libsasl2-dev libldap2-dev" && \
     sed -i "s/\(CipherString *= *\).*/\1DEFAULT@SECLEVEL=1 /" "/etc/ssl/openssl.cnf" && \
     apt-get install --fix-missing -y $buildDeps netcat gcc unixodbc-dev
 
+WORKDIR /opt/oracle
+RUN wget https://download.oracle.com/otn_software/linux/instantclient/instantclient-basiclite-linuxx64.zip && \
+    unzip instantclient-basiclite-linuxx64.zip && rm -f instantclient-basiclite-linuxx64.zip && \
+    cd /opt/oracle/instantclient* && rm -f *jdbc* *occi* *mysql* *README *jar uidrvci genezi adrci && \
+    echo /opt/oracle/instantclient* > /etc/ld.so.conf.d/oracle-instantclient.conf && ldconfig
+
+WORKDIR ${APPDIR}
+
+ADD requirements.txt .
+ADD requirements.dev.txt .
 RUN pip install --upgrade pip && \
     pip install -r requirements.txt && \
     pip install -r requirements.dev.txt && \

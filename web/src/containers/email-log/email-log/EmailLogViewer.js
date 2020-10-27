@@ -1,13 +1,18 @@
 import React, { useState, useEffect } from "react";
 
-import { TitledBox, Columns, Column } from "@pmo-common/react-components";
-
+import {
+  TitledBox,
+  Columns,
+  Column,
+  EqualColumns,
+} from "@pmo-common/react-components";
 import DateRangePicker from "../../../components/DateRangePicker";
 import { makeSelectOptions } from "../../../utils/fieldHelpers";
 import { Select, InputField } from "../../../components/StyledComponents";
 import EmailTable from "./EmailTable";
 import * as API from "./api";
 import DownloadButton from "./DownloadButton";
+import DownloadMissingButton from "./DownloadMissing";
 import { BUTTON_STATE } from "../../../components/Button";
 
 const getOneMonthAgo = () => {
@@ -51,7 +56,12 @@ const EmailLogViewer = () => {
 
   // Button status
   const [buttonStatus, setButtonStatus] = useState(BUTTON_STATE.STANDBY);
-
+  const [buttonExportAllStatus, setButtonExportAllStatus] = useState(
+    BUTTON_STATE.STANDBY
+  );
+  const [buttonMissingStatus, setButtonMissingStatus] = useState(
+    BUTTON_STATE.STANDBY
+  );
   // Emails to render
   const [emails, setEmails] = useState(null);
 
@@ -70,6 +80,7 @@ const EmailLogViewer = () => {
     "New from PIM",
     "Request for Annual Update",
     "User Edit",
+    "New Project Added",
   ]);
 
   // Update emails whenever filter options change
@@ -111,6 +122,22 @@ const EmailLogViewer = () => {
       .then(() => setButtonStatus(BUTTON_STATE.DOWNLOAD_COMPLETE))
       .then(async () => await sleep(200))
       .then(() => setButtonStatus(BUTTON_STATE.STANDBY));
+  };
+
+  const downloadMissingExcelExport = () => {
+    setButtonMissingStatus(BUTTON_STATE.PROCESSING);
+    API.getMissingExport()
+      .then(() => setButtonMissingStatus(BUTTON_STATE.DOWNLOAD_COMPLETE))
+      .then(async () => await sleep(200))
+      .then(() => setButtonMissingStatus(BUTTON_STATE.STANDBY));
+  };
+
+  const downloadCompleteExcelExport = () => {
+    setButtonExportAllStatus(BUTTON_STATE.PROCESSING);
+    API.getCompleteExport()
+      .then(() => setButtonExportAllStatus(BUTTON_STATE.DOWNLOAD_COMPLETE))
+      .then(async () => await sleep(200))
+      .then(() => setButtonExportAllStatus(BUTTON_STATE.STANDBY));
   };
 
   return (
@@ -197,9 +224,24 @@ const EmailLogViewer = () => {
         </div>
       </TitledBox>
       <DownloadButton
+        title="Export Complete Filtered Email Log as Excel File"
         downloadButtonOnClick={downloadExcelExport}
         status={buttonStatus}
       />
+      <EqualColumns>
+        <DownloadButton
+          title="Export Complete Tiering Table"
+          downloadButtonOnClick={downloadCompleteExcelExport}
+          color="is-warning"
+          status={buttonExportAllStatus}
+        />
+        <DownloadButton
+          title="Export Missing Contact Info"
+          color="is-info"
+          downloadButtonOnClick={downloadMissingExcelExport}
+          status={buttonMissingStatus}
+        />
+      </EqualColumns>
     </>
   );
 };

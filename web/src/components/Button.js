@@ -27,7 +27,7 @@ const CenterChildren = styled.div`
   justify-content: center; /* align horizontal */
 `;
 
-const Button = ({ children, status, ...rest }) => {
+const Button = ({ children, status, color = null, ...rest }) => {
   switch (status) {
     case BUTTON_STATE.PROCESSING:
       return (
@@ -64,7 +64,7 @@ const Button = ({ children, status, ...rest }) => {
     default:
       // case BUTTON_STATE.STANDBY
       return (
-        <StyledButton className="button is-primary" {...rest}>
+        <StyledButton className={`button ${color || "is-primary"}`} {...rest}>
           {children}
         </StyledButton>
       );

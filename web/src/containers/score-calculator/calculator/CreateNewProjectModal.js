@@ -37,7 +37,7 @@ const CreateNewProjectModal = ({
   buttonCancelAction,
   initializeNewProject,
   loadProjectByNameAndPA,
-  switchToSearchAction,
+  switchToSearchAction
 }) => {
   const [projectName, setProjectName] = React.useState("");
   const [paNumber, setPaNumber] = React.useState("");
@@ -64,7 +64,7 @@ const CreateNewProjectModal = ({
   React.useEffect(() => {
     API.validatePartialProject({
       proj_description: projectName,
-      pa_number: paNumber,
+      pa_number: paNumber
     }).then(resp => {
       setShowRedirectButton(false);
       if (resp.status === 200) {
