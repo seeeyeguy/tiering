@@ -7,6 +7,7 @@ const DownloadButton = ({
   status,
   downloadButtonOnClick,
   color = null,
+  ...rest
 }) => {
   return (
     <Button
@@ -14,6 +15,7 @@ const DownloadButton = ({
       style={{ marginBottom: "1rem", fontSize: "1.25em" }}
       onClick={() => downloadButtonOnClick()}
       color={color}
+      {...rest}
     >
       {title}
     </Button>
