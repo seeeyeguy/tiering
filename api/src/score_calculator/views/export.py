@@ -31,7 +31,12 @@ from tiering.utils.email_utils import (
 )
 from tiering.utils.excel_utils import autofit_columns, apply_color_diff, str_to_error
 from tiering.utils.pmo_exception import PMOException
-from tiering.utils.pmeo_utils import get_finance_manager
+from tiering.utils.pmeo_utils import (
+    get_finance_manager,
+    get_start_date,
+    get_contract_value,
+    get_end_date,
+)
 
 
 LOGGER = logging.getLogger(__name__)
@@ -365,11 +370,32 @@ def export_complete_project_table_plus_people(request):
             )
         except IndexError:
             pass
+
         try:
             finance_manager = get_finance_manager(project.pa_number)
             p_dict["finance_manager"] = (
                 finance_manager if finance_manager != "Not Specified" else ""
             )
+        except IndexError:
+            pass
+
+        try:
+            contract_value = get_contract_value(project.pa_number)
+            p_dict["contract_value"] = (
+                contract_value if contract_value != "Not Specified" else ""
+            )
+        except IndexError:
+            pass
+
+        try:
+            start_date = get_start_date(project.pa_number)
+            p_dict["start_date"] = start_date if start_date != "Not Specified" else ""
+        except IndexError:
+            pass
+
+        try:
+            end_date = get_end_date(project.pa_number)
+            p_dict["end_date"] = end_date if end_date != "Not Specified" else ""
         except IndexError:
             pass
 
@@ -384,10 +410,13 @@ def export_complete_project_table_plus_people(request):
         "pa_number",
         "final_tier",
         "calculated_tier",
+        "contract_value",
         "contract_manager",
         "program_manager",
         "finance_manager",
         "is_active",
+        "start_date",
+        "end_date",
         "segment",
         "sector",
         "division",
