@@ -1,5 +1,4 @@
 from tiering.utils.email_utils import (
-    get_missing_program_contracts_manager,
     get_contract_manager_email_list,
     get_program_manager_email_list,
 )

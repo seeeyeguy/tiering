@@ -272,7 +272,7 @@ def pmeo_data(request):
     try:
         result = get_pmeo_data(pa)
         business = result["business"]
-    # pylint: ignore=bare-except
+    # pylint: disable=bare-except
     except:
         business = None
 
