@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import axios from "axios";
 
 import {
   TitledBox,
@@ -14,6 +15,7 @@ import * as API from "./api";
 import DownloadButton from "./DownloadButton";
 import DownloadMissingButton from "./DownloadMissing";
 import { BUTTON_STATE } from "../../../components/Button";
+import API_ENDPOINTS from "../../../utils/api";
 
 const getOneMonthAgo = () => {
   // This is used to set the startDateTime of the query.
@@ -53,6 +55,8 @@ const EmailLogViewer = () => {
   const [projectName, setProjectName] = useState("");
   const [paNumber, setPaNumber] = useState("");
   const [emailType, setEmailType] = useState("All");
+
+  const [signInEnabled, setSignInEnabled] = useState(false);
 
   // Button status
   const [buttonStatus, setButtonStatus] = useState(BUTTON_STATE.STANDBY);
@@ -139,6 +143,15 @@ const EmailLogViewer = () => {
       .then(async () => await sleep(200))
       .then(() => setButtonExportAllStatus(BUTTON_STATE.STANDBY));
   };
+
+  useEffect(() => {
+    axios
+      .get(API_ENDPOINTS.TIERING.v1.GET_MODE)
+      .then(resp => resp.data)
+      .then(resp => {
+        setSignInEnabled(resp.sign_in === "true");
+      });
+  }, []);
 
   return (
     <>
@@ -230,10 +243,11 @@ const EmailLogViewer = () => {
       />
       <EqualColumns>
         <DownloadButton
-          title="Export Complete Tiering Table"
+          title="Email Me Complete Tiering Table"
           downloadButtonOnClick={downloadCompleteExcelExport}
           color="is-warning"
           status={buttonExportAllStatus}
+          disabled={!signInEnabled}
         />
         <DownloadButton
           title="Export Missing Contact Info"
