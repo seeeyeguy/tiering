@@ -1,10 +1,16 @@
+from email.mime.application import MIMEApplication
+from email.mime.multipart import MIMEMultipart
+from email.mime.text import MIMEText
 import json
 import logging
+import smtplib
+
 from django.forms.models import model_to_dict
 from django.views.decorators.csrf import csrf_exempt
 from django.http import HttpResponse
 from dateutil.parser import parse
 import pandas as pd
+
 
 from reversion.models import Version
 from xlsxwriter.utility import xl_rowcol_to_cell
@@ -17,14 +23,11 @@ from dsa_auth.decorators import (
 from score_calculator.models.ProjectTable import ProjectTable
 from score_calculator.utils.revisions import query_changes_in_daterange
 from score_calculator.utils.query import filter_email_log
-from tiering.utils.email_utils import (
-    get_missing_program_contracts_manager,
-    get_contract_manager_email_list,
-    get_program_manager_email_list,
-)
+from tiering.settings import SERVER, FROM, PORT
+from tiering.utils.email_utils import get_missing_program_contracts_manager
 from tiering.utils.excel_utils import autofit_columns, apply_color_diff, str_to_error
+from tiering.utils.external_model_helpers import add_external_project_fields
 from tiering.utils.pmo_exception import PMOException
-from tiering.utils.pmeo_utils import get_finance_manager
 
 
 LOGGER = logging.getLogger(__name__)
@@ -334,7 +337,9 @@ def get_missing_pm_export(request):
 @tiering_admins_only
 def export_complete_project_table_plus_people(request):
     """ Generate data dump of Tiering table + Contract/Program/Finance Managers """
-    TMP_FILE_NAME = "/tmp/tiering_data_dump.xlsx"
+
+    FILE_NAME = "tiering_data_dump.xlsx"
+    TMP_FILE_NAME = f"/tmp/{FILE_NAME}"
 
     all_projects = ProjectTable.objects.all()
     all_projects_lod = []
@@ -342,27 +347,7 @@ def export_complete_project_table_plus_people(request):
     for project in all_projects:
         p_dict = model_to_dict(project)
         p_dict["last_edited_at"] = str(project.last_edited_at)
-        try:
-            contract_manager = get_contract_manager_email_list(project.pa_number)
-            p_dict["contract_manager"] = (
-                ", ".join(contract_manager) if contract_manager else ""
-            )
-        except IndexError:
-            pass
-        try:
-            program_manager = get_program_manager_email_list(project.pa_number)
-            p_dict["program_manager"] = (
-                ", ".join(program_manager) if program_manager else ""
-            )
-        except IndexError:
-            pass
-        try:
-            finance_manager = get_finance_manager(project.pa_number)
-            p_dict["finance_manager"] = (
-                finance_manager if finance_manager != "Not Specified" else ""
-            )
-        except IndexError:
-            pass
+        p_dict = add_external_project_fields(p_dict)
 
         all_projects_lod.append(p_dict)
 
@@ -375,10 +360,13 @@ def export_complete_project_table_plus_people(request):
         "pa_number",
         "final_tier",
         "calculated_tier",
+        "contract_value",
         "contract_manager",
         "program_manager",
         "finance_manager",
         "is_active",
+        "start_date",
+        "end_date",
         "segment",
         "sector",
         "division",
@@ -412,4 +400,27 @@ def export_complete_project_table_plus_people(request):
 
     writer.save()
 
-    return create_file_download_http_response(TMP_FILE_NAME)
+    # Get user email address
+    user_email_addr = request.user.email
+
+    # Send email to user
+    email_text = """ Your Tiering data dump should be attached to this email. """
+
+    message = MIMEMultipart()
+
+    message["Subject"] = "Your requested Tiering data dump"
+    message["From"] = FROM
+    message["To"] = user_email_addr
+    message.attach(MIMEText(email_text))
+
+    with open(TMP_FILE_NAME, "rb") as file:
+        file_binary = MIMEApplication(file.read(), Name=FILE_NAME)
+        # After the file is closed
+        file_binary["Content-Disposition"] = 'attachment; filename="%s"' % FILE_NAME
+        message.attach(file_binary)
+
+    with smtplib.SMTP(SERVER, PORT) as server:
+        server.sendmail(FROM, user_email_addr, message.as_string())
+
+    # return create_file_download_http_response(TMP_FILE_NAME)
+    return HttpResponse()
