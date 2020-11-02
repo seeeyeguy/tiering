@@ -24,19 +24,10 @@ from score_calculator.models.ProjectTable import ProjectTable
 from score_calculator.utils.revisions import query_changes_in_daterange
 from score_calculator.utils.query import filter_email_log
 from tiering.settings import SERVER, FROM, PORT
-from tiering.utils.email_utils import (
-    get_missing_program_contracts_manager,
-    get_contract_manager_email_list,
-    get_program_manager_email_list,
-)
+from tiering.utils.email_utils import get_missing_program_contracts_manager
 from tiering.utils.excel_utils import autofit_columns, apply_color_diff, str_to_error
+from tiering.utils.external_model_helpers import add_external_project_fields
 from tiering.utils.pmo_exception import PMOException
-from tiering.utils.pmeo_utils import (
-    get_finance_manager,
-    get_start_date,
-    get_contract_value,
-    get_end_date,
-)
 
 
 LOGGER = logging.getLogger(__name__)
@@ -356,48 +347,7 @@ def export_complete_project_table_plus_people(request):
     for project in all_projects:
         p_dict = model_to_dict(project)
         p_dict["last_edited_at"] = str(project.last_edited_at)
-        try:
-            contract_manager = get_contract_manager_email_list(project.pa_number)
-            p_dict["contract_manager"] = (
-                ", ".join(contract_manager) if contract_manager else ""
-            )
-        except IndexError:
-            pass
-        try:
-            program_manager = get_program_manager_email_list(project.pa_number)
-            p_dict["program_manager"] = (
-                ", ".join(program_manager) if program_manager else ""
-            )
-        except IndexError:
-            pass
-
-        try:
-            finance_manager = get_finance_manager(project.pa_number)
-            p_dict["finance_manager"] = (
-                finance_manager if finance_manager != "Not Specified" else ""
-            )
-        except IndexError:
-            pass
-
-        try:
-            contract_value = get_contract_value(project.pa_number)
-            p_dict["contract_value"] = (
-                contract_value if contract_value != "Not Specified" else ""
-            )
-        except IndexError:
-            pass
-
-        try:
-            start_date = get_start_date(project.pa_number)
-            p_dict["start_date"] = start_date if start_date != "Not Specified" else ""
-        except IndexError:
-            pass
-
-        try:
-            end_date = get_end_date(project.pa_number)
-            p_dict["end_date"] = end_date if end_date != "Not Specified" else ""
-        except IndexError:
-            pass
+        p_dict = add_external_project_fields(p_dict)
 
         all_projects_lod.append(p_dict)
 

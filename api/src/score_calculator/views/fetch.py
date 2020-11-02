@@ -16,6 +16,7 @@ from tiering.controllers.pmeo_metadata import get_if_pa_active
 from tiering.utils.tabletools import get_unique
 from tiering.utils.email_utils import get_contract_manager, get_program_manager
 from tiering.utils.pmeo_utils import get_pmeo_data
+from tiering.utils.external_model_helpers import add_external_project_fields
 
 LOGGER = logging.getLogger(__name__)
 
@@ -267,18 +268,22 @@ def pmeo_data(request):
     """ Get the fields from PMEOMDWH for a specific project """
     data = json.load(request)
     pa = data["pa_number"]
-    result = get_pmeo_data(pa)
-    finance_mgr = result["finance_mgr"]
-    start_dt = result["start_dt"]
-    end_dt = result["end_dt"]
-    contract_vl = result["contract_vl"]
-    business = result["business"]
+
+    try:
+        result = get_pmeo_data(pa)
+        business = result["business"]
+    # pylint: ignore=bare-except
+    except:
+        business = None
+
+    data = add_external_project_fields(data)
+
     return JsonResponse(
         {
-            "FinanceManager": finance_mgr,
-            "StartDate": start_dt,
-            "EndDate": end_dt,
-            "ContractValue": contract_vl,
+            "FinanceManager": data["finance_manager"],
+            "StartDate": data["start_date"],
+            "EndDate": data["end_date"],
+            "ContractValue": data["contract_value"],
             "BusinessUnit": business,
         },
         safe=False,
