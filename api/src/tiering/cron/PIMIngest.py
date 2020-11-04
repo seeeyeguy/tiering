@@ -79,11 +79,15 @@ def run():
     )
 
     for result in results:
-        project_name_req = requests.get(
-            GET_PROJECT_NAME_URL_TEMPLATE % result["project_id"]
-        )
+        try:
+            project_name_req = requests.get(
+                GET_PROJECT_NAME_URL_TEMPLATE % result["project_id"]
+            )
+            project_name = json.loads(project_name_req.text)
+        except json.decoder.JSONDecodeError:
+            # Could not get name, just use PA as name
+            project_name = result["project_id"]
 
-        project_name = json.loads(project_name_req.text)
         skip = False
 
         if result["segment"] not in VALID_SEGMENTS:
