@@ -117,6 +117,7 @@ def run():
                     division=result["division"],
                     last_edited_by="PIM Automated Ingest",
                     is_active=True,
+                    is_active_locked=False,
                     original_source=SOURCE_PIMT,
                 )
             )
@@ -134,7 +135,11 @@ def run():
                 reversion.set_comment(
                     "%s (%s)" % (project.last_edited_at, project.last_edited_by)
                 )
-                success = send_email(project, "ingest")
+                try:
+                    success = send_email(project, "ingest")
+                except IndexError:
+                    success = False
+
                 if not success:
                     # Try again tomorrow
                     enqueue_job(
