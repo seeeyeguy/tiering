@@ -67,8 +67,12 @@ def get_start_date(pa_number: str) -> str:
             pmeo_entry = PMM.objects.filter(project_id=str(pa_number))[0]
             LOGGER.debug("PMEO Entry: %s", pmeo_entry)
             # Start date from PMEO entry
-            start_date = pmeo_entry.start_dt.strftime("%m/%d/%Y")
-            LOGGER.debug("Start Date: %s", start_date)
+            start_date = pmeo_entry.start_dt
+
+            if start_date is not None:
+                start_date = start_date.strftime("%m/%d/%Y")
+                LOGGER.debug("Start Date: %s", start_date)
+
             return start_date
 
     except (Exception, psycopg2.Error) as error:
@@ -104,8 +108,12 @@ def get_end_date(pa_number: str) -> str:
             pmeo_entry = PMM.objects.filter(project_id=str(pa_number))[0]
             LOGGER.debug("PMEO Entry: %s", pmeo_entry)
             # End date from PMEO entry
-            end_date = pmeo_entry.end_dt.strftime("%m/%d/%Y")
-            LOGGER.debug("End Date: %s", end_date)
+            end_date = pmeo_entry.end_dt
+
+            if end_date is not None:
+                end_date = end_date.strftime("%m/%d/%Y")
+                LOGGER.debug("End Date: %s", end_date)
+
             return end_date
 
     except (Exception, psycopg2.Error) as error:
