@@ -149,6 +149,10 @@ def search_projects(request):
         projects = projects.filter(proj_description__contains=data["proj_description"])
         LOGGER.info("Filtered by Name, # results: %d", len(projects))
 
+    if "opportunity_id" in data:
+        projects = projects.filter(opportunity_id__contains=data["opportunity_id"])
+        LOGGER.info("Filtered by CRM ID, # results: %d", len(projects))
+
     if "calculated_tier" in data:
         projects = projects.filter(calculated_tier__contains=data["calculated_tier"])
         LOGGER.info("Filtered by Calc'd Tier, # results: %d", len(projects))

@@ -38,6 +38,7 @@ const Link = styled.a`
 const varNamesToHumanLegible = {
   pa_number: "PA Number",
   proj_description: "Project Name",
+  opportunity_id: "CRM ID",
   calculated_tier: "Calculated Tier",
   final_tier: "Final Tier",
   last_edited_by: "Last Edited By"
@@ -126,6 +127,7 @@ const SelectProjectModal = ({
                 <tr>
                   <th>Program Name</th>
                   <th>PA Number</th>
+                  <th>CRM ID</th>
                   <th>Calculated Tier</th>
                   <th>Final Tier</th>
                   <th>Last Editor</th>
@@ -142,6 +144,7 @@ const SelectProjectModal = ({
                   >
                     <td>{row.proj_description}</td>
                     <td>{row.pa_number}</td>
+                    <td>{row.opportunity_id}</td>
                     <td>{row.calculated_tier}</td>
                     <td>{row.final_tier}</td>
                     <td>{row.last_edited_by}</td>
