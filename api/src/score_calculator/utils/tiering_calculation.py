@@ -287,7 +287,9 @@ def calculate_proposal_estimated_program_value(project):
 
 # On calculate_tiering function, add proposal validation and weight
 # measurements
-def calculate_tiering(project, save=False, save_as_new=False):
+def calculate_tiering(
+    project, save=False, save_as_new=False, save_without_tracking_update=False
+):
     """Returns the tiering calculation."""
     is_valid = True
 
@@ -301,14 +303,16 @@ def calculate_tiering(project, save=False, save_as_new=False):
         is_valid = False
         print("Invalid 2")
     elif project.project_type.lower() == "proposal" and (
-        project.annual_revenue_in_millions is None):
+        project.annual_revenue_in_millions is None
+    ):
         is_valid = False
         print("Invalid 3")
 
     # Verify we have values for all required fields for Program and/or IRAD
-    if (project.project_type.lower() == "program" or
-        project.project_type.lower() == "irad"):
-
+    if (
+        project.project_type.lower() in ["program", "pgm"]
+        or project.project_type.lower() == "irad"
+    ):
         if not (
             project.contract_type
             and project.customer
@@ -349,17 +353,24 @@ def calculate_tiering(project, save=False, save_as_new=False):
             is_valid = False
             print("Invalid 5")
             print("project.proj_description = %s" % str(project.proj_description))
-            print("project.proposal_contract_type = %s" %
-                    str(project.proposal_contract_type))
-            print("project.strategic_importance = %s" %
-                    str(project.strategic_importance))
+            print(
+                "project.proposal_contract_type = %s"
+                % str(project.proposal_contract_type)
+            )
+            print(
+                "project.strategic_importance = %s" % str(project.strategic_importance)
+            )
             print("project.program_type = %s" % str(project.program_type))
             print("project.solution_type = %s" % str(project.solution_type))
             print("project.teaming_content = %s" % str(project.teaming_content))
-            print("project.international_domestic_commercial = %s" %
-                    str(project.international_domestic_commercial))
-            print("project.total_discretionary_investment = %s" %
-                    str(project.total_discretionary_investment))
+            print(
+                "project.international_domestic_commercial = %s"
+                % str(project.international_domestic_commercial)
+            )
+            print(
+                "project.total_discretionary_investment = %s"
+                % str(project.total_discretionary_investment)
+            )
             print("project.sole_source = %s" % str(project.sole_source))
             print("project.prime_vs_sub = %s" % str(project.prime_vs_sub))
 
@@ -369,8 +380,9 @@ def calculate_tiering(project, save=False, save_as_new=False):
     e_value = 0
 
     # Measurements for Program and Irad projects
-    if ((is_valid) and (project.project_type.lower() == "pgm"
-        or project.project_type.lower() == "irad")):
+    if (is_valid) and (
+        project.project_type.lower() == "pgm" or project.project_type.lower() == "irad"
+    ):
         weight_contract_type = get_weight_contract_type(project)
         weight_customer = get_weight_customer(project)
         weight_schedule = get_weight_schedule(project)
@@ -399,16 +411,18 @@ def calculate_tiering(project, save=False, save_as_new=False):
         )
 
     # Measurements for Proposal project
-    elif ((is_valid) and (project.project_type.lower() == "proposal")):
+    elif (is_valid) and (project.project_type.lower() == "proposal"):
         weight_proposal_contract_type = get_weight_proposal_contract_type(project)
         weight_strategic_importance = get_weight_strategic_importance(project)
         weight_program_type = get_weight_program_type(project)
         weight_solution_type = get_weight_solution_type(project)
         weight_teaming_content = get_weight_teaming_content(project)
-        weight_international_domestic_commercial = \
-        get_weight_international_domestic_commercial(project)
-        weight_total_discretionary_investment = \
-        get_weight_total_discretionary_investment(project)
+        weight_international_domestic_commercial = get_weight_international_domestic_commercial(
+            project
+        )
+        weight_total_discretionary_investment = get_weight_total_discretionary_investment(
+            project
+        )
 
         e_value = 0
         e_value = calculate_proposal_estimated_program_value(project)
@@ -430,15 +444,21 @@ def calculate_tiering(project, save=False, save_as_new=False):
         if project.prime_vs_sub == "9 - Prime":
             risk = risk + 1.96
 
+    # Cap risk and impact at 10.
+    risk = risk if risk <= 10 else 10
+    impact = impact if impact <= 10 else 10
+
     return_result = {}
     if is_valid:
         if project.project_type.lower() == "proposal":
             # risk for proposal is used for accumulated score
             combined_score = e_value + risk
-            combined_score = round(combined_score, 1)
+            combined_score = round(combined_score)
             risk = combined_score
-        elif (project.project_type.lower() == "pgm"
-                or project.project_type.lower() == "irad"):
+        elif (
+            project.project_type.lower() == "pgm"
+            or project.project_type.lower() == "irad"
+        ):
             combined_score = round(impact * 0.5 + risk * 0.5)
 
         tier = 0
@@ -476,15 +496,9 @@ def calculate_tiering(project, save=False, save_as_new=False):
         if project.pa_number == "":
             project.pa_number = None
 
-        if (
-            project.override_tier is not None
-            and project.override_tier != ""
-        ):
+        if project.override_tier is not None and project.override_tier != "":
             project.final_tier = int(project.override_tier)
-        elif (
-            project.proposed_tier is not None
-            and project.proposed_tier != ""
-        ):
+        elif project.proposed_tier is not None and project.proposed_tier != "":
             project.final_tier = int(project.proposed_tier)
         else:
             project.final_tier = tier
@@ -506,22 +520,31 @@ def calculate_tiering(project, save=False, save_as_new=False):
             if project.annual_oi_annual_gross_margin_in_millions == "":
                 project.annual_oi_annual_gross_margin_in_millions = None
 
-            # Save using django-reversion revision block
-            # See following for more information:
-            # https://django-reversion.readthedocs.io/en/stable/api.html
-            with reversion.create_revision():
-                if save_as_new:
-                    # Force Django to perform an Insert rather than an update
-                    project.save(force_insert=True)
-                    print(f"Saved new project! ID is now '{project.id}'")
+            if save_without_tracking_update:
+                # This save operation should not trigger a last_edited_at/by update
+                # or creation of a new revision.
+                # This is to be used when the Tiering calculation changes and we
+                # need to apply the new calculation to all/some rows.
 
-                else:
-                    # Allow Django to determine insert vs update itself
-                    project.save()
+                project.save_without_date_update()
 
-                reversion.set_comment(
-                    "%s (%s)" % (project.last_edited_at, project.last_edited_by)
-                )
+            else:
+                # Save using django-reversion revision block
+                # See following for more information:
+                # https://django-reversion.readthedocs.io/en/stable/api.html
+                with reversion.create_revision():
+                    if save_as_new:
+                        # Force Django to perform an Insert rather than an update
+                        project.save(force_insert=True)
+                        print(f"Saved new project! ID is now '{project.id}'")
+
+                    else:
+                        # Allow Django to determine insert vs update itself
+                        project.save()
+
+                    reversion.set_comment(
+                        "%s (%s)" % (project.last_edited_at, project.last_edited_by)
+                    )
 
         return_result = {
             "id": project.id,
