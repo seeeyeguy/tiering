@@ -1,8 +1,8 @@
 import json
 from datetime import date, timedelta
+from django.db import transaction
 from dateutil import parser
 
-from django.db import transaction
 import requests
 import reversion
 
@@ -13,7 +13,7 @@ from tiering.models.IngestLog import IngestLog
 
 
 FIRST_EVER_DATE = parser.parse(
-    "06/01/2020"
+    "10/01/2020"
 )  # First date we care about PIM programs for
 VALID_SEGMENTS = ["SAS"]  # Segments we want data for
 REMOVE_PAS_STARTING_WITH = [
@@ -65,6 +65,47 @@ def get_next_date_range():
     return (latest_ingest_end_date, today)
 
 
+def entry_needs_to_be_excluded(entry):
+    """
+    Given an entry, return True if the entry must be excluded
+    from the ingest by testing its properties with the rules
+    for exclusion.
+
+    Parameters:
+    entry: A dictionary containing a PIM project.
+
+    Return:
+    True if the entry contains a property that meets one of the
+    exclusion rules and therefore must be excluded from the ingest,
+    False otherwise
+
+    """
+    # Verify if entry contains a property that meets the exclusion rules.
+    if (
+        entry["segment"] not in VALID_SEGMENTS
+        or entry["contract_type"].lower() not in VALID_CONTRACT_TYPES
+    ):
+        return True
+
+    for filter_out in REMOVE_PAS_STARTING_WITH:
+        if entry["project_id"].lower().startswith(filter_out.lower()):
+            return True
+
+    for filter_out_pa in REMOVE_PAS_THAT_CONTAIN:
+        if entry["project_id"].lower().find(filter_out_pa.lower()) > 0:
+            return True
+
+    for filter_out_division in REMOVE_DIVISIONS_THAT_CONTAIN:
+        if entry["division"].lower().find(filter_out_division.lower()) > 0:
+            return True
+
+    for filter_out_sector in SECTORS_TO_EXCLUDE:
+        if entry["sector"] == filter_out_sector:
+            return True
+
+    return False
+
+
 def run():
     """Get the new rows."""
     start_date, end_date = get_next_date_range()
@@ -100,29 +141,7 @@ def run():
             # Could not get name, just use PA as name
             project_name = result["project_id"]
 
-        skip = False
-
-        if result["segment"] not in VALID_SEGMENTS:
-            skip = True
-
-        for filter_out in REMOVE_PAS_STARTING_WITH:
-            if result["project_id"].lower().startswith(filter_out.lower()):
-                skip = True
-
-        for filter_out_pa in REMOVE_PAS_THAT_CONTAIN:
-            if result["project_id"].lower().find(filter_out_pa.lower()) > 0:
-                skip = True
-
-        for filter_out_division in REMOVE_DIVISIONS_THAT_CONTAIN:
-            if result["division"].lower().find(filter_out_division.lower()) > 0:
-                skip = True
-
-        for filter_out_sector in SECTORS_TO_EXCLUDE:
-            if result["sector"] == filter_out_sector:
-                skip = True
-
-        if result["contract_type"].lower() not in VALID_CONTRACT_TYPES:
-            skip = True
+        skip = entry_needs_to_be_excluded(result)
 
         if skip:
             continue
