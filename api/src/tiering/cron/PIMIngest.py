@@ -27,7 +27,7 @@ VALID_CONTRACT_TYPES = [
 PIM_DEPLOYMENT = "http://uspby1lnhdped02.gcsd.harris.com:3500"
 PIM_DATE_QUERY_URL = f"{PIM_DEPLOYMENT}/PIM/projects/date_added_in_range"
 GET_PROJECT_NAME_URL_TEMPLATE = (
-    f"{PIM_DEPLOYMENT}/PIM/project_ids/by_projectid/%s/project_name/"
+    f"{PIM_DEPLOYMENT}/PIM/project_ids/by_id/%s/project_name/"
 )
 
 # Other constants we need
@@ -79,11 +79,15 @@ def run():
     )
 
     for result in results:
-        project_name_req = requests.get(
-            GET_PROJECT_NAME_URL_TEMPLATE % result["project_id"]
-        )
+        try:
+            project_name_req = requests.get(
+                GET_PROJECT_NAME_URL_TEMPLATE % result["id"]
+            )
+            project_name = json.loads(project_name_req.text)
+        except json.decoder.JSONDecodeError:
+            # Could not get name, just use PA as name
+            project_name = result["project_id"]
 
-        project_name = json.loads(project_name_req.text)
         skip = False
 
         if result["segment"] not in VALID_SEGMENTS:
@@ -117,6 +121,7 @@ def run():
                     division=result["division"],
                     last_edited_by="PIM Automated Ingest",
                     is_active=True,
+                    is_active_locked=False,
                     original_source=SOURCE_PIMT,
                 )
             )
@@ -134,7 +139,11 @@ def run():
                 reversion.set_comment(
                     "%s (%s)" % (project.last_edited_at, project.last_edited_by)
                 )
-                success = send_email(project, "ingest")
+                try:
+                    success = send_email(project, "ingest")
+                except IndexError:
+                    success = False
+
                 if not success:
                     # Try again tomorrow
                     enqueue_job(

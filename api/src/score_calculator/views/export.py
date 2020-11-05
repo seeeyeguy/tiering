@@ -344,12 +344,23 @@ def export_complete_project_table_plus_people(request):
     all_projects = ProjectTable.objects.all()
     all_projects_lod = []
 
+    LOGGER.info("Getting project data for %d projects...", ProjectTable.objects.count())
+
     for project in all_projects:
         p_dict = model_to_dict(project)
         p_dict["last_edited_at"] = str(project.last_edited_at)
         p_dict = add_external_project_fields(p_dict)
 
         all_projects_lod.append(p_dict)
+
+        if len(all_projects_lod) % 10 == 0:
+            LOGGER.info(
+                "\t%6d / %d projects processed...",
+                len(all_projects_lod),
+                ProjectTable.objects.count(),
+            )
+
+    LOGGER.info("All project data obtained. Forming dataframe.")
 
     df = pd.DataFrame(all_projects_lod)
 
@@ -381,7 +392,11 @@ def export_complete_project_table_plus_people(request):
     # Reorder columns
     df = df[cols]
 
+    LOGGER.info("Dataframe formed & columns reordered, sorting...")
+
     df = df.sort_values(by=["pa_number", "final_tier"])
+
+    LOGGER.info("Dataframe Sorted. Creating Excel file...")
 
     # pylint: disable=abstract-class-instantiated
     writer = pd.ExcelWriter(
@@ -399,6 +414,8 @@ def export_complete_project_table_plus_people(request):
     worksheet = autofit_columns(df, worksheet, workbook)
 
     writer.save()
+
+    LOGGER.info("Excel file created, sending email...")
 
     # Get user email address
     user_email_addr = request.user.email
@@ -422,5 +439,6 @@ def export_complete_project_table_plus_people(request):
     with smtplib.SMTP(SERVER, PORT) as server:
         server.sendmail(FROM, user_email_addr, message.as_string())
 
-    # return create_file_download_http_response(TMP_FILE_NAME)
+    LOGGER.info("Email sent to %s!", user_email_addr)
+
     return HttpResponse()

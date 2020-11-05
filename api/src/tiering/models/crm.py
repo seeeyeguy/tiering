@@ -5,7 +5,6 @@ from tiering.models.external_models import CRMModel
 class CRM(CRMModel):
     """ Local representation of the remote view PM_CRM_OPPORTUNITY_TIER_VIEW
         located in FDW. Contains data relevant to pursuits. """
-
     estimated_value = models.DecimalField(
         db_column="ESTIMATED_VALUE", max_digits=14, decimal_places=2
     )
@@ -29,6 +28,18 @@ class CRM(CRMModel):
     )
     commercial_govt = models.CharField(
         db_column="ELOGIC_COMMERCIAL_GOVT_NAME", max_length=40
+    )
+    opportunity_status = models.CharField(
+        db_column="STATUS_CODE_NAME", max_length=200, null=True
+    )
+    opportunity_name = models.CharField(
+        db_column="OPPORTUNITY_NAME", max_length=200, null=True
+    )
+    created_date = models.DateField(
+        db_column="CREATED_ON", blank=True, null=True
+    )
+    modified_date = models.DateField(
+        db_column="ELOGIC_USER_MODIFIED_ON", blank=True, null=True
     )
 
     class Meta(CRMModel.Meta):

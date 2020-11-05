@@ -22,6 +22,10 @@ class Migration(migrations.Migration):
                 ('business_area', models.CharField(db_column='ELOGIC_BUSINESS_AREA_NAME', max_length=200)),
                 ('place_of_performance', models.CharField(db_column='PLACE_OF_PERFORMANCE_NAME', max_length=200)),
                 ('commercial_govt', models.CharField(db_column='ELOGIC_COMMERCIAL_GOVT_NAME', max_length=40)),
+                ('opportunity_status', models.CharField(db_column="STATUS_CODE_NAME", max_length=200, null=True)),
+                ('opportunity_name', models.CharField(db_column="OPPORTUNITY_NAME", max_length=200, null=True)),
+                ('created_date', models.DateField(db_column="CREATED_ON", blank=True, null=True)),
+                ('modified_date', models.DateField(db_column="ELOGIC_USER_MODIFIED_ON", blank=True, null=True)),
             ],
             options={
                 'db_table': '"busana"."PM_CRM_OPPORTUNITY_TIER_VIEW"',
