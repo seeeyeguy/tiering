@@ -310,7 +310,7 @@ def calculate_tiering(
 
     # Verify we have values for all required fields for Program and/or IRAD
     if (
-        project.project_type.lower() in ["program", "pgm"]
+        project.project_type.lower() == "pgm"
         or project.project_type.lower() == "irad"
     ):
         if not (
