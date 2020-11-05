@@ -22,6 +22,18 @@ REMOVE_PAS_STARTING_WITH = [
 VALID_CONTRACT_TYPES = [
     x.lower() for x in ["CP", "CP Other", "CPFF", "FFP", "FP", "IRAD", "T&M"]
 ]  # Contract types we want to ingest PIM rows for. Case insensitive.
+REMOVE_PAS_THAT_CONTAIN = [
+    "HFM",
+    "_ADJ",
+    "_ELIM",
+    "profit",
+    "SGP",
+    "-TRL",
+]  # PAs that contain these strings will be excluded.
+SECTORS_TO_EXCLUDE = ["Space and Airborne Segment HQ"]  # Sectors we want to excluded.
+REMOVE_DIVISIONS_THAT_CONTAIN = [
+    "HQ"
+]  # Divisions that include these strings will be exluded.
 
 # PIM endpoints
 PIM_DEPLOYMENT = "http://uspby1lnhdped02.gcsd.harris.com:3500"
@@ -91,6 +103,18 @@ def run():
 
         for filter_out in REMOVE_PAS_STARTING_WITH:
             if result["project_id"].lower().startswith(filter_out.lower()):
+                skip = True
+
+        for filter_out_pa in REMOVE_PAS_THAT_CONTAIN:
+            if result["project_id"].lower().find(filter_out_pa.lower()) > 0:
+                skip = True
+
+        for filter_out_division in REMOVE_DIVISIONS_THAT_CONTAIN:
+            if result["division"].lower().find(filter_out_division.lower()) > 0:
+                skip = True
+
+        for filter_out_sector in SECTORS_TO_EXCLUDE:
+            if result["sector"] == filter_out_sector:
                 skip = True
 
         if result["contract_type"].lower() not in VALID_CONTRACT_TYPES:
