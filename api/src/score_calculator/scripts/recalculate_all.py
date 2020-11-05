@@ -7,4 +7,3 @@ def run():
 
     for project in ProjectTable.objects.all():
         calculate_tiering(project, save=True, save_without_tracking_update=True)
-
