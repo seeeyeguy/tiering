@@ -17,6 +17,7 @@ if [ "$RUN_SETUP_DJANGO" = "true" ]; then
     # - Commercial Solutions -> Geospatial
     # - IPSA -> Geospatial
     python manage.py runscript score_calculator.scripts.fix_org_data
+    python manage.py runscript score_calculator.scripts.recalculate_all
 
     env | tee -a /etc/environment > /dev/null
     crontab /etc/cron.d/pim_ingest.cron

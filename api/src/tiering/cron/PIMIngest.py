@@ -27,7 +27,7 @@ VALID_CONTRACT_TYPES = [
 PIM_DEPLOYMENT = "http://uspby1lnhdped02.gcsd.harris.com:3500"
 PIM_DATE_QUERY_URL = f"{PIM_DEPLOYMENT}/PIM/projects/date_added_in_range"
 GET_PROJECT_NAME_URL_TEMPLATE = (
-    f"{PIM_DEPLOYMENT}/PIM/project_ids/by_projectid/%s/project_name/"
+    f"{PIM_DEPLOYMENT}/PIM/project_ids/by_id/%s/project_name/"
 )
 
 # Other constants we need
@@ -81,7 +81,7 @@ def run():
     for result in results:
         try:
             project_name_req = requests.get(
-                GET_PROJECT_NAME_URL_TEMPLATE % result["project_id"]
+                GET_PROJECT_NAME_URL_TEMPLATE % result["id"]
             )
             project_name = json.loads(project_name_req.text)
         except json.decoder.JSONDecodeError:
