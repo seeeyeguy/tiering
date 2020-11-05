@@ -136,12 +136,12 @@ const EmailLogViewer = () => {
       .then(() => setButtonMissingStatus(BUTTON_STATE.STANDBY));
   };
 
-  const downloadCompleteExcelExport = () => {
+  const downloadCompleteExcelExport = async () => {
     setButtonExportAllStatus(BUTTON_STATE.PROCESSING);
-    API.getCompleteExport()
-      .then(() => setButtonExportAllStatus(BUTTON_STATE.DOWNLOAD_COMPLETE))
-      .then(async () => await sleep(200))
-      .then(() => setButtonExportAllStatus(BUTTON_STATE.STANDBY));
+    API.getCompleteExport();
+    setButtonExportAllStatus(BUTTON_STATE.DOWNLOAD_COMPLETE);
+    await sleep(200);
+    setButtonExportAllStatus(BUTTON_STATE.STANDBY);
   };
 
   useEffect(() => {
