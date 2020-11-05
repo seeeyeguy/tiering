@@ -14,6 +14,9 @@ from score_calculator.utils.revisions import (
     query_changes_in_daterange,
 )
 from score_calculator.utils.query import filter_email_log
+from tiering.models.pmeomdwh import PMEOMDWHMapping as PMM
+from tiering.utils.pmeo_utils import get_pmeo_data
+from tiering.utils.email_utils import get_contract_manager, get_program_manager
 
 
 LOGGER = logging.getLogger(__name__)
@@ -165,6 +168,10 @@ def search_projects(request):
         projects = projects.filter(last_edited_by__contains=data["last_edited_by"])
         LOGGER.info("Filtered by Last Editor, # results: %d", len(projects))
 
+    if "mp" in data:
+        projects = projects.filter(mp__contains=data["mp"])
+        LOGGER.info("Filtered by Major Program, # results: %d", len(projects))
+
     # Convert to JSON serializable format
     ret = []
     n_results = len(projects)
@@ -172,6 +179,19 @@ def search_projects(request):
     for project in projects:
         project_dict = model_to_dict(project)
         project_dict["last_edited_at"] = project.last_edited_at
+
+        pmeo_data = get_pmeo_data(project.pa_number)
+        project_dict["finance_manager"] = pmeo_data["finance_mgr"]
+        if project_dict["finance_manager"] == "" or project_dict["finance_manager"] == None:
+            project_dict["finance_manager"] = "Not Specified"
+
+        project_dict["program_manager"] = get_program_manager(project.pa_number)
+        if project_dict["program_manager"] == "" or project_dict["program_manager"] == None:
+            project_dict["program_manager"] = "Not Specified"
+
+        project_dict["contract_manager"] = get_contract_manager(project.pa_number)
+        if project_dict["contract_manager"] == "" or project_dict["contract_manager"] == None:
+            project_dict["contract_manager"] = "Not Specified"
 
         version = Version.objects.get_for_object(project).first()
 

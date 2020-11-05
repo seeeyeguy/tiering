@@ -39,6 +39,10 @@ const varNamesToHumanLegible = {
   pa_number: "PA Number",
   proj_description: "Project Name",
   opportunity_id: "CRM ID",
+  program_manager: "Program Manager",
+  contract_manager: "Contract Manager",
+  finance_manager: "Finance Manager",
+  mp: "Major Program",
   calculated_tier: "Calculated Tier",
   final_tier: "Final Tier",
   last_edited_by: "Last Edited By"
@@ -125,10 +129,14 @@ const SelectProjectModal = ({
             <table className="table">
               <thead>
                 <tr>
-                  <th>Program Name</th>
+                  <th>Proj. Name</th>
                   <th>PA Number</th>
                   <th>CRM ID</th>
-                  <th>Calculated Tier</th>
+                  <th>Program Mgr</th>
+                  <th>Contract Mgr</th>
+                  <th>Finance Mgr</th>
+                  <th>Major Pgrm</th>
+                  <th>Calc. Tier</th>
                   <th>Final Tier</th>
                   <th>Last Editor</th>
                   <th>Last Edit Date</th>
@@ -145,6 +153,10 @@ const SelectProjectModal = ({
                     <td>{row.proj_description}</td>
                     <td>{row.pa_number}</td>
                     <td>{row.opportunity_id}</td>
+                    <td>{row.program_manager}</td>
+                    <td>{row.contract_manager}</td>
+                    <td>{row.finance_manager}</td>
+                    <td>{row.mp}</td>
                     <td>{row.calculated_tier}</td>
                     <td>{row.final_tier}</td>
                     <td>{row.last_edited_by}</td>
