@@ -13,7 +13,7 @@ from tiering.models.IngestLog import IngestLog
 
 
 FIRST_EVER_DATE = parser.parse(
-    "10/01/2020"
+    "06/01/2020"
 )  # First date we care about PIM programs for
 VALID_SEGMENTS = ["SAS"]  # Segments we want data for
 REMOVE_PAS_STARTING_WITH = [
@@ -92,11 +92,11 @@ def entry_needs_to_be_excluded(entry):
             return True
 
     for filter_out_pa in REMOVE_PAS_THAT_CONTAIN:
-        if entry["project_id"].lower().find(filter_out_pa.lower()) > 0:
+        if entry["project_id"].lower().find(filter_out_pa.lower()) >= 0:
             return True
 
     for filter_out_division in REMOVE_DIVISIONS_THAT_CONTAIN:
-        if entry["division"].lower().find(filter_out_division.lower()) > 0:
+        if entry["division"].lower().find(filter_out_division.lower()) >= 0:
             return True
 
     for filter_out_sector in SECTORS_TO_EXCLUDE:
