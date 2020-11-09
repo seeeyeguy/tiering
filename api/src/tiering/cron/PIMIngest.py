@@ -92,15 +92,15 @@ def entry_needs_to_be_excluded(entry):
             return True
 
     for filter_out_pa in REMOVE_PAS_THAT_CONTAIN:
-        if entry["project_id"].lower().find(filter_out_pa.lower()) >= 0:
+        if filter_out_pa.lower() in entry["project_id"].lower():
             return True
 
     for filter_out_division in REMOVE_DIVISIONS_THAT_CONTAIN:
-        if entry["division"].lower().find(filter_out_division.lower()) >= 0:
+        if filter_out_division.lower() in entry["division"].lower():
             return True
 
     for filter_out_sector in SECTORS_TO_EXCLUDE:
-        if entry["sector"] == filter_out_sector:
+        if entry["sector"].lower() == filter_out_sector.lower():
             return True
 
     return False
