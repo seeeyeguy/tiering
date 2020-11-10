@@ -85,7 +85,7 @@ class TestUpdate(APITestCase):
         data = json.loads(resp.content)
 
         self.assertEqual(data["risk"], 8.3511)
-        self.assertEqual(data["impact"], 10.1)
+        self.assertEqual(data["impact"], 10)
         self.assertEqual(data["combined_score"], 9)
         self.assertEqual(data["tier"], 1)
         self.assertEqual(data["final_tier"], 1)
@@ -209,11 +209,11 @@ class TestUpdate(APITestCase):
 
         data = json.loads(resp.content)
 
-        self.assertEqual(data["risk"], 7.8)
+        self.assertEqual(data["risk"], 8)
         self.assertEqual(data["impact"], 0)
-        self.assertEqual(data["combined_score"], 7.8)
-        self.assertEqual(data["tier"], 2)
-        self.assertEqual(data["final_tier"], 2)
+        self.assertEqual(data["combined_score"], 8)
+        self.assertEqual(data["tier"], 1)
+        self.assertEqual(data["final_tier"], 1)
 
     def test_save_new(self):
         """ Test saving a valid, new program """
