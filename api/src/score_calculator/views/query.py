@@ -180,15 +180,19 @@ def search_projects(request):
         project_dict = model_to_dict(project)
         project_dict["last_edited_at"] = project.last_edited_at
 
+        # Obtains PMEO data
         pmeo_data = get_pmeo_data(project.pa_number)
+        # Finance Manager field from PMEO
         project_dict["finance_manager"] = pmeo_data["finance_mgr"]
         if project_dict["finance_manager"] == "" or project_dict["finance_manager"] == None:
             project_dict["finance_manager"] = "Not Specified"
 
+        # Obtains Program Manager field from GCS
         project_dict["program_manager"] = get_program_manager(project.pa_number)
         if project_dict["program_manager"] == "" or project_dict["program_manager"] == None:
             project_dict["program_manager"] = "Not Specified"
 
+        # Obtains Contract Manager field from GCS
         project_dict["contract_manager"] = get_contract_manager(project.pa_number)
         if project_dict["contract_manager"] == "" or project_dict["contract_manager"] == None:
             project_dict["contract_manager"] = "Not Specified"
