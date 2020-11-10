@@ -130,7 +130,7 @@ def diff_versions(request):
     return JsonResponse(data={"diff_keys": diff_keys})
 
 
-def check_if_empty_none(field):
+def validate_field(field):
     """ Checks if field is empty or None. Returns 'Not Specified'
         if true or the field itself oitherwise. """
 
