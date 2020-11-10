@@ -129,9 +129,6 @@ const SelectProjectModal = ({
                   <th>Proj. Name</th>
                   <th>PA Number</th>
                   <th>CRM ID</th>
-                  <th>Program Mgr</th>
-                  <th>Contract Mgr</th>
-                  <th>Finance Mgr</th>
                   <th>Major Pgrm</th>
                   <th>Calc. Tier</th>
                   <th>Final Tier</th>
@@ -150,9 +147,6 @@ const SelectProjectModal = ({
                     <td>{row.proj_description}</td>
                     <td>{row.pa_number}</td>
                     <td>{row.opportunity_id}</td>
-                    <td>{row.program_manager}</td>
-                    <td>{row.contract_manager}</td>
-                    <td>{row.finance_manager}</td>
                     <td>{row.mp}</td>
                     <td>{row.calculated_tier}</td>
                     <td>{row.final_tier}</td>

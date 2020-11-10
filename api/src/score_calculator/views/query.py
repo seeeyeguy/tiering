@@ -130,16 +130,6 @@ def diff_versions(request):
     return JsonResponse(data={"diff_keys": diff_keys})
 
 
-def validate_field(field):
-    """ Checks if field is empty or None. Returns 'Not Specified'
-        if true or the field itself oitherwise. """
-
-    if (field == "" or field is None):
-        field = "Not Specified"
-
-    return field
-
-
 @csrf_exempt
 @use_authentication
 @tiering_users_only
@@ -188,23 +178,6 @@ def search_projects(request):
     for project in projects:
         project_dict = model_to_dict(project)
         project_dict["last_edited_at"] = project.last_edited_at
-
-        # Obtains PMEO data
-        pmeo_data = get_pmeo_data(project.pa_number)
-        # Finance Manager field from PMEO
-        project_dict["finance_manager"] = pmeo_data["finance_mgr"]
-        finance = validate_field(project_dict["finance_manager"])
-        project_dict["finance_manager"] = finance
-
-        # Obtains Program Manager field from GCS
-        project_dict["program_manager"] = get_program_manager(project.pa_number)
-        program = validate_field(project_dict["program_manager"])
-        project_dict["program_manager"] = program
-
-        # Obtains Contract Manager field from GCS
-        project_dict["contract_manager"] = get_contract_manager(project.pa_number)
-        contract = validate_field(project_dict["contract_manager"])
-        project_dict["contract_manager"] = contract
 
         version = Version.objects.get_for_object(project).first()
 
