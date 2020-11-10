@@ -193,15 +193,18 @@ def search_projects(request):
         pmeo_data = get_pmeo_data(project.pa_number)
         # Finance Manager field from PMEO
         project_dict["finance_manager"] = pmeo_data["finance_mgr"]
-        project_dict["finance_manager"] = validate_field(project_dict["finance_manager"])
+        finance = validate_field(project_dict["finance_manager"])
+        project_dict["finance_manager"] = finance
 
         # Obtains Program Manager field from GCS
         project_dict["program_manager"] = get_program_manager(project.pa_number)
-        project_dict["program_manager"] = validate_field(project_dict["program_manager"])
+        program = validate_field(project_dict["program_manager"])
+        project_dict["program_manager"] = program
 
         # Obtains Contract Manager field from GCS
         project_dict["contract_manager"] = get_contract_manager(project.pa_number)
-        project_dict["contract_manager"] = validate_field(project_dict["contract_manager"])
+        contract = validate_field(project_dict["contract_manager"])
+        project_dict["contract_manager"] = contract
 
         version = Version.objects.get_for_object(project).first()
 
