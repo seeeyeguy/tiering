@@ -14,7 +14,6 @@ from score_calculator.utils.revisions import (
     query_changes_in_daterange,
 )
 from score_calculator.utils.query import filter_email_log
-from tiering.models.pmeomdwh import PMEOMDWHMapping as PMM
 from tiering.utils.pmeo_utils import get_pmeo_data
 from tiering.utils.email_utils import get_contract_manager, get_program_manager
 
@@ -131,6 +130,16 @@ def diff_versions(request):
     return JsonResponse(data={"diff_keys": diff_keys})
 
 
+def check_if_empty_none(field):
+    """ Checks if field is empty or None. Returns 'Not Specified'
+        if true or the field itself oitherwise. """
+
+    if (field == "" or field is None):
+        field = "Not Specified"
+
+    return field
+
+
 @csrf_exempt
 @use_authentication
 @tiering_users_only
@@ -184,18 +193,15 @@ def search_projects(request):
         pmeo_data = get_pmeo_data(project.pa_number)
         # Finance Manager field from PMEO
         project_dict["finance_manager"] = pmeo_data["finance_mgr"]
-        if project_dict["finance_manager"] == "" or project_dict["finance_manager"] == None:
-            project_dict["finance_manager"] = "Not Specified"
+        project_dict["finance_manager"] = validate_field(project_dict["finance_manager"])
 
         # Obtains Program Manager field from GCS
         project_dict["program_manager"] = get_program_manager(project.pa_number)
-        if project_dict["program_manager"] == "" or project_dict["program_manager"] == None:
-            project_dict["program_manager"] = "Not Specified"
+        project_dict["program_manager"] = validate_field(project_dict["program_manager"])
 
         # Obtains Contract Manager field from GCS
         project_dict["contract_manager"] = get_contract_manager(project.pa_number)
-        if project_dict["contract_manager"] == "" or project_dict["contract_manager"] == None:
-            project_dict["contract_manager"] = "Not Specified"
+        project_dict["contract_manager"] = validate_field(project_dict["contract_manager"])
 
         version = Version.objects.get_for_object(project).first()
 
