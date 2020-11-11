@@ -14,8 +14,6 @@ from score_calculator.utils.revisions import (
     query_changes_in_daterange,
 )
 from score_calculator.utils.query import filter_email_log
-from tiering.utils.pmeo_utils import get_pmeo_data
-from tiering.utils.email_utils import get_contract_manager, get_program_manager
 
 
 LOGGER = logging.getLogger(__name__)
