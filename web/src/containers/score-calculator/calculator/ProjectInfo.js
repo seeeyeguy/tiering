@@ -336,11 +336,11 @@ const ProjectInfo = ({
                 ? {
                     label: division,
                     value: division
-                }
+                  }
                 : {
                     label: "Defensive Solutions",
                     value: "Defensive Solutions"
-                }
+                  }
             }
             onChange={divisionOnChange}
             isdisabled={!(project || forceCreateNew)}
