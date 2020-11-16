@@ -16,6 +16,7 @@ from tiering.controllers.pmeo_metadata import get_if_pa_active
 from tiering.utils.tabletools import get_unique
 from tiering.utils.email_utils import get_contract_manager, get_program_manager
 from tiering.utils.pmeo_utils import get_pmeo_data
+from tiering.utils.crm_utils import get_crm_data
 from tiering.utils.external_model_helpers import add_external_project_fields
 
 LOGGER = logging.getLogger(__name__)
@@ -285,6 +286,42 @@ def pmeo_data(request):
             "EndDate": data["end_date"],
             "ContractValue": data["contract_value"],
             "BusinessUnit": business,
+        },
+        safe=False,
+    )
+
+
+@csrf_exempt
+@use_authentication
+@tiering_users_only
+def crm_data(request):
+    """ Get the fields from PMEOMDWH for a specific project """
+    data = json.load(request)
+    crm_id = data["crm_id"]
+
+    try:
+        result = get_crm_data(crm_id)
+    # pylint: disable=bare-except
+    except:
+        result = {
+            "opportunity_name": None,
+            "estimated_value": None,
+            "sector": None,
+            "contract_type": None,
+            "business_type": None,
+            "competition_type": None,
+            "prime_vs_sub": None
+        }
+
+    return JsonResponse(
+        {
+            "OpportunityName": result["opportunity_name"],
+            "EstimatedValue": result["estimated_value"],
+            "Sector": result["sector"],
+            "ContractType": result["contract_type"],
+            "BusinessType": result["business_type"],
+            "CompetitionType": result["competition_type"],
+            "PrimeVsSub": result["prime_vs_sub"],
         },
         safe=False,
     )

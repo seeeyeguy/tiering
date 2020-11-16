@@ -87,6 +87,12 @@ const ProjectInfo = ({
   majorProgramOnChange,
   businessUnit,
   businessUnitOnChange,
+  contractTypeOnChange,
+  primeVsSubOnChange,
+  projectProposalValueOnChange,
+  soleSourceOnChange,
+  internationalDomesticCommercialOnChange,
+  sectorAutoOnChange,
   searchProjectsModalVisible,
   setSearchProjectsModalVisible,
   initializeNewProject,
@@ -113,7 +119,7 @@ const ProjectInfo = ({
   const [StartDate, setStartDate] = React.useState("");
   const [EndDate, setEndDate] = React.useState("");
   const [ContractValue, setContractValue] = React.useState("");
-  const [BusinessUnit, setBusinessUnit] = React.useState("");
+  const [BusinessUnit, setBusinessUnit] = React.useState("");  
 
   React.useEffect(() => {
     if (
@@ -184,6 +190,38 @@ const ProjectInfo = ({
       });
   }, [paNumber]);
 
+  React.useEffect(() => {
+    console.log(opCrmID)
+    axios
+      .post(API.SCORE_CALCULATOR.v1.CRM_DATA, {
+        crm_id: opCrmID
+      })
+      .then(resp => {
+        if (resp.status === 200) {
+          setWarningText("");          
+                        
+          //Auto populate available fields pulled from CRM
+          if(resp.data.OpportunityName)            
+            projectNameOnChange(resp.data.OpportunityName);
+          if(resp.data.ContractType)
+            contractTypeOnChange(resp.data.ContractType);
+          if(resp.data.Sector)
+            sectorAutoOnChange(resp.data.Sector);
+          if(resp.data.PrimeVsSub)         
+            primeVsSubOnChange(resp.data.PrimeVsSub);
+          if(resp.data.EstimatedValue)
+            projectProposalValueOnChange(resp.data.EstimatedValue);
+          if(resp.data.CompetitionType)
+            soleSourceOnChange(resp.data.CompetitionType)
+          if(resp.data.BusinessType)
+            internationalDomesticCommercialOnChange(resp.data.BusinessType);
+
+        } else {
+          setWarningText(`Error: ${resp.data}`);
+        }
+      });
+  }, [opCrmID]);
+
   return (
     <TitledBox title="Project Identification" style={{ position: "relative" }}>
       {/* Controls to open Modal */}
@@ -246,8 +284,8 @@ const ProjectInfo = ({
               <FontAwesomeIcon icon={faTrashAlt} /> &nbsp;
             </DeleteButton>
           ) : (
-            <></>
-          )}
+              <></>
+            )}
         </div>
         <div className="column is-4">
           <IsActiveToggle
@@ -296,13 +334,13 @@ const ProjectInfo = ({
             value={
               division
                 ? {
-                    label: division,
-                    value: division
-                  }
+                  label: division,
+                  value: division
+                }
                 : {
-                    label: "Defensive Solutions",
-                    value: "Defensive Solutions"
-                  }
+                  label: "Defensive Solutions",
+                  value: "Defensive Solutions"
+                }
             }
             onChange={divisionOnChange}
             isdisabled={!(project || forceCreateNew)}
@@ -402,8 +440,8 @@ const ProjectInfo = ({
           projectType === PROJECT_TYPE.PROGRAM
             ? { label: "Program", value: PROJECT_TYPE.PROGRAM }
             : projectType === PROJECT_TYPE.IRAD
-            ? { label: "IR&D", value: PROJECT_TYPE.IRAD }
-            : { label: "Proposal", value: PROJECT_TYPE.PROPOSAL }
+              ? { label: "IR&D", value: PROJECT_TYPE.IRAD }
+              : { label: "Proposal", value: PROJECT_TYPE.PROPOSAL }
         }
         onChange={onChangeProjectType}
         options={[

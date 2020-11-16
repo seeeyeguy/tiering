@@ -144,16 +144,17 @@ class Calculator extends Component {
     });
   };
 
-  handleRecalculate = (event, stateVar, isInput = false) => {
+  handleRecalculate = (event, stateVar, isInput = false, called_direct = false) => {
     const eventValue =
       event != null
-        ? isInput
-          ? stateVar === "pa_number"
-            ? event.target.value.toUpperCase()
-            : event.target.value
-          : event.value
+        ? !called_direct
+          ? isInput
+            ? stateVar === "pa_number"
+              ? event.target.value.toUpperCase()
+              : event.target.value
+            : event.value
+          : event
         : null;
-
     this.setState({ [stateVar]: eventValue });
     let requiredKeys = ["annual_revenue_in_millions", "project_type"];
     if (this.state.project_type === "Pgm") {
@@ -178,6 +179,10 @@ class Calculator extends Component {
 
   sleep = ms => {
     return new Promise(resolve => setTimeout(resolve, ms));
+  };
+
+  printField = (event) => {
+    console.log(event);
   };
 
   isSaveDisabled = state => {
@@ -935,6 +940,37 @@ class Calculator extends Component {
               businessUnitOnChange={e =>
                 this.setState({ business_unit: e.target.value })
               }
+              contractType={proposal_contract_type}
+              contractTypeOnChange={e => {
+                this.setState({ proposal_contract_type: e });
+                this.handleRecalculate(e, "proposal_contract_type", true, true)
+              }
+              }
+              primeVsSubOnChange={e => {
+                this.setState({ prime_vs_sub: e });
+                this.handleRecalculate(e, "prime_vs_sub", true, true)
+              }
+              }
+              projectProposalValueOnChange={e => {
+                this.setState({ annual_revenue_in_millions: e });
+                this.handleRecalculate(e, "annual_revenue_in_millions", true, true)
+              }
+              }
+              soleSourceOnChange={e => {
+                this.setState({ sole_source: e });
+                this.handleRecalculate(e, "sole_source", true, true)
+              }
+              }
+              internationalDomesticCommercialOnChange={e => {
+                this.setState({ international_domestic_commercial: e });
+                this.handleRecalculate(e, "international_domestic_commercial", true, true)
+              }
+              }
+              sectorAutoOnChange={e => {
+                this.setState({ "sector": e });
+                this.handleRecalculate(e, "sector", true, true)
+              }
+              }            
               searchProjectsModalVisible={searchProjectsModalVisible}
               setSearchProjectsModalVisible={x =>
                 this.setState({ searchProjectsModalVisible: x })

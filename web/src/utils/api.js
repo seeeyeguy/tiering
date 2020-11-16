@@ -21,6 +21,7 @@ const api = {
       CALCULATE_TIERING: "/score_calculator/v1/calculate_tiering",
       PROGRAM_CONTRACTS_NAME: "/score_calculator/v1/program_contracts_name",
       PMEO_DATA: "/score_calculator/v1/pmeo_data",
+      CRM_DATA: "/score_calculator/v1/crm_data",
       DROPDOWN_OPTIONS: "/score_calculator/v1/dropdown_options",
       PROPOSAL_DROPDOWN_OPTIONS:
         "/score_calculator/v1/proposal_dropdown_options",
