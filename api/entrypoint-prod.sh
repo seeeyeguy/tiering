@@ -18,6 +18,8 @@ if [ "$RUN_SETUP_DJANGO" = "true" ]; then
     # - IPSA -> Geospatial
     python manage.py runscript score_calculator.scripts.fix_org_data
     python manage.py runscript score_calculator.scripts.recalculate_all
+    python manage.py runscript score_calculator.cron.recalculate_complete_export
+    python manage.py runscript score_calculator.scripts.remove_duplicate_ingests
 
     env | tee -a /etc/environment > /dev/null
     crontab /etc/cron.d/pim_ingest.cron
