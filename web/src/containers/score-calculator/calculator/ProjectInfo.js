@@ -119,7 +119,7 @@ const ProjectInfo = ({
   const [StartDate, setStartDate] = React.useState("");
   const [EndDate, setEndDate] = React.useState("");
   const [ContractValue, setContractValue] = React.useState("");
-  const [BusinessUnit, setBusinessUnit] = React.useState("");  
+  const [BusinessUnit, setBusinessUnit] = React.useState("");
 
   React.useEffect(() => {
     if (
@@ -284,8 +284,8 @@ const ProjectInfo = ({
               <FontAwesomeIcon icon={faTrashAlt} /> &nbsp;
             </DeleteButton>
           ) : (
-              <></>
-            )}
+            <></>
+          )}
         </div>
         <div className="column is-4">
           <IsActiveToggle
@@ -334,12 +334,12 @@ const ProjectInfo = ({
             value={
               division
                 ? {
-                  label: division,
-                  value: division
+                    label: division,
+                    value: division
                 }
                 : {
-                  label: "Defensive Solutions",
-                  value: "Defensive Solutions"
+                    label: "Defensive Solutions",
+                    value: "Defensive Solutions"
                 }
             }
             onChange={divisionOnChange}
@@ -440,8 +440,8 @@ const ProjectInfo = ({
           projectType === PROJECT_TYPE.PROGRAM
             ? { label: "Program", value: PROJECT_TYPE.PROGRAM }
             : projectType === PROJECT_TYPE.IRAD
-              ? { label: "IR&D", value: PROJECT_TYPE.IRAD }
-              : { label: "Proposal", value: PROJECT_TYPE.PROPOSAL }
+            ? { label: "IR&D", value: PROJECT_TYPE.IRAD }
+            : { label: "Proposal", value: PROJECT_TYPE.PROPOSAL }
         }
         onChange={onChangeProjectType}
         options={[
