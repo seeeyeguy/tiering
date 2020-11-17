@@ -235,6 +235,14 @@ else:  # Assume "prod"
             "PORT": os.getenv("PMEOMDWH_PORT"),
             "OPTIONS": {"options": "-c search_path=prod"},
         },
+        "crm": {
+            "ENGINE": "django.db.backends.oracle",
+            "NAME": os.getenv("FDW_DATABASE"),
+            "USER": os.getenv("FDW_USER"),
+            "PASSWORD": os.getenv("FDW_PASSWORD"),
+            "HOST": os.getenv("FDW_HOST"),
+            "PORT": os.getenv("FDW_PORT"),
+        },
     }
 
 DATABASE_ROUTERS = ["tiering.routers.external.ReadOnlyRouter"]
