@@ -190,8 +190,7 @@ const ProjectInfo = ({
       });
   }, [paNumber]);
 
-  React.useEffect(() => {
-    console.log(opCrmID)
+  React.useEffect(() => {    
     axios
       .post(API.SCORE_CALCULATOR.v1.CRM_DATA, {
         crm_id: opCrmID
