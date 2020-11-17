@@ -24,7 +24,7 @@ const Section = styled.section`
 `;
 
 const Modal = styled.div`
-  min-width: 80rem;
+  min-width: 90rem;
 `;
 
 const Link = styled.a`
@@ -128,9 +128,12 @@ const SelectProjectModal = ({
                 <tr>
                   <th>Proj. Name</th>
                   <th>PA Number</th>
-                  <th>CRM ID</th>
-                  <th>Major Pgrm</th>
-                  <th>Calc. Tier</th>
+                  {varNamesToHumanLegible[searchType] === "CRM ID"
+                    ? <th>CRM ID</th>
+                    : (varNamesToHumanLegible[searchType] === "Major Program")
+                      ? <th>Major Pgrm</th>
+                      : <th>Calc. Tier</th>
+                  }
                   <th>Final Tier</th>
                   <th>Last Editor</th>
                   <th>Last Edit Date</th>
@@ -146,9 +149,12 @@ const SelectProjectModal = ({
                   >
                     <td>{row.proj_description}</td>
                     <td>{row.pa_number}</td>
-                    <td>{row.opportunity_id}</td>
-                    <td>{row.mp}</td>
-                    <td>{row.calculated_tier}</td>
+                    {varNamesToHumanLegible[searchType] === "CRM ID"
+                      ? <td>{row.opportunity_id}</td>
+                      : (varNamesToHumanLegible[searchType] === "Major Program")
+                        ? <td>{row.mp}</td>
+                        : <td>{row.calculated_tier}</td>
+                    }
                     <td>{row.final_tier}</td>
                     <td>{row.last_edited_by}</td>
                     <td>{moment(row.last_edited_at).calendar()}</td>
