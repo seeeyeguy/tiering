@@ -9,6 +9,8 @@ import {
 } from "../../../components/StyledComponents";
 import * as API from "./api";
 
+const DEAFULT_DISPLAY_COLS = ["Project Name", "PA Number", "Calculated Tier", "Final Tier", "Last Edited By", "Last Edit Date"];
+
 const ModalHeader = styled.header`
   align-content: center;
   text-align: center;
@@ -36,13 +38,13 @@ const Link = styled.a`
 `;
 
 const varNamesToHumanLegible = {
-  pa_number: "PA Number",
   proj_description: "Project Name",
-  opportunity_id: "CRM ID",
-  mp: "Major Program",
+  pa_number: "PA Number",
   calculated_tier: "Calculated Tier",
   final_tier: "Final Tier",
-  last_edited_by: "Last Edited By"
+  last_edited_by: "Last Edited By",
+  opportunity_id: "CRM ID",
+  mp: "Major Program"
 };
 
 const selectOptions = Object.keys(varNamesToHumanLegible).map(key => ({
@@ -128,11 +130,9 @@ const SelectProjectModal = ({
                 <tr>
                   <th>Proj. Name</th>
                   <th>PA Number</th>
-                  {varNamesToHumanLegible[searchType] === "CRM ID"
-                    ? <th>CRM ID</th>
-                    : (varNamesToHumanLegible[searchType] === "Major Program")
-                      ? <th>Major Pgrm</th>
-                      : <th>Calc. Tier</th>
+                  {!DEAFULT_DISPLAY_COLS.includes(varNamesToHumanLegible[searchType])
+                    ? <th>{varNamesToHumanLegible[searchType]}</th>
+                    : <th>Calc. Tier</th>
                   }
                   <th>Final Tier</th>
                   <th>Last Editor</th>
