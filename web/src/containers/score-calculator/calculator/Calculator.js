@@ -181,10 +181,6 @@ class Calculator extends Component {
     return new Promise(resolve => setTimeout(resolve, ms));
   };
 
-  printField = (event) => {
-    console.log(event);
-  };
-
   isSaveDisabled = state => {
     const {
       project,

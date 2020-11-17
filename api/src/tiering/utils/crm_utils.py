@@ -1,5 +1,4 @@
 import logging
-import psycopg2
 from tiering.models.crm import CRM
 
 LOGGER = logging.getLogger(__name__)
@@ -139,26 +138,27 @@ def get_crm_data(crm_id: str):
     try:
         if crm_id.strip():
             crm_entry = CRM.objects.filter(opportunity_id=crm_id)[0]
+
+        # If CRM entry exists extract target fields
+        if crm_entry:
+            competition_type = get_crm_competition_type(crm_entry.competition_type)
+            contract_type = get_crm_contract_type(crm_entry.contract_type)
+            business_arrangement = get_crm_business_arrangement(
+                crm_entry.business_arrange
+            )
+            business_type = get_crm_business_type(
+                crm_entry.place_of_performance,
+                crm_entry.commercial_govt
+            )
+            sector = get_crm_sector(crm_entry.business_area)
+            opportunity_name = crm_entry.opportunity_name
+            if crm_entry.estimated_value:
+                estimated_value = crm_entry.estimated_value/1000000
+
     except CRM.DoesNotExist:
         LOGGER.error("CRM Object with that CRM ID does not exist")
-    except (Exception, psycopg2.Error) as error:
-        LOGGER.error("CRM Connection failed or entry does not exist %s", error)
-
-    # If CRM entry exists extract target fields
-    if crm_entry:
-        if crm_entry.estimated_value:
-            estimated_value = crm_entry.estimated_value/1000000
-        competition_type = get_crm_competition_type(crm_entry.competition_type)
-        contract_type = get_crm_contract_type(crm_entry.contract_type)
-        business_arrangement = get_crm_business_arrangement(
-            crm_entry.business_arrange
-        )
-        business_type = get_crm_business_type(
-            crm_entry.place_of_performance,
-            crm_entry.commercial_govt
-        )
-        sector = get_crm_sector(crm_entry.business_area)
-        opportunity_name = crm_entry.opportunity_name
+    except Exception as error:
+        LOGGER.error("The folloing error occurred when importing CRM data: %s", error)
 
     result["estimated_value"] = estimated_value
     result["competition_type"] = competition_type

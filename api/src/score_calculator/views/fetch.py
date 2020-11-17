@@ -299,19 +299,7 @@ def crm_data(request):
     data = json.load(request)
     crm_id = data["crm_id"]
 
-    try:
-        result = get_crm_data(crm_id)
-    # pylint: disable=bare-except
-    except:
-        result = {
-            "opportunity_name": None,
-            "estimated_value": None,
-            "sector": None,
-            "contract_type": None,
-            "business_type": None,
-            "competition_type": None,
-            "prime_vs_sub": None
-        }
+    result = get_crm_data(crm_id)
 
     return JsonResponse(
         {
