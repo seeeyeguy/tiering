@@ -153,6 +153,8 @@ def get_crm_data(crm_id: str):
             sector = get_crm_sector(crm_entry.business_area)
             opportunity_name = crm_entry.opportunity_name
             if crm_entry.estimated_value:
+                # Dividing by 1 million because this will be in a field
+                # where it states the proposed value is in 'millions'
                 estimated_value = crm_entry.estimated_value/1000000
 
     except CRM.DoesNotExist:
