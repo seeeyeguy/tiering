@@ -149,11 +149,9 @@ const SelectProjectModal = ({
                   >
                     <td>{row.proj_description}</td>
                     <td>{row.pa_number}</td>
-                    {varNamesToHumanLegible[searchType] === "CRM ID"
-                      ? <td>{row.opportunity_id}</td>
-                      : (varNamesToHumanLegible[searchType] === "Major Program")
-                        ? <td>{row.mp}</td>
-                        : <td>{row.calculated_tier}</td>
+                    {!DEAFULT_DISPLAY_COLS.includes(varNamesToHumanLegible[searchType])
+                      ? <td>{row[searchType]}</td>
+                      : <td>{row['calculated_tier']}</td>
                     }
                     <td>{row.final_tier}</td>
                     <td>{row.last_edited_by}</td>
