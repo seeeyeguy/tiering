@@ -1,11 +1,6 @@
-from email.mime.application import MIMEApplication
-from email.mime.multipart import MIMEMultipart
-from email.mime.text import MIMEText
 import json
 import logging
-import smtplib
 
-from django.forms.models import model_to_dict
 from django.views.decorators.csrf import csrf_exempt
 from django.http import HttpResponse
 from dateutil.parser import parse
@@ -20,13 +15,10 @@ from dsa_auth.decorators import (
     use_authentication,
     tiering_admins_only,
 )
-from score_calculator.models.ProjectTable import ProjectTable
 from score_calculator.utils.revisions import query_changes_in_daterange
 from score_calculator.utils.query import filter_email_log
-from tiering.settings import SERVER, FROM, PORT
 from tiering.utils.email_utils import get_missing_program_contracts_manager
 from tiering.utils.excel_utils import autofit_columns, apply_color_diff, str_to_error
-from tiering.utils.external_model_helpers import add_external_project_fields
 from tiering.utils.pmo_exception import PMOException
 
 
@@ -338,107 +330,7 @@ def get_missing_pm_export(request):
 def export_complete_project_table_plus_people(request):
     """ Generate data dump of Tiering table + Contract/Program/Finance Managers """
 
-    FILE_NAME = "tiering_data_dump.xlsx"
+    FILE_NAME = "tiering_complete_export.xlsx"
     TMP_FILE_NAME = f"/tmp/{FILE_NAME}"
 
-    all_projects = ProjectTable.objects.all()
-    all_projects_lod = []
-
-    LOGGER.info("Getting project data for %d projects...", ProjectTable.objects.count())
-
-    for project in all_projects:
-        p_dict = model_to_dict(project)
-        p_dict["last_edited_at"] = str(project.last_edited_at)
-        p_dict = add_external_project_fields(p_dict)
-
-        all_projects_lod.append(p_dict)
-
-        if len(all_projects_lod) % 10 == 0:
-            LOGGER.info(
-                "\t%6d / %d projects processed...",
-                len(all_projects_lod),
-                ProjectTable.objects.count(),
-            )
-
-    LOGGER.info("All project data obtained. Forming dataframe.")
-
-    df = pd.DataFrame(all_projects_lod)
-
-    cols = list(df.columns)
-
-    first_columns = [
-        "proj_description",
-        "pa_number",
-        "final_tier",
-        "calculated_tier",
-        "contract_value",
-        "contract_manager",
-        "program_manager",
-        "finance_manager",
-        "is_active",
-        "start_date",
-        "end_date",
-        "segment",
-        "sector",
-        "division",
-    ]
-
-    cols.remove("id")
-    for column in first_columns:
-        cols.remove(column)
-
-    cols = first_columns + cols
-
-    # Reorder columns
-    df = df[cols]
-
-    LOGGER.info("Dataframe formed & columns reordered, sorting...")
-
-    df = df.sort_values(by=["pa_number", "final_tier"])
-
-    LOGGER.info("Dataframe Sorted. Creating Excel file...")
-
-    # pylint: disable=abstract-class-instantiated
-    writer = pd.ExcelWriter(
-        TMP_FILE_NAME,
-        engine="xlsxwriter",
-        options={"remove_timezone": True, "nan_inf_to_errors": True},
-    )
-
-    SHEET_NAME = "Tiering Data Dump"
-
-    df.to_excel(writer, sheet_name=SHEET_NAME, index=False)
-
-    workbook = writer.book
-    worksheet = writer.sheets[SHEET_NAME]
-    worksheet = autofit_columns(df, worksheet, workbook)
-
-    writer.save()
-
-    LOGGER.info("Excel file created, sending email...")
-
-    # Get user email address
-    user_email_addr = request.user.email
-
-    # Send email to user
-    email_text = """ Your Tiering data dump should be attached to this email. """
-
-    message = MIMEMultipart()
-
-    message["Subject"] = "Your requested Tiering data dump"
-    message["From"] = FROM
-    message["To"] = user_email_addr
-    message.attach(MIMEText(email_text))
-
-    with open(TMP_FILE_NAME, "rb") as file:
-        file_binary = MIMEApplication(file.read(), Name=FILE_NAME)
-        # After the file is closed
-        file_binary["Content-Disposition"] = 'attachment; filename="%s"' % FILE_NAME
-        message.attach(file_binary)
-
-    with smtplib.SMTP(SERVER, PORT) as server:
-        server.sendmail(FROM, user_email_addr, message.as_string())
-
-    LOGGER.info("Email sent to %s!", user_email_addr)
-
-    return HttpResponse()
+    return create_file_download_http_response(TMP_FILE_NAME)

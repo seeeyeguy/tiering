@@ -243,11 +243,10 @@ const EmailLogViewer = () => {
       />
       <EqualColumns>
         <DownloadButton
-          title="Email Me Complete Tiering Table"
+          title="Export Complete Tiering Table"
           downloadButtonOnClick={downloadCompleteExcelExport}
           color="is-warning"
           status={buttonExportAllStatus}
-          disabled={!signInEnabled}
         />
         <DownloadButton
           title="Export Missing Contact Info"
