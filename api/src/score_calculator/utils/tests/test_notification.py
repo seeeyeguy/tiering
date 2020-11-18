@@ -19,6 +19,7 @@ class TestSendEmail(TestCase):
             TO=["Steven.Rohr@L3Harris.com"],
             force_send_email=True,
         )
+        self.assertIsInstance(project, ProjectTable)
 
     def test_send_email_multiple_recipients(self):
         """ Test sending an email to multiple people. """
@@ -27,6 +28,7 @@ class TestSendEmail(TestCase):
         send_email(
             project,
             use_case="update",
-            TO=["Steven.Rohr@L3Harris.com", "Chhewang.Sherpa@L3Harris.com"],
+            TO=["Steven.Rohr@L3Harris.com", "Kahlil.Fonseca@L3Harris.com"],
             force_send_email=True,
         )
+        self.assertIsInstance(project, ProjectTable)
