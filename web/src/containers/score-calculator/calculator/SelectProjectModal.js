@@ -120,7 +120,12 @@ const SelectProjectModal = ({
             <InputField
               title="Search Term"
               debounce={true}
-              onChange={event => setSearchTerm(event.target.value)}
+              onChange={event => {
+                searchType === "last_edited_by"
+                  ? (setSearchTerm(event.target.value.replace(" ", ".")))
+                  : (setSearchTerm(event.target.value))
+              }
+              }
             />
           </EqualColumns>
           {/* Results Table */}
