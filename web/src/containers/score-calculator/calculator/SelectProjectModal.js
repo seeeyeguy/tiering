@@ -154,7 +154,10 @@ const SelectProjectModal = ({
                       : <td>{row['calculated_tier']}</td>
                     }
                     <td>{row.final_tier}</td>
-                    <td>{row.last_edited_by}</td>
+                    {row.last_edited_by.length >= 1
+                      ? <td>{row.last_edited_by.split("@")[0].replace(".", " ")}</td>
+                      : <td>{row.last_edited_by}</td>
+                    }
                     <td>{moment(row.last_edited_at).calendar()}</td>
                   </tr>
                 ))}
