@@ -9,6 +9,8 @@ import {
 } from "../../../components/StyledComponents";
 import * as API from "./api";
 
+const DEAFULT_DISPLAY_COLS = ["Project Name", "PA Number", "Calculated Tier", "Final Tier", "Last Edited By", "Last Edit Date"];
+
 const ModalHeader = styled.header`
   align-content: center;
   text-align: center;
@@ -24,7 +26,7 @@ const Section = styled.section`
 `;
 
 const Modal = styled.div`
-  min-width: 80rem;
+  min-width: 90rem;
 `;
 
 const Link = styled.a`
@@ -36,11 +38,13 @@ const Link = styled.a`
 `;
 
 const varNamesToHumanLegible = {
-  pa_number: "PA Number",
   proj_description: "Project Name",
+  pa_number: "PA Number",
   calculated_tier: "Calculated Tier",
   final_tier: "Final Tier",
-  last_edited_by: "Last Edited By"
+  last_edited_by: "Last Edited By",
+  opportunity_id: "CRM ID",
+  mp: "Major Program"
 };
 
 const selectOptions = Object.keys(varNamesToHumanLegible).map(key => ({
@@ -116,7 +120,12 @@ const SelectProjectModal = ({
             <InputField
               title="Search Term"
               debounce={true}
-              onChange={event => setSearchTerm(event.target.value)}
+              onChange={event => {
+                searchType === "last_edited_by"
+                  ? (setSearchTerm(event.target.value.replace(" ", ".")))
+                  : (setSearchTerm(event.target.value))
+              }
+              }
             />
           </EqualColumns>
           {/* Results Table */}
@@ -124,9 +133,12 @@ const SelectProjectModal = ({
             <table className="table">
               <thead>
                 <tr>
-                  <th>Program Name</th>
+                  <th>Proj. Name</th>
                   <th>PA Number</th>
-                  <th>Calculated Tier</th>
+                  {!DEAFULT_DISPLAY_COLS.includes(varNamesToHumanLegible[searchType])
+                    ? <th>{varNamesToHumanLegible[searchType]}</th>
+                    : <th>Calc. Tier</th>
+                  }
                   <th>Final Tier</th>
                   <th>Last Editor</th>
                   <th>Last Edit Date</th>
@@ -142,9 +154,15 @@ const SelectProjectModal = ({
                   >
                     <td>{row.proj_description}</td>
                     <td>{row.pa_number}</td>
-                    <td>{row.calculated_tier}</td>
+                    {!DEAFULT_DISPLAY_COLS.includes(varNamesToHumanLegible[searchType])
+                      ? <td>{row[searchType]}</td>
+                      : <td>{row['calculated_tier']}</td>
+                    }
                     <td>{row.final_tier}</td>
-                    <td>{row.last_edited_by}</td>
+                    {row.last_edited_by.length >= 1
+                      ? <td>{row.last_edited_by.split("@")[0].replace(".", " ")}</td>
+                      : <td>{row.last_edited_by}</td>
+                    }
                     <td>{moment(row.last_edited_at).calendar()}</td>
                   </tr>
                 ))}
