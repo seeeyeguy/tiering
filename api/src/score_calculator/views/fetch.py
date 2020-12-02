@@ -112,7 +112,7 @@ def fetch_project_data(request):
         else:
             project.is_active_locked = False
 
-        project.save()
+        project.save_without_date_update()
 
         ret = model_to_dict(project)
 
