@@ -1,8 +1,7 @@
+import logging
+import psycopg2
 from score_calculator.models.ProjectTable import ProjectTable
 from tiering.models.pmeomdwh import PMEOMDWHMapping as PMM
-import json
-import psycopg2
-import logging
 
 LOGGER = logging.getLogger(__name__)
 
@@ -55,6 +54,8 @@ def get_manager_fields(pa_number: str) -> str:
     return manager_fields
 
 def run():
+    """ Update PMEO fields on Tiering for all projects """
+
     all_tiering_entries = ProjectTable.objects.all()
     for project in all_tiering_entries:
         pa_number = project.pa_number
