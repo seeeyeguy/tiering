@@ -85,6 +85,12 @@ const ProjectInfo = ({
   divisionOnChange,
   majorProgram,
   majorProgramOnChange,
+  contractsManager,
+  contractsManagerOnChange,
+  financeManager,
+  financeManagerOnChange,
+  programManager,
+  programManagerOnChange,
   businessUnit,
   businessUnitOnChange,
   searchProjectsModalVisible,
@@ -107,9 +113,6 @@ const ProjectInfo = ({
 
   const [mode, setMode] = React.useState(null);
   const [warningText, setWarningText] = React.useState("");
-  const [ProgramManager, setProgramManager] = React.useState("");
-  const [ContractsManager, setContractsManager] = React.useState("");
-  const [FinanceManager, setFinanceManager] = React.useState("");
   const [StartDate, setStartDate] = React.useState("");
   const [EndDate, setEndDate] = React.useState("");
   const [ContractValue, setContractValue] = React.useState("");
@@ -158,8 +161,6 @@ const ProjectInfo = ({
       .then(resp => {
         if (resp.status === 200) {
           setWarningText("");
-          setProgramManager(resp.data.ProgramManager);
-          setContractsManager(resp.data.ContractsManager);
         } else {
           // Case GCH Database is not online
           setWarningText(`Error: ${resp.data}`);
@@ -172,7 +173,6 @@ const ProjectInfo = ({
       .then(resp => {
         if (resp.status === 200) {
           setWarningText("");
-          setFinanceManager(resp.data.FinanceManager);
           setBusinessUnit(resp.data.BusinessUnit);
           setStartDate(resp.data.StartDate);
           setEndDate(resp.data.EndDate);
@@ -246,8 +246,8 @@ const ProjectInfo = ({
               <FontAwesomeIcon icon={faTrashAlt} /> &nbsp;
             </DeleteButton>
           ) : (
-            <></>
-          )}
+              <></>
+            )}
         </div>
         <div className="column is-4">
           <IsActiveToggle
@@ -296,13 +296,13 @@ const ProjectInfo = ({
             value={
               division
                 ? {
-                    label: division,
-                    value: division
-                  }
+                  label: division,
+                  value: division
+                }
                 : {
-                    label: "Defensive Solutions",
-                    value: "Defensive Solutions"
-                  }
+                  label: "Defensive Solutions",
+                  value: "Defensive Solutions"
+                }
             }
             onChange={divisionOnChange}
             isdisabled={!(project || forceCreateNew)}
@@ -316,24 +316,24 @@ const ProjectInfo = ({
           />
           <InputField
             title="Contracts Manager"
-            value={ContractsManager || "Not Specified"}
-            onChange={setContractsManager}
+            value={contractsManager || "Not Specified"}
+            onChange={contractsManagerOnChange}
             debounce={true}
             readOnly
             disabled
           />
           <InputField
             title="Program Manager"
-            value={ProgramManager || "Not Specified"}
-            onChange={setProgramManager}
+            value={programManager || "Not Specified"}
+            onChange={programManagerOnChange}
             debounce={true}
             readOnly
             disabled
           />
           <InputField
             title="Finance Manager"
-            value={FinanceManager || "Not Specified"}
-            onChange={setFinanceManager}
+            value={financeManager || "Not Specified"}
+            onChange={financeManagerOnChange}
             debounce={true}
             readOnly
             disabled
@@ -402,8 +402,8 @@ const ProjectInfo = ({
           projectType === PROJECT_TYPE.PROGRAM
             ? { label: "Program", value: PROJECT_TYPE.PROGRAM }
             : projectType === PROJECT_TYPE.IRAD
-            ? { label: "IR&D", value: PROJECT_TYPE.IRAD }
-            : { label: "Proposal", value: PROJECT_TYPE.PROPOSAL }
+              ? { label: "IR&D", value: PROJECT_TYPE.IRAD }
+              : { label: "Proposal", value: PROJECT_TYPE.PROPOSAL }
         }
         onChange={onChangeProjectType}
         options={[

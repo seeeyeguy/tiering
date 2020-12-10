@@ -9,6 +9,7 @@ from score_calculator.models.ProjectTable import ProjectTable, SOURCE_USER_ENTER
 import score_calculator.utils.tiering_calculation as tiering_calculator
 from tiering.controllers.job_queue import enqueue_job
 from tiering.utils.model_utils import update_model_from_dict
+from score_calculator.scripts.tiering_populate_from_pmeo import get_manager_fields
 
 LOGGER = logging.getLogger(__name__)
 
@@ -84,6 +85,13 @@ def calculate_tiering(request):
         # Ensure this is a __new__ project
         data = remove_keys_from_dict(data, ["project"])
         project = ProjectTable(**data)
+
+    # Update manager fields on Tiering from PMEO upon save
+    manager_fields = get_manager_fields(project.pa_number)
+    project.finance_manager = manager_fields["finance_manager"]
+    project.contracts_manager = manager_fields["contract_manager"]
+    project.program_manager = manager_fields["project_manager"]
+    project.save_without_date_update()
 
     results = tiering_calculator.calculate_tiering(
         project, save=save, save_as_new=save_as_new

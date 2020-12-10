@@ -17,6 +17,11 @@ if [ "$RUN_SETUP_DJANGO" = "true" ]; then
     # - Commercial Solutions -> Geospatial
     # - IPSA -> Geospatial
     python manage.py runscript score_calculator.scripts.fix_org_data
+    # Store fields from PMEO into Tiering
+    # - Contract Manager
+    # - Program Manager
+    # - Finance Manager
+    python manage.py runscript score_calculator.scripts.tiering_populate_from_pmeo
     python manage.py runscript score_calculator.scripts.recalculate_all
 
     env | tee -a /etc/environment > /dev/null
