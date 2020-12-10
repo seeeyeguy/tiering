@@ -86,16 +86,17 @@ def calculate_tiering(request):
         data = remove_keys_from_dict(data, ["project"])
         project = ProjectTable(**data)
 
+    results = tiering_calculator.calculate_tiering(
+        project, save=save, save_as_new=save_as_new
+    )
+
     # Update manager fields on Tiering from PMEO upon save
+    project = ProjectTable(**data)
     manager_fields = get_manager_fields(project.pa_number)
     project.finance_manager = manager_fields["finance_manager"]
     project.contracts_manager = manager_fields["contract_manager"]
     project.program_manager = manager_fields["project_manager"]
     project.save_without_date_update()
-
-    results = tiering_calculator.calculate_tiering(
-        project, save=save, save_as_new=save_as_new
-    )
 
     if save:
         enqueue_job(project.id)

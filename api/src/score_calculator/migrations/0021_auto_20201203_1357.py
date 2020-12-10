@@ -4,6 +4,7 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
+    """ Django Auto-generated migration """
 
     dependencies = [
         ('score_calculator', '0020_projecttable_is_active_locked'),
