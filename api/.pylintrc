@@ -1,0 +1,23 @@
+[MASTER]
+#ignore-patterns=
+#    test_(.*).py,
+init-hook='import sys; sys.path.append("api/src/")'
+
+# 88 is Black's default.
+max-line-length=88
+
+load-plugins=pylint_django
+
+[MESSAGES CONTROL]
+disable=
+    C0330, # bad-continuation (conflict with Black)
+    W0613, # Unused arguments
+    R0801, # similar lines between files
+    R0901, # too-many-ancestors
+    R0902, # too-many-instance-attributes
+    R0903, # too few public methods
+    R0914, # too-many-locals
+    E0401, # import-error
+    invalid-name,
+    missing-module-docstring,
+    broad-except,
