@@ -48,11 +48,6 @@ if [ "$RUN_SETUP_DJANGO" = "true" ]; then
     # - Commercial Solutions -> Geospatial
     # - IPSA -> Geospatial
     python manage.py runscript score_calculator.scripts.fix_org_data
-    # Store fields from PMEO into Tiering
-    # - Contract Manager
-    # - Program Manager
-    # - Finance Manager
-    python manage.py runscript score_calculator.scripts.tiering_populate_from_pmeo
 
     # If not running as root user then execute the command below
     if ! [ $(id -u) = 0 ]; then

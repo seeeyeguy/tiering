@@ -85,12 +85,6 @@ const ProjectInfo = ({
   divisionOnChange,
   majorProgram,
   majorProgramOnChange,
-  contractsManager,
-  contractsManagerOnChange,
-  financeManager,
-  financeManagerOnChange,
-  programManager,
-  programManagerOnChange,
   businessUnit,
   businessUnitOnChange,
   searchProjectsModalVisible,
@@ -113,6 +107,9 @@ const ProjectInfo = ({
 
   const [mode, setMode] = React.useState(null);
   const [warningText, setWarningText] = React.useState("");
+  const [ProgramManager, setProgramManager] = React.useState("");
+  const [ContractsManager, setContractsManager] = React.useState("");
+  const [FinanceManager, setFinanceManager] = React.useState("");
   const [StartDate, setStartDate] = React.useState("");
   const [EndDate, setEndDate] = React.useState("");
   const [ContractValue, setContractValue] = React.useState("");
@@ -161,6 +158,8 @@ const ProjectInfo = ({
       .then(resp => {
         if (resp.status === 200) {
           setWarningText("");
+          setProgramManager(resp.data.ProgramManager);
+          setContractsManager(resp.data.ContractsManager);
         } else {
           // Case GCH Database is not online
           setWarningText(`Error: ${resp.data}`);
@@ -173,6 +172,7 @@ const ProjectInfo = ({
       .then(resp => {
         if (resp.status === 200) {
           setWarningText("");
+          setFinanceManager(resp.data.FinanceManager);
           setBusinessUnit(resp.data.BusinessUnit);
           setStartDate(resp.data.StartDate);
           setEndDate(resp.data.EndDate);
@@ -316,24 +316,24 @@ const ProjectInfo = ({
           />
           <InputField
             title="Contracts Manager"
-            value={contractsManager || "Not Specified"}
-            onChange={contractsManagerOnChange}
+            value={ContractsManager || "Not Specified"}
+            onChange={setContractsManager}
             debounce={true}
             readOnly
             disabled
           />
           <InputField
             title="Program Manager"
-            value={programManager || "Not Specified"}
-            onChange={programManagerOnChange}
+            value={ProgramManager || "Not Specified"}
+            onChange={setProgramManager}
             debounce={true}
             readOnly
             disabled
           />
           <InputField
             title="Finance Manager"
-            value={financeManager || "Not Specified"}
-            onChange={financeManagerOnChange}
+            value={FinanceManager || "Not Specified"}
+            onChange={setFinanceManager}
             debounce={true}
             readOnly
             disabled

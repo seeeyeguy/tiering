@@ -2,6 +2,7 @@ import logging
 import psycopg2
 from score_calculator.models.ProjectTable import ProjectTable
 from tiering.models.pmeomdwh import PMEOMDWHMapping as PMM
+from tiering.utils.pmo_exception import PMOException
 
 LOGGER = logging.getLogger(__name__)
 
@@ -44,8 +45,9 @@ def get_manager_fields(pa_number: str) -> str:
             manager_fields["project_manager"] = project_manager
             return manager_fields
 
-    except (Exception, psycopg2.Error) as error:
-        LOGGER.error("PMEOMDWH Connection failed or entry does not exist %s", error)
+    except PMOException as ex:
+            LOGGER.exception(ex)
+            return HttpResponse(ex.message, status=ex.status)
 
     manager_fields["finance_manager"] = finance_manager
     manager_fields["contract_manager"] = contract_manager
@@ -77,8 +79,3 @@ def run():
         project.contracts_manager = contract_manager
         project.program_manager = project_manager
         project.save_without_date_update()
-        print("PA Number: ", project.pa_number)
-        print("Finance Manager: ", project.finance_manager)
-        print("Contracts Manager: ", project.contracts_manager)
-        print("Project Manager: ", project.program_manager)
-        print()
