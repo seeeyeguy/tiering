@@ -17,7 +17,7 @@ FIRST_EVER_DATE = parser.parse(
 )  # First date we care about PIM programs for
 VALID_SEGMENTS = ["SAS"]  # Segments we want data for
 REMOVE_PAS_STARTING_WITH = [
-    "PD"
+    # "PD" # Russell has asked that we (at least temporarily) disable this filter.
 ]  # Prefixes for PAs we want to filter out. Case insensitive.
 VALID_CONTRACT_TYPES = [
     x.lower() for x in ["CP", "CP Other", "CPFF", "FFP", "FP", "IRAD", "T&M"]

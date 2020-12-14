@@ -87,6 +87,12 @@ const ProjectInfo = ({
   majorProgramOnChange,
   businessUnit,
   businessUnitOnChange,
+  contractTypeOnChange,
+  primeVsSubOnChange,
+  projectProposalValueOnChange,
+  soleSourceOnChange,
+  internationalDomesticCommercialOnChange,
+  sectorAutoOnChange,
   searchProjectsModalVisible,
   setSearchProjectsModalVisible,
   initializeNewProject,
@@ -183,6 +189,37 @@ const ProjectInfo = ({
         }
       });
   }, [paNumber]);
+
+  React.useEffect(() => {    
+    axios
+      .post(API.SCORE_CALCULATOR.v1.CRM_DATA, {
+        crm_id: opCrmID
+      })
+      .then(resp => {
+        if (resp.status === 200) {
+          setWarningText("");          
+                        
+          //Auto populate available fields pulled from CRM
+          if(resp.data.OpportunityName)            
+            projectNameOnChange(resp.data.OpportunityName);
+          if(resp.data.ContractType)
+            contractTypeOnChange(resp.data.ContractType);
+          if(resp.data.Sector)
+            sectorAutoOnChange(resp.data.Sector);
+          if(resp.data.PrimeVsSub)         
+            primeVsSubOnChange(resp.data.PrimeVsSub);
+          if(resp.data.EstimatedValue)
+            projectProposalValueOnChange(resp.data.EstimatedValue);
+          if(resp.data.CompetitionType)
+            soleSourceOnChange(resp.data.CompetitionType)
+          if(resp.data.BusinessType)
+            internationalDomesticCommercialOnChange(resp.data.BusinessType);
+
+        } else {
+          setWarningText(`Error: ${resp.data}`);
+        }
+      });
+  }, [opCrmID]);
 
   return (
     <TitledBox title="Project Identification" style={{ position: "relative" }}>
