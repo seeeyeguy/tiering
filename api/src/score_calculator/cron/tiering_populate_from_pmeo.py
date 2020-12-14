@@ -1,5 +1,6 @@
 import logging
 import psycopg2
+from django.http import HttpResponse
 from score_calculator.models.ProjectTable import ProjectTable
 from tiering.models.pmeomdwh import PMEOMDWHMapping as PMM
 from tiering.utils.pmo_exception import PMOException
@@ -46,8 +47,8 @@ def get_manager_fields(pa_number: str) -> str:
             return manager_fields
 
     except PMOException as ex:
-            LOGGER.exception(ex)
-            return HttpResponse(ex.message, status=ex.status)
+        LOGGER.exception(ex)
+        return HttpResponse(ex.message, status=ex.status)
 
     manager_fields["finance_manager"] = finance_manager
     manager_fields["contract_manager"] = contract_manager
