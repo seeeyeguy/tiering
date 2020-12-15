@@ -7,3 +7,4 @@ PATH=/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/app
 0 4 * * * python /app/manage.py runscript score_calculator.cron.tiering_populate_from_pmeo
 0 5 * * * python /app/manage.py runscript tiering.cron.updatePOCs.py
 0 * * * * python /app/manage.py runscript score_calculator.cron.recalculate_complete_export > /var/log/recalculate_complete_export.log
+

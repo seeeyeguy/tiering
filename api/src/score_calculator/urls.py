@@ -37,6 +37,7 @@ urlpatterns = [
         name="program_contracts_name",
     ),
     path_generator("pmeo_data", views.pmeo_data, name="pmeo_data"),
+    path_generator("crm_data", views.crm_data, name="crm_data"),
     path_generator("dropdown_options", views.get_dropdowns, name="dropdown_options"),
     path_generator(
         "proposal_dropdown_options",
