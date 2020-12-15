@@ -59,6 +59,8 @@ class ProgramManagerMapping(GCSDWHModel):
     )
 
     class Meta(GCSDWHModel.Meta):
+        """Internal model info for vw_PSOFT_Project_Tree_PM contents in Tiering"""
+
         managed = False  # Created from a view. Don't remove.
         db_table = "vw_PSOFT_Project_Tree_PM"
 
@@ -143,6 +145,8 @@ class ContractManagerMapping(GCSDWHModel):
     )
 
     class Meta:
+        """Internal model info for vw_LV_PeopleSoft_Contracts contents in Tiering"""
+
         managed = False  # Created from a view. Don't remove.
         db_table = "vw_LV_PeopleSoft_Contracts"
 
@@ -172,5 +176,7 @@ class HomeCASMapping(GCSDWHModel):
     )
 
     class Meta:
+        """Internal model info for vw_PMO_SAS_Home_CAS contents in Tiering"""
+
         managed = False  # Created from a view. Don't remove.
         db_table = "vw_PMO_SAS_Home_CAS"

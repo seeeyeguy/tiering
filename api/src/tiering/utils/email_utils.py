@@ -3,7 +3,7 @@ from django.db.models import Q
 from pandas import DataFrame
 import pandas as pd
 import pyodbc
-import json
+from score_calculator.models.ProjectTable import ProjectTable
 from tiering.models.gcsdwh import (
     ProgramManagerMapping as PMM,
     ContractManagerMapping as CMM,
@@ -11,7 +11,6 @@ from tiering.models.gcsdwh import (
 )
 from tiering.models.pmeomdwh import PMEOMDWHMapping
 from tiering.utils.tabletools import get_formatted_name_string
-from score_calculator.models.ProjectTable import ProjectTable
 
 LOGGER = logging.getLogger(__name__)
 

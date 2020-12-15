@@ -156,8 +156,8 @@ OIDC_AUTHENTICATION_CALLBACK_URL = f"https://{HOST_NAME}:{PORT_WEB}/oidc/callbac
 
 # These don't seem to work at all?
 # This might be related: https://github.com/mozilla/mozilla-django-oidc/issues/276
-LOGIN_REDIRECT_URL = f"/redirect"
-LOGOUT_REDIRECT_URL = f"/logout"
+LOGIN_REDIRECT_URL = "/redirect"
+LOGOUT_REDIRECT_URL = "/logout"
 
 OIDC_USERNAME_ALGO = "dsa_auth.utils.generate_username"
 

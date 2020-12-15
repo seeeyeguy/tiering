@@ -4,20 +4,24 @@ from score_calculator.models.ProjectTable import ProjectTable
 
 
 def get_unique(model, column):
+    """Get unique values in a column for a given table model."""
     return [
         row[column]
         for row in list(model.objects.order_by(column).values(column).distinct())
     ]
 
 
-def get_stored_program_manager_email_list(project: ProjectTable, exactly_one: bool=False) -> []:
+def get_stored_program_manager_email_list(
+    project: ProjectTable,
+    exactly_one: bool=False,
+) -> []:
     """Given a ProjectTable model, returns the email addresses associated
     with the Program Manager.  Returns empty list if exactly_one is True
     and if there is not exactly one associated email address.
     """
 
     pm_email_list = []
-    
+
     if project.program_manager_email:
         pm_email_list = ast.literal_eval(project.program_manager_email)
     if exactly_one is True and len(pm_email_list) != 1:
@@ -26,7 +30,10 @@ def get_stored_program_manager_email_list(project: ProjectTable, exactly_one: bo
     return pm_email_list
 
 
-def get_stored_contract_manager_email_list(project: ProjectTable, exactly_one: bool=False) -> str:
+def get_stored_contract_manager_email_list(
+    project: ProjectTable,
+    exactly_one: bool=False,
+) -> str:
     """Given a ProjectTable model, returns the email addresses associated
     with the Contracts Manager.  Returns empty list if exactly_one is True
     and if there is not exactly one associated email address.
@@ -51,7 +58,7 @@ def get_stored_program_manager(project: ProjectTable) -> str:
 
     if project.program_manager:
         pm_formatted = get_formatted_name_string(project.program_manager)
-    
+
     return pm_formatted
 
 
@@ -76,7 +83,7 @@ def get_stored_contracts_manager(project: ProjectTable) -> str:
 
     if project.contracts_manager:
         cm_formatted = get_formatted_name_string(project.contracts_manager)
-    
+
     return cm_formatted
 
 
@@ -100,7 +107,7 @@ def get_formatted_name_string(name_str: str) -> str:
     # Case 3: lastname.number.firstname (e.g. Bates.3.Bill)
     if len(dot_splits) == 3 and dot_splits[1].isnumeric():
         return f"{dot_splits[0]}, {dot_splits[1]}"
-    
+
     # Case 4: lastname,firstname
     if len(comma_splits) == 2:
         return f"{comma_splits[0]}, {comma_splits[1]}"
