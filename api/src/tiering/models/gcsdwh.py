@@ -78,6 +78,9 @@ class ContractManagerMapping(GCSDWHModel):
     contract_manager = models.CharField(
         db_column="CONTRACT_ADMIN", max_length=40, blank=True, null=True
     )
+    contract_manager_id = models.CharField(
+        db_column="EMPLID", max_length=40, blank=True, null=True
+    )
     business_unit_gl = models.CharField(
         db_column="BUSINESS_UNIT_GL", max_length=5, blank=True, null=True
     )
@@ -142,3 +145,32 @@ class ContractManagerMapping(GCSDWHModel):
     class Meta:
         managed = False  # Created from a view. Don't remove.
         db_table = "vw_LV_PeopleSoft_Contracts"
+
+
+##
+## --------------------------------------------------------------------
+##
+
+
+class HomeCASMapping(GCSDWHModel):
+    """This remove table contains information about SAS employees."""
+
+    employee_id = models.CharField(
+        db_column="Employee_ID", max_length=11, primary_key=True
+    )
+    employee_name = models.CharField(
+        db_column="Employee_Name", max_length=100, blank=True, null=True
+    )
+    employee_email = models.CharField(
+        db_column="Employee_email", max_length=70, blank=True, null=True
+    )
+    company = models.CharField(
+        db_column="Company", max_length=5, blank=True, null=True
+    )
+    segment = models.CharField(
+        db_column="SEGMENT", max_length=5, blank=True, null=True
+    )
+
+    class Meta:
+        managed = False  # Created from a view. Don't remove.
+        db_table = "vw_PMO_SAS_Home_CAS"
