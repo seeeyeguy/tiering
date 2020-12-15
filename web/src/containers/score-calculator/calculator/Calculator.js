@@ -34,6 +34,12 @@ class Calculator extends Component {
       annual_oi_annual_gross_margin_in_millions: null,
       opportunity_id: null,
       pa_number: null,
+      contracts_manager: "Not Specified",
+      contracts_manager_email: null,
+      finance_manager: "Not Specified",
+      finance_manager_email: null,
+      program_manager: "Not Specified",
+      program_manager_email: null,
       division: "Mission Solutions",
       mp: null,
       business_unit: null,
@@ -512,6 +518,12 @@ class Calculator extends Component {
       division,
       mp,
       business_unit,
+      contracts_manager,
+      contracts_manager_email,
+      finance_manager,
+      finance_manager_email,
+      program_manager,
+      program_manager_email,
       customer,
       customers,
       dependency,
@@ -613,6 +625,13 @@ class Calculator extends Component {
                   segment: "SAS",
                   sector: "Electronic Warfare",
                   division: "Mission Solutions",
+                  // Manager Fields
+                  contracts_manager: "Not Specified",
+                  contracts_manager_email: null,
+                  finance_manager: "Not Specified",
+                  finance_manager_email: null,
+                  program_manager: "Not Specified",
+                  program_manager_email: null,
                   project_type: PROJECT_TYPE.PROGRAM,
                   proposed_tier: null,
                   proposed_tier_justification: null,
@@ -699,6 +718,12 @@ class Calculator extends Component {
                         division: "Mission Solutions",
                         mp: null,
                         business_unit: null,
+                        contracts_manager: "Not Specified",
+                        contracts_manager_email: null,
+                        finance_manager: "Not Specified",
+                        finance_manager_email: null,
+                        program_manager: "Not Specified",
+                        program_manager_email: null,
                         proposed_tier: null,
                         proposed_tier_justification: null,
                         override_tier: null,
@@ -812,6 +837,12 @@ class Calculator extends Component {
                     division: "Mission Solutions",
                     mp: null,
                     business_unit: null,
+                    contracts_manager: "Not Specified",
+                    contracts_manager_email: null,
+                    finance_manager: "Not Specified",
+                    finance_manager_email: null,
+                    program_manager: "Not Specified",
+                    program_manager_email: null,
                     proposed_tier: null,
                     proposed_tier_justification: null,
                     override_tier: null,
@@ -931,6 +962,18 @@ class Calculator extends Component {
               divisionOnChange={opt => this.setState({ division: opt.value })}
               majorProgram={mp}
               majorProgramOnChange={e => this.setState({ mp: e.target.value })}
+              contractsManager={contracts_manager}
+              contractsManagerOnChange={opt => this.setState({ contractsManager: opt.value })}
+              contractsManagerEmail={contracts_manager_email}
+              contractsManagerEmailOnChange={opt => this.setState({contractsManagerEmail: opt.value })}
+              financeManager={finance_manager}
+              financeManagerOnChange={opt => this.setState({ financeManager: opt.value })}
+              financeManagerEmail={finance_manager_email}
+              financeManagerEmailOnChange={opt => this.setState({ financeManagerEmail: opt.value })}
+              programManager={program_manager}
+              programManagerOnChange={opt => this.setState({ programManager: opt.value })}
+              programManagerEmail={program_manager_email}
+              programManagerEmailOnChange={opt => this.setState({ programManagerEmail: opt.value })}
               businessUnit={business_unit}
               businessUnitOnChange={e =>
                 this.setState({ business_unit: e.target.value })
