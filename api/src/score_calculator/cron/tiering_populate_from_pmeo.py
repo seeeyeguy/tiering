@@ -1,8 +1,7 @@
 import logging
-from django.http import HttpResponse
+import psycopg2
 from score_calculator.models.ProjectTable import ProjectTable
 from tiering.models.pmeomdwh import PMEOMDWHMapping as PMM
-from tiering.utils.pmo_exception import PMOException
 
 LOGGER = logging.getLogger(__name__)
 
@@ -45,9 +44,8 @@ def get_manager_fields(pa_number: str) -> str:
             manager_fields["project_manager"] = project_manager
             return manager_fields
 
-    except PMOException as ex:
-        LOGGER.exception(ex)
-        return HttpResponse(ex.message, status=ex.status)
+    except (Exception, psycopg2.Error) as error:
+        LOGGER.error("PMEOMDWH Connection failed or entry does not exist %s", error)
 
     manager_fields["finance_manager"] = finance_manager
     manager_fields["contract_manager"] = contract_manager
