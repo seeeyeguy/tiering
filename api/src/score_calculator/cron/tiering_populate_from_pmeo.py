@@ -1,5 +1,4 @@
 import logging
-import psycopg2
 from django.http import HttpResponse
 from score_calculator.models.ProjectTable import ProjectTable
 from tiering.models.pmeomdwh import PMEOMDWHMapping as PMM
