@@ -242,6 +242,9 @@ SELECT [opportunity_id] as [CRM_ID]
     ,[finance_manager] as FINANCE_MANAGER
     ,[contracts_manager] as CONTRACTS_MANAGER
     ,[program_manager] as PROGRAM_MANAGER
+    ,[contract_value] as CONTRACT_VALUE
+    ,[start_date] as START_DT
+    ,[end_date] as END_DT
     , CASE
         WHEN [final_tier] IS NOT NULL THEN 1
         WHEN [final_tier] IS NULL THEN 0
