@@ -239,6 +239,9 @@ SELECT [opportunity_id] as [CRM_ID]
     ,[is_active] as [IS_ACTIVE]
     ,[last_edited_by] as LAST_EDITED_BY
     ,[last_edited_at] as LAST_EDITED_AT
+    ,[finance_manager] as FINANCE_MANAGER
+    ,[contracts_manager] as CONTRACTS_MANAGER
+    ,[program_manager] as PROGRAM_MANAGER
     , CASE
         WHEN [final_tier] IS NOT NULL THEN 1
         WHEN [final_tier] IS NULL THEN 0
