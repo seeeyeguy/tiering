@@ -15,7 +15,7 @@ def run():
     for project in all_tiering_entries:
 
         # Program Manager email
-        pm_email_list = "[]"
+        pm_email_list = []
         if project.program_manager:
             pm_email_list = get_email_addresses_from_name(project.program_manager)
             if pm_email_list:
@@ -23,7 +23,7 @@ def run():
         project.program_manager_email = str(pm_email_list)
 
         # Finance Manager email
-        fm_email_list = "[]"
+        fm_email_list = []
         if project.finance_manager:
             fm_email_list = get_email_addresses_from_name(project.finance_manager)
             if fm_email_list:
@@ -31,7 +31,7 @@ def run():
         project.finance_manager_email = str(fm_email_list)
 
         # Contracts Manager email
-        cm_email_list = "[]"
+        cm_email_list = []
         if project.contracts_manager:
             cm_email_list = get_email_addresses_from_name(project.contracts_manager)
             if cm_email_list:

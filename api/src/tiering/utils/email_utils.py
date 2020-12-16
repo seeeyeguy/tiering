@@ -229,8 +229,6 @@ def get_email_addresses_from_name(name_str: str) -> []:
 
     # If possible, convert name into format "lastname, firstname"
     name_formatted = get_formatted_name_string(name_str)
-    if "Whitcomb" in name_str:
-        print(f"WHITCOMB: {name_str} => {name_formatted}")
 
     # Get all email addresses associated with the formatted employee name.
     tmp_email_rows = HCM.objects.filter(employee_name=name_formatted)
