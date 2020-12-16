@@ -33,7 +33,7 @@ def get_stored_program_manager_email_list(
 def get_stored_contract_manager_email_list(
     project: ProjectTable,
     exactly_one: bool=False,
-) -> str:
+) -> []:
     """Given a ProjectTable model, returns the email addresses associated
     with the Contracts Manager.  Returns empty list if exactly_one is True
     and if there is not exactly one associated email address.
@@ -47,6 +47,25 @@ def get_stored_contract_manager_email_list(
         cm_email_list = []
 
     return cm_email_list
+
+
+def get_stored_finance_manager_email_list(
+    project: ProjectTable,
+    exactly_one: bool=False,
+) -> []:
+    """Given a ProjectTable model, returns the email addresses associated
+    with the Finance Manager.  Returns empty list if exactly_one is True
+    and if there is not exactly one associated email address.
+    """
+
+    fm_email_list = []
+
+    if project.finance_manager_email:
+        fm_email_list = ast.literal_eval(project.finance_manager_email)
+    if exactly_one is True and len(fm_email_list) != 1:
+        fm_email_list = []
+
+    return fm_email_list
 
 
 def get_stored_program_manager(project: ProjectTable) -> str:
