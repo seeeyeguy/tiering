@@ -13,7 +13,7 @@ def get_unique(model, column):
 
 def get_stored_program_manager_email_list(
     project: ProjectTable,
-    exactly_one: bool=False,
+    exactly_one: bool = False,
 ) -> []:
     """Given a ProjectTable model, returns the email addresses associated
     with the Program Manager.  Returns empty list if exactly_one is True
@@ -32,7 +32,7 @@ def get_stored_program_manager_email_list(
 
 def get_stored_contract_manager_email_list(
     project: ProjectTable,
-    exactly_one: bool=False,
+    exactly_one: bool = False,
 ) -> []:
     """Given a ProjectTable model, returns the email addresses associated
     with the Contracts Manager.  Returns empty list if exactly_one is True
@@ -51,7 +51,7 @@ def get_stored_contract_manager_email_list(
 
 def get_stored_finance_manager_email_list(
     project: ProjectTable,
-    exactly_one: bool=False,
+    exactly_one: bool = False,
 ) -> []:
     """Given a ProjectTable model, returns the email addresses associated
     with the Finance Manager.  Returns empty list if exactly_one is True
