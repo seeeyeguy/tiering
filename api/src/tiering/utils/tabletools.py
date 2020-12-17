@@ -124,13 +124,13 @@ def get_formatted_name_string(name_str: str) -> str:
     if len(dot_splits) == 2:
         return f"{dot_splits[0]}, {dot_splits[1]}"
 
-    # Case 2: lastname.firstname.middle_initial (e.g. Murphy.Steven.R)
-    if len(dot_splits) == 3 and not dot_splits[2].isnumeric():
-        return f"{dot_splits[0]}, {dot_splits[1]} {dot_splits[2]}"
-
-    # Case 3: lastname.number.firstname (e.g. Bates.3.Bill)
+    # Case 2: lastname.number.firstname (e.g. Bates.3.Bill)
     if len(dot_splits) == 3 and dot_splits[1].isnumeric():
         return f"{dot_splits[0]}, {dot_splits[2]}"
+
+    # Case 3: lastname.firstname.middle_initial (e.g. Murphy.Steven.R)
+    if len(dot_splits) == 3 and not dot_splits[2].isnumeric():
+        return f"{dot_splits[0]}, {dot_splits[1]} {dot_splits[2]}"
 
     # Case 4: lastname,firstname
     if len(comma_splits) == 2:

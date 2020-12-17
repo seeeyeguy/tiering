@@ -1,7 +1,7 @@
 from django.test import TestCase
 
-from tiering.utils.tabletools import get_unique, get_formatted_name_string
 from score_calculator.models.ProjectTable import ProjectTable
+from tiering.utils.tabletools import get_unique, get_formatted_name_string
 
 
 class TestTableTools(TestCase):
@@ -10,6 +10,8 @@ class TestTableTools(TestCase):
     fixtures = ["tiering/utils/tests/fixtures/projects.json"]
 
     def test_get_unique(self):
+        """Tests function to retrieve unique column values for a model."""
+
         unique_segments = get_unique(ProjectTable, "segment")
         unique_sectors = get_unique(ProjectTable, "sector")
 
@@ -29,7 +31,7 @@ class TestTableTools(TestCase):
         """
 
         contracts_mgr_test_cases = [
-            (None, ""),            
+            (None, ""),
             ("Reeder,Catherine B", "Reeder, Catherine B"),
             ("Wolfe,John E.", "Wolfe, John E."),
             ("Dingus,Kimberly", "Dingus, Kimberly"),
