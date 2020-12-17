@@ -9,7 +9,7 @@ import {
 } from "../../../components/StyledComponents";
 import * as API from "./api";
 
-const DEAFULT_DISPLAY_COLS = ["Project Name", "PA Number", "Calculated Tier", "Final Tier", "Last Edited By", "Last Edit Date"];
+const DEFAULT_DISPLAY_COLS = ["Project Name", "PA Number", "Calculated Tier", "Final Tier", "Last Edited By", "Last Edit Date"];
 
 const ModalHeader = styled.header`
   align-content: center;
@@ -44,7 +44,10 @@ const varNamesToHumanLegible = {
   final_tier: "Final Tier",
   last_edited_by: "Last Edited By",
   opportunity_id: "CRM ID",
-  mp: "Major Program"
+  mp: "Major Program",
+  finance_manager: "Finance Manager",
+  program_manager: "Program Manager",
+  contracts_manager: "Contracts Manager"
 };
 
 const selectOptions = Object.keys(varNamesToHumanLegible).map(key => ({
@@ -135,7 +138,7 @@ const SelectProjectModal = ({
                 <tr>
                   <th>Proj. Name</th>
                   <th>PA Number</th>
-                  {!DEAFULT_DISPLAY_COLS.includes(varNamesToHumanLegible[searchType])
+                  {!DEFAULT_DISPLAY_COLS.includes(varNamesToHumanLegible[searchType])
                     ? <th>{varNamesToHumanLegible[searchType]}</th>
                     : <th>Calc. Tier</th>
                   }
@@ -154,7 +157,7 @@ const SelectProjectModal = ({
                   >
                     <td>{row.proj_description}</td>
                     <td>{row.pa_number}</td>
-                    {!DEAFULT_DISPLAY_COLS.includes(varNamesToHumanLegible[searchType])
+                    {!DEFAULT_DISPLAY_COLS.includes(varNamesToHumanLegible[searchType])
                       ? <td>{row[searchType]}</td>
                       : <td>{row['calculated_tier']}</td>
                     }
