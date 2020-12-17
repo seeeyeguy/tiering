@@ -10,7 +10,7 @@ from tiering.utils.tabletools import (
     get_stored_program_manager as getpm,
 )
 
-NUM_EMAIL_DISPLAY = 20
+NUM_EMAIL_DISPLAY = 1000
 
 
 def display_email_values(limit: int):
@@ -33,7 +33,7 @@ def display_email_values(limit: int):
         pm_name = getpm(project)
         pm_emails = getpme(project)
 
-        if cm_emails and fm_emails and pm_emails:
+        if cm_emails or fm_emails or pm_emails:
             print("Project Info\n")
             print(f"\t{project.pa_number}")
 
@@ -58,7 +58,10 @@ def display_email_values(limit: int):
             print(f"\tpm_emails_formatted:\t{pm_emails}")
             print("")
 
-        num_displayed += 1
+            num_displayed += 1
+
+        if num_displayed > limit:
+            break
 
 
 

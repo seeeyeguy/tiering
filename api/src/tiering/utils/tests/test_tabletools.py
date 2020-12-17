@@ -1,6 +1,6 @@
 from django.test import TestCase
 
-from tiering.utils.tabletools import get_unique
+from tiering.utils.tabletools import get_unique, get_formatted_name_string
 from score_calculator.models.ProjectTable import ProjectTable
 
 
@@ -23,3 +23,52 @@ class TestTableTools(TestCase):
         self.assertEqual(len(unique_sectors), 2)
         self.assertIn("Electronic Warfare", unique_sectors)
         self.assertIn("Space Systems", unique_sectors)
+
+    def test_get_formatted_name_string(self):
+        """Tests whether name strings get formatted to "lastname, firstname" format.
+        """
+
+        contracts_mgr_test_cases = [
+            (None, ""),            
+            ("Reeder,Catherine B", "Reeder, Catherine B"),
+            ("Wolfe,John E.", "Wolfe, John E."),
+            ("Dingus,Kimberly", "Dingus, Kimberly"),
+            ("Zeller,Courtney Lee", "Zeller, Courtney Lee"),
+        ]
+
+        finance_mgr_test_cases =[
+            (None, ""),
+            ("LaFave.Lisa", "LaFave, Lisa"),
+            ("Lee.Brandon.F", "Lee, Brandon F"),
+            ("jgarver", "jgarver"),
+            ("phamil02", "phamil02"),
+            ("PFA_None", "PFA_None"),
+            ("PFA_Lead", "PFA_Lead"),
+        ]
+
+        program_mgr_test_cases = [
+            (None, ""),
+            ("Bates.3.Bill", "Bates, Bill"),
+            ("Anderson.Jeff.S", "Anderson, Jeff S"),
+            ("Chinoy.Howard", "Chinoy, Howard"),
+            ("Newstead-Owen.Tammy", "Newstead-Owen, Tammy"),
+            ("PM_Lead", "PM_Lead"),
+        ]
+
+        # Verify contracts manager results
+        for tc in contracts_mgr_test_cases:
+            tc_input, tc_expected_output = tc[0], tc[1]
+            tc_actual_output = get_formatted_name_string(tc_input)
+            self.assertEqual(tc_actual_output, tc_expected_output)
+
+        # Verify finance manager results
+        for tc in finance_mgr_test_cases:
+            tc_input, tc_expected_output = tc[0], tc[1]
+            tc_actual_output = get_formatted_name_string(tc_input)
+            self.assertEqual(tc_actual_output, tc_expected_output)
+
+        # Verify program manager results
+        for tc in program_mgr_test_cases:
+            tc_input, tc_expected_output = tc[0], tc[1]
+            tc_actual_output = get_formatted_name_string(tc_input)
+            self.assertEqual(tc_actual_output, tc_expected_output)

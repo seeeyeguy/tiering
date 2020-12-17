@@ -110,7 +110,12 @@ def get_formatted_name_string(name_str: str) -> str:
     """Given the name of a person, which may follow one of any set of
     formatting conventions, returns a name string of the form:
     "lastname, firstname [middle_name or middle_initial]"
+    Expected name formats are described on this page:
+    https://confluenceopen01.gs.myharris.net/display/DSA/Tiering+Manager+Name+Formats
     """
+
+    if name_str is None:
+        return ""
 
     dot_splits = [s for s in name_str.split(".") if s.strip() != ""]
     comma_splits = [s for s in name_str.split(",") if s.strip() != ""]
@@ -125,7 +130,7 @@ def get_formatted_name_string(name_str: str) -> str:
 
     # Case 3: lastname.number.firstname (e.g. Bates.3.Bill)
     if len(dot_splits) == 3 and dot_splits[1].isnumeric():
-        return f"{dot_splits[0]}, {dot_splits[1]}"
+        return f"{dot_splits[0]}, {dot_splits[2]}"
 
     # Case 4: lastname,firstname
     if len(comma_splits) == 2:
