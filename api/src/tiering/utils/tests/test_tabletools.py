@@ -31,7 +31,7 @@ class TestTableTools(TestCase):
         """
 
         contracts_mgr_test_cases = [
-            (None, ""),
+            (None, None),
             ("Reeder,Catherine B", "Reeder, Catherine B"),
             ("Wolfe,John E.", "Wolfe, John E."),
             ("Dingus,Kimberly", "Dingus, Kimberly"),
@@ -39,7 +39,7 @@ class TestTableTools(TestCase):
         ]
 
         finance_mgr_test_cases = [
-            (None, ""),
+            (None, None),
             ("LaFave.Lisa", "LaFave, Lisa"),
             ("Lee.Brandon.F", "Lee, Brandon F"),
             ("jgarver", "jgarver"),
@@ -49,7 +49,7 @@ class TestTableTools(TestCase):
         ]
 
         program_mgr_test_cases = [
-            (None, ""),
+            (None, None),
             ("Bates.3.Bill", "Bates, Bill"),
             ("Anderson.Jeff.S", "Anderson, Jeff S"),
             ("Chinoy.Howard", "Chinoy, Howard"),

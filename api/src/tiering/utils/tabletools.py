@@ -115,7 +115,7 @@ def get_formatted_name_string(name_str: str) -> str:
     """
 
     if name_str is None:
-        return ""
+        return None
 
     dot_splits = [s for s in name_str.split(".") if s.strip() != ""]
     comma_splits = [s for s in name_str.split(",") if s.strip() != ""]
