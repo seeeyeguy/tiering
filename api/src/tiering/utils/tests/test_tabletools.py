@@ -38,7 +38,7 @@ class TestTableTools(TestCase):
             ("Zeller,Courtney Lee", "Zeller, Courtney Lee"),
         ]
 
-        finance_mgr_test_cases =[
+        finance_mgr_test_cases = [
             (None, ""),
             ("LaFave.Lisa", "LaFave, Lisa"),
             ("Lee.Brandon.F", "Lee, Brandon F"),
