@@ -173,12 +173,13 @@ def search_projects(request):
         projects = projects.filter(finance_manager__contains=data["finance_manager"])
         LOGGER.info("Filtered by Finance Manager, # results: %d", len(projects))
 
-    if "program_manager" in data:
+    elif "program_manager" in data:
         projects = projects.filter(program_manager__contains=data["program_manager"])
         LOGGER.info("Filtered by Program Manager, # results: %d", len(projects))
 
-    if "contracts_manager" in data:
-        projects = projects.filter(contracts_manager__contains=data["contracts_manager"])
+    elif "contracts_manager" in data:
+        contracts_manager = data["contracts_manager"]
+        projects = projects.filter(contracts_manager__contains=contracts_manager)
         LOGGER.info("Filtered by Contracts Manager, # results: %d", len(projects))
 
     # Convert to JSON serializable format
