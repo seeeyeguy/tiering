@@ -6,7 +6,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('score_calculator', '0021_auto_20201203_1357'),
+        ('score_calculator', '0023_auto_20201217_1515'),
     ]
 
     operations = [

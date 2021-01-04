@@ -1,5 +1,6 @@
 import logging
 import psycopg2
+from dateutil import parser
 from score_calculator.models.ProjectTable import ProjectTable
 from tiering.models.pmeomdwh import PMEOMDWHMapping as PMM
 
@@ -47,9 +48,11 @@ def get_pmeo_fields(pa_number: str) -> str:
             pmeo_fields["project_manager"] = project_manager
             # Date fields from PMEO entry
             start_date = pmeo_entry.start_dt
-            start_date = start_date.strftime("%m/%d/%Y")
+            if start_date is not None:
+                start_date = start_date.strftime("%Y-%m-%dT%H:%M:%SZ")
             end_date = pmeo_entry.end_dt
-            end_date = end_date.strftime("%m/%d/%Y")
+            if end_date is not None:
+                end_date = end_date.strftime("%Y-%m-%dT%H:%M:%SZ")
             LOGGER.debug("Start Date: %s", start_date)
             LOGGER.debug("End Date: %s", end_date)
             pmeo_fields["start_date"] = start_date
