@@ -5,7 +5,7 @@ from tiering.models.pmeomdwh import PMEOMDWHMapping as PMM
 
 LOGGER = logging.getLogger(__name__)
 
-def get_manager_fields(pa_number: str) -> str:
+def get_pmeo_fields(pa_number: str) -> str:
     """
     Given a pa_number, return the manager fields for the associated
     pa_number.
@@ -18,10 +18,13 @@ def get_manager_fields(pa_number: str) -> str:
         return "Not Specified"
 
     # Initializing Manager Fields to None
-    manager_fields = dict()
+    pmeo_fields = dict()
     finance_manager = None
     contract_manager = None
     project_manager = None
+    contract_value = None
+    start_date = None
+    end_date = None
 
     try:
         # Tries connection to PMEOMDWH Database
@@ -39,19 +42,35 @@ def get_manager_fields(pa_number: str) -> str:
             LOGGER.debug("Finance Manager: %s", finance_manager)
             LOGGER.debug("Contracts Manager: %s", contract_manager)
             LOGGER.debug("Project Manager: %s", project_manager)
-            manager_fields["finance_manager"] = finance_manager
-            manager_fields["contract_manager"] = contract_manager
-            manager_fields["project_manager"] = project_manager
-            return manager_fields
+            pmeo_fields["finance_manager"] = finance_manager
+            pmeo_fields["contract_manager"] = contract_manager
+            pmeo_fields["project_manager"] = project_manager
+            # Date fields from PMEO entry
+            start_date = pmeo_entry.start_dt
+            start_date = start_date.strftime("%m/%d/%Y")
+            end_date = pmeo_entry.end_dt
+            end_date = end_date.strftime("%m/%d/%Y")
+            LOGGER.debug("Start Date: %s", start_date)
+            LOGGER.debug("End Date: %s", end_date)
+            pmeo_fields["start_date"] = start_date
+            pmeo_fields["end_date"] = end_date
+            # Contract Value from PMEO entry
+            contract_value = pmeo_entry.contract_value
+            LOGGER.debug("Contract Value: %s", contract_value)
+            pmeo_fields["contract_value"] = contract_value
+            return pmeo_fields
 
     except (Exception, psycopg2.Error) as error:
         LOGGER.error("PMEOMDWH Connection failed or entry does not exist %s", error)
 
-    manager_fields["finance_manager"] = finance_manager
-    manager_fields["contract_manager"] = contract_manager
-    manager_fields["project_manager"] = project_manager
+    pmeo_fields["finance_manager"] = finance_manager
+    pmeo_fields["contract_manager"] = contract_manager
+    pmeo_fields["project_manager"] = project_manager
+    pmeo_fields["start_date"] = start_date
+    pmeo_fields["end_date"] = end_date
+    pmeo_fields["contract_value"] = contract_value
 
-    return manager_fields
+    return pmeo_fields
 
 def run():
     """ Update PMEO fields on Tiering for all projects """
@@ -59,10 +78,13 @@ def run():
     all_tiering_entries = ProjectTable.objects.all()
     for project in all_tiering_entries:
         pa_number = project.pa_number
-        manager_fields = get_manager_fields(pa_number)
-        finance_manager = manager_fields["finance_manager"]
-        contract_manager = manager_fields["contract_manager"]
-        project_manager = manager_fields["project_manager"]
+        pmeo_fields = get_pmeo_fields(pa_number)
+        finance_manager = pmeo_fields["finance_manager"]
+        contract_manager = pmeo_fields["contract_manager"]
+        project_manager = pmeo_fields["project_manager"]
+        start_date = pmeo_fields["start_date"]
+        end_date = pmeo_fields["end_date"]
+        contract_value = pmeo_fields["contract_value"]
         if finance_manager is None:
             finance_manager = "Not Specified"
         if contract_manager is None:
@@ -73,7 +95,13 @@ def run():
         LOGGER.debug("Finance Manager: %s", finance_manager)
         LOGGER.debug("Contracts Manager: %s", contract_manager)
         LOGGER.debug("Project Manager: %s", project_manager)
+        LOGGER.debug("Start Date: %s", start_date)
+        LOGGER.debug("End Date: %s", end_date)
+        LOGGER.debug("Contract Value: %s", contract_value)
         project.finance_manager = finance_manager
         project.contracts_manager = contract_manager
         project.program_manager = project_manager
+        project.start_date = start_date
+        project.end_date = end_date
+        project.contract_value = contract_value
         project.save_without_date_update()
