@@ -40,6 +40,9 @@ class Calculator extends Component {
       finance_manager_email: null,
       program_manager: "Not Specified",
       program_manager_email: null,
+      contract_value: null,
+      start_date: null,
+      end_date: null,
       division: "Mission Solutions",
       mp: null,
       business_unit: null,
@@ -525,6 +528,9 @@ class Calculator extends Component {
       finance_manager_email,
       program_manager,
       program_manager_email,
+      start_date,
+      end_date,
+      contract_value,
       customer,
       customers,
       dependency,
@@ -633,6 +639,11 @@ class Calculator extends Component {
                   finance_manager_email: null,
                   program_manager: "Not Specified",
                   program_manager_email: null,
+                  // Start and End Date fields
+                  start_date: null,
+                  end_date: null,
+                  // Contract Value field
+                  contract_value: null,
                   project_type: PROJECT_TYPE.PROGRAM,
                   proposed_tier: null,
                   proposed_tier_justification: null,
@@ -725,6 +736,9 @@ class Calculator extends Component {
                         finance_manager_email: null,
                         program_manager: "Not Specified",
                         program_manager_email: null,
+                        contract_value: null,
+                        start_date: null,
+                        end_date: null,
                         proposed_tier: null,
                         proposed_tier_justification: null,
                         override_tier: null,
@@ -844,6 +858,9 @@ class Calculator extends Component {
                     finance_manager_email: null,
                     program_manager: "Not Specified",
                     program_manager_email: null,
+                    contract_value: null,
+                    start_date: null,
+                    end_date: null,
                     proposed_tier: null,
                     proposed_tier_justification: null,
                     override_tier: null,
@@ -975,6 +992,12 @@ class Calculator extends Component {
               programManagerOnChange={opt => this.setState({ programManager: opt.value })}
               programManagerEmail={program_manager_email}
               programManagerEmailOnChange={opt => this.setState({ programManagerEmail: opt.value })}
+              contractValue={contract_value}
+              contractValueOnChange={opt => this.setState({ contractValue: opt.value })}
+              startDate={start_date}
+              startDateOnChange={opt => this.setState({ startDate: opt.value })}
+              endDate={end_date}
+              endDateOnChange={opt => this.setState({ endDate: opt.value })}
               businessUnit={business_unit}
               businessUnitOnChange={e =>
                 this.setState({ business_unit: e.target.value })
@@ -1009,7 +1032,7 @@ class Calculator extends Component {
                 this.setState({ "sector": e });
                 this.handleRecalculate(e, "sector", true, true)
               }
-              }            
+              }
               searchProjectsModalVisible={searchProjectsModalVisible}
               setSearchProjectsModalVisible={x =>
                 this.setState({ searchProjectsModalVisible: x })
