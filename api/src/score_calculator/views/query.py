@@ -140,6 +140,9 @@ def search_projects(request):
     # Start with everything
     projects = ProjectTable.objects.order_by("-last_edited_at")
 
+    # Manager fields
+    manager_fields = ["finance_manager", "contracts_manager", "program_manager"]
+
     # Filter by all given parameters
     if "pa_number" in data:
         projects = projects.filter(pa_number__contains=data["pa_number"])
@@ -169,6 +172,10 @@ def search_projects(request):
         projects = projects.filter(mp__contains=data["mp"])
         LOGGER.info("Filtered by Major Program, # results: %d", len(projects))
 
+    for manager in manager_fields:
+        if manager in data:
+            projects = search_projects_by_manager(manager, data, projects)
+
     # Convert to JSON serializable format
     ret = []
     n_results = len(projects)
@@ -188,6 +195,29 @@ def search_projects(request):
             break
 
     return JsonResponse(data={"projects": ret, "nResults": n_results})
+
+
+@csrf_exempt
+@use_authentication
+@tiering_users_only
+def search_projects_by_manager(manager, data, projects):
+    """ Searches for projects filtered by manager fields. """
+
+    # Filter by all given parameters
+    if manager == "finance_manager":
+        projects = projects.filter(finance_manager__contains=data["finance_manager"])
+        LOGGER.info("Filtered by Finance Manager, # results: %d", len(projects))
+
+    elif manager == "program_manager":
+        projects = projects.filter(program_manager__contains=data["program_manager"])
+        LOGGER.info("Filtered by Program Manager, # results: %d", len(projects))
+
+    elif manager == "contracts_manager":
+        contracts_manager = data["contracts_manager"]
+        projects = projects.filter(contracts_manager__contains=contracts_manager)
+        LOGGER.info("Filtered by Contracts Manager, # results: %d", len(projects))
+
+    return projects
 
 
 @csrf_exempt
