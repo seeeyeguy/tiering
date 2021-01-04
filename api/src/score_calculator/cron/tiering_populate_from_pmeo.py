@@ -1,6 +1,5 @@
 import logging
 import psycopg2
-from dateutil import parser
 from score_calculator.models.ProjectTable import ProjectTable
 from tiering.models.pmeomdwh import PMEOMDWHMapping as PMM
 
