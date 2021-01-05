@@ -3,12 +3,14 @@ from django.db.models import Q
 from pandas import DataFrame
 import pandas as pd
 import pyodbc
+from score_calculator.models.ProjectTable import ProjectTable
 from tiering.models.gcsdwh import (
     ProgramManagerMapping as PMM,
     ContractManagerMapping as CMM,
+    HomeCASMapping as HCM,
 )
 from tiering.models.pmeomdwh import PMEOMDWHMapping
-from score_calculator.models.ProjectTable import ProjectTable
+from tiering.utils.tabletools import get_formatted_name_string
 
 LOGGER = logging.getLogger(__name__)
 
@@ -216,3 +218,21 @@ def get_missing_program_contracts_manager() -> DataFrame:
         sqlstate = ex.args[0]
         if sqlstate == "28000":
             LOGGER.error("GCH Connection failed: check password")
+
+
+def get_email_addresses_from_name(name_str: str) -> []:
+    """Given the name of a person (no particular format), retrieve
+    zero or more email addresses.
+    """
+
+    email_rows = []
+
+    # If possible, convert name into format "lastname, firstname"
+    name_formatted = get_formatted_name_string(name_str)
+
+    # Get all email addresses associated with the formatted employee name.
+    tmp_email_rows = HCM.objects.filter(employee_name=name_formatted)
+    if len(tmp_email_rows) > 0:
+        email_rows = [e.employee_email for e in tmp_email_rows if e.employee_email]
+
+    return email_rows
