@@ -65,11 +65,6 @@ class ProgramManagerMapping(GCSDWHModel):
         db_table = "vw_PSOFT_Project_Tree_PM"
 
 
-##
-## --------------------------------------------------------------------
-##
-
-
 class ContractManagerMapping(GCSDWHModel):
     """This remote table maps PA Number to Contract Manager. Contract Manger is
     nullable in the source table."""
@@ -149,11 +144,6 @@ class ContractManagerMapping(GCSDWHModel):
 
         managed = False  # Created from a view. Don't remove.
         db_table = "vw_LV_PeopleSoft_Contracts"
-
-
-##
-## --------------------------------------------------------------------
-##
 
 
 class HomeCASMapping(GCSDWHModel):
