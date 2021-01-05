@@ -10,45 +10,45 @@ This repo contains the source code for the Tiering web-app, essentially a small 
 
 Architecture/tools is as follows:
 
--   Technologies
-    -   Database flavor: Microsoft SQL Server
-    -   API Server: Python, Django, various Python libraries
-        -   Django Reversion (https://django-reversion.readthedocs.io/en/stable/) is used to handle change-tracking (a core feature of the Tiering application).
-            -   **Note:** We (devs) must ensure that all model editing makes appropriate use of Reversion to ensure change-tracking coverage.
-    -   Website: React.js, various JS libraries
--   Architecture
-    -   `API`, `Web` (and `DB` when in dev mode) are docker containers within one Docker Network to make communication simple.
-    -   Database table creation/management is handled/abstracted away by Django and its Models framework.
-    -   In Prod mode the Database is an external EIT-Managed DB which `API` connects to.
-    -   In Prod we also introduce `GUnicorn` and `nginx` to increase scalability.
+- Technologies
+  - Database flavor: Microsoft SQL Server
+  - API Server: Python, Django, various Python libraries
+    - Django Reversion (https://django-reversion.readthedocs.io/en/stable/) is used to handle change-tracking (a core feature of the Tiering application).
+      - **Note:** We (devs) must ensure that all model editing makes appropriate use of Reversion to ensure change-tracking coverage.
+  - Website: React.js, various JS libraries
+- Architecture
+  - `API`, `Web` (and `DB` when in dev mode) are docker containers within one Docker Network to make communication simple.
+  - Database table creation/management is handled/abstracted away by Django and its Models framework.
+  - In Prod mode the Database is an external EIT-Managed DB which `API` connects to.
+  - In Prod we also introduce `GUnicorn` and `nginx` to increase scalability.
 
 Tiering (and other PMO efforts) also make use of the repo PMO-Common for several React Components, visible here: https://lnsvr0329.gcsd.harris.com:8443/bitbucket/projects/DSA/repos/pmo-common/browse. Please feel free to explore that repo and make pull requests to it should a change make sense at that level (though be aware that as changes to PMO-Common affect multiple apps we need to be cautious about those changes).
 
 We have also configured TeamCity as follows:
 
--   All branches will trigger a run of all Python test cases within TeamCity. Within a few minutes of pushing to a branch you should be able to see if the tests passed or failed in the Bitbucket Commit browser (in the website). Likewise, PRs will be tagged with test status (pass/fail/still running).
--   Any updates to `dev` will trigger a rebuild of the site hosted at https://uspby1lnhdped04.gcsd.harris.com:52500/score-calculator
-    -   This version of the site is a `fake-prod` which is actually much closer to `prod` than it is to `dev` (main difference being a local DB rather than the real prod DB). We did things this way largely due to TeamCity limitations, but this strategy also helps us detect potential prod-specific issues before actually updating `prod`.
-    -   At some point in the future we will (likely) do the same with pushes to Master and Prod.
+- All branches will trigger a run of all Python test cases within TeamCity. Within a few minutes of pushing to a branch you should be able to see if the tests passed or failed in the Bitbucket Commit browser (in the website). Likewise, PRs will be tagged with test status (pass/fail/still running).
+- Any updates to `dev` will trigger a rebuild of the site hosted at https://uspby1lnhdped04.gcsd.harris.com:52500/score-calculator
+  - This version of the site is a `fake-prod` which is actually much closer to `prod` than it is to `dev` (main difference being a local DB rather than the real prod DB). We did things this way largely due to TeamCity limitations, but this strategy also helps us detect potential prod-specific issues before actually updating `prod`.
+  - At some point in the future we will (likely) do the same with pushes to Master and Prod.
 
 ## Contributing
 
 When contributing to Tiering, please adhere to the following guidelines:
 
--   Start from an up-to-date copy of `dev` (or integration branch if story specifies)
-    -   Hotfixes should start from `master`
--   Make your changes on your own local development instance of the Tiering application
--   If possible/applicable, add or modify any automated tests to account for changes in behavior which your story introduces.
--   Check for Linter/Formatter warnings/errors and fix those best as you can. Sometimes our formatters and linters disagree, in that case disable the linter for that line/block of code.
--   **Verify your changes haven't broken anything to the best of your ability.**
--   Consider verifying that your changes are safe by performing a full rebuild/relaunch of your development containers. TeamCity will also do this for you in order to run tests.
--   Create a Pull Request. Include the following information in the description:
-    -   What is this PR intended to accomplish/why does it exist?
-    -   Brief summary of changes
-    -   Summary of any concerns or notes for the future you have about these changes/things you saw/touched while working them.
-    -   A demo link (unless your change is un-demo-able, like just editing the README), if only so others can poke at your changes and ensure the application still functions as intended.
--   Respond to/handle any questions or requests for changes in your PR.
--   Only merge when you have 2 approvals, including at least one developer who is part of the Tiering "home team".
+- Start from an up-to-date copy of `dev` (or integration branch if story specifies)
+  - Hotfixes should start from `master`
+- Make your changes on your own local development instance of the Tiering application
+- If possible/applicable, add or modify any automated tests to account for changes in behavior which your story introduces.
+- Check for Linter/Formatter warnings/errors and fix those best as you can. Sometimes our formatters and linters disagree, in that case disable the linter for that line/block of code.
+- **Verify your changes haven't broken anything to the best of your ability.**
+- Consider verifying that your changes are safe by performing a full rebuild/relaunch of your development containers. TeamCity will also do this for you in order to run tests.
+- Create a Pull Request. Include the following information in the description:
+  - What is this PR intended to accomplish/why does it exist?
+  - Brief summary of changes
+  - Summary of any concerns or notes for the future you have about these changes/things you saw/touched while working them.
+  - A demo link (unless your change is un-demo-able, like just editing the README), if only so others can poke at your changes and ensure the application still functions as intended.
+- Respond to/handle any questions or requests for changes in your PR.
+- Only merge when you have 2 approvals, including at least one developer who is part of the Tiering "home team".
 
 ## Environmant Definiton (Required for dev & prod)
 
@@ -77,7 +77,7 @@ PMEOMDWH_DATABASE=PMEOMDWH
 PMEOMDWH_USER=meta_guest
 PMEOMDWH_PASSWORD=${Get from another developer}
 PMEOMDWH_HOST=172.23.136.132
-PMEOMDWH_PORT=35432 
+PMEOMDWH_PORT=35432
 FDW_DATABASE=FDW
 FDW_USER=SVC_PMEO_TIER
 FDW_PASSWORD=${Get from another developer}
@@ -120,32 +120,32 @@ All values are samples. Please choose correct and/or appropriate values.
 
 #### Guide:
 
--   `COMPOSE_PROJECT_NAME`: Prefix for Docker Compose to label containers with. If two developers use the same `COMPOSE_PROJECT_NAME` their docker-compose commands will interfere with each other.
--   `PORT_WEB`: Host machine port to forward from to the React Web UI
--   `PORT_API`: Host machine port to forward from to the Django Web UI/REST API
--   `PORT_DB`: (Only used for DEV, for PROD 1433 is assumed) Port for the Database instance.
--   `PYTHONPATH`: Used in DEV to supply VSCode with path to Django modules.
--   `DB_USER`: (Only used in PROD, for DEV "SA" is assumed) Name of user with permission to use `DB_NAME` database.
--   `DB_NAME`: (Only used in PROD, for DEV "master" is assumed) Name of database to use.
--   `DB_PASSWORD`: Password of user matching `DB_USER`.
--   `DB_HOST`: (Only used in PROD, in DEV "database" is assumed) Address of Database host machine.
--   `SECRET_KEY`: Secret key used by the Django application.
--   `TIERING_OVERRIDE_PASSWORD`: An override password, can be anything you want. If left blank or excluded, defaults to an empty string.
--   `GCS_DW_HOST`: The absolute IPv4 address of GCS_DWH server. Use this value as shown, do not alter.
--   `GCS_DW_USER`: PMO_RO is the read-only service account used to access GCS Data Warehouse. Use this value as shown, do not alter.
--   `GCS_DW_PASSWORD`: The access password associated with the PMO_RO service account for GCS_DWH. This value rotates periodicially. Acquire the current password from another developer. Do not add this value to the repository.
+- `COMPOSE_PROJECT_NAME`: Prefix for Docker Compose to label containers with. If two developers use the same `COMPOSE_PROJECT_NAME` their docker-compose commands will interfere with each other.
+- `PORT_WEB`: Host machine port to forward from to the React Web UI
+- `PORT_API`: Host machine port to forward from to the Django Web UI/REST API
+- `PORT_DB`: (Only used for DEV, for PROD 1433 is assumed) Port for the Database instance.
+- `PYTHONPATH`: Used in DEV to supply VSCode with path to Django modules.
+- `DB_USER`: (Only used in PROD, for DEV "SA" is assumed) Name of user with permission to use `DB_NAME` database.
+- `DB_NAME`: (Only used in PROD, for DEV "master" is assumed) Name of database to use.
+- `DB_PASSWORD`: Password of user matching `DB_USER`.
+- `DB_HOST`: (Only used in PROD, in DEV "database" is assumed) Address of Database host machine.
+- `SECRET_KEY`: Secret key used by the Django application.
+- `TIERING_OVERRIDE_PASSWORD`: An override password, can be anything you want. If left blank or excluded, defaults to an empty string.
+- `GCS_DW_HOST`: The absolute IPv4 address of GCS_DWH server. Use this value as shown, do not alter.
+- `GCS_DW_USER`: PMO_RO is the read-only service account used to access GCS Data Warehouse. Use this value as shown, do not alter.
+- `GCS_DW_PASSWORD`: The access password associated with the PMO_RO service account for GCS_DWH. This value rotates periodicially. Acquire the current password from another developer. Do not add this value to the repository.
 
 ## Developing for SSO
 
 When doing Sign-On related development, you need to be aware of a few more things:
 
--   You should edit your `docker-compose.yml` file and set `USE_SIGN_IN=true` under `api`. This will cause the site to actually reach out to the SSO server.
-    -   **Don't** commit this change.
--   You may encounter an error sometimes (likely every ~15 minutes) on the web side indicating that your requests were denied due to CORS.
-    -   As far as I know this is because the web side is running in `http` mode when running in dev mode (this is because I've as of yet been unable to get `https` working with hot-reloading)
-    -   You can fix this by restarting the `web` container.
-    -   Running in `fake-prod` mode (use `fake-prod.yml` rather than `docker-compose.yml`) should also fix this, but disables hot-reloading in favor of supporting HTTPS. This might be useful for testing/demoing, however.
--   You **must** set `PORT_API` in your `.env` to one of the following ports, and you **must** set `OIDC_RP_CLIENT_ID` to the corresponding ID:
+- You should edit your `docker-compose.yml` file and set `USE_SIGN_IN=true` under `api`. This will cause the site to actually reach out to the SSO server.
+  - **Don't** commit this change.
+- You may encounter an error sometimes (likely every ~15 minutes) on the web side indicating that your requests were denied due to CORS.
+  - As far as I know this is because the web side is running in `http` mode when running in dev mode (this is because I've as of yet been unable to get `https` working with hot-reloading)
+  - You can fix this by restarting the `web` container.
+  - Running in `fake-prod` mode (use `fake-prod.yml` rather than `docker-compose.yml`) should also fix this, but disables hot-reloading in favor of supporting HTTPS. This might be useful for testing/demoing, however.
+- You **must** set `PORT_API` in your `.env` to one of the following ports, and you **must** set `OIDC_RP_CLIENT_ID` to the corresponding ID:
 
 | Name       | ID               | Port  | Protocol |
 | ---------- | ---------------- | ----- | -------- |
@@ -155,8 +155,8 @@ When doing Sign-On related development, you need to be aware of a few more thing
 | Dev 2      | urn-tiering-dev2 | 45002 | https    |
 | Dev 3      | urn-tiering-dev3 | 45003 | https    |
 
--   Obviously **don't** set it to the Production or Demo ports. Coordinate with other Tiering developers to choose an API port which is not already in use.
-    -   Also please don't take up one of the other ports on that list for your Web/DB containers.
+- Obviously **don't** set it to the Production or Demo ports. Coordinate with other Tiering developers to choose an API port which is not already in use.
+  - Also please don't take up one of the other ports on that list for your Web/DB containers.
 
 ## Running in Production
 
@@ -219,6 +219,9 @@ SELECT [opportunity_id] as [CRM_ID]
     ,[program_manager_email] AS [PROGRAM_MANAGER_EMAIL]
     ,[finance_manager] AS [FINANCE_MANAGER_EMAIL]
     ,[finance_manager_email] AS [FINANCE_MANAGER_EMAIL]
+    ,[contract_value] AS [CONTRACT_VALUE]
+    ,[start_date] AS [START_DATE]
+    ,[end_date] AS [END_DATE]
     ,[annual_revenue_in_millions] as [ANNUAL_REVENUE]
     ,[fy19_rev_score] as [ANNUAL_REVENUE_SCORE]
     ,[annual_oi_annual_gross_margin_in_millions] as [ANNUAL_OPERATING_INCOME]
