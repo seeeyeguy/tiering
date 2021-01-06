@@ -15,17 +15,19 @@ def get_pmeo_fields(pa_number: str) -> str:
     Either an empty list if entries with that pa_number are not known, or the list
     of the manager fields.
     """
-    if not pa_number:
-        return "Not Specified"
 
     # Initializing Manager Fields to None
-    pmeo_fields = dict()
-    finance_manager = None
-    contract_manager = None
-    project_manager = None
-    contract_value = None
-    start_date = None
-    end_date = None
+    pmeo_fields = {
+        "finance_manager": None,
+        "contract_manager": None,
+        "project_manager": None,
+        "contract_value": None,
+        "start_date": None,
+        "end_date": None,
+    }
+
+    if not pa_number:
+        return pmeo_fields
 
     try:
         # Tries connection to PMEOMDWH Database
