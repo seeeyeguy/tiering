@@ -30,6 +30,6 @@ def run():
     """
 
     all_tiering_entries = ProjectTable.objects.all()
-    for project in all_tiering_entries:  
+    for project in all_tiering_entries:
         update_manager_emails(project)
         project.save_without_date_update()
