@@ -9,6 +9,7 @@ from score_calculator.models.ProjectTable import ProjectTable, SOURCE_USER_ENTER
 from score_calculator.cron.tiering_populate_from_pmeo import get_pmeo_fields
 import score_calculator.utils.tiering_calculation as tiering_calculator
 from tiering.controllers.job_queue import enqueue_job
+from tiering.utils.email_utils import get_email_addresses_from_name
 from tiering.utils.model_utils import update_model_from_dict
 
 LOGGER = logging.getLogger(__name__)
@@ -100,6 +101,24 @@ def calculate_tiering(request):
 
     # Update Contract Value field on Tiering upon save
     project.contract_value = pmeo_fields["contract_value"]
+
+    # Program Manager email
+    pm_email_list = []
+    if project.program_manager:
+        pm_email_list = get_email_addresses_from_name(project.program_manager)
+    project.program_manager_email = str(pm_email_list)
+
+    # Finance Manager email
+    fm_email_list = []
+    if project.finance_manager:
+        fm_email_list = get_email_addresses_from_name(project.finance_manager)
+    project.finance_manager_email = str(fm_email_list)
+
+    # Contracts Manager email
+    cm_email_list = []
+    if project.contracts_manager:
+        cm_email_list = get_email_addresses_from_name(project.contracts_manager)
+    project.contracts_manager_email = str(cm_email_list)
 
     results = tiering_calculator.calculate_tiering(
         project, save=save, save_as_new=save_as_new
