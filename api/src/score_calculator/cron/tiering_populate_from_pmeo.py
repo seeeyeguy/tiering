@@ -5,6 +5,7 @@ from tiering.models.pmeomdwh import PMEOMDWHMapping as PMM
 
 LOGGER = logging.getLogger(__name__)
 
+
 def get_pmeo_fields(pa_number: str) -> str:
     """
     Given a pa_number, return the manager fields for the associated
@@ -48,8 +49,13 @@ def get_pmeo_fields(pa_number: str) -> str:
             # Date fields from PMEO entry
             start_date = pmeo_entry.start_dt
             end_date = pmeo_entry.end_dt
+<<<<<<< HEAD
             LOGGER.debug("Start Date: %s", str(start_date))
             LOGGER.debug("End Date: %s", str(end_date))
+=======
+            LOGGER.debug("Start Date: %s", start_date)
+            LOGGER.debug("End Date: %s", end_date)
+>>>>>>> 598d735e12c0eb6f92dbd317bd381212d9074b11
             pmeo_fields["start_date"] = start_date
             pmeo_fields["end_date"] = end_date
             # Contract Value from PMEO entry
@@ -69,6 +75,7 @@ def get_pmeo_fields(pa_number: str) -> str:
     pmeo_fields["contract_value"] = contract_value
 
     return pmeo_fields
+
 
 def run():
     """ Update PMEO fields on Tiering for all projects """
