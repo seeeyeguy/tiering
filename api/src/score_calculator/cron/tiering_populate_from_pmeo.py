@@ -5,6 +5,7 @@ from tiering.models.pmeomdwh import PMEOMDWHMapping as PMM
 
 LOGGER = logging.getLogger(__name__)
 
+
 def get_pmeo_fields(pa_number: str) -> str:
     """
     Given a pa_number, return the manager fields for the associated
@@ -47,13 +48,9 @@ def get_pmeo_fields(pa_number: str) -> str:
             pmeo_fields["project_manager"] = project_manager
             # Date fields from PMEO entry
             start_date = pmeo_entry.start_dt
-            if start_date is not None:
-                start_date = start_date.strftime("%Y-%m-%dT%H:%M:%SZ")
             end_date = pmeo_entry.end_dt
-            if end_date is not None:
-                end_date = end_date.strftime("%Y-%m-%dT%H:%M:%SZ")
-            LOGGER.debug("Start Date: %s", start_date)
-            LOGGER.debug("End Date: %s", end_date)
+            LOGGER.debug("Start Date: %s", str(start_date))
+            LOGGER.debug("End Date: %s", str(end_date))
             pmeo_fields["start_date"] = start_date
             pmeo_fields["end_date"] = end_date
             # Contract Value from PMEO entry
@@ -73,6 +70,7 @@ def get_pmeo_fields(pa_number: str) -> str:
     pmeo_fields["contract_value"] = contract_value
 
     return pmeo_fields
+
 
 def run():
     """ Update PMEO fields on Tiering for all projects """
@@ -97,8 +95,8 @@ def run():
         LOGGER.debug("Finance Manager: %s", finance_manager)
         LOGGER.debug("Contracts Manager: %s", contract_manager)
         LOGGER.debug("Project Manager: %s", project_manager)
-        LOGGER.debug("Start Date: %s", start_date)
-        LOGGER.debug("End Date: %s", end_date)
+        LOGGER.debug("Start Date: %s", str(start_date))
+        LOGGER.debug("End Date: %s", str(end_date))
         LOGGER.debug("Contract Value: %s", contract_value)
         project.finance_manager = finance_manager
         project.contracts_manager = contract_manager

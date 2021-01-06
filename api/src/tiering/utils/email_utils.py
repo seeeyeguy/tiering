@@ -236,3 +236,25 @@ def get_email_addresses_from_name(name_str: str) -> []:
         email_rows = [e.employee_email for e in tmp_email_rows if e.employee_email]
 
     return email_rows
+
+
+def update_manager_emails(project: ProjectTable):
+    """Get email address lists for each manager for a project"""
+
+    # Program Manager email
+    pm_email_list = []
+    if project.program_manager:
+        pm_email_list = get_email_addresses_from_name(project.program_manager)
+    project.program_manager_email = str(pm_email_list)
+
+    # Finance Manager email
+    fm_email_list = []
+    if project.finance_manager:
+        fm_email_list = get_email_addresses_from_name(project.finance_manager)
+    project.finance_manager_email = str(fm_email_list)
+
+    # Contracts Manager email
+    cm_email_list = []
+    if project.contracts_manager:
+        cm_email_list = get_email_addresses_from_name(project.contracts_manager)
+    project.contracts_manager_email = str(cm_email_list)
