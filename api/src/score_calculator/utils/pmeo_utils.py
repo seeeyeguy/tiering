@@ -48,7 +48,7 @@ def get_pmeo_fields(pa_number: str) -> str:
             pmeo_fields["finance_manager"] = finance_manager
             pmeo_fields["contract_manager"] = contract_manager
             pmeo_fields["project_manager"] = project_manager
-            
+
             # Date fields from PMEO entry
             start_date = pmeo_entry.start_dt
             end_date = pmeo_entry.end_dt

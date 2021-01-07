@@ -1,5 +1,4 @@
 import logging
-import psycopg2
 
 from score_calculator.models.ProjectTable import ProjectTable
 from score_calculator.utils.pmeo_utils import get_pmeo_fields
