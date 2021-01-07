@@ -6,8 +6,10 @@ from django.views.decorators.csrf import csrf_exempt
 
 from dsa_auth.decorators import tiering_users_only, use_authentication
 from score_calculator.models.ProjectTable import ProjectTable, SOURCE_USER_ENTERED
+from score_calculator.utils.pmeo_utils import get_pmeo_fields
 import score_calculator.utils.tiering_calculation as tiering_calculator
 from tiering.controllers.job_queue import enqueue_job
+from tiering.utils.email_utils import update_manager_emails
 from tiering.utils.model_utils import update_model_from_dict
 
 LOGGER = logging.getLogger(__name__)
@@ -84,6 +86,23 @@ def calculate_tiering(request):
         # Ensure this is a __new__ project
         data = remove_keys_from_dict(data, ["project"])
         project = ProjectTable(**data)
+
+    # Get PMEO fields
+    pmeo_fields = get_pmeo_fields(project.pa_number)
+
+    # Update manager fields on Tiering from PMEO upon save
+    project.finance_manager = pmeo_fields["finance_manager"]
+    project.contracts_manager = pmeo_fields["contract_manager"]
+    project.program_manager = pmeo_fields["project_manager"]
+
+    # Update date fields on Tiering from PMEO upon save
+    project.start_date = pmeo_fields["start_date"]
+    project.end_date = pmeo_fields["end_date"]
+
+    # Update Contract Value field on Tiering upon save
+    project.contract_value = pmeo_fields["contract_value"]
+
+    update_manager_emails(project)
 
     results = tiering_calculator.calculate_tiering(
         project, save=save, save_as_new=save_as_new

@@ -77,7 +77,7 @@ PMEOMDWH_DATABASE=PMEOMDWH
 PMEOMDWH_USER=meta_guest
 PMEOMDWH_PASSWORD=${Get from another developer}
 PMEOMDWH_HOST=172.23.136.132
-PMEOMDWH_PORT=35432 
+PMEOMDWH_PORT=35432
 FDW_DATABASE=FDW
 FDW_USER=SVC_PMEO_TIER
 FDW_PASSWORD=${Get from another developer}
@@ -213,6 +213,15 @@ SELECT [opportunity_id] as [CRM_ID]
     ,[sector]
     ,[division]
     ,[mp] as [MAJOR_PROJECT]
+    ,[contracts_manager] as [CONTRACTS_MANAGER]
+    ,[contracts_manager_email] as [CONTRACTS_MANAGER_EMAIL]
+    ,[program_manager] AS [PROGRAM_MANAGER]
+    ,[program_manager_email] AS [PROGRAM_MANAGER_EMAIL]
+    ,[finance_manager] AS [FINANCE_MANAGER]
+    ,[finance_manager_email] AS [FINANCE_MANAGER_EMAIL]
+    ,[contract_value] AS [CONTRACT_VALUE]
+    ,[start_date] AS [START_DATE]
+    ,[end_date] AS [END_DATE]
     ,[annual_revenue_in_millions] as [ANNUAL_REVENUE]
     ,[fy19_rev_score] as [ANNUAL_REVENUE_SCORE]
     ,[annual_oi_annual_gross_margin_in_millions] as [ANNUAL_OPERATING_INCOME]

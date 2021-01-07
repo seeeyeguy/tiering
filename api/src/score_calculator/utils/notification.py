@@ -6,18 +6,18 @@ import smtplib
 from datetime import date
 from tiering.settings import SERVER, FROM, PORT
 from tiering.models.EmailLog import EmailLog
-from tiering.utils.email_utils import (
-    get_program_manager_email_list as getpm,
-    get_contract_manager_email_list as getcm,
-    get_program_manager as getpmname,
-    get_contract_manager as getcmname,
+from tiering.utils.tabletools import (
+    get_stored_program_manager_email_list as getspm,
+    get_stored_contract_manager_email_list as getscm,
+    get_stored_program_manager as getspmname,
+    get_stored_finance_manager as getsfmname,
+    get_stored_contracts_manager as getscmname,
 )
 
 from tiering.utils.pmeo_utils import (
     get_start_date,
     get_end_date,
     get_contract_value,
-    get_finance_manager as getfmname,
 )
 from tiering.utils.pmo_exception import PMOException
 
@@ -64,8 +64,13 @@ def send_email(project, use_case="update", TO=None, force_send_email=False):
 
     # Concat the lists so everyone gets notified at the same time; A list of
     # recipients is required by the SMTP library
+    # Note: Multiple emails for a PM/CM might be stored (i.e. multiple people
+    # in the company had the same name) - don't email any of them in this case
+    # to avoid bothering the wrong people.
     if TO is None:
-        TO: list = getpm(project.pa_number) + getcm(project.pa_number)
+        pm_email_list = getspm(project, exactly_one=True)
+        cm_email_list = getscm(project, exactly_one=True)
+        TO: list = pm_email_list + cm_email_list
 
     # Stakeholders requested noop on empty recipient list
     if not TO:
@@ -231,14 +236,14 @@ def send_new_projects_email(new_projects, force_send_email=False):
         p_name = n_project.proj_description or "(Unamed)"
         # PA number for the new project
         pa_number = n_project.pa_number
-        # The the names and emails of the POCs of the new project
-        pm_name = getpmname(pa_number)
-        cm_name = getcmname(pa_number)
-        fm_name = getfmname(pa_number)
-        pm_email = ", ".join(getpm(pa_number))
-        cm_email = ",".join(getcm(pa_number))
+        #The the names and emails of the POCs of the new project
+        pm_name = getspmname(n_project)
+        cm_name = getscmname(n_project)
+        fm_name = getsfmname(n_project)
+        pm_email = ", ".join(getspm(n_project, exactly_one=True))
+        cm_email = ",".join(getscm(n_project, exactly_one=True))
 
-        if fm_name and not fm_name == "Not Specified":
+        if fm_name and fm_name != "Not Specified":
             # Get FM email by extracting information from the FM's name
             fm_name_split = fm_name.split(",")
             fm_last_name = fm_name_split[0].split(" ")[0].strip()

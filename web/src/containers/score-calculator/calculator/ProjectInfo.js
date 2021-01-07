@@ -283,8 +283,8 @@ const ProjectInfo = ({
               <FontAwesomeIcon icon={faTrashAlt} /> &nbsp;
             </DeleteButton>
           ) : (
-            <></>
-          )}
+              <></>
+            )}
         </div>
         <div className="column is-4">
           <IsActiveToggle
@@ -333,13 +333,13 @@ const ProjectInfo = ({
             value={
               division
                 ? {
-                    label: division,
-                    value: division
-                  }
+                  label: division,
+                  value: division
+                }
                 : {
-                    label: "Defensive Solutions",
-                    value: "Defensive Solutions"
-                  }
+                  label: "Defensive Solutions",
+                  value: "Defensive Solutions"
+                }
             }
             onChange={divisionOnChange}
             isdisabled={!(project || forceCreateNew)}
@@ -439,8 +439,8 @@ const ProjectInfo = ({
           projectType === PROJECT_TYPE.PROGRAM
             ? { label: "Program", value: PROJECT_TYPE.PROGRAM }
             : projectType === PROJECT_TYPE.IRAD
-            ? { label: "IR&D", value: PROJECT_TYPE.IRAD }
-            : { label: "Proposal", value: PROJECT_TYPE.PROPOSAL }
+              ? { label: "IR&D", value: PROJECT_TYPE.IRAD }
+              : { label: "Proposal", value: PROJECT_TYPE.PROPOSAL }
         }
         onChange={onChangeProjectType}
         options={[

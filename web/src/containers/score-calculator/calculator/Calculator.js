@@ -34,6 +34,15 @@ class Calculator extends Component {
       annual_oi_annual_gross_margin_in_millions: null,
       opportunity_id: null,
       pa_number: null,
+      contracts_manager: "Not Specified",
+      contracts_manager_email: null,
+      finance_manager: "Not Specified",
+      finance_manager_email: null,
+      program_manager: "Not Specified",
+      program_manager_email: null,
+      contract_value: null,
+      start_date: null,
+      end_date: null,
       division: "Mission Solutions",
       mp: null,
       business_unit: null,
@@ -513,6 +522,15 @@ class Calculator extends Component {
       division,
       mp,
       business_unit,
+      contracts_manager,
+      contracts_manager_email,
+      finance_manager,
+      finance_manager_email,
+      program_manager,
+      program_manager_email,
+      start_date,
+      end_date,
+      contract_value,
       customer,
       customers,
       dependency,
@@ -614,6 +632,18 @@ class Calculator extends Component {
                   segment: "SAS",
                   sector: "Electronic Warfare",
                   division: "Mission Solutions",
+                  // Manager Fields
+                  contracts_manager: "Not Specified",
+                  contracts_manager_email: null,
+                  finance_manager: "Not Specified",
+                  finance_manager_email: null,
+                  program_manager: "Not Specified",
+                  program_manager_email: null,
+                  // Start and End Date fields
+                  start_date: null,
+                  end_date: null,
+                  // Contract Value field
+                  contract_value: null,
                   project_type: PROJECT_TYPE.PROGRAM,
                   proposed_tier: null,
                   proposed_tier_justification: null,
@@ -700,6 +730,15 @@ class Calculator extends Component {
                         division: "Mission Solutions",
                         mp: null,
                         business_unit: null,
+                        contracts_manager: "Not Specified",
+                        contracts_manager_email: null,
+                        finance_manager: "Not Specified",
+                        finance_manager_email: null,
+                        program_manager: "Not Specified",
+                        program_manager_email: null,
+                        contract_value: null,
+                        start_date: null,
+                        end_date: null,
                         proposed_tier: null,
                         proposed_tier_justification: null,
                         override_tier: null,
@@ -813,6 +852,15 @@ class Calculator extends Component {
                     division: "Mission Solutions",
                     mp: null,
                     business_unit: null,
+                    contracts_manager: "Not Specified",
+                    contracts_manager_email: null,
+                    finance_manager: "Not Specified",
+                    finance_manager_email: null,
+                    program_manager: "Not Specified",
+                    program_manager_email: null,
+                    contract_value: null,
+                    start_date: null,
+                    end_date: null,
                     proposed_tier: null,
                     proposed_tier_justification: null,
                     override_tier: null,
@@ -932,6 +980,24 @@ class Calculator extends Component {
               divisionOnChange={opt => this.setState({ division: opt.value })}
               majorProgram={mp}
               majorProgramOnChange={e => this.setState({ mp: e.target.value })}
+              contractsManager={contracts_manager}
+              contractsManagerOnChange={opt => this.setState({ contractsManager: opt.value })}
+              contractsManagerEmail={contracts_manager_email}
+              contractsManagerEmailOnChange={opt => this.setState({contractsManagerEmail: opt.value })}
+              financeManager={finance_manager}
+              financeManagerOnChange={opt => this.setState({ financeManager: opt.value })}
+              financeManagerEmail={finance_manager_email}
+              financeManagerEmailOnChange={opt => this.setState({ financeManagerEmail: opt.value })}
+              programManager={program_manager}
+              programManagerOnChange={opt => this.setState({ programManager: opt.value })}
+              programManagerEmail={program_manager_email}
+              programManagerEmailOnChange={opt => this.setState({ programManagerEmail: opt.value })}
+              contractValue={contract_value}
+              contractValueOnChange={opt => this.setState({ contractValue: opt.value })}
+              startDate={start_date}
+              startDateOnChange={opt => this.setState({ startDate: opt.value })}
+              endDate={end_date}
+              endDateOnChange={opt => this.setState({ endDate: opt.value })}
               businessUnit={business_unit}
               businessUnitOnChange={e =>
                 this.setState({ business_unit: e.target.value })
@@ -966,7 +1032,7 @@ class Calculator extends Component {
                 this.setState({ "sector": e });
                 this.handleRecalculate(e, "sector", true, true)
               }
-              }            
+              }
               searchProjectsModalVisible={searchProjectsModalVisible}
               setSearchProjectsModalVisible={x =>
                 this.setState({ searchProjectsModalVisible: x })

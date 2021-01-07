@@ -1,0 +1,69 @@
+import logging
+import psycopg2
+
+from tiering.models.pmeomdwh import PMEOMDWHMapping as PMM
+
+LOGGER = logging.getLogger(__name__)
+
+
+def get_pmeo_fields(pa_number: str) -> str:
+    """
+    Given a pa_number, return the manager fields for the associated
+    pa_number.
+
+    Return:
+    Either an empty list if entries with that pa_number are not known, or the list
+    of the manager fields.
+    """
+
+    # Initializing Manager Fields to None
+    pmeo_fields = {
+        "finance_manager": None,
+        "contract_manager": None,
+        "project_manager": None,
+        "contract_value": None,
+        "start_date": None,
+        "end_date": None,
+    }
+
+    if not pa_number:
+        return pmeo_fields
+
+    try:
+        # Tries connection to PMEOMDWH Database
+        # Check if PMEO entry exists
+        pmeo_entry_exists = PMM.objects.filter(project_id=str(pa_number)).exists()
+        LOGGER.debug("PMEO Exists: %s", pmeo_entry_exists)
+        if pmeo_entry_exists:
+            # PMEO entry
+            pmeo_entry = PMM.objects.filter(project_id=str(pa_number))[0]
+            LOGGER.debug("PMEO Entry: %s", pmeo_entry)
+            # Manager Fields from PMEO entry
+            finance_manager = pmeo_entry.finance_manager
+            contract_manager = pmeo_entry.contract_manager
+            project_manager = pmeo_entry.project_manager
+            LOGGER.debug("Finance Manager: %s", finance_manager)
+            LOGGER.debug("Contracts Manager: %s", contract_manager)
+            LOGGER.debug("Project Manager: %s", project_manager)
+            pmeo_fields["finance_manager"] = finance_manager
+            pmeo_fields["contract_manager"] = contract_manager
+            pmeo_fields["project_manager"] = project_manager
+
+            # Date fields from PMEO entry
+            start_date = pmeo_entry.start_dt
+            end_date = pmeo_entry.end_dt
+
+            LOGGER.debug("Start Date: %s", start_date)
+            LOGGER.debug("End Date: %s", end_date)
+            pmeo_fields["start_date"] = start_date
+            pmeo_fields["end_date"] = end_date
+            # Contract Value from PMEO entry
+            contract_value = pmeo_entry.contract_value
+            LOGGER.debug("Contract Value: %s", contract_value)
+            pmeo_fields["contract_value"] = contract_value
+            return pmeo_fields
+
+    except (Exception, psycopg2.Error) as error:
+        LOGGER.error("PMEOMDWH Connection failed or entry does not exist %s", error)
+
+    return pmeo_fields
