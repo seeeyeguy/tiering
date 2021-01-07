@@ -1,5 +1,9 @@
 from score_calculator.models.ProjectTable import ProjectTable
-from tiering.utils.crm_utils import *
+from tiering.utils.crm_utils import (
+    get_crm_competition_type,
+    get_crm_contract_type,
+    get_crm_business_arrangement,
+)
 from tiering.models.crm import CRM
 
 
@@ -258,6 +262,8 @@ OP_IDS = [
 
 
 def run():
+    """ Ingest defined list of CRM IDs """
+
     COULD_NOT_FIND = []
 
     for op_id in OP_IDS:
@@ -273,10 +279,7 @@ def run():
                 business_arrangement = get_crm_business_arrangement(
                     crm_entry.business_arrange
                 )
-                business_type = get_crm_business_type(
-                    crm_entry.place_of_performance, crm_entry.commercial_govt
-                )
-                sector = get_crm_sector(crm_entry.business_area)
+
                 opportunity_name = crm_entry.opportunity_name
                 if crm_entry.estimated_value:
                     # Dividing by 1 million because this will be in a field
