@@ -6,7 +6,7 @@ from django.views.decorators.csrf import csrf_exempt
 
 from dsa_auth.decorators import tiering_users_only, use_authentication
 from score_calculator.models.ProjectTable import ProjectTable, SOURCE_USER_ENTERED
-from score_calculator.cron.tiering_populate_from_pmeo import get_pmeo_fields
+from score_calculator.utils.pmeo_utils import get_pmeo_fields
 import score_calculator.utils.tiering_calculation as tiering_calculator
 from tiering.controllers.job_queue import enqueue_job
 from tiering.utils.email_utils import update_manager_emails
