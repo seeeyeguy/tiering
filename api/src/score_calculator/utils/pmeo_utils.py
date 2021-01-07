@@ -48,13 +48,11 @@ def get_pmeo_fields(pa_number: str) -> str:
             pmeo_fields["finance_manager"] = finance_manager
             pmeo_fields["contract_manager"] = contract_manager
             pmeo_fields["project_manager"] = project_manager
+            
             # Date fields from PMEO entry
             start_date = pmeo_entry.start_dt
-            if start_date is not None:
-                start_date = start_date.strftime("%Y-%m-%dT%H:%M:%SZ")
             end_date = pmeo_entry.end_dt
-            if end_date is not None:
-                end_date = end_date.strftime("%Y-%m-%dT%H:%M:%SZ")
+
             LOGGER.debug("Start Date: %s", start_date)
             LOGGER.debug("End Date: %s", end_date)
             pmeo_fields["start_date"] = start_date

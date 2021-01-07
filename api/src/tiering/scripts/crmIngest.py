@@ -6,7 +6,8 @@ from tiering.utils.crm_utils import (
 )
 from tiering.models.crm import CRM
 
-
+# List of OP IDs to ingest as provided by Russell
+# for 1-off task.
 OP_IDS = [
     "19SIS09598",
     "19SIS16235",
@@ -305,5 +306,5 @@ def run():
             except CRM.DoesNotExist:
                 COULD_NOT_FIND.append(crm_entry)
 
-    # print("--- Could not find following ---")
-    # print(COULD_NOT_FIND)
+    print("--- Could not find following ---")
+    print(COULD_NOT_FIND)
