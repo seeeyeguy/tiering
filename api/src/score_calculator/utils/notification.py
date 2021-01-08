@@ -79,10 +79,11 @@ def send_email(project, use_case="update", TO=None, force_send_email=False):
         )
         return False
 
-    if MODE == "prod" and not force_send_email:
-        CC = ["SAS_Offer_Mgmt@l3harris.com"]
-    else:
-        CC = []
+    CC = (
+        ["SAS_Offer_Mgmt@l3harris.com"]
+        if MODE == "prod" and not force_send_email
+        else []
+    )
 
     TIME = project.last_edited_at.strftime("%m/%d/%Y at %I:%M:%S %p")
     NAME = project.proj_description or "(Unnamed)"
@@ -208,13 +209,13 @@ def send_new_projects_email(new_projects, force_send_email=False):
     # Use case of the email.
     use_case = "project_added"
 
-    if MODE == "prod" and not force_send_email:
-        CC = ["SAS_Offer_Mgmt@l3harris.com"]
-        # Email list for the BOOTS team
-        TO = ["boots@l3harris.com"]
-    else:
-        CC = []
-        TO = []
+    CC = (
+        ["SAS_Offer_Mgmt@l3harris.com"]
+        if MODE == "prod" and not force_send_email
+        else []
+    )
+
+    TO = ["boots@l3harris.com"] if MODE == "prod" and not force_send_email else []
 
     # Today's date
     today = date.today().strftime("%m/%d/%Y")
