@@ -14,11 +14,7 @@ from tiering.utils.tabletools import (
     get_stored_contracts_manager as getscmname,
 )
 
-from tiering.utils.pmeo_utils import (
-    get_start_date,
-    get_end_date,
-    get_contract_value,
-)
+from tiering.utils.pmeo_utils import get_start_date, get_end_date, get_contract_value
 from tiering.utils.pmo_exception import PMOException
 
 
@@ -83,7 +79,12 @@ def send_email(project, use_case="update", TO=None, force_send_email=False):
         )
         return False
 
-    CC = ["SAS_Offer_Mgmt@l3harris.com"]
+    CC = (
+        ["SAS_Offer_Mgmt@l3harris.com"]
+        if MODE == "prod" and not force_send_email
+        else []
+    )
+
     TIME = project.last_edited_at.strftime("%m/%d/%Y at %I:%M:%S %p")
     NAME = project.proj_description or "(Unnamed)"
 
@@ -149,7 +150,7 @@ Thank you
     else:
         print("use_case not valid")
         raise ValueError
-    if MODE == "prod":
+    if MODE == "prod" and not force_send_email:
         TO = TO + ["SAS_Offer_Mgmt@l3harris.com"]
     email_message = MIMEText(text, "plain")
     message.attach(email_message)
@@ -208,9 +209,13 @@ def send_new_projects_email(new_projects, force_send_email=False):
     # Use case of the email.
     use_case = "project_added"
 
-    # Email list for the BOOTS team
-    TO = ["boots@l3harris.com"]
-    CC = ["SAS_Offer_Mgmt@l3harris.com"]
+    CC = (
+        ["SAS_Offer_Mgmt@l3harris.com"]
+        if MODE == "prod" and not force_send_email
+        else []
+    )
+
+    TO = ["boots@l3harris.com"] if MODE == "prod" and not force_send_email else []
 
     # Today's date
     today = date.today().strftime("%m/%d/%Y")
@@ -236,7 +241,7 @@ def send_new_projects_email(new_projects, force_send_email=False):
         p_name = n_project.proj_description or "(Unamed)"
         # PA number for the new project
         pa_number = n_project.pa_number
-        #The the names and emails of the POCs of the new project
+        # The the names and emails of the POCs of the new project
         pm_name = getspmname(n_project)
         cm_name = getscmname(n_project)
         fm_name = getsfmname(n_project)
@@ -288,11 +293,9 @@ def send_new_projects_email(new_projects, force_send_email=False):
     message["From"] = FROM
     message["To"] = ";".join(TO)
     message["Cc"] = ";".join(CC)
-    message["Subject"] = (
-        f"Notification of new projects added in Tiering system {today}"
-    )
+    message["Subject"] = f"Notification of new projects added in Tiering system {today}"
 
-    if MODE == "prod":
+    if MODE == "prod" and not force_send_email:
         TO = TO + ["SAS_Offer_Mgmt@l3harris.com"]
 
     if force_send_email or (MODE == "prod" and ENV != "test"):
