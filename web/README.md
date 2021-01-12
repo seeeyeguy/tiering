@@ -115,14 +115,16 @@ This section has moved here: https://facebook.github.io/create-react-app/docs/tr
 
 ### Adding security headers to the nginx.conf
 
-NGINX has a tree like structure that follows a tree like structure with levels that are marked with “context” blocks that are enclosed within brackets ‘{}’.  Inside a context is where you can add directives that will be applied within a context. The top-level context is the “main” context and all other contexts are children of this one. Example:
+NGINX has a tree like structure that follows a tree like structure with levels that are marked with “context” blocks that are enclosed within brackets ‘{}’.
+Inside a context is where you can add directives that will be applied within a context. The top-level context is the “main” context and all other contexts are children of this one. Example:
 
     # main context
         context {
         # child context of the main context
         . . .
     }   
-There are various other ‘core’ contexts such as: events, http, server and location. For more information on these context you can go here: http://nginx.org/en/docs/beginners_guide.html. Each context level that is a child of another context inherits the directives of the parent context when applicable. Example:
+There are various other ‘core’ contexts such as: events, http, server and location. For more information on these context you can go here: http://nginx.org/en/docs/beginners_guide.html.
+Each context level that is a child of another context inherits the directives of the parent context when applicable. Example:
 
     # main context
 
@@ -133,7 +135,9 @@ There are various other ‘core’ contexts such as: events, http, server and lo
         . . . 
     }
 
-A child context can override the directives of a parent context. With that general overview we can now look into adding the security directives specified in PMO-428. The directives specified in that story will need to be placed inside the ‘server’ context. Note: If a type of directive is used inside a child context, then the directive not be applied by inheritance and will need to be written inside the child context block. Example:
+A child context can override the directives of a parent context. With that general overview we can now look into adding the security directives specified in PMO-428.
+The directives specified in that story will need to be placed inside the ‘server’ context. 
+Note: If a type of directive is used inside a child context, then the directive not be applied by inheritance and will need to be written inside the child context block. Example:
 
     http {
     # http context
