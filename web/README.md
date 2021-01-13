@@ -166,7 +166,7 @@ Note: If a type of directive is used inside a child context, then the directive 
         }
     }
 
-With this information go the nginx.conf file and add the following add_header directives inside the server context as well as inside any location context that has an add_header directive declared.
+With this information go to the nginx.conf file and add the following add_header directives inside the server context as well as inside any location context that has an add_header directive declared.
 
     \# This header adds support to protect against click-jacking attacks
 
