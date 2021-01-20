@@ -186,6 +186,19 @@ export const validatePartialProject = state => {
     });
 };
 
+export const validatePartialProposalProject = state => {
+  return axios
+    .post(API.SCORE_CALCULATOR.v1.VALIDATE_PARIAL_PROPOSAL_PROJECT, state)
+    .then(resp => {
+      console.log(resp);
+      return resp;
+    })
+    .catch(err => {
+      console.log(err.response);
+      return err.response;
+    });
+};
+
 export const getUser = () => {
   return axios.get(API.AUTH.v1.GET_IS_AUTHENTICATED).then(resp => resp.data);
 };

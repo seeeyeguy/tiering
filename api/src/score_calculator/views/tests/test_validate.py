@@ -85,3 +85,50 @@ class TestUpdate(APITestCase):
         )
 
         self.assertEqual(resp.status_code, status.HTTP_409_CONFLICT)
+
+class TestUpdateProposal(APITestCase):
+    """ Test the Validate Partial Proposal Project endpoint """
+
+    VALIDATE_PARTIAL_PROPOSAL_PROJECT_URL = reverse("validate_partial_proposal_project")
+    fixtures = ["score_calculator/views/tests/fixtures/projects.json"]
+
+    #############################################
+    # Tests that should pass below this block
+    #############################################
+
+    def test_new_crm(self):
+        """ Test with new crm """
+
+        resp = self.client.post(
+            self.VALIDATE_PARTIAL_PROPOSAL_PROJECT_URL,
+            {"opportunity_id": "12345"},
+            format="json",
+        )
+
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+
+    #############################################
+    # Tests that should fail below this block
+    #############################################
+
+    def test_blank_crm(self):
+        """ Test marking an inactive program as inactive (should fail) """
+
+        resp = self.client.post(
+            self.VALIDATE_PARTIAL_PROPOSAL_PROJECT_URL,
+            {"opportunity_id": ""},
+            format="json",
+        )
+
+        self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_existing_crm(self):
+        """ Test with existing crm """
+
+        resp = self.client.post(
+            self.VALIDATE_PARTIAL_PROPOSAL_PROJECT_URL,
+            {"opportunity_id": "1234"},
+            format="json",
+        )
+
+        self.assertEqual(resp.status_code, status.HTTP_409_CONFLICT)

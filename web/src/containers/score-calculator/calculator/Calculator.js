@@ -238,7 +238,7 @@ class Calculator extends Component {
       }
     } else {
       for (const el of [
-        "proj_description",
+        "opportunity_id",
         "sector",
         "segment",
         "project_type",
@@ -268,7 +268,7 @@ class Calculator extends Component {
       return true;
     }
 
-    if (!pa_number) {
+    if (!pa_number && project_type !== PROJECT_TYPE.PROPOSAL) {
       console.log(`Disabling Save because PA (required) is blank!`);
       return true;
     }
@@ -599,7 +599,7 @@ class Calculator extends Component {
               projects={projects}
               projectName={proj_description}
               forceCreateNew={forceCreateNew}
-              initializeNewProject={(name, pa) => {
+              initializeNewProject={(name, pa, type, crm) => {
                 this.setState({
                   proj_description: name,
                   pa_number: pa,
@@ -644,7 +644,7 @@ class Calculator extends Component {
                   end_date: null,
                   // Contract Value field
                   contract_value: null,
-                  project_type: PROJECT_TYPE.PROGRAM,
+                  project_type: type,
                   proposed_tier: null,
                   proposed_tier_justification: null,
                   override_tier: null,
@@ -656,7 +656,7 @@ class Calculator extends Component {
                   irad_current_fy_cost: null,
                   annual_revenue_in_millions: null,
                   annual_oi_annual_gross_margin_in_millions: null,
-                  opportunity_id: null,
+                  opportunity_id: crm,
                   mp: null,
                   business_unit: null,
                   // Set other page controls to defaults
@@ -983,7 +983,7 @@ class Calculator extends Component {
               contractsManager={contracts_manager}
               contractsManagerOnChange={opt => this.setState({ contractsManager: opt.value })}
               contractsManagerEmail={contracts_manager_email}
-              contractsManagerEmailOnChange={opt => this.setState({contractsManagerEmail: opt.value })}
+              contractsManagerEmailOnChange={opt => this.setState({ contractsManagerEmail: opt.value })}
               financeManager={finance_manager}
               financeManagerOnChange={opt => this.setState({ financeManager: opt.value })}
               financeManagerEmail={finance_manager_email}

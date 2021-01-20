@@ -99,3 +99,58 @@ def validate_partial_project(request):
         return HttpResponse(
             "Unexpected error occured.", status=status.HTTP_500_INTERNAL_SERVER_ERROR
         )
+
+@csrf_exempt
+@use_authentication
+@tiering_users_only
+def validate_partial_proposal_project(request):
+    """ Given a CRM ID, validates that this row could be
+        created in Tiering without breaking any rules concerning CRM ID
+        uniqueness "constraints" (which aren't actually database
+        constraints due to how weird they are).
+
+        Rules:
+            *   CRM ID may not be blank
+            *   CRM ID does not exist in Tiering
+
+        Warnings we must detect and report are as follows:
+            *   CRM ID does not exist in the system
+            *   CRM ID is in use in the system, but we do not
+                have a record where it is used
+        
+        Errors we must detect and report are as follows:
+            *   CRM ID must not be blank
+            *   CRM ID already exist in the system
+    """
+
+    data = json.load(request)
+
+    LOGGER.info("Verify data can be used to make new project:")
+    LOGGER.info(data)
+
+    crm = data["opportunity_id"]
+
+    # Case option is blank
+    if not crm:
+        return HttpResponse(
+            f"CRM ID cannot be blank!", status=status.HTTP_400_BAD_REQUEST
+        )
+
+    matchingCrm = ProjectTable.objects.filter(opportunity_id=crm)
+
+    # Case never-before-seen Crm Id
+    if len(matchingCrm) == 0:
+        return HttpResponse(status=status.HTTP_200_OK)
+
+    # Case Crm Id already in use
+    elif (len(matchingCrm) != 0):
+        return HttpResponse(
+            f"Another project with CRM ID '{crm}' already exists.",
+            status=status.HTTP_409_CONFLICT,
+        )
+
+    # I don't think this case exists?
+    else:
+        return HttpResponse(
+            "Unexpected error occured.", status=status.HTTP_500_INTERNAL_SERVER_ERROR
+        )

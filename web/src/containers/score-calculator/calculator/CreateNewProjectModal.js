@@ -1,7 +1,8 @@
 import React from "react";
 import styled from "styled-components";
 
-import { InputField } from "../../../components/StyledComponents";
+import { Select, InputField } from "../../../components/StyledComponents";
+import { PROJECT_TYPE } from "./CostFields";
 import * as API from "./api";
 
 const ModalHeader = styled.header`
@@ -32,15 +33,19 @@ const Link = styled.a`
     text-decoration: underline;
   }
 `;
+
 const CreateNewProjectModal = ({
   visible,
   buttonCancelAction,
   initializeNewProject,
   loadProjectByNameAndPA,
-  switchToSearchAction
+  switchToSearchAction,
+  projectType,
+  onChangeProjectType
 }) => {
   const [projectName, setProjectName] = React.useState("");
   const [paNumber, setPaNumber] = React.useState("");
+  const [crmId, setCrmId] = React.useState("");
   const [createClickable, setCreateClickable] = React.useState(false);
   const [showRedirectButton, setShowRedirectButton] = React.useState(false);
   const [warningText, setWarningText] = React.useState("");
@@ -62,31 +67,54 @@ const CreateNewProjectModal = ({
 
   // Hook to update message to user/available actions.
   React.useEffect(() => {
-    API.validatePartialProject({
-      proj_description: projectName,
-      pa_number: paNumber
-    }).then(resp => {
-      setShowRedirectButton(false);
-      if (resp.status === 200) {
-        setCreateClickable(true);
-        setWarningText("");
-      } else if (resp.status === 300) {
-        // Case PA or Name already in use, but not in this combo.
-        // Confirm but allow.
-        setCreateClickable(true);
-        setWarningText(`Warning: ${resp.data}`);
-      } else if (resp.status === 409) {
-        // Case user wants to create something that already exists.
-        setCreateClickable(false);
-        setWarningText(`Error: ${resp.data}`);
-        // Also need to display button to open existing project
-        setShowRedirectButton(true);
-      } else {
-        setCreateClickable(false);
-        setWarningText(`Error: ${resp.data}`);
-      }
-    });
-  }, [projectName, paNumber]);
+    {
+      projectType === PROJECT_TYPE.PROPOSAL ? (
+        API.validatePartialProposalProject({
+          opportunity_id: crmId
+        }).then(resp => {
+          setShowRedirectButton(false);
+          if (resp.status === 200) {
+            setCreateClickable(true);
+            setWarningText("");
+          } else if (resp.status === 409) {
+            // Case user wants to create something that already exists.
+            setCreateClickable(false);
+            setWarningText(`Error: ${resp.data}`);
+            // Also need to display button to open existing project
+            setShowRedirectButton(true);
+          } else {
+            setCreateClickable(false);
+            setWarningText(`Error: ${resp.data}`);
+          }
+        })
+      ) : (
+          API.validatePartialProject({
+            proj_description: projectName,
+            pa_number: paNumber
+          }).then(resp => {
+            setShowRedirectButton(false);
+            if (resp.status === 200) {
+              setCreateClickable(true);
+              setWarningText("");
+            } else if (resp.status === 300) {
+              // Case PA or Name already in use, but not in this combo.
+              // Confirm but allow.
+              setCreateClickable(true);
+              setWarningText(`Warning: ${resp.data}`);
+            } else if (resp.status === 409) {
+              // Case user wants to create something that already exists.
+              setCreateClickable(false);
+              setWarningText(`Error: ${resp.data}`);
+              // Also need to display button to open existing project
+              setShowRedirectButton(true);
+            } else {
+              setCreateClickable(false);
+              setWarningText(`Error: ${resp.data}`);
+            }
+          })
+        )
+    }
+  }, [projectName, paNumber, crmId, projectType]);
 
   return (
     <div className={`modal ${visible ? "is-active" : ""}`}>
@@ -104,18 +132,55 @@ const CreateNewProjectModal = ({
           />
         </ModalHeader>
         <section className="modal-card-body">
-          <InputField
-            title="Project Name"
+          <Select
+            isClearable={false}
+            title="Project Type"
             debounce={true}
-            value={projectName}
-            onChange={e => setProjectName(e.target.value)}
+            value={
+              projectType === PROJECT_TYPE.PROGRAM
+                ? { label: "Program", value: PROJECT_TYPE.PROGRAM }
+                : projectType === PROJECT_TYPE.IRAD
+                  ? { label: "IR&D", value: PROJECT_TYPE.IRAD }
+                  : { label: "Proposal", value: PROJECT_TYPE.PROPOSAL }
+            }
+            onChange={onChangeProjectType}
+            options={[
+              { label: "Program", value: PROJECT_TYPE.PROGRAM },
+              { label: "IR&D", value: PROJECT_TYPE.IRAD },
+              { label: "Proposal", value: PROJECT_TYPE.PROPOSAL }
+            ]}
           />
-          <InputField
-            title="PA Number"
-            debounce={true}
-            value={paNumber}
-            onChange={e => setPaNumber(e.target.value)}
-          />
+          {projectType === PROJECT_TYPE.PROPOSAL ? (
+            <div
+              className="column"
+              style={{ paddingLeft: 0, paddingTop: 0, paddingRight: 0 }}
+            >
+              <InputField
+                title="CRM ID"
+                debounce={true}
+                value={crmId}
+                onChange={e => setCrmId(e.target.value)}
+              />
+            </div>
+          ) : (
+              <div
+                className="column"
+                style={{ paddingLeft: 0, paddingTop: 0, paddingRight: 0 }}
+              >
+                <InputField
+                  title="Project Name"
+                  debounce={true}
+                  value={projectName}
+                  onChange={e => setProjectName(e.target.value)}
+                />
+                <InputField
+                  title="PA Number"
+                  debounce={true}
+                  value={paNumber}
+                  onChange={e => setPaNumber(e.target.value)}
+                />
+              </div>
+            )}
         </section>
         <section className="modal-card-body has-text-centered">
           {warningText ? (
@@ -151,25 +216,26 @@ const CreateNewProjectModal = ({
                   Open Existing Project
                 </button>
               ) : (
-                <button
-                  className="button is-fullwidth is-info"
-                  onClick={() => {
-                    initializeNewProject(projectName, paNumber);
-                    buttonCancelAction();
-                    setProjectName("");
-                    setPaNumber("");
-                    // eslint-disable-next-line no-restricted-globals
-                    history.pushState(
-                      { project_id: null },
-                      "Tiering",
-                      `/score-calculator/`
-                    );
-                  }}
-                  disabled={!createClickable}
-                >
-                  Create
-                </button>
-              )}
+                  <button
+                    className="button is-fullwidth is-info"
+                    onClick={() => {
+                      initializeNewProject(projectName, paNumber, projectType, crmId);
+                      buttonCancelAction();
+                      setProjectName("");
+                      setPaNumber("");
+                      setCrmId("");
+                      // eslint-disable-next-line no-restricted-globals
+                      history.pushState(
+                        { project_id: null },
+                        "Tiering",
+                        `/score-calculator/`
+                      );
+                    }}
+                    disabled={!createClickable}
+                  >
+                    Create
+                  </button>
+                )}
             </div>
           </div>
         </footer>
