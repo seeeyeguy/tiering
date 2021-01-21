@@ -144,7 +144,7 @@ def validate_partial_proposal_project(request):
 
     # Case option is blank
     if not crm:
-        returnResponse = HttpResponse(
+        return HttpResponse(
             f"CRM ID cannot be blank!", status=status.HTTP_400_BAD_REQUEST
         )
 
