@@ -1,13 +1,12 @@
 import json
 import logging
 
-from django.http import HttpResponse, JsonResponse
+from django.http import HttpResponse
 from django.views.decorators.csrf import csrf_exempt
 from rest_framework import status
-import reversion
 
 from dsa_auth.decorators import tiering_users_only, use_authentication
-from score_calculator.models.ProjectTable import ProjectTable, SOURCE_USER_ENTERED
+from score_calculator.models.ProjectTable import ProjectTable
 
 LOGGER = logging.getLogger(__name__)
 
@@ -31,7 +30,7 @@ def validate_partial_project(request):
                 but the other is new/not-in-use
             *   Both PA and Name are in use in the system, but we do not
                 have a record where this PA and Name are used together
-        
+
         Errors we must detect and report are as follows:
             *   Either PA or Name blank
             *   This combination of PA and Name already in use in the
@@ -82,8 +81,11 @@ def validate_partial_project(request):
     elif (
         len(matchingName) != 0 and len(matchingPA) != 0 and len(matchingNameAndPA) == 0
     ):
+        # Pylint error fix
+        response = (f"Projects with PA number '{pa}' and projects with"
+                    f" name '{name}' already exists.")
         return HttpResponse(
-            f"Projects with PA number '{pa}' and projects with name '{name}' already exists.",
+            response,
             status=status.HTTP_300_MULTIPLE_CHOICES,
         )
 
@@ -117,7 +119,7 @@ def validate_partial_proposal_project(request):
             *   CRM ID does not exist in the system
             *   CRM ID is in use in the system, but we do not
                 have a record where it is used
-        
+
         Errors we must detect and report are as follows:
             *   CRM ID must not be blank
             *   CRM ID already exist in the system
@@ -143,14 +145,8 @@ def validate_partial_proposal_project(request):
         return HttpResponse(status=status.HTTP_200_OK)
 
     # Case Crm Id already in use
-    elif (len(matchingCrm) != 0):
+    else:
         return HttpResponse(
             f"Another project with CRM ID '{crm}' already exists.",
             status=status.HTTP_409_CONFLICT,
-        )
-
-    # I don't think this case exists?
-    else:
-        return HttpResponse(
-            "Unexpected error occured.", status=status.HTTP_500_INTERNAL_SERVER_ERROR
         )
