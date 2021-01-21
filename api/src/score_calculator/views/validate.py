@@ -55,15 +55,20 @@ def validate_partial_project(request):
     matchingPA = ProjectTable.objects.filter(pa_number=pa)
     matchingNameAndPA = ProjectTable.objects.filter(proj_description=name, pa_number=pa)
 
+    # For Pylint errors
+    returnResponse = 0
+
     # Case never-before-seen Name & PA (gold star!)
-    if len(matchingName) == 0 and len(matchingPA) == 0 and len(matchingNameAndPA) == 0:
-        return HttpResponse(status=status.HTTP_200_OK)
+    if ( 
+        len(matchingName) == 0 and len(matchingPA) == 0 and len(matchingNameAndPA) == 0
+    ):
+        returnResponse = HttpResponse(status=status.HTTP_200_OK)
 
     # Case name already in use
     elif (
         len(matchingName) != 0 and len(matchingPA) == 0 and len(matchingNameAndPA) == 0
     ):
-        return HttpResponse(
+        returnResponse = HttpResponse(
             f"Another project with name '{name}' already exists.",
             status=status.HTTP_300_MULTIPLE_CHOICES,
         )
@@ -72,7 +77,7 @@ def validate_partial_project(request):
     elif (
         len(matchingName) == 0 and len(matchingPA) != 0 and len(matchingNameAndPA) == 0
     ):
-        return HttpResponse(
+        returnResponse = HttpResponse(
             f"Another project with PA number '{pa}' already exists.",
             status=status.HTTP_300_MULTIPLE_CHOICES,
         )
@@ -84,23 +89,26 @@ def validate_partial_project(request):
         # Pylint error fix
         response = (f"Projects with PA number '{pa}' and projects with"
                     f" name '{name}' already exists.")
-        return HttpResponse(
+        returnResponse = HttpResponse(
             response,
             status=status.HTTP_300_MULTIPLE_CHOICES,
         )
 
     # Case PA already in use
     elif len(matchingNameAndPA) != 0:
-        return HttpResponse(
+        returnResponse = HttpResponse(
             f"Another project with PA number '{pa}' and name '{name}' already exists.",
             status=status.HTTP_409_CONFLICT,
         )
 
     # I don't think this case exists?
     else:
-        return HttpResponse(
+        returnResponse = HttpResponse(
             "Unexpected error occured.", status=status.HTTP_500_INTERNAL_SERVER_ERROR
         )
+
+    return returnResponse
+
 
 @csrf_exempt
 @use_authentication
