@@ -59,7 +59,7 @@ def validate_partial_project(request):
     returnResponse = 0
 
     # Case never-before-seen Name & PA (gold star!)
-    if ( 
+    if (
         len(matchingName) == 0 and len(matchingPA) == 0 and len(matchingNameAndPA) == 0
     ):
         returnResponse = HttpResponse(status=status.HTTP_200_OK)
@@ -140,9 +140,11 @@ def validate_partial_proposal_project(request):
 
     crm = data["opportunity_id"]
 
+    returnResponse = 0
+
     # Case option is blank
     if not crm:
-        return HttpResponse(
+        returnResponse = HttpResponse(
             f"CRM ID cannot be blank!", status=status.HTTP_400_BAD_REQUEST
         )
 
@@ -150,11 +152,13 @@ def validate_partial_proposal_project(request):
 
     # Case never-before-seen Crm Id
     if len(matchingCrm) == 0:
-        return HttpResponse(status=status.HTTP_200_OK)
+        returnResponse = HttpResponse(status=status.HTTP_200_OK)
 
     # Case Crm Id already in use
     else:
-        return HttpResponse(
+        returnResponse = HttpResponse(
             f"Another project with CRM ID '{crm}' already exists.",
             status=status.HTTP_409_CONFLICT,
         )
+
+    return returnResponse
