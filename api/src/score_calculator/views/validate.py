@@ -111,7 +111,8 @@ def validate_partial_project(request):
         # I don't think this case exists?
         else:
             return_response = HttpResponse(
-                "Unexpected error occured.", status=status.HTTP_500_INTERNAL_SERVER_ERROR
+                "Unexpected error occured.",
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
 
         return return_response
