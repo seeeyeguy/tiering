@@ -1,7 +1,7 @@
 import json
 import logging
 
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from rest_framework import status
 
@@ -54,20 +54,23 @@ def validate_partial_project(request):
 
         matching_name = ProjectTable.objects.filter(proj_description=name)
         matching_PA = ProjectTable.objects.filter(pa_number=pa)
-        matching_name_and_PA = ProjectTable.objects.filter(proj_description=name, pa_number=pa)
+        matching_name_and_PA = ProjectTable.objects.filter(proj_description=name,
+                                pa_number=pa)
 
         # For Pylint errors
         return_response = 0
 
         # Case never-before-seen Name & PA (gold star!)
         if (
-            len(matching_name) == 0 and len(matching_PA) == 0 and len(matching_name_and_PA) == 0
+            len(matching_name) == 0 and len(matching_PA) == 0 and
+            len(matching_name_and_PA) == 0
         ):
             return_response = HttpResponse(status=status.HTTP_200_OK)
 
         # Case name already in use
         elif (
-            len(matching_name) != 0 and len(matching_PA) == 0 and len(matching_name_and_PA) == 0
+            len(matching_name) != 0 and len(matching_PA) == 0 and
+            len(matching_name_and_PA) == 0
         ):
             return_response = HttpResponse(
                 f"Another project with name '{name}' already exists.",
@@ -76,7 +79,8 @@ def validate_partial_project(request):
 
         # Case PA already in use
         elif (
-            len(matching_name) == 0 and len(matching_PA) != 0 and len(matching_name_and_PA) == 0
+            len(matching_name) == 0 and len(matching_PA) != 0 and
+            len(matching_name_and_PA) == 0
         ):
             return_response = HttpResponse(
                 f"Another project with PA number '{pa}' already exists.",
@@ -85,7 +89,8 @@ def validate_partial_project(request):
 
         # Case name and PA already in use, but not together
         elif (
-            len(matching_name) != 0 and len(matching_PA) != 0 and len(matching_name_and_PA) == 0
+            len(matching_name) != 0 and len(matching_PA) != 0 and
+            len(matching_name_and_PA) == 0
         ):
             # Pylint error fix
             response = (f"Projects with PA number '{pa}' and projects with"
@@ -98,7 +103,8 @@ def validate_partial_project(request):
         # Case PA already in use
         elif len(matching_name_and_PA) != 0:
             return_response = HttpResponse(
-                f"Another project with PA number '{pa}' and name '{name}' already exists.",
+                (f"Another project with PA number '{pa}' and name '{name}'"
+                 f"already exists."),
                 status=status.HTTP_409_CONFLICT,
             )
 
