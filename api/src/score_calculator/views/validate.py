@@ -42,72 +42,76 @@ def validate_partial_project(request):
     LOGGER.info("Verify data can be used to make new project:")
     LOGGER.info(data)
 
-    name = data["proj_description"]
-    pa = data["pa_number"]
+    try:
+        name = data["proj_description"]
+        pa = data["pa_number"]
 
-    # Case either option blank
-    if not name or not pa:
-        return HttpResponse(
-            f"Neither name nor PA may be blank!", status=status.HTTP_400_BAD_REQUEST
-        )
+        # Case either option blank
+        if not name or not pa:
+            return HttpResponse(
+                f"Neither name nor PA may be blank!", status=status.HTTP_400_BAD_REQUEST
+            )
 
-    matchingName = ProjectTable.objects.filter(proj_description=name)
-    matchingPA = ProjectTable.objects.filter(pa_number=pa)
-    matchingNameAndPA = ProjectTable.objects.filter(proj_description=name, pa_number=pa)
+        matching_name = ProjectTable.objects.filter(proj_description=name)
+        matching_PA = ProjectTable.objects.filter(pa_number=pa)
+        matching_name_and_PA = ProjectTable.objects.filter(proj_description=name, pa_number=pa)
 
-    # For Pylint errors
-    returnResponse = 0
+        # For Pylint errors
+        return_response = 0
 
-    # Case never-before-seen Name & PA (gold star!)
-    if (
-        len(matchingName) == 0 and len(matchingPA) == 0 and len(matchingNameAndPA) == 0
-    ):
-        returnResponse = HttpResponse(status=status.HTTP_200_OK)
+        # Case never-before-seen Name & PA (gold star!)
+        if (
+            len(matching_name) == 0 and len(matching_PA) == 0 and len(matching_name_and_PA) == 0
+        ):
+            return_response = HttpResponse(status=status.HTTP_200_OK)
 
-    # Case name already in use
-    elif (
-        len(matchingName) != 0 and len(matchingPA) == 0 and len(matchingNameAndPA) == 0
-    ):
-        returnResponse = HttpResponse(
-            f"Another project with name '{name}' already exists.",
-            status=status.HTTP_300_MULTIPLE_CHOICES,
-        )
+        # Case name already in use
+        elif (
+            len(matching_name) != 0 and len(matching_PA) == 0 and len(matching_name_and_PA) == 0
+        ):
+            return_response = HttpResponse(
+                f"Another project with name '{name}' already exists.",
+                status=status.HTTP_300_MULTIPLE_CHOICES,
+            )
 
-    # Case PA already in use
-    elif (
-        len(matchingName) == 0 and len(matchingPA) != 0 and len(matchingNameAndPA) == 0
-    ):
-        returnResponse = HttpResponse(
-            f"Another project with PA number '{pa}' already exists.",
-            status=status.HTTP_300_MULTIPLE_CHOICES,
-        )
+        # Case PA already in use
+        elif (
+            len(matching_name) == 0 and len(matching_PA) != 0 and len(matching_name_and_PA) == 0
+        ):
+            return_response = HttpResponse(
+                f"Another project with PA number '{pa}' already exists.",
+                status=status.HTTP_300_MULTIPLE_CHOICES,
+            )
 
-    # Case name and PA already in use, but not together
-    elif (
-        len(matchingName) != 0 and len(matchingPA) != 0 and len(matchingNameAndPA) == 0
-    ):
-        # Pylint error fix
-        response = (f"Projects with PA number '{pa}' and projects with"
-                    f" name '{name}' already exists.")
-        returnResponse = HttpResponse(
-            response,
-            status=status.HTTP_300_MULTIPLE_CHOICES,
-        )
+        # Case name and PA already in use, but not together
+        elif (
+            len(matching_name) != 0 and len(matching_PA) != 0 and len(matching_name_and_PA) == 0
+        ):
+            # Pylint error fix
+            response = (f"Projects with PA number '{pa}' and projects with"
+                        f" name '{name}' already exists.")
+            return_response = HttpResponse(
+                response,
+                status=status.HTTP_300_MULTIPLE_CHOICES,
+            )
 
-    # Case PA already in use
-    elif len(matchingNameAndPA) != 0:
-        returnResponse = HttpResponse(
-            f"Another project with PA number '{pa}' and name '{name}' already exists.",
-            status=status.HTTP_409_CONFLICT,
-        )
+        # Case PA already in use
+        elif len(matching_name_and_PA) != 0:
+            return_response = HttpResponse(
+                f"Another project with PA number '{pa}' and name '{name}' already exists.",
+                status=status.HTTP_409_CONFLICT,
+            )
 
-    # I don't think this case exists?
-    else:
-        returnResponse = HttpResponse(
-            "Unexpected error occured.", status=status.HTTP_500_INTERNAL_SERVER_ERROR
-        )
+        # I don't think this case exists?
+        else:
+            return_response = HttpResponse(
+                "Unexpected error occured.", status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
 
-    return returnResponse
+        return return_response
+
+    except ProjectTable.DoesNotExist:
+        return JsonResponse(data={})
 
 
 @csrf_exempt
@@ -138,27 +142,31 @@ def validate_partial_proposal_project(request):
     LOGGER.info("Verify data can be used to make new project:")
     LOGGER.info(data)
 
-    crm = data["opportunity_id"]
+    try:
+        crm = data["opportunity_id"]
 
-    returnResponse = 0
+        return_response = 0
 
-    # Case option is blank
-    if not crm:
-        return HttpResponse(
-            f"CRM ID cannot be blank!", status=status.HTTP_400_BAD_REQUEST
-        )
+        # Case option is blank
+        if not crm:
+            return HttpResponse(
+                f"CRM ID cannot be blank!", status=status.HTTP_400_BAD_REQUEST
+            )
 
-    matchingCrm = ProjectTable.objects.filter(opportunity_id=crm)
+        matchingCrm = ProjectTable.objects.filter(opportunity_id=crm)
 
-    # Case never-before-seen Crm Id
-    if len(matchingCrm) == 0:
-        returnResponse = HttpResponse(status=status.HTTP_200_OK)
+        # Case never-before-seen Crm Id
+        if len(matchingCrm) == 0:
+            return_response = HttpResponse(status=status.HTTP_200_OK)
 
-    # Case Crm Id already in use
-    else:
-        returnResponse = HttpResponse(
-            f"Another project with CRM ID '{crm}' already exists.",
-            status=status.HTTP_409_CONFLICT,
-        )
+        # Case Crm Id already in use
+        else:
+            return_response = HttpResponse(
+                f"Another project with CRM ID '{crm}' already exists.",
+                status=status.HTTP_409_CONFLICT,
+            )
 
-    return returnResponse
+        return return_response
+
+    except ProjectTable.DoesNotExist:
+        return JsonResponse(data={})
