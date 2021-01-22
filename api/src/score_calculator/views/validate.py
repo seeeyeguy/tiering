@@ -160,10 +160,10 @@ def validate_partial_proposal_project(request):
                 f"CRM ID cannot be blank!", status=status.HTTP_400_BAD_REQUEST
             )
 
-        matchingCrm = ProjectTable.objects.filter(opportunity_id=crm)
+        matching_crm = ProjectTable.objects.filter(opportunity_id=crm)
 
         # Case never-before-seen Crm Id
-        if len(matchingCrm) == 0:
+        if len(matching_crm) == 0:
             return_response = HttpResponse(status=status.HTTP_200_OK)
 
         # Case Crm Id already in use
