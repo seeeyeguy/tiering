@@ -669,8 +669,8 @@ class Calculator extends Component {
                   comments: "",
                 });
               }}
-              loadProjectByNameAndPA={(name, pa) => {
-                API.loadProjectDataByNameAndPA(name, pa).then(resp => {
+              loadProjectByNameAndPAOrCrm={(name, pa, crm) => {
+                API.loadProjectDataByNameAndPAOrCrm(name, pa, crm).then(resp => {
                   this.setState({
                     ...resp,
                     project: resp.id,

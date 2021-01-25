@@ -40,16 +40,17 @@ export const loadProjectData = project => {
     });
 };
 
-export const loadProjectDataByNameAndPA = (name, pa) => {
+export const loadProjectDataByNameAndPAOrCrm = (name, pa, crm) => {
   return axios
     .post(API.SCORE_CALCULATOR.v1.FETCH_PROJECT_DATA, {
       proj_description: name,
       pa_number: pa,
+      opportunity_id: crm,
     })
     .catch(resp => conditionallyRedirect(resp))
     .then(resp => resp.data)
     .then(resp => {
-      console.log(`- Project Data for [${name} (${pa})] -`);
+      console.log(`- Project Data for [${name} (${pa}) ${crm}] -`);
       console.log(resp);
       return resp;
     });

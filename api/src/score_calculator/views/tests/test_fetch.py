@@ -30,7 +30,8 @@ class TestFetch(APITestCase):
 
         resp = self.client.post(
             self.FETCH_PROJECT_DATA,
-            {"proj_description": "Legend", "pa_number": "6C27"},
+            {"proj_description": "Legend", "pa_number": "6C27",
+             "opportunity_id": ""},
             format="json",
         )
 

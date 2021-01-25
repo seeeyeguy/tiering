@@ -38,7 +38,7 @@ const CreateNewProjectModal = ({
   visible,
   buttonCancelAction,
   initializeNewProject,
-  loadProjectByNameAndPA,
+  loadProjectByNameAndPAOrCrm,
   switchToSearchAction,
   projectType,
   onChangeProjectType
@@ -209,7 +209,7 @@ const CreateNewProjectModal = ({
                 <button
                   className="button is-fullwidth is-success"
                   onClick={() => {
-                    loadProjectByNameAndPA(projectName, paNumber);
+                    loadProjectByNameAndPAOrCrm(projectName, paNumber, crmId);
                     buttonCancelAction();
                   }}
                 >

@@ -92,7 +92,17 @@ def fetch_project_data(request):
 
             project = ProjectTable.objects.get(id=project_id)
 
-        if "proj_description" in data and "pa_number" in data:
+        if "opportunity_id" in data and data["opportunity_id"] != "":
+            filtered = ProjectTable.objects.filter(
+                opportunity_id=data["opportunity_id"]
+            )
+            if len(filtered) == 0:
+                return HttpResponse(
+                    "No projects have this CRM ID", status=400
+                )
+            project = filtered[0]
+
+        elif "proj_description" in data and "pa_number" in data:
             filtered = ProjectTable.objects.filter(
                 proj_description=data["proj_description"], pa_number=data["pa_number"]
             )
@@ -102,15 +112,14 @@ def fetch_project_data(request):
                 )
 
             project = filtered[0]
-
-        # Reach out to PMEO MD and ensure is_active & is_active_locked
-        # are correctly set in Tiering
-        pa_active = get_if_pa_active(project.pa_number, project.segment)
-        if pa_active["is_active_locked"]:
-            project.is_active = pa_active["is_active"]
-            project.is_active_locked = True
-        else:
-            project.is_active_locked = False
+            # Reach out to PMEO MD and ensure is_active & is_active_locked
+            # are correctly set in Tiering
+            pa_active = get_if_pa_active(project.pa_number, project.segment)
+            if pa_active["is_active_locked"]:
+                project.is_active = pa_active["is_active"]
+                project.is_active_locked = True
+            else:
+                project.is_active_locked = False
 
         project.save_without_date_update()
 

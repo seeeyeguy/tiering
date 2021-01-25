@@ -96,7 +96,7 @@ const ProjectInfo = ({
   searchProjectsModalVisible,
   setSearchProjectsModalVisible,
   initializeNewProject,
-  loadProjectByNameAndPA,
+  loadProjectByNameAndPAOrCrm,
   newProjectModalVisible,
   setNewProjectModalVisible,
   toggleVisibleModals
@@ -251,7 +251,7 @@ const ProjectInfo = ({
         visible={newProjectModalVisible}
         buttonCancelAction={() => setNewProjectModalVisible(false)}
         initializeNewProject={initializeNewProject}
-        loadProjectByNameAndPA={loadProjectByNameAndPA}
+        loadProjectByNameAndPAOrCrm={loadProjectByNameAndPAOrCrm}
         switchToSearchAction={toggleVisibleModals}
         projectType={projectType}
         onChangeProjectType={onChangeProjectType}
