@@ -295,7 +295,7 @@ def run():
                     sector="Space Systems",
                     division="Unknown",
                     proposal_contract_type=contract_type,
-                    prime_vs_sub=business_arrangement,
+                    l3harris_role=business_arrangement,
                     annual_revenue_in_millions=estimated_value,
                     last_edited_by="Tiering Automated Ingest",
                     sole_source=competition_type,

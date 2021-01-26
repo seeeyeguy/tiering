@@ -21,39 +21,65 @@
             "total_discretionary_investment": "", 
             "sole_source_hidden": "0 - No", 
             "sole_source": "0 - No", 
-            "prime_vs_sub_hidden": "0 - Sub", 
-            "prime_vs_sub": "0 - Sub"
+            "l3harris_role_hidden": "",
+            "l3harris_role": ""
          }
      },
      {
          "model": "score_calculator.proposalsummaryhelper", 
          "pk": 2, 
          "fields": {
-             "weight": 1.0, 
-             "score": 1, 
-             "proposal_contract_type_hidden": "1 - T&M", 
-             "proposal_contract_type": "1 - T&M", 
-             "strategic_importance_hidden": "1 - Low", 
-             "strategic_importance": "1 - Low", 
-             "program_type_hidden": "1 - O&M", 
-             "program_type": "1 - O&M", 
+             "weight": 0.5, 
+             "score": 0.5, 
+             "proposal_contract_type_hidden": "1 - FPLOE, T&M", 
+             "proposal_contract_type": "1 - FPLOE, T&M", 
+             "strategic_importance_hidden": "1 - Very Low", 
+             "strategic_importance": "1 - Very Low", 
+             "program_type_hidden": "1 - Study", 
+             "program_type": "1 - Study", 
              "solution_type_hidden": "1 - Component", 
              "solution_type": "1 - Component", 
-             "teaming_content_hidden": "1 - 0-20%", 
-             "teaming_content": "1 - 0-20%", 
-             "international_domestic_commercial_hidden": "1 - Commercial", 
-             "international_domestic_commercial": "1 - Commercial", 
+             "teaming_content_hidden": "", 
+             "teaming_content": "", 
+             "international_domestic_commercial_hidden": "1 - Domestic Government", 
+             "international_domestic_commercial": "1 - Domestic Government", 
              "total_discretionary_investment_hidden": "1 - Low", 
              "total_discretionary_investment": "1 - Low", 
              "sole_source_hidden": "", 
              "sole_source": "", 
-             "prime_vs_sub_hidden": "", 
-             "prime_vs_sub": ""
+             "l3harris_role_hidden": "1 - Supplier",
+             "l3harris_role": "1 - Supplier"
          }
      },
      {
          "model": "score_calculator.proposalsummaryhelper", 
          "pk": 3, 
+         "fields": {
+             "weight": 1.0, 
+             "score": 1, 
+             "proposal_contract_type_hidden": "3 - CPLOE", 
+             "proposal_contract_type": "3 - CPLOE", 
+             "strategic_importance_hidden": "3 - Low", 
+             "strategic_importance": "3 - Low", 
+             "program_type_hidden": "3 - O&M, Services", 
+             "program_type": "3 - O&M, Services", 
+             "solution_type_hidden": "3 - Sub-System or Services", 
+             "solution_type": "3 - Sub-System or Services", 
+             "teaming_content_hidden": "3 - 0-20%", 
+             "teaming_content": "3 - 0-20%", 
+             "international_domestic_commercial_hidden": "3 - Domestic Commercial", 
+             "international_domestic_commercial": "3 - Domestic Commercial", 
+             "total_discretionary_investment_hidden": "3 - Low", 
+             "total_discretionary_investment": "3 - Low",
+             "sole_source_hidden": "", 
+             "sole_source": "",
+             "l3harris_role_hidden": "3 - Subcontractor to L3H",
+             "l3harris_role": "3 - Subcontractor to L3H"
+         }
+     },
+     {
+         "model": "score_calculator.proposalsummaryhelper", 
+         "pk": 4, 
          "fields": {
              "weight": 3.0, 
              "score": 5, 
@@ -67,19 +93,19 @@
              "solution_type": "5 - System", 
              "teaming_content_hidden": "5 - 21-40%", 
              "teaming_content": "5 - 21-40%", 
-             "international_domestic_commercial_hidden": "5 - Domestic", 
-             "international_domestic_commercial": "5 - Domestic", 
+             "international_domestic_commercial_hidden": "5 - International Commercial", 
+             "international_domestic_commercial": "5 - International Commercial", 
              "total_discretionary_investment_hidden": "5 - Medium", 
              "total_discretionary_investment": "5 - Medium", 
              "sole_source_hidden": "", 
              "sole_source": "", 
-             "prime_vs_sub_hidden": "", 
-             "prime_vs_sub": ""
+             "l3harris_role_hidden": "5 - Subcontract, Sub Prime",
+             "l3harris_role": "5 - Subcontract, Sub Prime"
          }
      },
      {
          "model": "score_calculator.proposalsummaryhelper", 
-         "pk": 4, 
+         "pk": 5, 
          "fields": {
              "weight": 7.0, 
              "score": 9, 
@@ -93,14 +119,14 @@
              "solution_type": "9 - End-to-end", 
              "teaming_content_hidden": "9 - >40%", 
              "teaming_content": "9 - >40%", 
-             "international_domestic_commercial_hidden": "9 - International", 
-             "international_domestic_commercial": "9 - International", 
+             "international_domestic_commercial_hidden": "9 - International Government", 
+             "international_domestic_commercial": "9 - International Government", 
              "total_discretionary_investment_hidden": "9 - High", 
              "total_discretionary_investment": "9 - High", 
              "sole_source_hidden": "9 - Yes", 
              "sole_source": "9 - Yes", 
-             "prime_vs_sub_hidden": "9 - Prime", 
-             "prime_vs_sub": "9 - Prime"
+             "l3harris_role_hidden": "9 - Prime, Partnership, JV",
+             "l3harris_role": "9 - Prime, Partnership, JV"
          }
      }
 ]

@@ -144,9 +144,7 @@ export const totalDiscInvToolTip = (
     ~$10M
   </p>
 );
-
 export const soleSourceToolTip = <p>Is this a sole source proposal?</p>;
-
-export const primeSubToolTip = (
-  <p> Is L3Harris the Prime or a Sub for this proposal?</p>
+export const l3HarrisRoleToolTip = (
+  <p> What is the L3Harris role for this proposal?</p>
 );

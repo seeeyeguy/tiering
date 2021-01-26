@@ -78,7 +78,7 @@ class TestUpdate(APITestCase):
             "international_domestic_commercial": None,
             "total_discretionary_investment": None,
             "sole_source": None,
-            "prime_vs_sub": None,
+            "l3harris_role": None,
             "impact": 10.0,
             "risk": 8.3511,
             "combined_score": 9,
@@ -149,7 +149,7 @@ class TestUpdate(APITestCase):
             "international_domestic_commercial": None,
             "total_discretionary_investment": None,
             "sole_source": None,
-            "prime_vs_sub": None,
+            "l3harris_role": None,
             "impact": 10.0,
             "risk": 8.3511,
             "combined_score": 9,
@@ -218,10 +218,13 @@ class TestUpdate(APITestCase):
             "program_type": "9 - Development",
             "solution_type": "9 - End-to-end",
             "teaming_content": "5 - 21-40%",
-            "international_domestic_commercial": "5 - Domestic",
+            "international_domestic_commercial": "5 - International Commercial",
             "total_discretionary_investment": "5 - Medium",
             "sole_source": "0 - No",
-            "prime_vs_sub": "9 - Prime",
+            "l3harris_role": "9 - Prime, Partnership, JV",
+            "direct_sales": 50000,
+            "irad_proposal": 1000000,
+            "capital_proposal": 200000,
             "impact": 0,
             "risk": 7.8,
             "combined_score": 7.8,
@@ -236,9 +239,9 @@ class TestUpdate(APITestCase):
 
         data = json.loads(resp.content)
 
-        self.assertEqual(data["risk"], 8)
+        self.assertEqual(data["risk"], 13)
         self.assertEqual(data["impact"], 0)
-        self.assertEqual(data["combined_score"], 8)
+        self.assertEqual(data["combined_score"], 13)
         self.assertEqual(data["tier"], 1)
         self.assertEqual(data["final_tier"], 1)
 
@@ -292,7 +295,7 @@ class TestUpdate(APITestCase):
             "international_domestic_commercial": None,
             "total_discretionary_investment": None,
             "sole_source": None,
-            "prime_vs_sub": None,
+            "l3harris_role": None,
             "impact": 10.0,
             "risk": 8.3511,
             "combined_score": 9,
@@ -357,7 +360,7 @@ class TestUpdate(APITestCase):
             "international_domestic_commercial": None,
             "total_discretionary_investment": None,
             "sole_source": None,
-            "prime_vs_sub": None,
+            "l3harris_role": None,
             "impact": 10.0,
             "risk": 8.3511,
             "combined_score": 9,
@@ -422,7 +425,7 @@ class TestUpdate(APITestCase):
             "international_domestic_commercial": None,
             "total_discretionary_investment": None,
             "sole_source": None,
-            "prime_vs_sub": None,
+            "l3harris_role": None,
             "impact": 10.0,
             "risk": 8.3511,
             "combined_score": 9,
@@ -488,7 +491,7 @@ class TestUpdate(APITestCase):
             "international_domestic_commercial": None,
             "total_discretionary_investment": None,
             "sole_source": None,
-            "prime_vs_sub": None,
+            "l3harris_role": None,
             "impact": 10.0,
             "risk": 8.3511,
             "combined_score": 9,

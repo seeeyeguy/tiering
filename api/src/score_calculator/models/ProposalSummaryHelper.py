@@ -21,8 +21,8 @@ class ProposalSummaryHelper(models.Model):
     total_discretionary_investment = models.TextField()
     sole_source_hidden = models.TextField()
     sole_source = models.TextField()
-    prime_vs_sub_hidden = models.TextField()
-    prime_vs_sub = models.TextField()
+    l3harris_role_hidden = models.TextField()
+    l3harris_role = models.TextField()
 
     class Meta:
         # If MODE is dev, manage table, else do not

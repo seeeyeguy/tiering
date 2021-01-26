@@ -1,33 +1,38 @@
 {
   "proposalContractType": [
-    "1 - T&M",
+    "1 - FPLOE, T&M",
+    "3 - CPLOE",
     "5 - Cost Plus",
     "9 - Fixed Price"
   ],
   "strategicImportance": [
-    "1 - Low",
+    "1 - Very Low",
+    "3 - Low",
     "5 - Medium",
     "9 - High"
   ],
   "programType": [
-    "1 - O&M",
+    "1 - Study",
+    "3 - O&M, Services",
     "5 - Production",
     "9 - Development"
   ],
   "solutionType": [
     "1 - Component",
+    "3 - Sub-System or Services",
     "5 - System",
     "9 - End-to-end"
   ],
   "teamingContent": [
-    "1 - 0-20%",
+    "3 - 0-20%",
     "5 - 21-40%",
     "9 - >40%"
   ],
   "internationalDomesticCommercial": [
-    "1 - Commercial",
-    "5 - Domestic",
-    "9 - International"
+    "1 - Domestic Government",
+    "3 - Domestic Commercial",
+    "5 - International Commercial",
+    "9 - International Government"
   ],
   "totalDiscretionaryInvestment": [
     "1 - Low",
@@ -38,8 +43,10 @@
     "0 - No",
     "9 - Yes"
   ],
-  "primeVsSub": [
-    "0 - Sub",
-    "9 - Prime"
+  "l3harrisRole": [
+    "1 - Supplier",
+    "3 - Subcontractor to L3H",
+    "5 - Subcontract, Sub Prime",
+    "9 - Prime, Partnership, JV"
   ]
 }
