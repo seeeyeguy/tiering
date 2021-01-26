@@ -253,6 +253,7 @@ class Calculator extends Component {
         "sole_source",
         "prime_vs_sub",
         "last_edited_by",
+        "annual_revenue_in_millions"
       ]) {
         if (!state[el]) {
           console.log(
@@ -670,27 +671,53 @@ class Calculator extends Component {
                 });
               }}
               loadProjectByNameAndPAOrCrm={(name, pa, crm) => {
-                API.loadProjectDataByNameAndPAOrCrm(name, pa, crm).then(resp => {
-                  this.setState({
-                    ...resp,
-                    project: resp.id,
-                    last_editor: resp.last_edited_by,
-                    last_edited_by: resp.last_edited_by,
-                    forceCreateNew: false,
-                  });
+                {
+                  project_type === PROJECT_TYPE.PROPOSAL ? (
+                    API.loadProjectDataByCrm(crm).then(resp => {
+                      this.setState({
+                        ...resp,
+                        project: resp.id,
+                        last_editor: resp.last_edited_by,
+                        last_edited_by: resp.last_edited_by,
+                        forceCreateNew: false,
+                      });
 
-                  // Update project_id in URL bar if it has changed
-                  if (project_id !== resp.project_id) {
-                    // eslint-disable-next-line no-restricted-globals
-                    history.pushState(
-                      { project_id: resp.project_id },
-                      "Tiering",
-                      `/score-calculator/${resp.project_id}`
-                    );
-                  }
+                      // Update project_id in URL bar if it has changed
+                      if (project_id !== resp.project_id) {
+                        // eslint-disable-next-line no-restricted-globals
+                        history.pushState(
+                          { project_id: resp.project_id },
+                          "Tiering",
+                          `/score-calculator/${resp.project_id}`
+                        );
+                      }
 
-                  return resp;
-                });
+                      return resp;
+                    })
+                  ) : (
+                      API.loadProjectDataByNameAndPA(name, pa).then(resp => {
+                        this.setState({
+                          ...resp,
+                          project: resp.id,
+                          last_editor: resp.last_edited_by,
+                          last_edited_by: resp.last_edited_by,
+                          forceCreateNew: false,
+                        });
+
+                        // Update project_id in URL bar if it has changed
+                        if (project_id !== resp.project_id) {
+                          // eslint-disable-next-line no-restricted-globals
+                          history.pushState(
+                            { project_id: resp.project_id },
+                            "Tiering",
+                            `/score-calculator/${resp.project_id}`
+                          );
+                        }
+
+                        return resp;
+                      })
+                    )
+                }
               }}
               projectLastEditedTime={last_edited_at}
               projectNameOnChange={newName => {

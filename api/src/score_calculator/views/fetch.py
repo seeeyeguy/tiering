@@ -92,17 +92,10 @@ def fetch_project_data(request):
 
             project = ProjectTable.objects.get(id=project_id)
 
-        if "opportunity_id" in data and data["opportunity_id"] != "":
-            filtered = ProjectTable.objects.filter(
-                opportunity_id=data["opportunity_id"]
-            )
-            if len(filtered) == 0:
-                return HttpResponse(
-                    "No projects have this CRM ID", status=400
-                )
-            project = filtered[0]
+        cond_pa = "pa_number" in data
+        cond_pd = "proj_description" in data
 
-        elif "proj_description" in data and "pa_number" in data:
+        if cond_pd and cond_pa and data["pa_number"] != "":
             filtered = ProjectTable.objects.filter(
                 proj_description=data["proj_description"], pa_number=data["pa_number"]
             )
@@ -120,6 +113,18 @@ def fetch_project_data(request):
                 project.is_active_locked = True
             else:
                 project.is_active_locked = False
+
+        elif "opportunity_id" in data and data["opportunity_id"] != "":
+            filtered = ProjectTable.objects.filter(
+                opportunity_id=data["opportunity_id"]
+            )
+            if len(filtered) == 0:
+                return HttpResponse(
+                    "No projects have this CRM ID", status=400
+                )
+            project = filtered[0]
+            project.is_active = True
+            project.is_active_locked = True
 
         project.save_without_date_update()
 
