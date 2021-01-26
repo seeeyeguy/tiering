@@ -29,6 +29,7 @@ services:
             # Fixes SSL CA Certs inside the container
             - REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-bundle.crt
             - MODE=dev
+            - ENV=test
             - USE_SIGN_IN=false
             - PORT_DB=${PORT_DB}
             - DB_USER=${DB_USER}
