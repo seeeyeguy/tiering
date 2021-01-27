@@ -152,20 +152,13 @@ def get_weight_investment(project):
     """Returns the weigth of the proposal investment."""
 
     direct_sales = project.direct_sales
-    direct_sales = float(direct_sales) if float(direct_sales) < 999999 else 999998
-    direct_sales = float(direct_sales) if float(direct_sales) > -999999 else -999998
+    direct_sales = float(direct_sales)
 
     irad_proposal = project.irad_proposal
-    irad_proposal = float(irad_proposal) if float(irad_proposal) < 999999 else 999998
-    irad_proposal = float(irad_proposal) if float(irad_proposal) > -999999 else -999998
+    irad_proposal = float(irad_proposal)
 
     capital_proposal = project.capital_proposal
-    capital_proposal = (
-        float(capital_proposal) if float(capital_proposal) < 999999 else 999998
-    )
-    capital_proposal = (
-        float(capital_proposal) if float(capital_proposal) > -999999 else -999998
-    )
+    capital_proposal = float(capital_proposal)
 
     try:
 
