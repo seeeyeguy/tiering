@@ -99,22 +99,12 @@ const DiffView = ({ state, diffs }) => {
             )}
           </div>
           <div className="column is-4">
-            {project_type === "Proposal" ? (
-              <IsActiveToggle
-                isActive={true}
-                disableButton={true}
-                project={proj_description}
-                projectType={project_type}
-                disabled
-              />
-            ) : (
-                <IsActiveToggle
-                  isActive={is_active}
-                  project={proj_description}
-                  projectType={project_type}
-                  disabled
-                />
-              )}
+            <IsActiveToggle
+              isActive={is_active}
+              project={proj_description}
+              projectType={project_type}
+              disabled
+            />
           </div>
         </div>
         <EqualColumns>

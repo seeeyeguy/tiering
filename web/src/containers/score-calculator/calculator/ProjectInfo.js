@@ -289,27 +289,15 @@ const ProjectInfo = ({
             )}
         </div>
         <div className="column is-4">
-          {projectType === "Proposal" ? (
-            <IsActiveToggle
-              isActive={true}
-              toggleIsActive={false}
-              project={project}
-              toggleState={toggleState}
-              forceCreateNew={forceCreateNew}
-              disableButton={true}
-              projectType={projectType}
-            />
-          ) : (
-              <IsActiveToggle
-                isActive={isActive}
-                toggleIsActive={toggleIsActive}
-                project={project}
-                toggleState={toggleState}
-                forceCreateNew={forceCreateNew}
-                disableButton={activityButtonLocked}
-                projectType={projectType}
-              />
-            )}
+          <IsActiveToggle
+            isActive={isActive}
+            toggleIsActive={toggleIsActive}
+            project={project}
+            toggleState={toggleState}
+            forceCreateNew={forceCreateNew}
+            disableButton={activityButtonLocked}
+            projectType={projectType}
+          />
         </div>
       </div>
       <EqualColumns>

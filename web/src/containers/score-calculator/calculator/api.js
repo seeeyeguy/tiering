@@ -45,7 +45,6 @@ export const loadProjectDataByNameAndPA = (name, pa) => {
     .post(API.SCORE_CALCULATOR.v1.FETCH_PROJECT_DATA, {
       proj_description: name,
       pa_number: pa,
-      opportunity_id: "",
     })
     .catch(resp => conditionallyRedirect(resp))
     .then(resp => resp.data)
@@ -59,8 +58,6 @@ export const loadProjectDataByNameAndPA = (name, pa) => {
 export const loadProjectDataByCrm = (crm) => {
   return axios
     .post(API.SCORE_CALCULATOR.v1.FETCH_PROJECT_DATA, {
-      proj_description: "",
-      pa_number: "",
       opportunity_id: crm,
     })
     .catch(resp => conditionallyRedirect(resp))

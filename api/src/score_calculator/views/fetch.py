@@ -123,18 +123,20 @@ def fetch_project_data(request):
                     "No projects have this CRM ID", status=400
                 )
             project = filtered[0]
-            project.is_active = True
-            project.is_active_locked = True
 
-        project.save_without_date_update()
+        if project is not None:
+            project.save_without_date_update()
 
-        ret = model_to_dict(project)
+            ret = model_to_dict(project)
 
-        # Add datetime data ommitted by Django's model_to_dict
-        ret["last_edited_at"] = project.last_edited_at
-        ret["project_id"] = project.id
+            # Add datetime data ommitted by Django's model_to_dict
+            ret["last_edited_at"] = project.last_edited_at
+            ret["project_id"] = project.id
 
-        return JsonResponse(data=ret)
+            return JsonResponse(data=ret)
+
+        else:
+            return JsonResponse(data={})
 
     except ProjectTable.DoesNotExist:
         return JsonResponse(data={})
