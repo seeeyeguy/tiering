@@ -118,7 +118,7 @@ def get_crm_business_arrangement(busineess_arrangement: str):
     String containing Tiering l3harris role text,
     determined by the contents of the crm business arrangement field.
     """
-    if busineess_arrangement:       
+    if busineess_arrangement:
         for k, v in BUSINESS_ARRANGEMENTS.items():
             for l3harris_role in v:
                 if busineess_arrangement == l3harris_role:

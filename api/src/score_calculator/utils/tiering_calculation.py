@@ -174,25 +174,25 @@ def get_weight_investment(project):
         capital_proposal_score = 0.5
 
         # Evaluate Direct Sales and adjust score when applicable
-        if direct_sales > 50000 and direct_sales < 200000:
+        if 50000 < direct_sales < 200000:
             direct_sales_score = 1
-        elif direct_sales > 200000 and direct_sales < 1000000:
+        elif 200000 < direct_sales < 1000000:
             direct_sales_score = 5
         elif direct_sales > 1000000:
             direct_sales_score = 7
 
         # Evaluate IRAD Proposal and adjust score when applicable
-        if irad_proposal > 500000 and irad_proposal < 5000000:
+        if 500000 < irad_proposal < 5000000:
             irad_proposal_score = 1
-        elif irad_proposal > 5000000 and irad_proposal < 10000000:
+        elif 5000000 < irad_proposal < 10000000:
             irad_proposal_score = 5
         elif irad_proposal > 10000000:
             irad_proposal_score = 7
 
         # Evaluate Capital Proposal and adjust score when applicable
-        if capital_proposal > 250000 and capital_proposal < 1000000:
+        if 250000 < capital_proposal < 1000000:
             capital_proposal_score = 1
-        elif capital_proposal > 1000000 and capital_proposal < 2000000:
+        elif 1000000 < capital_proposal < 2000000:
             capital_proposal_score = 5
         elif capital_proposal > 2000000:
             capital_proposal_score = 7

@@ -3,6 +3,7 @@ from django.db import models
 
 
 class ProposalSummaryHelper(models.Model):
+    """Schema of the ProposalSummaryHelper."""
     weight = models.FloatField()
     score = models.IntegerField()
     proposal_contract_type_hidden = models.CharField(max_length=50)
