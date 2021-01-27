@@ -401,6 +401,9 @@ def calculate_tiering(
             and project.international_domestic_commercial
             and project.sole_source
             and project.l3harris_role
+            and project.direct_sales
+            and project.irad_proposal
+            and project.capital_proposal
         ):
             is_valid = False
             print("Invalid 5")
