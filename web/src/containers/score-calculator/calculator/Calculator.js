@@ -60,7 +60,6 @@ class Calculator extends Component {
       solution_type: null,
       teaming_content: null,
       international_domestic_commercial: null,
-      total_discretionary_investment: null,
       sole_source: null,
       l3harris_role: null,
       direct_sales: null,
@@ -111,9 +110,6 @@ class Calculator extends Component {
         solution_type: resp.solution_types.slice(-1)[0],
         teaming_content: resp.teaming_contents.slice(-1)[0],
         international_domestic_commercial: resp.international_domestic_commercials.slice(
-          -1
-        )[0],
-        total_discretionary_investment: resp.total_discretionary_investments.slice(
           -1
         )[0],
         sole_source: resp.sole_sources.slice(-1)[0],
@@ -252,7 +248,6 @@ class Calculator extends Component {
         "solution_type",
         "teaming_content",
         "international_domestic_commercial",
-        "total_discretionary_investment",
         "sole_source",
         "l3harris_role",
         "direct_sales",
@@ -480,17 +475,6 @@ class Calculator extends Component {
         )[0];
       }
     }
-    if (vars.total_discretionary_investments !== undefined) {
-      const index = vars.total_discretionary_investments.indexOf("");
-      if (index > -1) {
-        vars.total_discretionary_investments.splice(index, 1);
-      }
-      if (vars.total_discretionary_investment === null) {
-        vars.total_discretionary_investment = vars.total_discretionary_investments.slice(
-          -1
-        )[0];
-      }
-    }
     if (vars.sole_sources !== undefined) {
       const index = vars.sole_sources.indexOf("");
       if (index > -1) {
@@ -563,8 +547,6 @@ class Calculator extends Component {
       teaming_contents,
       international_domestic_commercial,
       international_domestic_commercials,
-      total_discretionary_investment,
-      total_discretionary_investments,
       sole_source,
       sole_sources,
       l3harris_role,
@@ -630,9 +612,6 @@ class Calculator extends Component {
                   solution_type: solution_types.slice(-1)[0],
                   teaming_content: teaming_contents.slice(-1)[0],
                   international_domestic_commercial: international_domestic_commercials.slice(
-                    -1
-                  )[0],
-                  total_discretionary_investment: total_discretionary_investments.slice(
                     -1
                   )[0],
                   sole_source: sole_sources.slice(-1)[0],
@@ -820,9 +799,6 @@ class Calculator extends Component {
                             international_domestic_commercial: resp.international_domestic_commercials.slice(
                               -1
                             )[0],
-                            total_discretionary_investment: resp.total_discretionary_investments.slice(
-                              -1
-                            )[0],
                             sole_source: resp.sole_sources.slice(-1)[0],
                             l3harris_role: resp.l3harris_roles.slice(-1)[0],
                           })
@@ -918,9 +894,6 @@ class Calculator extends Component {
                       solution_type: resp.solution_types.slice(-1)[0],
                       teaming_content: resp.teaming_contents.slice(-1)[0],
                       international_domestic_commercial: resp.international_domestic_commercials.slice(
-                        -1
-                      )[0],
-                      total_discretionary_investment: resp.total_discretionary_investments.slice(
                         -1
                       )[0],
                       sole_source: resp.sole_sources.slice(-1)[0],
@@ -1169,12 +1142,6 @@ class Calculator extends Component {
               internationalDomesticCommercials={
                 international_domestic_commercials
               }
-              // Total Discretionary Investment
-              totalDiscretionaryInvestment={total_discretionary_investment}
-              totalDiscretionaryInvestmentOnChange={e => {
-                this.handleRecalculate(e, "total_discretionary_investment");
-              }}
-              totalDiscretionaryInvestments={total_discretionary_investments}
               // Sole Source
               soleSource={sole_source}
               soleSourceOnChange={e => {

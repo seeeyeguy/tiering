@@ -406,7 +406,6 @@ def calculate_tiering(
             and project.solution_type
             and project.teaming_content
             and project.international_domestic_commercial
-            and project.total_discretionary_investment
             and project.sole_source
             and project.l3harris_role
         ):
@@ -426,10 +425,6 @@ def calculate_tiering(
             print(
                 "project.international_domestic_commercial = %s"
                 % str(project.international_domestic_commercial)
-            )
-            print(
-                "project.total_discretionary_investment = %s"
-                % str(project.total_discretionary_investment)
             )
             print("project.sole_source = %s" % str(project.sole_source))
             print("project.l3harris_role = %s" % str(project.l3harris_role))
