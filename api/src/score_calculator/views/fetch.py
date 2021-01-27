@@ -124,7 +124,7 @@ def fetch_project_data(request):
                 )
             project = filtered[0]
 
-        reponse = 0
+        response = 0
         if project is not None:
             project.save_without_date_update()
 
