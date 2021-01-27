@@ -124,6 +124,7 @@ def fetch_project_data(request):
                 )
             project = filtered[0]
 
+        reponse = 0
         if project is not None:
             project.save_without_date_update()
 
@@ -133,10 +134,12 @@ def fetch_project_data(request):
             ret["last_edited_at"] = project.last_edited_at
             ret["project_id"] = project.id
 
-            return JsonResponse(data=ret)
+            response = JsonResponse(data=ret)
 
         else:
-            return JsonResponse(data={})
+            response = JsonResponse(data={})
+
+        return response
 
     except ProjectTable.DoesNotExist:
         return JsonResponse(data={})
