@@ -198,7 +198,6 @@ def get_crm_data(crm_id: str):
         if crm_entry:
             competition_type = get_crm_competition_type(crm_entry.competition_type)
             contract_type = get_crm_contract_type(crm_entry.contract_type)
-            print("\n\n\n" + crm_entry.business_arrange + "\n\n\n")
             business_arrangement = get_crm_business_arrangement(
                 crm_entry.business_arrange
             )
