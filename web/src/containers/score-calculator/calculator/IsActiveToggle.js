@@ -11,49 +11,64 @@ const IsActiveToggle = ({
   project,
   forceCreateNew,
   disableButton,
+  projectType,
   ...rest
 }) => {
   return (
     <>
       <label className="label">
         Project State{" "}
-        {project ? (
-          disableButton ? (
-            <FontAwesomeIcon
-              icon={faLock}
-              title="PA Activity Status supplied by PMEO Metadata"
-            />
+        {projectType === "Proposal" ? (
+          project ? (
+            disableButton ? (
+              <FontAwesomeIcon
+                icon={faLock}
+                title="Proposal Project"
+              />
+            ) : (
+                <></>
+              )
           ) : (
-            <FontAwesomeIcon
-              icon={faLockOpen}
-              title="PA not found in PMEO Metadata, please supply Project State manually"
-            />
-          )
+              <></>
+            )
         ) : (
-          <></>
-        )}
+            project ? (
+              disableButton ? (
+                <FontAwesomeIcon
+                  icon={faLock}
+                  title="PA Activity Status supplied by PMEO Metadata"
+                />
+              ) : (
+                  <FontAwesomeIcon
+                    icon={faLockOpen}
+                    title="PA not found in PMEO Metadata, please supply Project State manually"
+                  />
+                )
+            ) : (
+                <></>
+              )
+          )}
       </label>
       <div className="field ">
         {project || forceCreateNew ? (
           toggleState === BUTTON_STATE.PROCESSING ? (
             <button className="button is-fullwidth is-loading" {...rest} />
           ) : (
-            <button
-              className={`button is-fullwidth ${
-                isActive ? "is-success" : "is-danger"
-              }`}
-              onClick={toggleIsActive}
-              disabled={disableButton}
-              {...rest}
-            >
-              <span>{isActive ? "Active" : "Inactive"}</span>
-            </button>
-          )
+              <button
+                className={`button is-fullwidth ${isActive ? "is-success" : "is-danger"
+                  }`}
+                onClick={toggleIsActive}
+                disabled={disableButton}
+                {...rest}
+              >
+                <span>{isActive ? "Active" : "Inactive"}</span>
+              </button>
+            )
         ) : (
-          <button className={`button is-fullwidth`} disabled {...rest}>
-            <span>No Open Project </span>
-          </button>
-        )}
+            <button className={`button is-fullwidth`} disabled {...rest}>
+              <span>No Open Project </span>
+            </button>
+          )}
       </div>
     </>
   );

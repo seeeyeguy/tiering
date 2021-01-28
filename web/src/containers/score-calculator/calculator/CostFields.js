@@ -72,8 +72,7 @@ const CostFields = ({
                 <InputField
                   title="Proposal Value (Millions of Dollars)"
                   className={
-                    project &&
-                      (!programRevenue || Number.isNaN(parseFloat(programRevenue)))
+                    (!programRevenue || Number.isNaN(parseFloat(programRevenue)))
                       ? "is-invalid"
                       : ""
                   }

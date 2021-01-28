@@ -96,7 +96,7 @@ const ProjectInfo = ({
   searchProjectsModalVisible,
   setSearchProjectsModalVisible,
   initializeNewProject,
-  loadProjectByNameAndPA,
+  loadProjectByNameAndPAOrCrm,
   newProjectModalVisible,
   setNewProjectModalVisible,
   toggleVisibleModals
@@ -190,29 +190,29 @@ const ProjectInfo = ({
       });
   }, [paNumber]);
 
-  React.useEffect(() => {    
+  React.useEffect(() => {
     axios
       .post(API.SCORE_CALCULATOR.v1.CRM_DATA, {
         crm_id: opCrmID
       })
       .then(resp => {
         if (resp.status === 200) {
-          setWarningText("");          
-                        
+          setWarningText("");
+
           //Auto populate available fields pulled from CRM
-          if(resp.data.OpportunityName)            
+          if (resp.data.OpportunityName)
             projectNameOnChange(resp.data.OpportunityName);
-          if(resp.data.ContractType)
+          if (resp.data.ContractType)
             contractTypeOnChange(resp.data.ContractType);
-          if(resp.data.Sector)
+          if (resp.data.Sector)
             sectorAutoOnChange(resp.data.Sector);
-          if(resp.data.PrimeVsSub)         
+          if (resp.data.PrimeVsSub)
             primeVsSubOnChange(resp.data.PrimeVsSub);
-          if(resp.data.EstimatedValue)
+          if (resp.data.EstimatedValue)
             projectProposalValueOnChange(resp.data.EstimatedValue);
-          if(resp.data.CompetitionType)
+          if (resp.data.CompetitionType)
             soleSourceOnChange(resp.data.CompetitionType)
-          if(resp.data.BusinessType)
+          if (resp.data.BusinessType)
             internationalDomesticCommercialOnChange(resp.data.BusinessType);
 
         } else {
@@ -251,8 +251,10 @@ const ProjectInfo = ({
         visible={newProjectModalVisible}
         buttonCancelAction={() => setNewProjectModalVisible(false)}
         initializeNewProject={initializeNewProject}
-        loadProjectByNameAndPA={loadProjectByNameAndPA}
+        loadProjectByNameAndPAOrCrm={loadProjectByNameAndPAOrCrm}
         switchToSearchAction={toggleVisibleModals}
+        projectType={projectType}
+        onChangeProjectType={onChangeProjectType}
       />
       {/* Rest of page/original component */}
       <div className="columns is-mobile">
@@ -260,7 +262,7 @@ const ProjectInfo = ({
           <InfoField
             title="Project Name"
             hoverText={TIP.projectNameToolTip}
-            className={project && !projectName ? "is-invalid" : ""}
+            className={project && projectType !== PROJECT_TYPE.PROPOSAL && !projectName ? "is-invalid" : ""}
             value={projectName || ""}
             onChange={e => projectNameOnChange(e.target.value)}
             debounce={true}
@@ -294,15 +296,16 @@ const ProjectInfo = ({
             toggleState={toggleState}
             forceCreateNew={forceCreateNew}
             disableButton={activityButtonLocked}
+            projectType={projectType}
           />
         </div>
       </div>
       <EqualColumns>
         <>
           <InfoField
-            className={paValid ? "" : "is-invalid"}
+            className={(projectType === PROJECT_TYPE.PROPOSAL || paValid) ? "" : "is-invalid"}
             hoverText={TIP.paNumberToolTip}
-            placeholder={paValid ? "" : "PA is required"}
+            placeholder={(projectType === PROJECT_TYPE.PROPOSAL || paValid) ? "" : "PA is required"}
             title="PA Number"
             value={paNumber || ""}
             onChange={paNumberOnChange}
@@ -451,7 +454,7 @@ const ProjectInfo = ({
         isdisabled={!(project || forceCreateNew)}
       />
       <DeleteProjectModal
-        projectName={projectName}
+        projectName={projectName || ""}
         visible={deleteModalVisible}
         deleteProject={() => {
           deleteProject(project)
