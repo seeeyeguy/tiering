@@ -34,11 +34,6 @@
     "5 - International Commercial",
     "9 - International Government"
   ],
-  "totalDiscretionaryInvestment": [
-    "1 - Low",
-    "5 - Medium",
-    "9 - High"
-  ],
   "soleSource": [
     "0 - No",
     "9 - Yes"

@@ -76,7 +76,6 @@ class TestUpdate(APITestCase):
             "solution_type": None,
             "teaming_content": None,
             "international_domestic_commercial": None,
-            "total_discretionary_investment": None,
             "sole_source": None,
             "l3harris_role": None,
             "impact": 10.0,
@@ -147,7 +146,6 @@ class TestUpdate(APITestCase):
             "solution_type": None,
             "teaming_content": None,
             "international_domestic_commercial": None,
-            "total_discretionary_investment": None,
             "sole_source": None,
             "l3harris_role": None,
             "impact": 10.0,
@@ -219,7 +217,6 @@ class TestUpdate(APITestCase):
             "solution_type": "9 - End-to-end",
             "teaming_content": "5 - 21-40%",
             "international_domestic_commercial": "5 - International Commercial",
-            "total_discretionary_investment": "5 - Medium",
             "sole_source": "0 - No",
             "l3harris_role": "9 - Prime, Partnership, JV",
             "direct_sales": 50000,
@@ -239,9 +236,9 @@ class TestUpdate(APITestCase):
 
         data = json.loads(resp.content)
 
-        self.assertEqual(data["risk"], 13)
+        self.assertEqual(data["risk"], 12)
         self.assertEqual(data["impact"], 0)
-        self.assertEqual(data["combined_score"], 13)
+        self.assertEqual(data["combined_score"], 12)
         self.assertEqual(data["tier"], 1)
         self.assertEqual(data["final_tier"], 1)
 
@@ -293,7 +290,6 @@ class TestUpdate(APITestCase):
             "solution_type": None,
             "teaming_content": None,
             "international_domestic_commercial": None,
-            "total_discretionary_investment": None,
             "sole_source": None,
             "l3harris_role": None,
             "impact": 10.0,
@@ -358,7 +354,6 @@ class TestUpdate(APITestCase):
             "solution_type": None,
             "teaming_content": None,
             "international_domestic_commercial": None,
-            "total_discretionary_investment": None,
             "sole_source": None,
             "l3harris_role": None,
             "impact": 10.0,
@@ -423,7 +418,6 @@ class TestUpdate(APITestCase):
             "solution_type": None,
             "teaming_content": None,
             "international_domestic_commercial": None,
-            "total_discretionary_investment": None,
             "sole_source": None,
             "l3harris_role": None,
             "impact": 10.0,
@@ -489,7 +483,6 @@ class TestUpdate(APITestCase):
             "solution_type": None,
             "teaming_content": None,
             "international_domestic_commercial": None,
-            "total_discretionary_investment": None,
             "sole_source": None,
             "l3harris_role": None,
             "impact": 10.0,

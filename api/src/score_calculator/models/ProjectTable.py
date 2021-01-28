@@ -68,7 +68,6 @@ class ProjectTable(models.Model):
     sub_k_sc = models.TextField(blank=True, null=True)
     teaming_content = models.TextField(blank=True, null=True)
     technical = models.TextField(blank=True, null=True)
-    total_discretionary_investment = models.TextField(blank=True, null=True)
 
     def __str__(self):
         return_result = ""

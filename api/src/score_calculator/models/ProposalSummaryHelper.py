@@ -18,8 +18,6 @@ class ProposalSummaryHelper(models.Model):
     teaming_content = models.TextField()
     international_domestic_commercial_hidden = models.TextField()
     international_domestic_commercial = models.TextField()
-    total_discretionary_investment_hidden = models.TextField()
-    total_discretionary_investment = models.TextField()
     sole_source_hidden = models.TextField()
     sole_source = models.TextField()
     l3harris_role_hidden = models.TextField()

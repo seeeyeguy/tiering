@@ -130,15 +130,6 @@ def get_weight_international_domestic_commercial(project):
     return weight_international_domestic_commercial
 
 
-def get_weight_total_discretionary_investment(project):
-    """Returns the weight of total_discretionary_investment."""
-    weight_total_discretionary_investment = ProposalSummaryHelper.objects.get(
-        total_discretionary_investment=project.total_discretionary_investment
-    ).weight
-
-    return weight_total_discretionary_investment
-
-
 def get_weight_l3harris_role(project):
     """Returns the weight of l3harris_role."""
     weight_l3harris_role = ProposalSummaryHelper.objects.get(
@@ -424,6 +415,9 @@ def calculate_tiering(
             )
             print("project.sole_source = %s" % str(project.sole_source))
             print("project.l3harris_role = %s" % str(project.l3harris_role))
+            print("project.direct_sales = %s" % str(project.direct_sales))
+            print("project.irad_proposal = %s" % str(project.irad_proposal))
+            print("project.capital_proposal = %s" % str(project.capital_proposal))
 
     # Initializing variables
     impact = 0
@@ -487,7 +481,7 @@ def calculate_tiering(
             + (weight_teaming_content * 0.1)
             + (weight_international_domestic_commercial * 0.05)
             + (weight_l3harris_role * 0.35)
-            + (weight_investment)
+            + (weight_investment * 0.05)
         )
         # These are adjustments required for sole source and l3harris role fields
         if project.sole_source == "9 - Yes":

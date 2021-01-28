@@ -241,9 +241,6 @@ def get_proposal_dropdowns(request):
             "international_domestic_commercials": sort_tiering_options(
                 get_unique(ProposalSummaryHelper, "international_domestic_commercial")
             ),
-            "total_discretionary_investments": sort_tiering_options(
-                get_unique(ProposalSummaryHelper, "total_discretionary_investment")
-            ),
             "sole_sources": sort_tiering_options(
                 get_unique(ProposalSummaryHelper, "sole_source")
             ),

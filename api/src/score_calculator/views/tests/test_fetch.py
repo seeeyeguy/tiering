@@ -116,7 +116,6 @@ class TestFetch(APITestCase):
         self.assertIsInstance(data["solution_types"], list)
         self.assertIsInstance(data["teaming_contents"], list)
         self.assertIsInstance(data["international_domestic_commercials"], list)
-        self.assertIsInstance(data["total_discretionary_investments"], list)
         self.assertIsInstance(data["sole_sources"], list)
         self.assertIsInstance(data["l3harris_roles"], list)
 
