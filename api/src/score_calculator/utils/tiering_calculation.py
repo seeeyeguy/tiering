@@ -382,7 +382,7 @@ def calculate_tiering(
             print("project.segment = %s" % str(project.segment))
 
     # Verify we have values for required fields for Proposal
-    elif project.project_type == "proposal":
+    elif project.project_type.lower() == "proposal":
         if not (
             project.proposal_contract_type
             and project.strategic_importance
