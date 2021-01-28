@@ -5,4 +5,5 @@ from score_calculator.views.update import mark_project_inactive
 from score_calculator.views.query import *
 from score_calculator.views.export import *
 from score_calculator.views.validate import validate_partial_project
+from score_calculator.views.validate import validate_partial_proposal_project
 from score_calculator.views.delete import delete_project

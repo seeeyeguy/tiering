@@ -102,6 +102,7 @@ const DiffView = ({ state, diffs }) => {
             <IsActiveToggle
               isActive={is_active}
               project={proj_description}
+              projectType={project_type}
               disabled
             />
           </div>
@@ -142,15 +143,15 @@ const DiffView = ({ state, diffs }) => {
             )}
           </>
         ) : (
-          <>
-            {InputFactory(
-              "Current FY Cost (Millions of Dollars)",
-              "irad_current_fy_cost",
-              irad_current_fy_cost,
-              diffs
-            )}
-          </>
-        )}
+            <>
+              {InputFactory(
+                "Current FY Cost (Millions of Dollars)",
+                "irad_current_fy_cost",
+                irad_current_fy_cost,
+                diffs
+              )}
+            </>
+          )}
       </TitledBox>
       <TitledBox title="User Identification">
         {InputFactory(

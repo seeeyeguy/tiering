@@ -237,7 +237,7 @@ class Calculator extends Component {
       }
     } else {
       for (const el of [
-        "proj_description",
+        "opportunity_id",
         "sector",
         "segment",
         "project_type",
@@ -254,6 +254,7 @@ class Calculator extends Component {
         "irad_proposal",
         "capital_proposal",
         "last_edited_by",
+        "annual_revenue_in_millions"
       ]) {
         if (!state[el]) {
           console.log(
@@ -269,7 +270,7 @@ class Calculator extends Component {
       return true;
     }
 
-    if (!pa_number) {
+    if (!pa_number && project_type !== PROJECT_TYPE.PROPOSAL) {
       console.log(`Disabling Save because PA (required) is blank!`);
       return true;
     }
@@ -590,7 +591,7 @@ class Calculator extends Component {
               projects={projects}
               projectName={proj_description}
               forceCreateNew={forceCreateNew}
-              initializeNewProject={(name, pa) => {
+              initializeNewProject={(name, pa, type, crm) => {
                 this.setState({
                   proj_description: name,
                   pa_number: pa,
@@ -632,7 +633,7 @@ class Calculator extends Component {
                   end_date: null,
                   // Contract Value field
                   contract_value: null,
-                  project_type: PROJECT_TYPE.PROGRAM,
+                  project_type: type,
                   proposed_tier: null,
                   proposed_tier_justification: null,
                   override_tier: null,
@@ -647,7 +648,7 @@ class Calculator extends Component {
                   capital_proposal: null,
                   annual_revenue_in_millions: null,
                   annual_oi_annual_gross_margin_in_millions: null,
-                  opportunity_id: null,
+                  opportunity_id: crm,
                   mp: null,
                   business_unit: null,
                   // Set other page controls to defaults
@@ -660,28 +661,54 @@ class Calculator extends Component {
                   comments: "",
                 });
               }}
-              loadProjectByNameAndPA={(name, pa) => {
-                API.loadProjectDataByNameAndPA(name, pa).then(resp => {
-                  this.setState({
-                    ...resp,
-                    project: resp.id,
-                    last_editor: resp.last_edited_by,
-                    last_edited_by: resp.last_edited_by,
-                    forceCreateNew: false,
-                  });
+              loadProjectByNameAndPAOrCrm={(name, pa, crm) => {
+                {
+                  project_type === PROJECT_TYPE.PROPOSAL ? (
+                    API.loadProjectDataByCrm(crm).then(resp => {
+                      this.setState({
+                        ...resp,
+                        project: resp.id,
+                        last_editor: resp.last_edited_by,
+                        last_edited_by: resp.last_edited_by,
+                        forceCreateNew: false,
+                      });
 
-                  // Update project_id in URL bar if it has changed
-                  if (project_id !== resp.project_id) {
-                    // eslint-disable-next-line no-restricted-globals
-                    history.pushState(
-                      { project_id: resp.project_id },
-                      "Tiering",
-                      `/score-calculator/${resp.project_id}`
-                    );
-                  }
+                      // Update project_id in URL bar if it has changed
+                      if (project_id !== resp.project_id) {
+                        // eslint-disable-next-line no-restricted-globals
+                        history.pushState(
+                          { project_id: resp.project_id },
+                          "Tiering",
+                          `/score-calculator/${resp.project_id}`
+                        );
+                      }
 
-                  return resp;
-                });
+                      return resp;
+                    })
+                  ) : (
+                      API.loadProjectDataByNameAndPA(name, pa).then(resp => {
+                        this.setState({
+                          ...resp,
+                          project: resp.id,
+                          last_editor: resp.last_edited_by,
+                          last_edited_by: resp.last_edited_by,
+                          forceCreateNew: false,
+                        });
+
+                        // Update project_id in URL bar if it has changed
+                        if (project_id !== resp.project_id) {
+                          // eslint-disable-next-line no-restricted-globals
+                          history.pushState(
+                            { project_id: resp.project_id },
+                            "Tiering",
+                            `/score-calculator/${resp.project_id}`
+                          );
+                        }
+
+                        return resp;
+                      })
+                    )
+                }
               }}
               projectLastEditedTime={last_edited_at}
               projectNameOnChange={newName => {
@@ -980,7 +1007,7 @@ class Calculator extends Component {
               contractsManager={contracts_manager}
               contractsManagerOnChange={opt => this.setState({ contractsManager: opt.value })}
               contractsManagerEmail={contracts_manager_email}
-              contractsManagerEmailOnChange={opt => this.setState({contractsManagerEmail: opt.value })}
+              contractsManagerEmailOnChange={opt => this.setState({ contractsManagerEmail: opt.value })}
               financeManager={finance_manager}
               financeManagerOnChange={opt => this.setState({ financeManager: opt.value })}
               financeManagerEmail={finance_manager_email}

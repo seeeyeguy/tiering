@@ -214,7 +214,7 @@ def get_crm_data(crm_id: str):
     except CRM.DoesNotExist:
         LOGGER.error("CRM Object with that CRM ID does not exist")
     except Exception as error:
-        LOGGER.error("The folloing error occurred when importing CRM data: %s", error)
+        LOGGER.error("The following error occurred when importing CRM data: %s", error)
 
     result["estimated_value"] = estimated_value
     result["competition_type"] = competition_type
