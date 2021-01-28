@@ -1,7 +1,7 @@
 /* eslint-disable camelcase */
 import React from "react";
 import { EqualColumns, TitledBox } from "@pmo-common/react-components";
-import { Select, InfoField } from "../../../components/StyledComponents";
+import { Select, InfoField, InputField } from "../../../components/StyledComponents";
 import * as TIP from "./ToolTipText";
 import { makeSelectOptions } from "../../../utils/fieldHelpers";
 
@@ -49,15 +49,18 @@ const ProposalProjectStatus = ({
   internationalDomesticCommercial,
   internationalDomesticCommercials,
   internationalDomesticCommercialOnChange,
-  totalDiscretionaryInvestment,
-  totalDiscretionaryInvestments,
-  totalDiscretionaryInvestmentOnChange,
   soleSource,
   soleSources,
   soleSourceOnChange,
-  primeVsSub,
-  primeVsSubs,
-  primeVsSubOnChange,
+  l3HarrisRole,
+  l3HarrisRoles,
+  l3HarrisRoleOnChange,
+  directSales,
+  directSalesOnChange,
+  iradProposal,
+  iradProposalOnChange,
+  capitalProposal,
+  capitalProposalOnChange,
   forceCreateNew
 }) => {
   return (
@@ -101,7 +104,7 @@ const ProposalProjectStatus = ({
             isdisabled={!(project || forceCreateNew)}
           />
           <StatusSelect
-            title="Teaming Content"
+            title="L3Harris Sub K%"
             hoverText={TIP.teamingContentToolTip}
             value={teamingContent}
             project={project}
@@ -112,23 +115,14 @@ const ProposalProjectStatus = ({
         </>
         <>
           <StatusSelect
-            title="International/Domestic/Commercial"
+            title="International/Domestic & Commercial/Govt"
             hoverText={TIP.intDomComToolTip}
             value={internationalDomesticCommercial}
             project={project}
             optionsArr={internationalDomesticCommercials}
             onChange={internationalDomesticCommercialOnChange}
             isdisabled={!(project || forceCreateNew)}
-          />
-          <StatusSelect
-            title="Total Discretionary Investment"
-            hoverText={TIP.totalDiscInvToolTip}
-            value={totalDiscretionaryInvestment}
-            project={project}
-            optionsArr={totalDiscretionaryInvestments}
-            onChange={totalDiscretionaryInvestmentOnChange}
-            isdisabled={!(project || forceCreateNew)}
-          />
+          />                    
           <StatusSelect
             title="Sole Source"
             hoverText={TIP.soleSourceToolTip}
@@ -139,15 +133,58 @@ const ProposalProjectStatus = ({
             isdisabled={!(project || forceCreateNew)}
           />
           <StatusSelect
-            title="Prime vs Sub"
-            hoverText={TIP.primeSubToolTip}
-            value={primeVsSub}
+            title="L3Harris Role"
+            hoverText={TIP.l3HarrisRoleToolTip}
+            value={l3HarrisRole}
             project={project}
-            optionsArr={primeVsSubs}
-            onChange={primeVsSubOnChange}
+            optionsArr={l3HarrisRoles}
+            onChange={l3HarrisRoleOnChange}
             isdisabled={!(project || forceCreateNew)}
           />
+           <InputField
+                  title="DS/B&P"
+                  className={
+                    project &&
+                      (!directSales|| Number.isNaN(parseFloat(directSales)))
+                      ? "is-invalid"
+                      : ""
+                  }                  
+                  type="number"
+                  step="0.1"
+                  value={directSales || ""}
+                  onChange={directSalesOnChange}                 
+                  disabled={!(project || forceCreateNew)}
+          />
+          <InputField
+                  title="IRAD"
+                  className={
+                    project &&
+                      (!iradProposal|| Number.isNaN(parseFloat(iradProposal)))
+                      ? "is-invalid"
+                      : ""
+                  }
+                  type="number"
+                  step="0.1"
+                  value={iradProposal || ""}
+                  onChange={iradProposalOnChange}                  
+                  disabled={!(project || forceCreateNew)}
+          />
+           <InputField
+                  title="Capital"
+                  className={
+                    project &&
+                      (!capitalProposal|| Number.isNaN(parseFloat(capitalProposal)))
+                      ? "is-invalid"
+                      : ""
+                  }
+                  type="number"
+                  step="0.1"
+                  value={capitalProposal || ""}
+                  onChange={capitalProposalOnChange}                 
+                  disabled={!(project || forceCreateNew)}
+          />
         </>
+              
       </EqualColumns>
     </TitledBox>
   );

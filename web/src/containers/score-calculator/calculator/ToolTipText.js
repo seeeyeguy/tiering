@@ -124,7 +124,7 @@ export const solutionTypeToolTip = (
 
 export const teamingContentToolTip = (
   <p>
-    Teaming content refers to what portion of the work that was awarded to
+    L3Harris Sub K% refers to what portion of the work that was awarded to
     L3Harris is being executed by other companies (either as a teammate, or a
     sub-contract to L3Harris).
   </p>
@@ -144,9 +144,7 @@ export const totalDiscInvToolTip = (
     ~$10M
   </p>
 );
-
 export const soleSourceToolTip = <p>Is this a sole source proposal?</p>;
-
-export const primeSubToolTip = (
-  <p> Is L3Harris the Prime or a Sub for this proposal?</p>
+export const l3HarrisRoleToolTip = (
+  <p> What is the L3Harris role for this proposal?</p>
 );

@@ -130,13 +130,66 @@ def get_weight_international_domestic_commercial(project):
     return weight_international_domestic_commercial
 
 
-def get_weight_total_discretionary_investment(project):
-    """Returns the weight of total_discretionary_investment."""
-    weight_total_discretionary_investment = ProposalSummaryHelper.objects.get(
-        total_discretionary_investment=project.total_discretionary_investment
+def get_weight_l3harris_role(project):
+    """Returns the weight of l3harris_role."""
+    weight_l3harris_role = ProposalSummaryHelper.objects.get(
+        l3harris_role=project.l3harris_role
     ).weight
 
-    return weight_total_discretionary_investment
+    return weight_l3harris_role
+
+
+def get_weight_investment(project):
+    """Returns the weigth of the proposal investment."""
+
+    direct_sales = project.direct_sales
+    direct_sales = float(direct_sales)
+
+    irad_proposal = project.irad_proposal
+    irad_proposal = float(irad_proposal)
+
+    capital_proposal = project.capital_proposal
+    capital_proposal = float(capital_proposal)
+
+    try:
+
+        direct_sales_score = 0.5
+        irad_proposal_score = 0.5
+        capital_proposal_score = 0.5
+
+        # Evaluate Direct Sales and adjust score when applicable
+        if 50000 < direct_sales < 200000:
+            direct_sales_score = 1
+        elif 200000 < direct_sales < 1000000:
+            direct_sales_score = 5
+        elif direct_sales > 1000000:
+            direct_sales_score = 7
+
+        # Evaluate IRAD Proposal and adjust score when applicable
+        if 500000 < irad_proposal < 5000000:
+            irad_proposal_score = 1
+        elif 5000000 < irad_proposal < 10000000:
+            irad_proposal_score = 5
+        elif irad_proposal > 10000000:
+            irad_proposal_score = 7
+
+        # Evaluate Capital Proposal and adjust score when applicable
+        if 150000 < capital_proposal < 1000000:
+            capital_proposal_score = 1
+        elif 1000000 < capital_proposal < 2000000:
+            capital_proposal_score = 5
+        elif capital_proposal > 2000000:
+            capital_proposal_score = 7
+
+        investment_weight = (
+            direct_sales_score * 0.25
+            + irad_proposal_score * 0.25
+            + capital_proposal_score * 0.5
+        )
+    except Exception as e:
+        raise e
+
+    return investment_weight
 
 
 def calculate_irad_cost_score(project):
@@ -273,12 +326,6 @@ def calculate_proposal_estimated_program_value(project):
         elif program_value > 500:
             e_value = 5.25
 
-        # If it's marked as Prime, the e_value will be reduced by aprox. 0.4286,
-        # or multiplied by 0.5714
-        if project.prime_vs_sub == "9 - Prime":
-            e_value = e_value * 0.5714
-            new_e_value = round(e_value, 2)
-            e_value = new_e_value
     except Exception as e:
         raise e
 
@@ -309,10 +356,7 @@ def calculate_tiering(
         print("Invalid 3")
 
     # Verify we have values for all required fields for Program and/or IRAD
-    if (
-        project.project_type.lower() == "pgm"
-        or project.project_type.lower() == "irad"
-    ):
+    if project.project_type.lower() == "pgm" or project.project_type.lower() == "irad":
         if not (
             project.contract_type
             and project.customer
@@ -338,7 +382,7 @@ def calculate_tiering(
             print("project.segment = %s" % str(project.segment))
 
     # Verify we have values for required fields for Proposal
-    elif project.project_type == "proposal":
+    elif project.project_type.lower() == "proposal":
         if not (
             project.proposal_contract_type
             and project.strategic_importance
@@ -346,9 +390,11 @@ def calculate_tiering(
             and project.solution_type
             and project.teaming_content
             and project.international_domestic_commercial
-            and project.total_discretionary_investment
             and project.sole_source
-            and project.prime_vs_sub
+            and project.l3harris_role
+            and project.direct_sales
+            and project.irad_proposal
+            and project.capital_proposal
         ):
             is_valid = False
             print("Invalid 5")
@@ -367,12 +413,11 @@ def calculate_tiering(
                 "project.international_domestic_commercial = %s"
                 % str(project.international_domestic_commercial)
             )
-            print(
-                "project.total_discretionary_investment = %s"
-                % str(project.total_discretionary_investment)
-            )
             print("project.sole_source = %s" % str(project.sole_source))
-            print("project.prime_vs_sub = %s" % str(project.prime_vs_sub))
+            print("project.l3harris_role = %s" % str(project.l3harris_role))
+            print("project.direct_sales = %s" % str(project.direct_sales))
+            print("project.irad_proposal = %s" % str(project.irad_proposal))
+            print("project.capital_proposal = %s" % str(project.capital_proposal))
 
     # Initializing variables
     impact = 0
@@ -421,10 +466,8 @@ def calculate_tiering(
             get_weight_international_domestic_commercial(
             project
         )
-        weight_total_discretionary_investment = \
-            get_weight_total_discretionary_investment(
-            project
-        )
+        weight_l3harris_role = get_weight_l3harris_role(project)
+        weight_investment = get_weight_investment(project)
 
         e_value = 0
         e_value = calculate_proposal_estimated_program_value(project)
@@ -437,14 +480,16 @@ def calculate_tiering(
             + (weight_solution_type * 0.15)
             + (weight_teaming_content * 0.1)
             + (weight_international_domestic_commercial * 0.05)
-            + (weight_total_discretionary_investment * 0.05)
+            + (weight_l3harris_role * 0.35)
+            + (weight_investment * 0.05)
         )
-
-        # These are adjustments required for sole source and prime vs sub fields
+        # These are adjustments required for sole source and l3harris role fields
         if project.sole_source == "9 - Yes":
-            risk = risk - 1.96
-        if project.prime_vs_sub == "9 - Prime":
-            risk = risk + 1.96
+            risk = risk - 2.5
+        if project.l3harris_role == "1 - Supplier":
+            risk = risk - 2.5
+        if project.l3harris_role == "9 - Prime, Partnership, JV":
+            risk = risk + 2.5
 
     # Cap risk and impact at 10.
     risk = risk if risk <= 10 else 10

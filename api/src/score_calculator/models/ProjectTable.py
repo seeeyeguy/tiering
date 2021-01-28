@@ -14,6 +14,7 @@ class ProjectTable(models.Model):
     annual_revenue_in_millions = models.FloatField(blank=True, null=True)
     business_unit = models.TextField(blank=True, null=True)
     calculated_tier = models.IntegerField(blank=True, null=True)
+    capital_proposal = models.FloatField(blank=True, null=True)
     combined_score = models.IntegerField(blank=True, null=True)
     comments = models.TextField(blank=True, null=True)
     contract_number = models.CharField(max_length=50, blank=True, null=True)
@@ -23,6 +24,7 @@ class ProjectTable(models.Model):
     contracts_manager_email = models.TextField(blank=True, null=True)
     customer = models.TextField(blank=True, null=True)
     dependency = models.TextField(blank=True, null=True)
+    direct_sales = models.FloatField(blank=True, null=True)
     division = models.TextField(blank=True, null=True)
     end_date = models.DateTimeField(null=True)
     final_tier = models.IntegerField(blank=True, null=True)
@@ -34,8 +36,10 @@ class ProjectTable(models.Model):
     impact = models.FloatField(blank=True, null=True)
     international_domestic_commercial = models.TextField(blank=True, null=True)
     irad_current_fy_cost = models.FloatField(blank=True, null=True)
+    irad_proposal = models.FloatField(blank=True, null=True)
     is_active = models.BooleanField()
     is_active_locked = models.BooleanField()
+    l3harris_role = models.TextField(blank=True, null=True)
     last_edited_at = models.DateTimeField(auto_now=True)
     last_edited_by = models.CharField(max_length=128)
     mp = models.CharField(max_length=50, blank=True, null=True)
@@ -44,7 +48,6 @@ class ProjectTable(models.Model):
     original_source = models.CharField(max_length=20)
     override_tier = models.IntegerField(blank=True, null=True)
     pa_number = models.CharField(max_length=50, blank=True, null=True)
-    prime_vs_sub = models.TextField(blank=True, null=True)
     program_manager = models.TextField(blank=True, null=True)
     program_manager_email = models.TextField(blank=True, null=True)
     program_type = models.TextField(blank=True, null=True)
@@ -65,7 +68,6 @@ class ProjectTable(models.Model):
     sub_k_sc = models.TextField(blank=True, null=True)
     teaming_content = models.TextField(blank=True, null=True)
     technical = models.TextField(blank=True, null=True)
-    total_discretionary_investment = models.TextField(blank=True, null=True)
 
     def __str__(self):
         return_result = ""

@@ -88,7 +88,7 @@ const ProjectInfo = ({
   businessUnit,
   businessUnitOnChange,
   contractTypeOnChange,
-  primeVsSubOnChange,
+  l3HarrisRoleOnChange,
   projectProposalValueOnChange,
   soleSourceOnChange,
   internationalDomesticCommercialOnChange,
@@ -206,9 +206,9 @@ const ProjectInfo = ({
             contractTypeOnChange(resp.data.ContractType);
           if (resp.data.Sector)
             sectorAutoOnChange(resp.data.Sector);
-          if (resp.data.PrimeVsSub)
-            primeVsSubOnChange(resp.data.PrimeVsSub);
-          if (resp.data.EstimatedValue)
+          if(resp.data.L3HarrisRole)
+            l3HarrisRoleOnChange(resp.data.L3HarrisRole);
+          if(resp.data.EstimatedValue)
             projectProposalValueOnChange(resp.data.EstimatedValue);
           if (resp.data.CompetitionType)
             soleSourceOnChange(resp.data.CompetitionType)

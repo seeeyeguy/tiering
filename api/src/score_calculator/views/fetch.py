@@ -241,14 +241,11 @@ def get_proposal_dropdowns(request):
             "international_domestic_commercials": sort_tiering_options(
                 get_unique(ProposalSummaryHelper, "international_domestic_commercial")
             ),
-            "total_discretionary_investments": sort_tiering_options(
-                get_unique(ProposalSummaryHelper, "total_discretionary_investment")
-            ),
             "sole_sources": sort_tiering_options(
                 get_unique(ProposalSummaryHelper, "sole_source")
             ),
-            "prime_vs_subs": sort_tiering_options(
-                get_unique(ProposalSummaryHelper, "prime_vs_sub")
+            "l3harris_roles": sort_tiering_options(
+                get_unique(ProposalSummaryHelper, "l3harris_role")
             ),
         }
     )
@@ -328,7 +325,7 @@ def crm_data(request):
             "ContractType": result["contract_type"],
             "BusinessType": result["business_type"],
             "CompetitionType": result["competition_type"],
-            "PrimeVsSub": result["prime_vs_sub"],
+            "L3HarrisRole": result["l3harris_role"],
         },
         safe=False,
     )

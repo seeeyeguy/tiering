@@ -3,30 +3,72 @@ from tiering.models.crm import CRM
 
 LOGGER = logging.getLogger(__name__)
 
+IGNORED_CONTRACT_TYPES = [
+    "Letter",
+    "Multiple",
+    "Other Contract Type",
+    "Rental Agreement",
+]
+
 CONTRACT_TYPES = {
-    "T&M": "1 - T&M",
-    "CP": "5 - Cost Plus",
-    "FF": "9 - Fixed Price"
+    "1 - FPLOE, T&M": [
+        "CRADA",
+        "FPLOE",
+        "FPLOE-Fixed Price Level of Effort",
+        "Grant",
+        "IDIQ",
+        "T&M",
+        "T&M- Time and Materials",
+    ],
+    "3 - CPLOE": ["CPAFLOE", "CPFFLOE"],
+    "5 - Cost Plus": [
+        "Cost No Fee",
+        "Cost Plus Fixed Fee(CPFF)",
+        "CP",
+        "CP Other",
+        "CP Other-Cost Plus Other",
+        "CPAF",
+        "CPAF-Cost Plust Award Fee",
+        "CPFF",
+        "CPFF-Cost Plust Fixed Fee",
+        "CPIF",
+        "CPIF/AF",
+        "CPIF-Cost Plus Incentive Fee",
+        "CR-Cost Reimbursable",
+        "Purchase Order/Task Oder",
+    ],
+    "9 - Fixed Price": [
+        "FFP",
+        "FFP-Firm Firxed Price",
+        "FP (Other)",
+        "FPAF",
+        "FPAF-Fixed Price Award Fee",
+        "FP-DEV",
+        "FPIF",
+        "FPIF-Fixed Price Incentive Fee",
+        "PO",
+    ],
 }
-COMPETITION_TYPES = {
-    "Sole Source": "9 - Yes",
-    "Competitive": "0 - No"
-}
+COMPETITION_TYPES = {"Sole Source": "9 - Yes", "Competitive": "0 - No"}
 BUSINESS_ARRANGEMENTS = {
-    "Sub Contractor": "0 - Sub",
-    "Prime Contractor": "9 - Prime"
+    "1 - Supplier": ["Supplier"],
+    "3 - Subcontractor to L3H": ["Subcontractor", "Sub Contractor"],
+    "5 - Subcontract, Sub Prime": ["Subcontract", "Sub Contract", "Sub Prime"],
+    "9 - Prime, Partnership, JV": ["Prime", "Partnership", "JV"]
 }
 BUSINESS_TYPES = {
-    "Commercial": "1 - Commercial",
-    "Domestic": "5 - Domestic",
-    "International": "9 - International"
+    "Domestic_Govt": "1 - Domestic Government",
+    "Commercial": "3 - Domestic Commercial",
+    "International": "5 - International Commercial",
+    "International_Govt": "9 - International Government",
 }
 SECTORS = {
     "IC": "Intel & Cyber",
     "EW": "Electronic Warfare",
     "MA": "Mission Avionics",
-    "SG": "Space Superiority & Geo Spatial"
+    "SG": "Space Superiority & Geo Spatial",
 }
+
 
 def get_crm_contract_type(contract_type: str):
     """
@@ -39,9 +81,15 @@ def get_crm_contract_type(contract_type: str):
     type field.
     """
     if contract_type:
+
+        # Verify if the contract type should be ignored
+        for ignored_contract_type in IGNORED_CONTRACT_TYPES:
+            if contract_type == ignored_contract_type:
+                return None
         for k, v in CONTRACT_TYPES.items():
-            if k in contract_type:
-                return v
+            for reserved_contract_type in v:
+                if contract_type == reserved_contract_type:
+                    return k
     return None
 
 
@@ -64,16 +112,19 @@ def get_crm_competition_type(competition_type: str):
 def get_crm_business_arrangement(busineess_arrangement: str):
     """
     Given a crm business arrangement field, return
-    Tiering project prime vs sub field text.
+    Tiering project l3harris role field text.
 
     Return:
-    String containing Tiering project prime vs sub text,
+    String containing Tiering l3harris role text,
     determined by the contents of the crm business arrangement field.
     """
     if busineess_arrangement:
-        if busineess_arrangement in list(BUSINESS_ARRANGEMENTS.keys()):
-            return BUSINESS_ARRANGEMENTS[busineess_arrangement]
+        for k, v in BUSINESS_ARRANGEMENTS.items():
+            for l3harris_role in v:
+                if busineess_arrangement == l3harris_role:
+                    return k
     return None
+
 
 def get_crm_business_type(place_of_performance: str, commercial_govt: str):
     """
@@ -87,15 +138,18 @@ def get_crm_business_type(place_of_performance: str, commercial_govt: str):
     """
     if place_of_performance:
         if "international" in place_of_performance.lower():
-            return BUSINESS_TYPES["International"]
+            if "commercial" in commercial_govt.lower():
+                return BUSINESS_TYPES["International"]
+            return BUSINESS_TYPES["International_Govt"]
         if commercial_govt and (
-            "domestic" in place_of_performance.lower() or
-            "classified" in place_of_performance.lower()
+            "domestic" in place_of_performance.lower()
+            or "classified" in place_of_performance.lower()
         ):
             if "commercial" in commercial_govt.lower():
                 return BUSINESS_TYPES["Commercial"]
-            return BUSINESS_TYPES["Domestic"]
+            return BUSINESS_TYPES["Domestic_Govt"]
     return None
+
 
 def get_crm_sector(business_area: str):
     """
@@ -113,6 +167,7 @@ def get_crm_sector(business_area: str):
             if sector in list(SECTORS.keys()):
                 return SECTORS[sector]
     return None
+
 
 def get_crm_data(crm_id: str):
     """
@@ -147,15 +202,14 @@ def get_crm_data(crm_id: str):
                 crm_entry.business_arrange
             )
             business_type = get_crm_business_type(
-                crm_entry.place_of_performance,
-                crm_entry.commercial_govt
+                crm_entry.place_of_performance, crm_entry.commercial_govt
             )
             sector = get_crm_sector(crm_entry.business_area)
             opportunity_name = crm_entry.opportunity_name
             if crm_entry.estimated_value:
                 # Dividing by 1 million because this will be in a field
                 # where it states the proposed value is in 'millions'
-                estimated_value = crm_entry.estimated_value/1000000
+                estimated_value = crm_entry.estimated_value / 1000000
 
     except CRM.DoesNotExist:
         LOGGER.error("CRM Object with that CRM ID does not exist")
@@ -165,7 +219,7 @@ def get_crm_data(crm_id: str):
     result["estimated_value"] = estimated_value
     result["competition_type"] = competition_type
     result["contract_type"] = contract_type
-    result["prime_vs_sub"] = business_arrangement
+    result["l3harris_role"] = business_arrangement
     result["sector"] = sector
     result["opportunity_name"] = opportunity_name
     result["business_type"] = business_type

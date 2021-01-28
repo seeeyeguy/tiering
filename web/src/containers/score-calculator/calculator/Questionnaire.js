@@ -25,15 +25,18 @@ const Questionnaire = ({
   internationalDomesticCommercial,
   internationalDomesticCommercialOnChange,
   internationalDomesticCommercials,
-  totalDiscretionaryInvestment,
-  totalDiscretionaryInvestmentOnChange,
-  totalDiscretionaryInvestments,
   soleSource,
   soleSourceOnChange,
   soleSources,
-  primeVsSub,
-  primeVsSubOnChange,
-  primeVsSubs,
+  l3HarrisRole,
+  l3HarrisRoleOnChange,
+  l3HarrisRoles,
+  directSales,
+  directSalesOnChange,
+  iradProposal,
+  iradProposalOnChange,
+  capitalProposal,
+  capitalProposalOnChange,
   forceCreateNew,
   contractType,
   contractTypeOnChange,
@@ -94,19 +97,24 @@ const Questionnaire = ({
           internationalDomesticCommercial={internationalDomesticCommercial}
           internationalDomesticCommercials={internationalDomesticCommercials}
           internationalDomesticCommercialOnChange={internationalDomesticCommercialOnChange}
-          // Total Discretionary Investment
-          totalDiscretionaryInvestment={totalDiscretionaryInvestment}
-          totalDiscretionaryInvestments={totalDiscretionaryInvestments}
-          totalDiscretionaryInvestmentOnChange={totalDiscretionaryInvestmentOnChange}
           // Sole Source
           soleSource={soleSource}
           soleSources={soleSources}
           soleSourceOnChange={soleSourceOnChange}
-          // Prime vs Sub
-          primeVsSub={primeVsSub}
-          primeVsSubs={primeVsSubs}
-          primeVsSubOnChange={primeVsSubOnChange}
-        />
+          // L3Harris Role
+          l3HarrisRole={l3HarrisRole}
+          l3HarrisRoles={l3HarrisRoles}
+          l3HarrisRoleOnChange={l3HarrisRoleOnChange}
+          // Direct Sales/B&P
+          directSales={directSales}
+          directSalesOnChange={directSalesOnChange}
+          // IRAD Proposal
+          iradProposal={iradProposal}
+          iradProposalOnChange={iradProposalOnChange}
+          // Capital Proposal
+          capitalProposal={capitalProposal}
+          capitalProposalOnChange={capitalProposalOnChange}
+          />
       ) : (
           <ProjectStatus
             //Project Name - For purposes of validating dropdowns
