@@ -174,7 +174,7 @@ def get_weight_investment(project):
             irad_proposal_score = 7
 
         # Evaluate Capital Proposal and adjust score when applicable
-        if 250000 < capital_proposal < 1000000:
+        if 150000 < capital_proposal < 1000000:
             capital_proposal_score = 1
         elif 1000000 < capital_proposal < 2000000:
             capital_proposal_score = 5
