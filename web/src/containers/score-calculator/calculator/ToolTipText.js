@@ -124,7 +124,7 @@ export const solutionTypeToolTip = (
 
 export const teamingContentToolTip = (
   <p>
-    Teaming content refers to what portion of the work that was awarded to
+    L3Harris Sub K% refers to what portion of the work that was awarded to
     L3Harris is being executed by other companies (either as a teammate, or a
     sub-contract to L3Harris).
   </p>
