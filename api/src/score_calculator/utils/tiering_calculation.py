@@ -462,8 +462,7 @@ def calculate_tiering(
         weight_program_type = get_weight_program_type(project)
         weight_solution_type = get_weight_solution_type(project)
         weight_teaming_content = get_weight_teaming_content(project)
-        weight_international_domestic_commercial = \
-            get_weight_international_domestic_commercial(
+        weight_international_domestic_commercial = get_weight_international_domestic_commercial(
             project
         )
         weight_l3harris_role = get_weight_l3harris_role(project)
@@ -566,6 +565,16 @@ def calculate_tiering(
             # AOIAGMIM is currently String, ToDo: Make it Float
             if project.annual_oi_annual_gross_margin_in_millions == "":
                 project.annual_oi_annual_gross_margin_in_millions = None
+
+            # Coerce NaN string to None
+            if project.capital_proposal == "NaN":
+                project.capital_proposal = None
+
+            if project.direct_sales == "NaN":
+                project.direct_sales = None
+
+            if project.irad_proposal == "NaN":
+                project.irad_proposal = None
 
             if save_without_tracking_update:
                 # This save operation should not trigger a last_edited_at/by update
