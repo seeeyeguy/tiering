@@ -92,7 +92,10 @@ def fetch_project_data(request):
 
             project = ProjectTable.objects.get(id=project_id)
 
-        if "proj_description" in data and "pa_number" in data:
+        cond_pa = "pa_number" in data
+        cond_pd = "proj_description" in data
+
+        if cond_pd and cond_pa and data["pa_number"] != "":
             filtered = ProjectTable.objects.filter(
                 proj_description=data["proj_description"], pa_number=data["pa_number"]
             )
@@ -102,25 +105,41 @@ def fetch_project_data(request):
                 )
 
             project = filtered[0]
+            # Reach out to PMEO MD and ensure is_active & is_active_locked
+            # are correctly set in Tiering
+            pa_active = get_if_pa_active(project.pa_number, project.segment)
+            if pa_active["is_active_locked"]:
+                project.is_active = pa_active["is_active"]
+                project.is_active_locked = True
+            else:
+                project.is_active_locked = False
 
-        # Reach out to PMEO MD and ensure is_active & is_active_locked
-        # are correctly set in Tiering
-        pa_active = get_if_pa_active(project.pa_number, project.segment)
-        if pa_active["is_active_locked"]:
-            project.is_active = pa_active["is_active"]
-            project.is_active_locked = True
+        elif "opportunity_id" in data and data["opportunity_id"] != "":
+            filtered = ProjectTable.objects.filter(
+                opportunity_id=data["opportunity_id"]
+            )
+            if len(filtered) == 0:
+                return HttpResponse(
+                    "No projects have this CRM ID", status=400
+                )
+            project = filtered[0]
+
+        response = 0
+        if project is not None:
+            project.save_without_date_update()
+
+            ret = model_to_dict(project)
+
+            # Add datetime data ommitted by Django's model_to_dict
+            ret["last_edited_at"] = project.last_edited_at
+            ret["project_id"] = project.id
+
+            response = JsonResponse(data=ret)
+
         else:
-            project.is_active_locked = False
+            response = JsonResponse(data={})
 
-        project.save_without_date_update()
-
-        ret = model_to_dict(project)
-
-        # Add datetime data ommitted by Django's model_to_dict
-        ret["last_edited_at"] = project.last_edited_at
-        ret["project_id"] = project.id
-
-        return JsonResponse(data=ret)
+        return response
 
     except ProjectTable.DoesNotExist:
         return JsonResponse(data={})
@@ -222,14 +241,11 @@ def get_proposal_dropdowns(request):
             "international_domestic_commercials": sort_tiering_options(
                 get_unique(ProposalSummaryHelper, "international_domestic_commercial")
             ),
-            "total_discretionary_investments": sort_tiering_options(
-                get_unique(ProposalSummaryHelper, "total_discretionary_investment")
-            ),
             "sole_sources": sort_tiering_options(
                 get_unique(ProposalSummaryHelper, "sole_source")
             ),
-            "prime_vs_subs": sort_tiering_options(
-                get_unique(ProposalSummaryHelper, "prime_vs_sub")
+            "l3harris_roles": sort_tiering_options(
+                get_unique(ProposalSummaryHelper, "l3harris_role")
             ),
         }
     )
@@ -309,7 +325,7 @@ def crm_data(request):
             "ContractType": result["contract_type"],
             "BusinessType": result["business_type"],
             "CompetitionType": result["competition_type"],
-            "PrimeVsSub": result["prime_vs_sub"],
+            "L3HarrisRole": result["l3harris_role"],
         },
         safe=False,
     )

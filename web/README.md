@@ -112,3 +112,82 @@ This section has moved here: https://facebook.github.io/create-react-app/docs/de
 ### `npm run build` fails to minify
 
 This section has moved here: https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify
+
+### Adding security headers to the nginx.conf
+
+NGINX has a tree like structure that follows a tree like structure with levels that are marked with “context” blocks that are enclosed within brackets ‘{}’.
+Inside a context is where you can add directives that will be applied within a context. The top-level context is the “main” context and all other contexts are children of this one. Example:
+
+    # main context
+        context {
+        # child context of the main context
+        . . .
+    }   
+There are various other ‘core’ contexts such as: events, http, server and location. For more information on these context you can go here: http://nginx.org/en/docs/beginners_guide.html.
+Each context level that is a child of another context inherits the directives of the parent context when applicable. Example:
+
+    # main context
+
+    main_directive example "1"
+    events {
+        # events context
+        # an applicable directive is applied here
+        . . . 
+    }
+
+A child context can override the directives of a parent context. With that general overview we can now look into adding the security directives specified in PMO-428.
+The directives specified in that story will need to be placed inside the ‘server’ context. 
+Note: If a type of directive is used inside a child context, then the directive not be applied by inheritance and will need to be written inside the child context block. Example:
+
+    http {
+    # http context
+        . . . 
+        server {
+            # server context
+            # Example of a header directive
+            add_header Cache-Control private;
+            
+                location ~* .*(test).* {
+                    # location context
+                    # since no add_header directive is present this
+                    # context will inherit add_header directive(s) found
+                    # inside the server context
+                }
+                location ~* .*(loc).* {
+                    # location context
+                    # since an add_header directive is present this
+                    # context will not inherit add_header directive(s) found
+                    # inside the server context and will need to have
+                    # add_header directive(s) found in the server context
+                    # written in this location context
+                    add_header X-Frame-Options “SAMEORIGIN” always;
+                    add_header Cache-Control private;
+                }		
+        }
+    }
+
+With this information go to the nginx.conf file and add the following add_header directives inside the server context as well as inside any location context that has an add_header directive declared.
+
+    \# This header adds support to protect against click-jacking attacks
+
+    \# X-Frame-Options - HTTP | MDN (mozilla.org)
+
+    add_header X-Frame-Options "SAMEORIGIN" always;
+
+    \# This adds HTTP Strict Transport Security (HSTS)
+
+    \# https://www.nginx.com/blog/http-strict-transport-security-hsts-and-nginx/
+
+    add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload";  
+
+    \# This adds support for stopping pages from loading when a cross-site scripting (XSS) attack is detected.
+
+    \# https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-XSS-Protection?force_isolation=true
+
+    add_header "X-XSS-Protection" "1; mode=block";
+
+    \# This adds support for protecting against MIME sniffing vulnerabilities
+
+    \# https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Content-Type-Options
+
+    add_header X-Content-Type-Options "nosniff";    

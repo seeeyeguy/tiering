@@ -55,6 +55,20 @@ export const loadProjectDataByNameAndPA = (name, pa) => {
     });
 };
 
+export const loadProjectDataByCrm = (crm) => {
+  return axios
+    .post(API.SCORE_CALCULATOR.v1.FETCH_PROJECT_DATA, {
+      opportunity_id: crm,
+    })
+    .catch(resp => conditionallyRedirect(resp))
+    .then(resp => resp.data)
+    .then(resp => {
+      console.log(`- Project Data for [(${crm})] -`);
+      console.log(resp);
+      return resp;
+    });
+};
+
 export const loadProjectDataByVersion = project_id => {
   return axios
     .post(API.SCORE_CALCULATOR.v1.FETCH_PROJECT_DATA, {
@@ -176,6 +190,19 @@ export const searchProjects = query => {
 export const validatePartialProject = state => {
   return axios
     .post(API.SCORE_CALCULATOR.v1.VALIDATE_PARIAL_PROJECT, state)
+    .then(resp => {
+      console.log(resp);
+      return resp;
+    })
+    .catch(err => {
+      console.log(err.response);
+      return err.response;
+    });
+};
+
+export const validatePartialProposalProject = state => {
+  return axios
+    .post(API.SCORE_CALCULATOR.v1.VALIDATE_PARIAL_PROPOSAL_PROJECT, state)
     .then(resp => {
       console.log(resp);
       return resp;

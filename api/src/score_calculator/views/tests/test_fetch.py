@@ -30,7 +30,8 @@ class TestFetch(APITestCase):
 
         resp = self.client.post(
             self.FETCH_PROJECT_DATA,
-            {"proj_description": "Legend", "pa_number": "6C27"},
+            {"proj_description": "Legend", "pa_number": "6C27",
+             "opportunity_id": ""},
             format="json",
         )
 
@@ -115,9 +116,8 @@ class TestFetch(APITestCase):
         self.assertIsInstance(data["solution_types"], list)
         self.assertIsInstance(data["teaming_contents"], list)
         self.assertIsInstance(data["international_domestic_commercials"], list)
-        self.assertIsInstance(data["total_discretionary_investments"], list)
         self.assertIsInstance(data["sole_sources"], list)
-        self.assertIsInstance(data["prime_vs_subs"], list)
+        self.assertIsInstance(data["l3harris_roles"], list)
 
     def test_sort_tiering_options(self):
         """ Test sorting function for Tiering options """

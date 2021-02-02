@@ -20,6 +20,7 @@ services:
         environment:
             - REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-bundle.crt
             - MODE=dev
+            - ENV=dev
             - USE_SIGN_IN=true
             - USE_HTTPS=true
             - DB_HOST=${DB_HOST}
@@ -65,6 +66,7 @@ services:
         environment:
             - REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-bundle.crt
             - MODE=dev
+            - ENV=dev
             - USE_SIGN_IN=true
             - USE_HTTPS=true
             - DB_HOST=${DB_HOST}
@@ -96,6 +98,7 @@ services:
         environment:
             - REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-bundle.crt
             - MODE=dev
+            - ENV=dev
             - USE_SIGN_IN=true
             - USE_HTTPS=true
             - DB_HOST=${DB_HOST}
