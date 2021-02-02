@@ -335,6 +335,11 @@ def calculate_proposal_estimated_program_value(project):
 def enforce_numeric(value):
     """ Ensure provided value is Numeric """
 
+    # Case None, just return original
+    if value is None:
+        return value
+
+    # Else attempt to coerce to float
     try:
         value = float(value)
     except ValueError:
