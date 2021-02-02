@@ -1,9 +1,28 @@
 /* eslint-disable camelcase */
 import React from "react";
 import { EqualColumns, TitledBox } from "@pmo-common/react-components";
-import { Select, InfoField, InputField } from "../../../components/StyledComponents";
+import {
+  Select,
+  InfoField,
+  InputField,
+} from "../../../components/StyledComponents";
 import * as TIP from "./ToolTipText";
 import { makeSelectOptions } from "../../../utils/fieldHelpers";
+
+function coerceCostField(value, min = null) {
+  if (value === null || value === undefined) return "";
+  if (isNaN(value)) return "";
+
+  return value.toString();
+}
+
+function getCostFieldCSSClasses(value, min = null) {
+  if (value === "" || value === null || value === undefined)
+    return "is-invalid";
+  if (isNaN(value)) return "is-invalid";
+  if (min !== null) if (parseFloat(value) < min) return "is-invalid";
+  return "";
+}
 
 const StatusSelect = ({
   title,
@@ -61,7 +80,7 @@ const ProposalProjectStatus = ({
   iradProposalOnChange,
   capitalProposal,
   capitalProposalOnChange,
-  forceCreateNew
+  forceCreateNew,
 }) => {
   return (
     <TitledBox title="Proposal Project Status">
@@ -122,7 +141,7 @@ const ProposalProjectStatus = ({
             optionsArr={internationalDomesticCommercials}
             onChange={internationalDomesticCommercialOnChange}
             isdisabled={!(project || forceCreateNew)}
-          />                    
+          />
           <StatusSelect
             title="Sole Source"
             hoverText={TIP.soleSourceToolTip}
@@ -141,50 +160,40 @@ const ProposalProjectStatus = ({
             onChange={l3HarrisRoleOnChange}
             isdisabled={!(project || forceCreateNew)}
           />
-           <InputField
-                  title="DS/B&P"
-                  className={
-                    project &&
-                      (!directSales|| Number.isNaN(parseFloat(directSales)))
-                      ? "is-invalid"
-                      : ""
-                  }                  
-                  type="number"
-                  step="0.1"
-                  value={directSales || ""}
-                  onChange={directSalesOnChange}                 
-                  disabled={!(project || forceCreateNew)}
+          <InputField
+            title="DS/B&P (Whole Dollars)"
+            className={project && getCostFieldCSSClasses(directSales, 0)}
+            type="number"
+            step="1"
+            min="0"
+            debounce
+            value={coerceCostField(directSales, 0)}
+            onChange={directSalesOnChange}
+            disabled={!(project || forceCreateNew)}
           />
           <InputField
-                  title="IRAD"
-                  className={
-                    project &&
-                      (!iradProposal|| Number.isNaN(parseFloat(iradProposal)))
-                      ? "is-invalid"
-                      : ""
-                  }
-                  type="number"
-                  step="0.1"
-                  value={iradProposal || ""}
-                  onChange={iradProposalOnChange}                  
-                  disabled={!(project || forceCreateNew)}
+            title="IRAD (Whole Dollars)"
+            className={project && getCostFieldCSSClasses(iradProposal, 0)}
+            type="number"
+            step="1"
+            min="0"
+            debounce
+            value={coerceCostField(iradProposal, 0)}
+            onChange={iradProposalOnChange}
+            disabled={!(project || forceCreateNew)}
           />
-           <InputField
-                  title="Capital"
-                  className={
-                    project &&
-                      (!capitalProposal|| Number.isNaN(parseFloat(capitalProposal)))
-                      ? "is-invalid"
-                      : ""
-                  }
-                  type="number"
-                  step="0.1"
-                  value={capitalProposal || ""}
-                  onChange={capitalProposalOnChange}                 
-                  disabled={!(project || forceCreateNew)}
+          <InputField
+            title="Capital (Whole Dollars)"
+            className={project && getCostFieldCSSClasses(capitalProposal, 0)}
+            type="number"
+            step="1"
+            min="0"
+            debounce
+            value={coerceCostField(capitalProposal, 0)}
+            onChange={capitalProposalOnChange}
+            disabled={!(project || forceCreateNew)}
           />
         </>
-              
       </EqualColumns>
     </TitledBox>
   );
