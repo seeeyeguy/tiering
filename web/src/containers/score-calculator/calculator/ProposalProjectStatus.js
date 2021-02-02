@@ -12,7 +12,6 @@ import { makeSelectOptions } from "../../../utils/fieldHelpers";
 function coerceCostField(value, min = null) {
   if (value === null || value === undefined) return "";
   if (isNaN(value)) return "";
-  if (min) if (parseFloat(value) < min) return "";
 
   return value.toString();
 }
@@ -21,7 +20,7 @@ function getCostFieldCSSClasses(value, min = null) {
   if (value === "" || value === null || value === undefined)
     return "is-invalid";
   if (isNaN(value)) return "is-invalid";
-  if (min) if (parseFloat(value) < min) return "is-invalid";
+  if (min !== null) if (parseFloat(value) < min) return "is-invalid";
   return "";
 }
 
