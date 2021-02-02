@@ -1,3 +1,4 @@
+import logging
 import math
 
 import reversion
@@ -6,14 +7,13 @@ from score_calculator.models.SummaryHelper import SummaryHelper
 from score_calculator.models.ProposalSummaryHelper import ProposalSummaryHelper
 
 from score_calculator.models.AsCostRange import AsCostRange
-
 from score_calculator.models.CsCostRange import CsCostRange
-
 from score_calculator.models.ImsCostRange import ImsCostRange
-
 from score_calculator.models.SasCostRange import SasCostRange
 from score_calculator.models.SasOiRange import SasOiRange
 from score_calculator.models.SasRevenueRange import SasRevenueRange
+
+LOGGER = logging.getLogger(__name__)
 
 
 def get_weight_contract_type(project):
@@ -332,6 +332,17 @@ def calculate_proposal_estimated_program_value(project):
     return e_value
 
 
+def enforce_numeric(value):
+    """ Ensure provided value is Numeric """
+
+    try:
+        value = float(value)
+    except ValueError:
+        LOGGER.exception("Provided value %s cannot be cast to numeric", str(value))
+
+    return value
+
+
 # On calculate_tiering function, add proposal validation and weight
 # measurements
 def calculate_tiering(
@@ -354,6 +365,11 @@ def calculate_tiering(
     ):
         is_valid = False
         print("Invalid 3")
+
+    # Enforce numeric values on relevant fields
+    project.direct_sales = enforce_numeric(project.direct_sales)
+    project.irad_proposal = enforce_numeric(project.irad_proposal)
+    project.capital_proposal = enforce_numeric(project.capital_proposal)
 
     # Verify we have values for all required fields for Program and/or IRAD
     if project.project_type.lower() == "pgm" or project.project_type.lower() == "irad":
@@ -392,9 +408,9 @@ def calculate_tiering(
             and project.international_domestic_commercial
             and project.sole_source
             and project.l3harris_role
-            and project.direct_sales
-            and project.irad_proposal
-            and project.capital_proposal
+            and project.direct_sales >= 0
+            and project.irad_proposal >= 0
+            and project.capital_proposal >= 0
         ):
             is_valid = False
             print("Invalid 5")
