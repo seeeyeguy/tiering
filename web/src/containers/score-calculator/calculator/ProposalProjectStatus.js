@@ -18,7 +18,8 @@ function coerceCostField(value, min = null) {
 }
 
 function getCostFieldCSSClasses(value, min = null) {
-  if (value === null || value === undefined) return "";
+  if (value === "" || value === null || value === undefined)
+    return "is-invalid";
   if (isNaN(value)) return "is-invalid";
   if (min) if (parseFloat(value) < min) return "is-invalid";
   return "";

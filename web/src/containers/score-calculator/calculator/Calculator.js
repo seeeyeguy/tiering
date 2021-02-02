@@ -270,7 +270,8 @@ class Calculator extends Component {
 
       // Numeric, minumim 0
       for (const el of ["direct_sales", "irad_proposal", "capital_proposal"]) {
-        if (isNaN(state[el])) {
+        console.log(state[el]);
+        if (state[el] === "" || state[el] === null || state[el] === undefined || isNaN(state[el])) {
           console.log(`Disabling Save because field [${el}] is not a number!`);
           return true;
         } else if (state[el] < 0) {
