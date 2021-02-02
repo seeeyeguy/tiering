@@ -10,6 +10,7 @@ import * as TIP from "./ToolTipText";
 import { makeSelectOptions } from "../../../utils/fieldHelpers";
 
 function coerceCostField(value, min = null) {
+  if (value === null || value === undefined) return "";
   if (isNaN(value)) return "";
   if (min) if (parseFloat(value) < min) return "";
 
@@ -17,6 +18,7 @@ function coerceCostField(value, min = null) {
 }
 
 function getCostFieldCSSClasses(value, min = null) {
+  if (value === null || value === undefined) return "";
   if (isNaN(value)) return "is-invalid";
   if (min) if (parseFloat(value) < min) return "is-invalid";
   return "";
