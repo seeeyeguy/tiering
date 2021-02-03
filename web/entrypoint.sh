@@ -15,6 +15,4 @@ if [[ $MODE == "prod" ]]; then
     sed '/%SENTINEL_HSTS%/c $hsts_directive' /etc/nginx/nginx.conf > /etc/nginx/nginx.conf
 fi 
 
-cat /etc/nginx/nginx.conf | head -n 50
-
 exec "$@"
