@@ -42,9 +42,11 @@ http {
 
         add_header X-Frame-Options "SAMEORIGIN" always;
 
-        # This adds HTTP Strict Transport Security (HSTS)
-        # https://www.nginx.com/blog/http-strict-transport-security-hsts-and-nginx/
-        add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload";
+        if (${MODE} = "prod"){
+            # This adds HTTP Strict Transport Security (HSTS)
+            # https://www.nginx.com/blog/http-strict-transport-security-hsts-and-nginx/
+            add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload";
+        }
 
         # This adds support for stopping pages from loading when a cross-site scripting (XSS)
         # attack is detected.
