@@ -11,6 +11,5 @@ if [[ $MODE == "prod" ]]; then
     sed -i '/%SENTINEL_HSTS%/c\add_header Strict-Transport-Security "max-age=3600; includeSubDomains; preload";' /etc/nginx/nginx.conf
     
 fi 
-cat /etc/nginx/nginx.conf
 
 exec "$@"
