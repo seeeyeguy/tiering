@@ -130,6 +130,8 @@ services:
             dockerfile: Dockerfile.production
         depends_on:
             - api
+        environment:
+          - MODE=dev
         ports:
             - ${PORT_WEB}:443
         restart: unless-stopped
