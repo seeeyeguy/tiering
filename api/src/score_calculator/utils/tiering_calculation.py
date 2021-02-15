@@ -342,10 +342,11 @@ def enforce_numeric(value):
     # Else attempt to coerce to float
     try:
         value = float(value)
+        return value
     except ValueError:
         LOGGER.exception("Provided value %s cannot be cast to numeric", str(value))
+        return None
 
-    return value
 
 
 # On calculate_tiering function, add proposal validation and weight
