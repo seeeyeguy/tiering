@@ -506,8 +506,6 @@ def calculate_tiering(
         # These are adjustments required for sole source and l3harris role fields
         if project.sole_source == "9 - Yes":
             risk = risk - 2.5
-        if project.l3harris_role == "9 - Prime, Partnership, JV":
-            risk = risk + 2.5
 
     # Cap risk and impact at 10.
     risk = risk if risk <= 10 else 10

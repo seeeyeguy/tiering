@@ -75,7 +75,7 @@
          "model": "score_calculator.proposalsummaryhelper", 
          "pk": 4, 
          "fields": {
-             "weight": 3.0, 
+             "weight": 5.0, 
              "score": 5, 
              "proposal_contract_type_hidden": "5 - Cost Plus", 
              "proposal_contract_type": "5 - Cost Plus", 
