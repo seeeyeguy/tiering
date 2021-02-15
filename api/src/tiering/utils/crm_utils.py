@@ -192,7 +192,7 @@ def get_crm_data(crm_id: str):
 
     try:
         if crm_id.strip():
-            crm_entry = CRM.objects.filter(opportunity_id=crm_id)[0]
+            crm_entry = CRM.objects.filter(opportunity_id=crm_id).order_by("modified_date").last()
 
         # If CRM entry exists extract target fields
         if crm_entry:
