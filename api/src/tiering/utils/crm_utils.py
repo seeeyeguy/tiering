@@ -54,7 +54,7 @@ BUSINESS_ARRANGEMENTS = {
     "1 - Supplier": ["Supplier"],
     "3 - Subcontractor to L3H": ["Subcontractor", "Sub Contractor"],
     "5 - Subcontract, Sub Prime": ["Subcontract", "Sub Contract", "Sub Prime"],
-    "9 - Prime, Partnership, JV": ["Prime", "Partnership", "JV"]
+    "9 - Prime, Partnership, JV": ["Prime", "Partnership", "JV"],
 }
 BUSINESS_TYPES = {
     "Domestic_Govt": "1 - Domestic Government",
@@ -192,7 +192,11 @@ def get_crm_data(crm_id: str):
 
     try:
         if crm_id.strip():
-            crm_entry = CRM.objects.filter(opportunity_id=crm_id).order_by("modified_date").last()
+            crm_entry = (
+                CRM.objects.filter(opportunity_id=crm_id)
+                .order_by("modified_date")
+                .last()
+            )
 
         # If CRM entry exists extract target fields
         if crm_entry:
