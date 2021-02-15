@@ -583,15 +583,22 @@ def calculate_tiering(
             project.final_tier = tier
 
         # Round all floats
-        project.capital_proposal = round(project.capital_proposal, 4)
-        project.direct_sales = round(project.direct_sales, 4)
-        project.fy19_cost_score = round(project.fy19_cost_score, 4)
-        project.fy19_oi_score = round(project.fy19_oi_score, 4)
-        project.fy19_rev_score = round(project.fy19_rev_score, 4)
-        project.irad_current_fy_cost = round(project.irad_current_fy_cost, 4)
-        project.irad_proposal = round(project.irad_proposal, 4)
-        project.impact = round(project.impact, 4)
-        project.risk = round(project.risk, 4)
+        def round_if_not_null(x, ndigits):
+            if x:
+                return round(x, ndigits)
+            return x
+
+        project.capital_proposal = round_if_not_null(project.capital_proposal, 4)
+        project.direct_sales = round_if_not_null(project.direct_sales, 4)
+        project.fy19_cost_score = round_if_not_null(project.fy19_cost_score, 4)
+        project.fy19_oi_score = round_if_not_null(project.fy19_oi_score, 4)
+        project.fy19_rev_score = round_if_not_null(project.fy19_rev_score, 4)
+        project.irad_current_fy_cost = round_if_not_null(
+            project.irad_current_fy_cost, 4
+        )
+        project.irad_proposal = round_if_not_null(project.irad_proposal, 4)
+        project.impact = round_if_not_null(project.impact, 4)
+        project.risk = round_if_not_null(project.risk, 4)
 
         if save:
             if save_without_tracking_update:
