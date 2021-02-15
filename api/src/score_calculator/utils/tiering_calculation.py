@@ -1,5 +1,5 @@
 import logging
-import math
+from pprint import pprint
 
 import reversion
 
@@ -335,17 +335,17 @@ def calculate_proposal_estimated_program_value(project):
 def enforce_numeric(value):
     """ Ensure provided value is Numeric """
 
-    # Case None, just return original
-    if value is None:
-        return value
+    # Case not number, return None
+    if value in [None, "", "NaN"]:
+        return None
 
     # Else attempt to coerce to float
     try:
         value = float(value)
+        return value
     except ValueError:
         LOGGER.exception("Provided value %s cannot be cast to numeric", str(value))
-
-    return value
+        return None
 
 
 # On calculate_tiering function, add proposal validation and weight
@@ -372,9 +372,23 @@ def calculate_tiering(
         print("Invalid 3")
 
     # Enforce numeric values on relevant fields
-    project.direct_sales = enforce_numeric(project.direct_sales)
-    project.irad_proposal = enforce_numeric(project.irad_proposal)
+    project.annual_oi_annual_gross_margin_in_millions = enforce_numeric(
+        project.annual_oi_annual_gross_margin_in_millions
+    )
+    project.annual_revenue_in_millions = enforce_numeric(
+        project.annual_revenue_in_millions
+    )
+    project.contract_value = enforce_numeric(project.contract_value)
     project.capital_proposal = enforce_numeric(project.capital_proposal)
+    project.direct_sales = enforce_numeric(project.direct_sales)
+    project.fy19_cost_score = enforce_numeric(project.fy19_cost_score)
+    project.fy19_oi_score = enforce_numeric(project.fy19_oi_score)
+    project.fy19_rev_score = enforce_numeric(project.fy19_rev_score)
+    project.irad_current_fy_cost = enforce_numeric(project.irad_current_fy_cost)
+    project.irad_proposal = enforce_numeric(project.irad_proposal)
+
+    LOGGER.info("Post-sanitization values")
+    pprint(project.__dict__)
 
     # Verify we have values for all required fields for Program and/or IRAD
     if project.project_type.lower() == "pgm" or project.project_type.lower() == "irad":
@@ -568,33 +582,25 @@ def calculate_tiering(
         else:
             project.final_tier = tier
 
+        # Round all floats
+        def round_if_not_null(x, ndigits):
+            if x:
+                return round(x, ndigits)
+            return x
+
+        project.capital_proposal = round_if_not_null(project.capital_proposal, 4)
+        project.direct_sales = round_if_not_null(project.direct_sales, 4)
+        project.fy19_cost_score = round_if_not_null(project.fy19_cost_score, 4)
+        project.fy19_oi_score = round_if_not_null(project.fy19_oi_score, 4)
+        project.fy19_rev_score = round_if_not_null(project.fy19_rev_score, 4)
+        project.irad_current_fy_cost = round_if_not_null(
+            project.irad_current_fy_cost, 4
+        )
+        project.irad_proposal = round_if_not_null(project.irad_proposal, 4)
+        project.impact = round_if_not_null(project.impact, 4)
+        project.risk = round_if_not_null(project.risk, 4)
+
         if save:
-            # Sanitize any reamaining data issues
-            if project.irad_current_fy_cost == "" or (
-                project.irad_current_fy_cost is not None
-                and math.isnan(project.irad_current_fy_cost)
-            ):
-                project.irad_current_fy_cost = None
-            if project.annual_revenue_in_millions == "" or (
-                project.annual_revenue_in_millions
-                and math.isnan(project.annual_revenue_in_millions)
-            ):
-                project.annual_revenue_in_millions = None
-
-            # AOIAGMIM is currently String, ToDo: Make it Float
-            if project.annual_oi_annual_gross_margin_in_millions == "":
-                project.annual_oi_annual_gross_margin_in_millions = None
-
-            # Coerce NaN string to None
-            if project.capital_proposal == "NaN":
-                project.capital_proposal = None
-
-            if project.direct_sales == "NaN":
-                project.direct_sales = None
-
-            if project.irad_proposal == "NaN":
-                project.irad_proposal = None
-
             if save_without_tracking_update:
                 # This save operation should not trigger a last_edited_at/by update
                 # or creation of a new revision.
