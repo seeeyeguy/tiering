@@ -1,5 +1,5 @@
 import logging
-import math
+from pprint import pprint
 
 import reversion
 
@@ -335,9 +335,9 @@ def calculate_proposal_estimated_program_value(project):
 def enforce_numeric(value):
     """ Ensure provided value is Numeric """
 
-    # Case None, just return original
-    if value is None:
-        return value
+    # Case not number, return None
+    if value in [None, "", "NaN"]:
+        return None
 
     # Else attempt to coerce to float
     try:
@@ -375,6 +375,16 @@ def calculate_tiering(
     project.direct_sales = enforce_numeric(project.direct_sales)
     project.irad_proposal = enforce_numeric(project.irad_proposal)
     project.capital_proposal = enforce_numeric(project.capital_proposal)
+    project.irad_current_fy_cost = enforce_numeric(project.irad_current_fy_cost)
+    project.annual_oi_annual_gross_margin_in_millions = enforce_numeric(
+        project.annual_oi_annual_gross_margin_in_millions
+    )
+    project.annual_revenue_in_millions = enforce_numeric(
+        project.annual_revenue_in_millions
+    )
+
+    LOGGER.info("Post-sanitization values")
+    pprint(project.__dict__)
 
     # Verify we have values for all required fields for Program and/or IRAD
     if project.project_type.lower() == "pgm" or project.project_type.lower() == "irad":
@@ -569,32 +579,6 @@ def calculate_tiering(
             project.final_tier = tier
 
         if save:
-            # Sanitize any reamaining data issues
-            if project.irad_current_fy_cost == "" or (
-                project.irad_current_fy_cost is not None
-                and math.isnan(project.irad_current_fy_cost)
-            ):
-                project.irad_current_fy_cost = None
-            if project.annual_revenue_in_millions == "" or (
-                project.annual_revenue_in_millions
-                and math.isnan(project.annual_revenue_in_millions)
-            ):
-                project.annual_revenue_in_millions = None
-
-            # AOIAGMIM is currently String, ToDo: Make it Float
-            if project.annual_oi_annual_gross_margin_in_millions == "":
-                project.annual_oi_annual_gross_margin_in_millions = None
-
-            # Coerce NaN string to None
-            if project.capital_proposal == "NaN":
-                project.capital_proposal = None
-
-            if project.direct_sales == "NaN":
-                project.direct_sales = None
-
-            if project.irad_proposal == "NaN":
-                project.irad_proposal = None
-
             if save_without_tracking_update:
                 # This save operation should not trigger a last_edited_at/by update
                 # or creation of a new revision.
