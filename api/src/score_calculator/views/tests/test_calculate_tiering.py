@@ -238,7 +238,7 @@ class TestUpdate(APITestCase):
 
         self.assertEqual(data["risk"], 10)
         self.assertEqual(data["impact"], 0)
-        self.assertEqual(data["combined_score"], 12)
+        self.assertEqual(data["combined_score"], 10)
         self.assertEqual(data["tier"], 1)
         self.assertEqual(data["final_tier"], 1)
 
