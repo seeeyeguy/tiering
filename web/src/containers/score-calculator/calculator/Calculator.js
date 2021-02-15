@@ -179,7 +179,7 @@ class Calculator extends Component {
     const requiredState = Object.keys(this.state)
       .filter(key => requiredKeys.indexOf(key) > -1)
       .reduce((a, x) => {
-        const value = this.state[x] && eventValue ? true : false;
+        const value = !!(this.state[x] && eventValue);
         return a && value;
       }, true);
     if (requiredState) {
@@ -271,10 +271,16 @@ class Calculator extends Component {
       // Numeric, minumim 0
       for (const el of ["direct_sales", "irad_proposal", "capital_proposal"]) {
         console.log(state[el]);
-        if (state[el] === "" || state[el] === null || state[el] === undefined || isNaN(state[el])) {
+        if (
+          state[el] === "" ||
+          state[el] === null ||
+          state[el] === undefined ||
+          isNaN(state[el])
+        ) {
           console.log(`Disabling Save because field [${el}] is not a number!`);
           return true;
-        } else if (state[el] < 0) {
+        }
+        if (state[el] < 0) {
           console.log(`Disabling Save because field [${el}] is below 0!`);
           return true;
         }
@@ -678,55 +684,56 @@ class Calculator extends Component {
                 });
               }}
               loadProjectByNameAndPAOrCrm={(name, pa, crm) => {
-                {
-                  project_type === PROJECT_TYPE.PROPOSAL
-                    ? API.loadProjectDataByCrm(crm).then(resp => {
-                        this.setState({
-                          ...resp,
-                          project: resp.id,
-                          last_editor: resp.last_edited_by,
-                          last_edited_by: resp.last_edited_by,
-                          forceCreateNew: false,
-                        });
+                if (project_type === PROJECT_TYPE.PROPOSAL) {
+                  API.loadProjectDataByCrm(crm).then(resp => {
+                    this.setState({
+                      ...resp,
+                      project: resp.id,
+                      last_editor: resp.last_edited_by,
+                      last_edited_by: resp.last_edited_by,
+                      forceCreateNew: false,
+                    });
 
-                        // Update project_id in URL bar if it has changed
-                        if (project_id !== resp.project_id) {
-                          // eslint-disable-next-line no-restricted-globals
-                          history.pushState(
-                            { project_id: resp.project_id },
-                            "Tiering",
-                            `/score-calculator/${resp.project_id}`
-                          );
-                        }
+                    // Update project_id in URL bar if it has changed
+                    if (project_id !== resp.project_id) {
+                      // eslint-disable-next-line no-restricted-globals
+                      history.pushState(
+                        { project_id: resp.project_id },
+                        "Tiering",
+                        `/score-calculator/${resp.project_id}`
+                      );
+                    }
 
-                        return resp;
-                      })
-                    : API.loadProjectDataByNameAndPA(name, pa).then(resp => {
-                        this.setState({
-                          ...resp,
-                          project: resp.id,
-                          last_editor: resp.last_edited_by,
-                          last_edited_by: resp.last_edited_by,
-                          forceCreateNew: false,
-                        });
+                    return resp;
+                  });
+                } else {
+                  API.loadProjectDataByNameAndPA(name, pa).then(resp => {
+                    this.setState({
+                      ...resp,
+                      project: resp.id,
+                      last_editor: resp.last_edited_by,
+                      last_edited_by: resp.last_edited_by,
+                      forceCreateNew: false,
+                    });
 
-                        // Update project_id in URL bar if it has changed
-                        if (project_id !== resp.project_id) {
-                          // eslint-disable-next-line no-restricted-globals
-                          history.pushState(
-                            { project_id: resp.project_id },
-                            "Tiering",
-                            `/score-calculator/${resp.project_id}`
-                          );
-                        }
+                    // Update project_id in URL bar if it has changed
+                    if (project_id !== resp.project_id) {
+                      // eslint-disable-next-line no-restricted-globals
+                      history.pushState(
+                        { project_id: resp.project_id },
+                        "Tiering",
+                        `/score-calculator/${resp.project_id}`
+                      );
+                    }
 
-                        return resp;
-                      });
+                    return resp;
+                  });
                 }
               }}
               projectLastEditedTime={last_edited_at}
-              projectNameOnChange={newName => {
+              projectNameOnChange={(newName, checkIfNameChanged = true) => {
                 if (
+                  checkIfNameChanged &&
                   proj_description &&
                   newName &&
                   oldName &&

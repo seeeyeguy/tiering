@@ -1,3 +1,4 @@
+/* eslint-disable no-nested-ternary */
 import React from "react";
 import styled from "styled-components";
 import { TitledBox, EqualColumns } from "@pmo-common/react-components";
@@ -5,13 +6,14 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faSearch,
   faPlus,
-  faTrashAlt
+  faTrashAlt,
 } from "@fortawesome/free-solid-svg-icons";
+import axios from "axios";
 import * as TIP from "./ToolTipText";
 import {
   Select,
   InputField,
-  InfoField
+  InfoField,
 } from "../../../components/StyledComponents";
 import Button from "../../../components/Button";
 import { PROJECT_TYPE } from "./CostFields";
@@ -23,8 +25,6 @@ import CreateNewProjectModal from "./CreateNewProjectModal";
 import DeleteProjectModal from "./DeleteProjectModal";
 import { deleteProject, checkIfPAActive } from "./api";
 import { GetIsAdmin } from "../../api";
-
-import axios from "axios";
 
 import API from "../../../utils/api";
 
@@ -99,7 +99,7 @@ const ProjectInfo = ({
   loadProjectByNameAndPAOrCrm,
   newProjectModalVisible,
   setNewProjectModalVisible,
-  toggleVisibleModals
+  toggleVisibleModals,
 }) => {
   const paValid = !project || paNumber;
   const segments = Object.keys(SegmentSectorDivisionMapping).sort();
@@ -159,7 +159,7 @@ const ProjectInfo = ({
   React.useEffect(() => {
     axios
       .post(API.SCORE_CALCULATOR.v1.PROGRAM_CONTRACTS_NAME, {
-        pa_number: paNumber
+        pa_number: paNumber,
       })
       .then(resp => {
         if (resp.status === 200) {
@@ -173,7 +173,7 @@ const ProjectInfo = ({
       });
     axios
       .post(API.SCORE_CALCULATOR.v1.PMEO_DATA, {
-        pa_number: paNumber
+        pa_number: paNumber,
       })
       .then(resp => {
         if (resp.status === 200) {
@@ -193,28 +193,26 @@ const ProjectInfo = ({
   React.useEffect(() => {
     axios
       .post(API.SCORE_CALCULATOR.v1.CRM_DATA, {
-        crm_id: opCrmID
+        crm_id: opCrmID,
       })
       .then(resp => {
         if (resp.status === 200) {
           setWarningText("");
 
-          //Auto populate available fields pulled from CRM
+          // Auto populate available fields pulled from CRM
           if (resp.data.OpportunityName)
-            projectNameOnChange(resp.data.OpportunityName);
+            projectNameOnChange(resp.data.OpportunityName, false);
           if (resp.data.ContractType)
             contractTypeOnChange(resp.data.ContractType);
-          if (resp.data.Sector)
-            sectorAutoOnChange(resp.data.Sector);
-          if(resp.data.L3HarrisRole)
+          if (resp.data.Sector) sectorAutoOnChange(resp.data.Sector);
+          if (resp.data.L3HarrisRole)
             l3HarrisRoleOnChange(resp.data.L3HarrisRole);
-          if(resp.data.EstimatedValue)
+          if (resp.data.EstimatedValue)
             projectProposalValueOnChange(resp.data.EstimatedValue);
           if (resp.data.CompetitionType)
-            soleSourceOnChange(resp.data.CompetitionType)
+            soleSourceOnChange(resp.data.CompetitionType);
           if (resp.data.BusinessType)
             internationalDomesticCommercialOnChange(resp.data.BusinessType);
-
         } else {
           setWarningText(`Error: ${resp.data}`);
         }
@@ -262,10 +260,14 @@ const ProjectInfo = ({
           <InfoField
             title="Project Name"
             hoverText={TIP.projectNameToolTip}
-            className={project && projectType !== PROJECT_TYPE.PROPOSAL && !projectName ? "is-invalid" : ""}
+            className={
+              project && projectType !== PROJECT_TYPE.PROPOSAL && !projectName
+                ? "is-invalid"
+                : ""
+            }
             value={projectName || ""}
             onChange={e => projectNameOnChange(e.target.value)}
-            debounce={true}
+            debounce
             disabled={!(project || forceCreateNew)}
           />
           {userIsAdmin ? (
@@ -285,8 +287,8 @@ const ProjectInfo = ({
               <FontAwesomeIcon icon={faTrashAlt} /> &nbsp;
             </DeleteButton>
           ) : (
-              <></>
-            )}
+            <></>
+          )}
         </div>
         <div className="column is-4">
           <IsActiveToggle
@@ -303,14 +305,22 @@ const ProjectInfo = ({
       <EqualColumns>
         <>
           <InfoField
-            className={(projectType === PROJECT_TYPE.PROPOSAL || paValid) ? "" : "is-invalid"}
+            className={
+              projectType === PROJECT_TYPE.PROPOSAL || paValid
+                ? ""
+                : "is-invalid"
+            }
             hoverText={TIP.paNumberToolTip}
-            placeholder={(projectType === PROJECT_TYPE.PROPOSAL || paValid) ? "" : "PA is required"}
+            placeholder={
+              projectType === PROJECT_TYPE.PROPOSAL || paValid
+                ? ""
+                : "PA is required"
+            }
             title="PA Number"
             value={paNumber || ""}
             onChange={paNumberOnChange}
             style={{ "text-transform": "uppercase" }}
-            debounce={true}
+            debounce
             disabled={!(project || forceCreateNew)}
           />
           <Select
@@ -320,7 +330,7 @@ const ProjectInfo = ({
             options={makeSelectOptions(segments)}
             value={{
               label: segment,
-              value: segment
+              value: segment,
             }}
             onChange={segmentOnChange}
             isdisabled={!(project || forceCreateNew)}
@@ -336,13 +346,13 @@ const ProjectInfo = ({
             value={
               division
                 ? {
-                  label: division,
-                  value: division
-                }
+                    label: division,
+                    value: division,
+                  }
                 : {
-                  label: "Defensive Solutions",
-                  value: "Defensive Solutions"
-                }
+                    label: "Defensive Solutions",
+                    value: "Defensive Solutions",
+                  }
             }
             onChange={divisionOnChange}
             isdisabled={!(project || forceCreateNew)}
@@ -352,13 +362,13 @@ const ProjectInfo = ({
             value={businessUnit || BusinessUnit}
             onChange={businessUnitOnChange}
             disabled={!(project || forceCreateNew)}
-            debounce={true}
+            debounce
           />
           <InputField
             title="Contracts Manager"
             value={ContractsManager || "Not Specified"}
             onChange={setContractsManager}
-            debounce={true}
+            debounce
             readOnly
             disabled
           />
@@ -366,7 +376,7 @@ const ProjectInfo = ({
             title="Program Manager"
             value={ProgramManager || "Not Specified"}
             onChange={setProgramManager}
-            debounce={true}
+            debounce
             readOnly
             disabled
           />
@@ -374,7 +384,7 @@ const ProjectInfo = ({
             title="Finance Manager"
             value={FinanceManager || "Not Specified"}
             onChange={setFinanceManager}
-            debounce={true}
+            debounce
             readOnly
             disabled
           />
@@ -394,7 +404,7 @@ const ProjectInfo = ({
             options={makeSelectOptions(sectors)}
             value={{
               label: sector,
-              value: sector
+              value: sector,
             }}
             onChange={sectorOnChange}
             isdisabled={!(project || forceCreateNew)}
@@ -411,7 +421,7 @@ const ProjectInfo = ({
             hoverText={TIP.contractValueToolTip}
             value={ContractValue || "Not Specified"}
             onChange={setContractValue}
-            debounce={true}
+            debounce
             readOnly
             disabled
           />
@@ -420,7 +430,7 @@ const ProjectInfo = ({
             hoverText={TIP.startDateToolTip}
             value={StartDate || "Not Specified"}
             onChange={setStartDate}
-            debounce={true}
+            debounce
             readOnly
             disabled
           />
@@ -429,7 +439,7 @@ const ProjectInfo = ({
             hoverText={TIP.endDateToolTip}
             value={EndDate || "Not Specified"}
             onChange={setEndDate}
-            debounce={true}
+            debounce
             readOnly
             disabled
           />
@@ -442,14 +452,14 @@ const ProjectInfo = ({
           projectType === PROJECT_TYPE.PROGRAM
             ? { label: "Program", value: PROJECT_TYPE.PROGRAM }
             : projectType === PROJECT_TYPE.IRAD
-              ? { label: "IR&D", value: PROJECT_TYPE.IRAD }
-              : { label: "Proposal", value: PROJECT_TYPE.PROPOSAL }
+            ? { label: "IR&D", value: PROJECT_TYPE.IRAD }
+            : { label: "Proposal", value: PROJECT_TYPE.PROPOSAL }
         }
         onChange={onChangeProjectType}
         options={[
           { label: "Program", value: PROJECT_TYPE.PROGRAM },
           { label: "IR&D", value: PROJECT_TYPE.IRAD },
-          { label: "Proposal", value: PROJECT_TYPE.PROPOSAL }
+          { label: "Proposal", value: PROJECT_TYPE.PROPOSAL },
         ]}
         isdisabled={!(project || forceCreateNew)}
       />
