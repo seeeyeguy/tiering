@@ -12,6 +12,9 @@ if [ "$RUN_SETUP_DJANGO" = "true" ]; then
     # Apply migrations
     python manage.py migrate
 
+    # Install Tiering Fixtures
+    python manage.py loaddata score_calculator/models/fixtures/ProposalSummaryHelper.json
+
     # Fix org data division fields
     # - Electronic Defense Solutions -> Defensive Solutions
     # - Commercial Solutions -> Geospatial
