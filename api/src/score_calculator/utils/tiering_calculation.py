@@ -372,16 +372,22 @@ def calculate_tiering(
         print("Invalid 3")
 
     # Enforce numeric values on relevant fields
-    project.direct_sales = enforce_numeric(project.direct_sales)
-    project.irad_proposal = enforce_numeric(project.irad_proposal)
-    project.capital_proposal = enforce_numeric(project.capital_proposal)
-    project.irad_current_fy_cost = enforce_numeric(project.irad_current_fy_cost)
     project.annual_oi_annual_gross_margin_in_millions = enforce_numeric(
         project.annual_oi_annual_gross_margin_in_millions
     )
     project.annual_revenue_in_millions = enforce_numeric(
         project.annual_revenue_in_millions
     )
+    project.contract_value = enforce_numeric(
+        project.contract_value
+    )
+    project.capital_proposal = enforce_numeric(project.capital_proposal)
+    project.direct_sales = enforce_numeric(project.direct_sales)
+    project.fy19_cost_score = enforce_numeric(project.fy19_cost_score)
+    project.fy19_oi_score = enforce_numeric(project.fy19_oi_score)
+    project.fy19_rev_score = enforce_numeric(project.fy19_rev_score)
+    project.irad_current_fy_cost = enforce_numeric(project.irad_current_fy_cost)
+    project.irad_proposal = enforce_numeric(project.irad_proposal)
 
     LOGGER.info("Post-sanitization values")
     pprint(project.__dict__)
