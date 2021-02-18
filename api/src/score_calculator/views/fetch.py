@@ -312,7 +312,7 @@ def crm_data(request):
     """ Get the fields from PMEOMDWH for a specific project """
     data = json.load(request)
     crm_id = data["crm_id"]
-    project_id = data["project"]
+    project_id = data["project_id"]
 
     result = get_crm_data(crm_id)
 

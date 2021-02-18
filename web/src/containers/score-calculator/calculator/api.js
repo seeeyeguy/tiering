@@ -239,8 +239,8 @@ export const checkIfPAActive = (paNumber, segment) => {
 export const getCRMData = (crmId, projectId) => {
   return axios
     .post(API.SCORE_CALCULATOR.v1.CRM_DATA, {
-      crmId,
-      project: projectId,
+      crm_id: crmId,
+      project_id: projectId,
     })
     .catch(resp => conditionallyRedirect(resp))
     .then(resp => resp.data);
