@@ -72,7 +72,7 @@ SECTORS = {
 
 def get_email_from_name(name: str):
     """ Sometimes CRM will have hundreds to thousands of
-        records with the same owner, and some but not all 
+        records with the same owner, and some but not all
         records will have an email attached to that name.
 
         Given some name, this function checks if any record
@@ -90,7 +90,7 @@ def get_email_from_name(name: str):
         # Unusual but benign case that person always had email
         pass
 
-    if len(all_emails_for_name):
+    if all_emails_for_name:
         # At least one real email (hopefully)
 
         if len(all_emails_for_name) > 1:
@@ -256,7 +256,6 @@ def get_crm_data(crm_id: str):
             owner_email = crm_entry.owner_email
             if not owner_email:
                 owner_email = get_email_from_name(owner_name)
-
 
     except CRM.DoesNotExist:
         LOGGER.error("CRM Object with that CRM ID does not exist")
