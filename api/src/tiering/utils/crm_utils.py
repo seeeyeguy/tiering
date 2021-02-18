@@ -80,19 +80,13 @@ def get_email_from_name(name: str):
 
     all_emails_for_name = list(
         CRM.objects.filter(owner_name=name)
+        .exclude(owner_email__isnull=True)
         .values_list("owner_email", flat=True)
         .distinct()
     )
 
-    try:
-        all_emails_for_name.remove("")
-    except ValueError:
-        # Unusual but benign case that person always had email
-        pass
-
     if all_emails_for_name:
         # At least one real email (hopefully)
-
         if len(all_emails_for_name) > 1:
             LOGGER.warning(
                 "Multiple emails found for name %s in CRM (%s)",
