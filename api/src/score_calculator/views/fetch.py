@@ -119,9 +119,7 @@ def fetch_project_data(request):
                 opportunity_id=data["opportunity_id"]
             )
             if len(filtered) == 0:
-                return HttpResponse(
-                    "No projects have this CRM ID", status=400
-                )
+                return HttpResponse("No projects have this CRM ID", status=400)
             project = filtered[0]
 
         response = 0
@@ -314,8 +312,20 @@ def crm_data(request):
     """ Get the fields from PMEOMDWH for a specific project """
     data = json.load(request)
     crm_id = data["crm_id"]
+    project_id = data["project"]
 
     result = get_crm_data(crm_id)
+
+    # Immediately update PM & PM Email field
+    project = ProjectTable.objects.get(id=project_id)
+    if result["owner_name"]:
+        project.program_manager = result["owner_name"]
+
+    if result["owner_email"]:
+        # Expected to be stored as str repr of list.
+        project.program_manager_email = str([result["owner_email"]])
+
+    project.save_without_date_update()
 
     return JsonResponse(
         {
@@ -326,6 +336,7 @@ def crm_data(request):
             "BusinessType": result["business_type"],
             "CompetitionType": result["competition_type"],
             "L3HarrisRole": result["l3harris_role"],
+            "ProgramManager": result["owner_name"],
         },
         safe=False,
     )

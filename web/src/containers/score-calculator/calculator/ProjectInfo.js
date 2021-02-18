@@ -23,7 +23,7 @@ import SegmentSectorDivisionMapping from "./resources/segmentSectorDivisionMappi
 import SelectProjectModal from "./SelectProjectModal";
 import CreateNewProjectModal from "./CreateNewProjectModal";
 import DeleteProjectModal from "./DeleteProjectModal";
-import { deleteProject, checkIfPAActive } from "./api";
+import { deleteProject, checkIfPAActive, getCRMData } from "./api";
 import { GetIsAdmin } from "../../api";
 
 import API from "../../../utils/api";
@@ -191,31 +191,24 @@ const ProjectInfo = ({
   }, [paNumber]);
 
   React.useEffect(() => {
-    axios
-      .post(API.SCORE_CALCULATOR.v1.CRM_DATA, {
-        crm_id: opCrmID,
-      })
+    getCRMData(opCrmID, project)
       .then(resp => {
-        if (resp.status === 200) {
-          setWarningText("");
-
-          // Auto populate available fields pulled from CRM
-          if (resp.data.OpportunityName)
-            projectNameOnChange(resp.data.OpportunityName, false);
-          if (resp.data.ContractType)
-            contractTypeOnChange(resp.data.ContractType);
-          if (resp.data.Sector) sectorAutoOnChange(resp.data.Sector);
-          if (resp.data.L3HarrisRole)
-            l3HarrisRoleOnChange(resp.data.L3HarrisRole);
-          if (resp.data.EstimatedValue)
-            projectProposalValueOnChange(resp.data.EstimatedValue);
-          if (resp.data.CompetitionType)
-            soleSourceOnChange(resp.data.CompetitionType);
-          if (resp.data.BusinessType)
-            internationalDomesticCommercialOnChange(resp.data.BusinessType);
-        } else {
-          setWarningText(`Error: ${resp.data}`);
-        }
+        setWarningText("");
+        // Auto populate available fields pulled from CRM
+        if (resp.OpportunityName)
+          projectNameOnChange(resp.OpportunityName, false);
+        if (resp.ContractType) contractTypeOnChange(resp.ContractType);
+        if (resp.Sector) sectorAutoOnChange(resp.Sector);
+        if (resp.L3HarrisRole) l3HarrisRoleOnChange(resp.L3HarrisRole);
+        if (resp.EstimatedValue)
+          projectProposalValueOnChange(resp.EstimatedValue);
+        if (resp.CompetitionType) soleSourceOnChange(resp.CompetitionType);
+        if (resp.BusinessType)
+          internationalDomesticCommercialOnChange(resp.BusinessType);
+        if (resp.ProgramManager) setProgramManager(resp.ProgramManager);
+      })
+      .catch(err => {
+        setWarningText(`Error: ${err}`);
       });
   }, [opCrmID]);
 
