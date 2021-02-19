@@ -55,7 +55,7 @@ export const loadProjectDataByNameAndPA = (name, pa) => {
     });
 };
 
-export const loadProjectDataByCrm = (crm) => {
+export const loadProjectDataByCrm = crm => {
   return axios
     .post(API.SCORE_CALCULATOR.v1.FETCH_PROJECT_DATA, {
       opportunity_id: crm,
@@ -231,7 +231,17 @@ export const checkIfPAActive = (paNumber, segment) => {
   return axios
     .post(API.SCORE_CALCULATOR.v1.CHECK_IF_PA_ACTIVE, {
       pa_number: paNumber,
-      segment: segment,
+      segment,
     })
+    .then(resp => resp.data);
+};
+
+export const getCRMData = (crmId, projectId) => {
+  return axios
+    .post(API.SCORE_CALCULATOR.v1.CRM_DATA, {
+      crm_id: crmId,
+      project_id: projectId,
+    })
+    .catch(resp => conditionallyRedirect(resp))
     .then(resp => resp.data);
 };

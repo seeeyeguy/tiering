@@ -41,6 +41,12 @@ class CRM(CRMModel):
     modified_date = models.DateField(
         db_column="ELOGIC_USER_MODIFIED_ON", blank=True, null=True
     )
+    owner_name = models.TextField(
+        db_column="OWNER_ID_NAME", blank=True, null=True
+    )
+    owner_email = models.TextField(
+        db_column="OWNER_INTERNALEMAILADDRESS", blank=True, null=True
+    )
 
     class Meta(CRMModel.Meta):
         managed = False  # Read-Only connection to FDW.
