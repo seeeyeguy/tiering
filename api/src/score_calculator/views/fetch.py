@@ -312,20 +312,25 @@ def crm_data(request):
     """ Get the fields from PMEOMDWH for a specific project """
     data = json.load(request)
     crm_id = data["crm_id"]
-    project_id = data["project_id"]
-
     result = get_crm_data(crm_id)
+    project_id = None
 
-    # Immediately update PM & PM Email field
-    project = ProjectTable.objects.get(id=project_id)
-    if result["owner_name"]:
-        project.program_manager = result["owner_name"]
+    try:
+        project_id = data["project_id"]
 
-    if result["owner_email"]:
-        # Expected to be stored as str repr of list.
-        project.program_manager_email = str([result["owner_email"]])
+        # Immediately update PM & PM Email field
+        project = ProjectTable.objects.get(id=project_id)
+        if result["owner_name"]:
+            project.program_manager = result["owner_name"]
 
-    project.save_without_date_update()
+        if result["owner_email"]:
+            # Expected to be stored as str repr of list.
+            project.program_manager_email = str(result["owner_email"])
+
+        project.save_without_date_update()
+    except KeyError:
+        # New project currently being made (so nothing to save)
+        pass
 
     return JsonResponse(
         {

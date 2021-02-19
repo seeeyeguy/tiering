@@ -94,7 +94,7 @@ def get_email_from_name(name: str):
                 all_emails_for_name,
             )
 
-        return all_emails_for_name[0]
+        return all_emails_for_name
 
     # No emails! Unfortunate.
     return None
