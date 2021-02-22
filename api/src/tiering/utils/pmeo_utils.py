@@ -198,72 +198,66 @@ def get_business_unit(pa_number: str) -> str:
     return business_unit
 
 
-def get_pmeo_data(pa_number: str) -> str:
+def get_pmeo_fields(pa_number: str) -> str:
     """
-    Given a pa_number, return the pmeo_data associated
-    with it.
+    Given a pa_number, return the manager fields for the associated
+    pa_number.
 
     Return:
-    Either an empty str if no connection to PMEO is established, or a str
-    of the fields needed by the caller.
+    Either an empty list if entries with that pa_number are not known, or the list
+    of the manager fields.
     """
 
-    result = dict()
-    result["finance_mgr"] = "Not Specified"
-    result["start_dt"] = "Not Specified"
-    result["end_dt"] = "Not Specified"
-    result["contract_vl"] = "Not Specified"
-    result["business"] = "Not Specified"
+    # Initializing Manager Fields to None
+    pmeo_fields = {
+        "finance_manager": None,
+        "contract_manager": None,
+        "project_manager": None,
+        "contract_value": None,
+        "start_date": None,
+        "end_date": None,
+        "business": None,
+    }
 
     if not pa_number:
-        return result
-
-    # Initializing Fields to None
-    finance_manager = "Not Specified"
-    start_date = "Not Specified"
-    end_date = "Not Specified"
-    contract_value = "Not Specified"
-    business_unit = "Not Specified"
-
-    pmeo_entry = None
+        return pmeo_fields
 
     try:
         # Tries connection to PMEOMDWH Database
+        # Check if PMEO entry exists
+        pmeo_entry_exists = PMM.objects.filter(project_id=str(pa_number)).exists()
+        LOGGER.debug("PMEO Exists: %s", pmeo_entry_exists)
+        if pmeo_entry_exists:
+            # PMEO entry
+            pmeo_entry = PMM.objects.filter(project_id=str(pa_number))[0]
+            LOGGER.debug("PMEO Entry: %s", pmeo_entry)
+            # Manager Fields from PMEO entry
+            finance_manager = pmeo_entry.finance_manager
+            contract_manager = pmeo_entry.contract_manager
+            project_manager = pmeo_entry.project_manager
+            LOGGER.debug("Finance Manager: %s", finance_manager)
+            LOGGER.debug("Contracts Manager: %s", contract_manager)
+            LOGGER.debug("Project Manager: %s", project_manager)
+            pmeo_fields["finance_manager"] = finance_manager
+            pmeo_fields["contract_manager"] = contract_manager
+            pmeo_fields["project_manager"] = project_manager
+            pmeo_fields["business"] = pmeo_entry.business
 
-        # PMEO entry
-        pmeo_entry = PMM.objects.filter(project_id=str(pa_number))[0]
-        LOGGER.debug("PMEO Entry: %s", pmeo_entry)
+            # Date fields from PMEO entry
+            start_date = pmeo_entry.start_dt
+            end_date = pmeo_entry.end_dt
 
-    except PMM.DoesNotExist:
-        LOGGER.error("PMM Object with that PA does not exist")
+            LOGGER.debug("Start Date: %s", start_date)
+            LOGGER.debug("End Date: %s", end_date)
+            pmeo_fields["start_date"] = start_date
+            pmeo_fields["end_date"] = end_date
+            # Contract Value from PMEO entry
+            contract_value = pmeo_entry.contract_value
+            LOGGER.debug("Contract Value: %s", contract_value)
+            pmeo_fields["contract_value"] = contract_value
+            return pmeo_fields
+
     except (Exception, psycopg2.Error) as error:
         LOGGER.error("PMEOMDWH Connection failed or entry does not exist %s", error)
-    # Fields from PMEO entry
-    if pmeo_entry:
-        finance_manager = pmeo_entry.finance_manager
-        contract_value = pmeo_entry.contract_value
-        business_unit = pmeo_entry.business
 
-        if pmeo_entry.start_dt:
-            start_date = pmeo_entry.start_dt.strftime("%m/%d/%Y")
-        else:
-            start_date = None
-
-        if pmeo_entry.end_dt:
-            start_date = pmeo_entry.end_dt.strftime("%m/%d/%Y")
-        else:
-            end_date = None
-
-    LOGGER.debug("Finance Manager: %s", finance_manager)
-    LOGGER.debug("Start Date: %s", start_date)
-    LOGGER.debug("End Date: %s", end_date)
-    LOGGER.debug("Contract Value: %s", contract_value)
-    LOGGER.debug("Business Unit: %s", business_unit)
-
-    result["finance_mgr"] = finance_manager
-    result["start_dt"] = start_date
-    result["end_dt"] = end_date
-    result["contract_vl"] = contract_value
-    result["business"] = business_unit
-
-    return result
+    return pmeo_fields

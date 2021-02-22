@@ -15,7 +15,7 @@ from score_calculator.utils.revisions import get_versions_for_project
 from tiering.controllers.pmeo_metadata import get_if_pa_active
 from tiering.utils.tabletools import get_unique
 from tiering.utils.email_utils import get_contract_manager, get_program_manager
-from tiering.utils.pmeo_utils import get_pmeo_data
+from tiering.utils.pmeo_utils import get_pmeo_fields
 from tiering.utils.crm_utils import get_crm_data
 from tiering.utils.external_model_helpers import add_external_project_fields
 
@@ -285,7 +285,7 @@ def pmeo_data(request):
     pa = data["pa_number"]
 
     try:
-        result = get_pmeo_data(pa)
+        result = get_pmeo_fields(pa)
         business = result["business"]
     # pylint: disable=bare-except
     except:

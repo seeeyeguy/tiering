@@ -1,7 +1,7 @@
 import logging
 
 from score_calculator.models.ProjectTable import ProjectTable
-from score_calculator.utils.pmeo_utils import get_pmeo_fields
+from tiering.utils.pmeo_utils import get_pmeo_fields
 
 LOGGER = logging.getLogger(__name__)
 
