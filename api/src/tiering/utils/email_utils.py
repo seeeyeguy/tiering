@@ -45,12 +45,16 @@ def get_program_manager_email_list(pa_number: str) -> []:
     email_list = []
 
     for row in rows:
-        if row.program_manager:
-            name = row.program_manager.split(",")
-            lname = name[0].split(" ")[0].strip()
-            fname = name[1].split(" ")[0].strip()
-            address = f"{fname}.{lname}@l3harris.com"
-            email_list.append(address)
+        if row.program_manager and row.program_manager.strip():
+            try:
+                name = row.program_manager.split(",")
+                lname = name[0].split(" ")[0].strip()
+                fname = name[1].split(" ")[0].strip()
+                address = f"{fname}.{lname}@l3harris.com"
+                email_list.append(address)
+            except IndexError as ie:
+                LOGGER.error("Failed to parse name '%s'", row.program_manager)
+                raise ie
 
     return email_list
 
@@ -85,12 +89,16 @@ def get_contract_manager_email_list(pa_number: str) -> []:
     email_list = []
 
     for row in rows:
-        if row.contract_manager:
-            name = row.contract_manager.split(",")
-            lname = name[0].split(" ")[0].strip()
-            fname = name[1].split(" ")[0].strip()
-            address = f"{fname}.{lname}@l3harris.com"
-            email_list.append(address)
+        if row.contract_manager and row.contract_manager.strip():
+            try:
+                name = row.contract_manager.split(",")
+                lname = name[0].split(" ")[0].strip()
+                fname = name[1].split(" ")[0].strip()
+                address = f"{fname}.{lname}@l3harris.com"
+                email_list.append(address)
+            except IndexError as ie:
+                LOGGER.error("Failed to parse name '%s'", row.contract_manager)
+                raise ie
 
     return email_list
 
@@ -112,7 +120,7 @@ def get_contract_manager(pa_number: str) -> str:
         cm_exists = CMM.objects.filter(pa_number=str(pa_number)).exists()
         if cm_exists:
             cm_instance = CMM.objects.get(pa_number=str(pa_number))
-            cm = cm_instance.contract_manager
+            cm = cm_instance.contract_manager.strip()
 
         return cm
 
@@ -138,7 +146,7 @@ def get_program_manager(pa_number: str) -> str:
         pm_exists = PMM.objects.filter(pa_number=str(pa_number)).exists()
         if pm_exists:
             pm_instance = PMM.objects.get(pa_number=str(pa_number))
-            pm = pm_instance.program_manager
+            pm = pm_instance.program_manager.strip()
         return pm
 
     except pyodbc.Error as ex:
