@@ -6,7 +6,7 @@ services:
         environment:
             - REDIS_REPLICATION_MODE=master
         volumes:
-            - ./redis-data:/data
+            - /scratchnobackup/redis:/data
     # Django API Server
     api:
         image: "tiering-api-prod"
