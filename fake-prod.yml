@@ -6,7 +6,7 @@ services:
         environment:
             - REDIS_REPLICATION_MODE=master
         volumes:
-            - ./redis-data:/data
+            - /scratchnobackup/redis:/data
 
     # Django API Server
     api:
@@ -131,7 +131,7 @@ services:
         depends_on:
             - api
         environment:
-          - MODE=dev
+            - MODE=dev
         ports:
             - ${PORT_WEB}:443
         restart: unless-stopped
