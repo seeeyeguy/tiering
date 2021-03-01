@@ -5,11 +5,18 @@ import { EqualColumns } from "@pmo-common/react-components";
 import {
   Select,
   InputField,
-  StyledTable
+  StyledTable,
 } from "../../../components/StyledComponents";
 import * as API from "./api";
 
-const DEFAULT_DISPLAY_COLS = ["Project Name", "PA Number", "Calculated Tier", "Final Tier", "Last Edited By", "Last Edit Date"];
+const DEFAULT_DISPLAY_COLS = [
+  "Project Name",
+  "PA Number",
+  "Calculated Tier",
+  "Final Tier",
+  "Last Edited By",
+  "Last Edit Date",
+];
 
 const ModalHeader = styled.header`
   align-content: center;
@@ -47,12 +54,12 @@ const varNamesToHumanLegible = {
   mp: "Major Program",
   finance_manager: "Finance Manager",
   program_manager: "Program Manager",
-  contracts_manager: "Contracts Manager"
+  contracts_manager: "Contracts Manager",
 };
 
 const selectOptions = Object.keys(varNamesToHumanLegible).map(key => ({
   label: varNamesToHumanLegible[key],
-  value: key
+  value: key,
 }));
 
 const SelectProjectModal = ({
@@ -64,7 +71,7 @@ const SelectProjectModal = ({
   searchTerm,
   setSearchTerm,
   setProject,
-  projectLastEditedTime
+  projectLastEditedTime,
 }) => {
   const query = searchTerm ? { [searchType]: searchTerm } : {};
   const [results, setResults] = React.useState([]);
@@ -75,7 +82,18 @@ const SelectProjectModal = ({
       setResults(data.projects);
       setNResults(data.nResults);
     });
-  }, [searchType, searchTerm, projectLastEditedTime]);
+  }, [projectLastEditedTime]);
+
+  const searchProjects = () => {
+    API.searchProjects(query)
+      .then(data => {
+        setResults(data.projects);
+        setNResults(data.nResults);
+      })
+      .catch(err => {
+        console.warn(err);
+      });
+  };
 
   // Escape key closes modal
   const escFunction = React.useCallback(event => {
@@ -115,33 +133,45 @@ const SelectProjectModal = ({
               options={selectOptions}
               value={{
                 label: varNamesToHumanLegible[searchType],
-                value: searchType
+                value: searchType,
               }}
               isClearable={false}
               onChange={event => setSearchType(event.value)}
             />
             <InputField
               title="Search Term"
-              debounce={true}
               onChange={event => {
                 searchType === "last_edited_by"
-                  ? (setSearchTerm(event.target.value.replace(" ", ".")))
-                  : (setSearchTerm(event.target.value))
-              }
-              }
+                  ? setSearchTerm(event.target.value.replace(" ", "."))
+                  : setSearchTerm(event.target.value);
+              }}
+              onKeyDown={event => event.key === "Enter" && searchProjects()}
             />
+            <button
+              className="button is-fullwidth"
+              style={{ position: "relative", top: "29px" }}
+              onClick={() => {
+                searchProjects();
+              }}
+            >
+              Search Projects
+            </button>
           </EqualColumns>
           {/* Results Table */}
           <StyledTable>
+            <br></br>
             <table className="table">
               <thead>
                 <tr>
                   <th>Proj. Name</th>
                   <th>PA Number</th>
-                  {!DEFAULT_DISPLAY_COLS.includes(varNamesToHumanLegible[searchType])
-                    ? <th>{varNamesToHumanLegible[searchType]}</th>
-                    : <th>Calc. Tier</th>
-                  }
+                  {!DEFAULT_DISPLAY_COLS.includes(
+                    varNamesToHumanLegible[searchType]
+                  ) ? (
+                    <th>{varNamesToHumanLegible[searchType]}</th>
+                  ) : (
+                    <th>Calc. Tier</th>
+                  )}
                   <th>Final Tier</th>
                   <th>Last Editor</th>
                   <th>Last Edit Date</th>
@@ -157,15 +187,21 @@ const SelectProjectModal = ({
                   >
                     <td>{row.proj_description}</td>
                     <td>{row.pa_number}</td>
-                    {!DEFAULT_DISPLAY_COLS.includes(varNamesToHumanLegible[searchType])
-                      ? <td>{row[searchType]}</td>
-                      : <td>{row['calculated_tier']}</td>
-                    }
+                    {!DEFAULT_DISPLAY_COLS.includes(
+                      varNamesToHumanLegible[searchType]
+                    ) ? (
+                      <td>{row[searchType]}</td>
+                    ) : (
+                      <td>{row["calculated_tier"]}</td>
+                    )}
                     <td>{row.final_tier}</td>
-                    {row.last_edited_by.length >= 1
-                      ? <td>{row.last_edited_by.split("@")[0].replace(".", " ")}</td>
-                      : <td>{row.last_edited_by}</td>
-                    }
+                    {row.last_edited_by.length >= 1 ? (
+                      <td>
+                        {row.last_edited_by.split("@")[0].replace(".", " ")}
+                      </td>
+                    ) : (
+                      <td>{row.last_edited_by}</td>
+                    )}
                     <td>{moment(row.last_edited_at).calendar()}</td>
                   </tr>
                 ))}
