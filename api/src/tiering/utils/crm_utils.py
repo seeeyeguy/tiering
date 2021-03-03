@@ -70,6 +70,36 @@ SECTORS = {
 }
 
 
+def get_email_from_name(name: str):
+    """ Sometimes CRM will have hundreds to thousands of
+        records with the same owner, and some but not all
+        records will have an email attached to that name.
+
+        Given some name, this function checks if any record
+        in CRM has an email for said name. """
+
+    all_emails_for_name = list(
+        CRM.objects.filter(owner_name=name)
+        .exclude(owner_email__isnull=True)
+        .values_list("owner_email", flat=True)
+        .distinct()
+    )
+
+    if all_emails_for_name:
+        # At least one real email (hopefully)
+        if len(all_emails_for_name) > 1:
+            LOGGER.warning(
+                "Multiple emails found for name %s in CRM (%s)",
+                name,
+                all_emails_for_name,
+            )
+
+        return all_emails_for_name
+
+    # No emails! Unfortunate.
+    return None
+
+
 def get_crm_contract_type(contract_type: str):
     """
     Given a crm competition contract type, return
@@ -189,6 +219,8 @@ def get_crm_data(crm_id: str):
     crm_entry = None
     opportunity_name = None
     business_type = None
+    owner_name = None
+    owner_email = None
 
     try:
         if crm_id.strip():
@@ -214,6 +246,10 @@ def get_crm_data(crm_id: str):
                 # Dividing by 1 million because this will be in a field
                 # where it states the proposed value is in 'millions'
                 estimated_value = crm_entry.estimated_value / 1000000
+            owner_name = crm_entry.owner_name
+            owner_email = crm_entry.owner_email
+            if not owner_email:
+                owner_email = get_email_from_name(owner_name)
 
     except CRM.DoesNotExist:
         LOGGER.error("CRM Object with that CRM ID does not exist")
@@ -227,7 +263,9 @@ def get_crm_data(crm_id: str):
     result["sector"] = sector
     result["opportunity_name"] = opportunity_name
     result["business_type"] = business_type
+    result["owner_name"] = owner_name
+    result["owner_email"] = owner_email
 
-    print("Result {}".format(result))
+    LOGGER.info("Result %s", str(result))
 
     return result

@@ -15,7 +15,7 @@ from score_calculator.utils.revisions import get_versions_for_project
 from tiering.controllers.pmeo_metadata import get_if_pa_active
 from tiering.utils.tabletools import get_unique
 from tiering.utils.email_utils import get_contract_manager, get_program_manager
-from tiering.utils.pmeo_utils import get_pmeo_data
+from tiering.utils.pmeo_utils import get_pmeo_fields
 from tiering.utils.crm_utils import get_crm_data
 from tiering.utils.external_model_helpers import add_external_project_fields
 
@@ -119,9 +119,7 @@ def fetch_project_data(request):
                 opportunity_id=data["opportunity_id"]
             )
             if len(filtered) == 0:
-                return HttpResponse(
-                    "No projects have this CRM ID", status=400
-                )
+                return HttpResponse("No projects have this CRM ID", status=400)
             project = filtered[0]
 
         response = 0
@@ -287,7 +285,7 @@ def pmeo_data(request):
     pa = data["pa_number"]
 
     try:
-        result = get_pmeo_data(pa)
+        result = get_pmeo_fields(pa)
         business = result["business"]
     # pylint: disable=bare-except
     except:
@@ -314,8 +312,25 @@ def crm_data(request):
     """ Get the fields from PMEOMDWH for a specific project """
     data = json.load(request)
     crm_id = data["crm_id"]
-
     result = get_crm_data(crm_id)
+    project_id = None
+
+    try:
+        project_id = data["project_id"]
+
+        # Immediately update PM & PM Email field
+        project = ProjectTable.objects.get(id=project_id)
+        if result["owner_name"]:
+            project.program_manager = result["owner_name"]
+
+        if result["owner_email"]:
+            # Expected to be stored as str repr of list.
+            project.program_manager_email = str(result["owner_email"])
+
+        project.save_without_date_update()
+    except KeyError:
+        # New project currently being made (so nothing to save)
+        pass
 
     return JsonResponse(
         {
@@ -326,6 +341,7 @@ def crm_data(request):
             "BusinessType": result["business_type"],
             "CompetitionType": result["competition_type"],
             "L3HarrisRole": result["l3harris_role"],
+            "ProgramManager": result["owner_name"],
         },
         safe=False,
     )
