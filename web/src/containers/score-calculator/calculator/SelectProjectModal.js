@@ -159,7 +159,7 @@ const SelectProjectModal = ({
           </EqualColumns>
           {/* Results Table */}
           <StyledTable>
-            <br></br>
+            <br/>
             <table className="table">
               <thead>
                 <tr>
