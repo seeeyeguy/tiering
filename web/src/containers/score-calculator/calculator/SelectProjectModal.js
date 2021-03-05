@@ -206,6 +206,16 @@ const SelectProjectModal = ({
                   </tr>
                 ))}
               </tbody>
+              { 
+                results && results.length == 0 &&
+                <tbody>
+                  <tr style={{textAlign:"center"}}>
+                    <p style={{fontSize:"20px"}}>
+                      No matches found
+                    </p>
+                  </tr>
+                </tbody>
+              }
             </table>
           </StyledTable>
         </Section>
