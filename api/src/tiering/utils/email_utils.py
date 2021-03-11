@@ -112,7 +112,7 @@ def get_contract_manager(pa_number: str) -> str:
     of the name needed by the caller.
     """
     if not pa_number:
-        return "No PA number given"
+        return ""
 
     cm = "Not Specified"
     try:
@@ -139,7 +139,7 @@ def get_program_manager(pa_number: str) -> str:
     of the name needed by the caller.
     """
     if not pa_number:
-        return "No PA Number given"
+        return ""
 
     pm = "Not Specified"
     try:
