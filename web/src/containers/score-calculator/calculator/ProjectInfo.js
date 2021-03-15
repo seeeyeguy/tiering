@@ -366,7 +366,11 @@ const ProjectInfo = ({
             disabled
           />
           <InputField
-            title="Program Manager"
+            title={
+              projectType === PROJECT_TYPE.PROPOSAL
+                ? "BD Manager"
+                : "Program Manager"
+            }
             value={ProgramManager || "Not Specified"}
             onChange={setProgramManager}
             debounce
