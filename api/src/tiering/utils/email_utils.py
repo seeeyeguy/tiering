@@ -108,11 +108,11 @@ def get_contract_manager(pa_number: str) -> str:
     contract_manager(s).
 
     Return:
-    Either an empty str if the contract_manager is not known, or a str
+    Either None if the contract_manager is not known, or a str
     of the name needed by the caller.
     """
     if not pa_number:
-        return ""
+        return None
 
     cm = "Not Specified"
     try:
@@ -135,11 +135,11 @@ def get_program_manager(pa_number: str) -> str:
     program_manager(s).
 
     Return:
-    Either an empty str if the program_manager is not known, or a str
+    Either None if the program_manager is not known, or a str
     of the name needed by the caller.
     """
     if not pa_number:
-        return ""
+        return None
 
     pm = "Not Specified"
     try:
