@@ -24,6 +24,9 @@ if [ "$RUN_SETUP_DJANGO" = "true" ]; then
     python manage.py runscript score_calculator.cron.recalculate_complete_export &
     python manage.py runscript score_calculator.scripts.remove_duplicate_ingests
 
+    # Create/Update the Tableau Tiering database view
+    python manage.py runscript score_calculator.sql.tableau_view_sql_script
+
     env | tee -a /etc/environment > /dev/null
     crontab /etc/cron.d/pim_ingest.cron
     service cron start

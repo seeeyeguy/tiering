@@ -381,9 +381,9 @@ def calculate_tiering(
     project.contract_value = enforce_numeric(project.contract_value)
     project.capital_proposal = enforce_numeric(project.capital_proposal)
     project.direct_sales = enforce_numeric(project.direct_sales)
-    project.fy19_cost_score = enforce_numeric(project.fy19_cost_score)
-    project.fy19_oi_score = enforce_numeric(project.fy19_oi_score)
-    project.fy19_rev_score = enforce_numeric(project.fy19_rev_score)
+    project.cost_score = enforce_numeric(project.cost_score)
+    project.oi_score = enforce_numeric(project.oi_score)
+    project.rev_score = enforce_numeric(project.rev_score)
     project.irad_current_fy_cost = enforce_numeric(project.irad_current_fy_cost)
     project.irad_proposal = enforce_numeric(project.irad_proposal)
 
@@ -588,9 +588,9 @@ def calculate_tiering(
 
         project.capital_proposal = round_if_not_null(project.capital_proposal, 4)
         project.direct_sales = round_if_not_null(project.direct_sales, 4)
-        project.fy19_cost_score = round_if_not_null(project.fy19_cost_score, 4)
-        project.fy19_oi_score = round_if_not_null(project.fy19_oi_score, 4)
-        project.fy19_rev_score = round_if_not_null(project.fy19_rev_score, 4)
+        project.cost_score = round_if_not_null(project.cost_score, 4)
+        project.oi_score = round_if_not_null(project.oi_score, 4)
+        project.rev_score = round_if_not_null(project.rev_score, 4)
         project.irad_current_fy_cost = round_if_not_null(
             project.irad_current_fy_cost, 4
         )
