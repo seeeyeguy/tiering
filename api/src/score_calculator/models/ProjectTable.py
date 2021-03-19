@@ -135,31 +135,23 @@ class ProjectTable(models.Model):
 
                 # Each field may have data or may be None.
                 # If new data = None, but we have current data, keep the current data
-                self.contracts_manager = (
-                    pmeo_object.contract_manager or self.contracts_manager
-                )
-                self.contracts_manager_email = (
-                    pmeo_object.contract_manager_email or self.contracts_manager_email
-                )
+                self.contracts_manager = pmeo_object.contract_manager
+                self.contracts_manager_email = pmeo_object.contract_manager_email
 
-                self.finance_manager = (
-                    pmeo_object.finance_manager or self.finance_manager
-                )
-                self.finance_manager_email = (
-                    pmeo_object.finance_manager_email or self.finance_manager_email
-                )
+                self.finance_manager = pmeo_object.finance_manager
+                self.finance_manager_email = pmeo_object.finance_manager_email
 
-                self.program_manager = (
-                    pmeo_object.project_manager or self.program_manager
-                )
-                self.program_manager_email = (
-                    pmeo_object.project_manager_email or self.program_manager_email
-                )
+                self.program_manager = pmeo_object.project_manager
+                self.program_manager_email = pmeo_object.project_manager_email
 
-                self.business_unit = pmeo_object.business or self.business_unit
-                self.contract_value = pmeo_object.contract_value or self.contract_value
-                self.start_date = pmeo_object.start_dt or self.start_date
-                self.end_date = pmeo_object.end_dt or self.end_date
+                self.business_unit = pmeo_object.business
+                self.contract_value = pmeo_object.contract_value
+                self.start_date = pmeo_object.start_dt
+                self.end_date = pmeo_object.end_dt
+
+                self.segment = pmeo_object.segment
+                self.sector = pmeo_object.sector
+                self.division = pmeo_object.division
 
             except PMEOMDWHMapping.DoesNotExist:
                 # Record does not exist in PMEO, nothing to do.
@@ -177,38 +169,22 @@ class ProjectTable(models.Model):
                     .last()
                 )
 
-                self.sole_source = (
-                    get_crm_competition_type(crm_object.competition_type)
-                    or self.sole_source
+                self.sole_source = get_crm_competition_type(crm_object.competition_type)
+                self.contract_type = get_crm_contract_type(crm_object.contract_type)
+                self.l3harris_role = get_crm_business_arrangement(
+                    crm_object.business_arrange
                 )
-                self.contract_type = (
-                    get_crm_contract_type(crm_object.contract_type)
-                    or self.contract_type
+                self.international_domestic_commercial = get_crm_business_type(
+                    crm_object.place_of_performance, crm_object.commercial_govt
                 )
-                self.l3harris_role = (
-                    get_crm_business_arrangement(crm_object.business_arrange)
-                    or self.l3harris_role
-                )
-                self.international_domestic_commercial = (
-                    get_crm_business_type(
-                        crm_object.place_of_performance, crm_object.commercial_govt
-                    )
-                    or self.international_domestic_commercial
-                )
-                self.sector = get_crm_sector(crm_object.business_area) or self.sector
-                self.proj_description = (
-                    crm_object.opportunity_name or self.proj_description
-                )
+                self.sector = get_crm_sector(crm_object.business_area)
+                self.proj_description = crm_object.opportunity_name
 
                 # Dividing by 1 million because this will be in a field
                 # where it states the proposed value is in 'millions'
-                self.annual_revenue_in_millions = (
-                    crm_object.estimated_value / 1000000
-                ) or self.annual_revenue_in_millions
-                self.program_manager = crm_object.owner_name or self.program_manager
-                self.program_manager_email = (
-                    crm_object.owner_email or self.program_manager_email
-                )
+                self.annual_revenue_in_millions = crm_object.estimated_value / 1000000
+                self.program_manager = crm_object.owner_name
+                self.program_manager_email = crm_object.owner_email
 
                 if not self.program_manager_email:
                     self.program_manager_email = get_email_from_name(
