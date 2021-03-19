@@ -7,9 +7,10 @@ from tiering.utils.email_utils import get_email_addresses_from_name
 
 
 def get_diff(old, new):
+    """ Given two numbers, return a string in format '+/- diff' """
     if new > old:
         return "+%2d" % (new - old)
-    elif old > new:
+    if old > new:
         return "-%2d" % (old - new)
     return "---"
 
@@ -84,9 +85,7 @@ def run():
             fmpe_hits += 1
 
         if total == 1:
-            print(
-                "# Proc'd  PM Email Hit Rate,  FM Email Hit Rate,  CM Email Hit Rate"
-            )
+            print("# Proc'd  PM Email Hit Rate,  FM Email Hit Rate,  CM Email Hit Rate")
         if total % 25 == 0:
             print(
                 "%5d\t%4d --> %4d (%s), %4d --> %4d (%s), %4d --> %4d (%s)"
@@ -105,7 +104,13 @@ def run():
             )
 
             # print(
-            #     f"Processed {total} PAs, \t# CM Emails = {cm_hits}-> # CMP Emails = {cmpe_hits}, \t# PM Emails = {pm_hits} -> # PMP Emails = {pmpe_hits}, \t# FM Emails = {fm_hits} -> # FMP Emails = {fmpe_hits}"
+            #   (
+            #      f"Processed {total} PAs, \t# CM Emails = "
+            #      "{cm_hits}-> # CMP Emails = {cmpe_hits}, "
+            #      "\t# PM Emails = {pm_hits} -> # PMP Emails"
+            #      " = {pmpe_hits}, \t# FM Emails = {fm_hits}"
+            #      " -> # FMP Emails = {fmpe_hits}"
+            #   )
             # )
 
     pdf = pd.DataFrame(coverage_map)

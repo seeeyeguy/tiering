@@ -122,7 +122,8 @@ class ProjectTable(models.Model):
         ProjectTable._meta.get_field("last_edited_at").auto_now = True
 
     def update_external_fields(self, save=True):
-        """ Update external fields from either PMEO (Projects & IRADs) or CRM (Proposals) """
+        """ Update external fields from either PMEO (Projects & IRADs) or
+        CRM (Proposals) """
 
         # Abort if running in test mode (external tables don't exist there)
         if os.getenv("ENV") == "test":
@@ -133,8 +134,6 @@ class ProjectTable(models.Model):
             try:
                 pmeo_object = PMEOMDWHMapping.objects.get(project_id=self.pa_number)
 
-                # Each field may have data or may be None.
-                # If new data = None, but we have current data, keep the current data
                 self.contracts_manager = pmeo_object.contract_manager
                 self.contracts_manager_email = pmeo_object.contract_manager_email
 
@@ -200,7 +199,13 @@ class ProjectTable(models.Model):
         else:
             # Invalid project type, should never happen at time of writing this code.
             raise ValidationError(
-                f"Invalid project_type {self.project_type}.\nHint: If you are adding a new Project Type, add it to ProjectTable.update_manager_emails along with code to update any relevant manager fields."
+                (
+                    f"Invalid project_type {self.project_type}."
+                    "\nHint: If you are adding a new Project Type, "
+                    "add it to ProjectTable.update_manager_emails "
+                    "along with code to update any relevant "
+                    "manager fields."
+                )
             )
 
         return self
