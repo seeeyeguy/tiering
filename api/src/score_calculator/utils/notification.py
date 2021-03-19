@@ -1,3 +1,5 @@
+from ast import literal_eval
+
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from os import getenv
@@ -53,11 +55,10 @@ def send_email(project, use_case="update", TO=None, force_send_email=False):
 
     # Concat the lists so everyone gets notified at the same time; A list of
     # recipients is required by the SMTP library
-    # Note: Multiple emails for a PM/CM might be stored (i.e. multiple people
-    # in the company had the same name) - don't email any of them in this case
-    # to avoid bothering the wrong people.
     if TO is None:
-        TO: list = [project.program_manager_email, project.contracts_manager_email]
+        TO: list = literal_eval(project.program_manager_email) + literal_eval(
+            project.contracts_manager_email
+        )
 
     # Stakeholders requested noop on empty recipient list
     if not TO:
