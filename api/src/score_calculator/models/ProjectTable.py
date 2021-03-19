@@ -143,7 +143,6 @@ class ProjectTable(models.Model):
                 self.program_manager = pmeo_object.project_manager
                 self.program_manager_email = pmeo_object.project_manager_email
 
-                self.business_unit = pmeo_object.business
                 self.contract_value = pmeo_object.contract_value
                 self.start_date = pmeo_object.start_dt
                 self.end_date = pmeo_object.end_dt
@@ -151,6 +150,7 @@ class ProjectTable(models.Model):
                 self.segment = pmeo_object.segment
                 self.sector = pmeo_object.sector
                 self.division = pmeo_object.division
+                self.business_unit = pmeo_object.business
 
             except PMEOMDWHMapping.DoesNotExist:
                 # Record does not exist in PMEO, nothing to do.
