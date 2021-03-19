@@ -6,13 +6,6 @@ import smtplib
 from datetime import date
 from tiering.settings import SERVER, FROM, PORT
 from tiering.models.EmailLog import EmailLog
-from tiering.utils.tabletools import (
-    get_stored_program_manager_email_list as getspm,
-    get_stored_contract_manager_email_list as getscm,
-    get_stored_program_manager as getspmname,
-    get_stored_finance_manager as getsfmname,
-    get_stored_contracts_manager as getscmname,
-)
 
 from tiering.utils.pmeo_utils import get_start_date, get_end_date, get_contract_value
 from tiering.utils.pmo_exception import PMOException
@@ -64,9 +57,7 @@ def send_email(project, use_case="update", TO=None, force_send_email=False):
     # in the company had the same name) - don't email any of them in this case
     # to avoid bothering the wrong people.
     if TO is None:
-        pm_email_list = getspm(project, exactly_one=True)
-        cm_email_list = getscm(project, exactly_one=True)
-        TO: list = pm_email_list + cm_email_list
+        TO: list = [project.program_manager_email, project.contracts_manager_email]
 
     # Stakeholders requested noop on empty recipient list
     if not TO:
@@ -242,20 +233,13 @@ def send_new_projects_email(new_projects, force_send_email=False):
         # PA number for the new project
         pa_number = n_project.pa_number
         # The the names and emails of the POCs of the new project
-        pm_name = getspmname(n_project)
-        cm_name = getscmname(n_project)
-        fm_name = getsfmname(n_project)
-        pm_email = ", ".join(getspm(n_project, exactly_one=True))
-        cm_email = ",".join(getscm(n_project, exactly_one=True))
+        pm_name = n_project.program_manager
+        cm_name = n_project.contracts_manager
+        fm_name = n_project.finance_manager
+        pm_email = n_project.program_manager_email
+        cm_email = n_project.contracts_manager_email
+        fm_email = n_project.finance_manager_email
 
-        if fm_name and fm_name != "Not Specified":
-            # Get FM email by extracting information from the FM's name
-            fm_name_split = fm_name.split(",")
-            fm_last_name = fm_name_split[0].split(" ")[0].strip()
-            fm_first_name = fm_name_split[1].split(" ")[0].strip()
-            fm_email = f"{fm_first_name}.{fm_last_name}@l3harris.com"
-        else:
-            fm_email = ""
         # Get the contract value of the new project
         contract_value = get_contract_value(pa_number)
         # Get start and end dates of the project
