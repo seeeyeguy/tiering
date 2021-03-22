@@ -16,6 +16,41 @@ from tiering.utils.pmo_exception import PMOException
 LOGGER = logging.getLogger(__name__)
 
 
+def get_email_recipients(project) -> list:
+    """ Construct list repr of email recipeints using fields in
+        Project object """
+
+    # Unfortunately some emails in Tiering take the form
+    # 'FIRST.LAST@L3Harris.com', while others take the form
+    # '["FIRST.LAST@L3Harris.com"]'. I don't know what we'll settle on,
+    # so I'm handling both cases.
+    pm_list = []
+    cm_list = []
+
+    # Calling literal_eval on a plain string causes a ValueError
+    # This was tested by passing an email address, like below example:
+    # >>> literal_eval("Steven.Rohr@L3Harris.com")
+    # Traceback (most recent call last):
+    # File "<console>", line 1, in <module>
+    # File "/usr/local/lib/python3.6/ast.py", line 85, in literal_eval
+    #     return _convert(node_or_string)
+    # File "/usr/local/lib/python3.6/ast.py", line 84, in _convert
+    #     raise ValueError('malformed node or string: ' + repr(node))
+    # ValueError: malformed node or string: <_ast.BinOp object at 0x7f9d5ef20f28>
+
+    try:
+        pm_list = literal_eval(project.program_manager_email)
+    except ValueError:
+        pm_list = [project.program_manager_email]
+
+    try:
+        cm_list = literal_eval(project.contracts_manager_email)
+    except ValueError:
+        cm_list = [project.contracts_manager_email]
+
+    return pm_list + cm_list
+
+
 def send_email(project, use_case="update", TO=None, force_send_email=False):
     """
     SendEmail function is used to send email to program managers if any change
@@ -56,35 +91,8 @@ def send_email(project, use_case="update", TO=None, force_send_email=False):
     # Concat the lists so everyone gets notified at the same time; A list of
     # recipients is required by the SMTP library
     if TO is None:
-        # Unfortunately some emails in Tiering take the form
-        # 'FIRST.LAST@L3Harris.com', while others take the form
-        # '["FIRST.LAST@L3Harris.com"]'. I don't know what we'll settle on,
-        # so I'm handling both cases.
-        pm_list = []
-        cm_list = []
 
-        # Calling literal_eval on a plain string causes a ValueError
-        # This was tested by passing an email address, like below example:
-        # >>> literal_eval("Steven.Rohr@L3Harris.com")
-        # Traceback (most recent call last):
-        # File "<console>", line 1, in <module>
-        # File "/usr/local/lib/python3.6/ast.py", line 85, in literal_eval
-        #     return _convert(node_or_string)
-        # File "/usr/local/lib/python3.6/ast.py", line 84, in _convert
-        #     raise ValueError('malformed node or string: ' + repr(node))
-        # ValueError: malformed node or string: <_ast.BinOp object at 0x7f9d5ef20f28>
-
-        try:
-            pm_list = literal_eval(project.program_manager_email)
-        except ValueError:
-            pm_list = [project.program_manager_email]
-
-        try:
-            cm_list = literal_eval(project.contracts_manager_email)
-        except ValueError:
-            cm_list = [project.contracts_manager_email]
-
-        TO: list = pm_list + cm_list
+        TO: list = get_email_recipients(project)
 
     # Stakeholders requested noop on empty recipient list
     if not TO:
