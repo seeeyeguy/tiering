@@ -220,6 +220,9 @@ def get_pmeo_fields(pa_number: str) -> str:
         "start_date": None,
         "end_date": None,
         "business": None,
+        "segment": None,
+        "sector": None,
+        "division": None,
     }
 
     if not pa_number:
@@ -246,6 +249,9 @@ def get_pmeo_fields(pa_number: str) -> str:
             pmeo_fields["project_manager_email"] = pmeo_entry.project_manager_email
 
             pmeo_fields["business"] = pmeo_entry.business
+            pmeo_fields["segment"] = pmeo_entry.segment
+            pmeo_fields["sector"] = pmeo_entry.sector
+            pmeo_fields["division"] = pmeo_entry.division
 
             # Date fields from PMEO entry
             pmeo_fields["start_date"] = pmeo_entry.start_dt
