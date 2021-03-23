@@ -183,6 +183,9 @@ const ProjectInfo = ({
           setStartDate(resp.data.StartDate);
           setEndDate(resp.data.EndDate);
           setContractValue(resp.data.ContractValue);
+          segmentOnChange({ value: resp.data.segment });
+          sectorOnChange({ value: resp.data.sector });
+          divisionOnChange({ value: resp.data.division });
         } else {
           // Case PMEO Database is not online
           setWarningText(`Error: ${resp.data}`);
@@ -195,6 +198,7 @@ const ProjectInfo = ({
       .then(resp => {
         setWarningText("");
         // Auto populate available fields pulled from CRM
+
         if (resp.OpportunityName)
           projectNameOnChange(resp.OpportunityName, false);
         if (resp.ContractType) contractTypeOnChange(resp.ContractType);

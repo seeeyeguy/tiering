@@ -1,9 +1,27 @@
+import os
+
 from django.db import models
+from django.core.exceptions import ValidationError
 import reversion
+
+from tiering.models.pmeomdwh import PMEOMDWHMapping
+from tiering.models.crm import CRM
+from tiering.utils.crm_utils import (
+    get_crm_competition_type,
+    get_crm_contract_type,
+    get_crm_business_arrangement,
+    get_crm_business_type,
+    get_crm_sector,
+    get_email_from_name,
+)
 
 
 SOURCE_USER_ENTERED = "User-Entered"
 SOURCE_PIMT = "PIMT"
+
+PROJECT_TYPE_IRAD = "IRAD"
+PROJECT_TYPE_PROGRAM = "Pgm"
+PROJECT_TYPE_PROPOSAL = "Proposal"
 
 
 @reversion.register()
@@ -102,6 +120,95 @@ class ProjectTable(models.Model):
 
         # Re-enable auto-now update
         ProjectTable._meta.get_field("last_edited_at").auto_now = True
+
+    def update_external_fields(self, save=True):
+        """ Update external fields from either PMEO (Projects & IRADs) or
+        CRM (Proposals) """
+
+        # Abort if running in test mode (external tables don't exist there)
+        if os.getenv("ENV") == "test":
+            return self
+
+        if self.project_type in [PROJECT_TYPE_IRAD, PROJECT_TYPE_PROGRAM]:
+            # Use PMEO MD to update fields
+            try:
+                pmeo_object = PMEOMDWHMapping.objects.get(project_id=self.pa_number)
+
+                self.contracts_manager = pmeo_object.contract_manager
+                self.contracts_manager_email = pmeo_object.contract_manager_email
+
+                self.finance_manager = pmeo_object.finance_manager
+                self.finance_manager_email = pmeo_object.finance_manager_email
+
+                self.program_manager = pmeo_object.project_manager
+                self.program_manager_email = pmeo_object.project_manager_email
+
+                self.contract_value = pmeo_object.contract_value
+                self.start_date = pmeo_object.start_dt
+                self.end_date = pmeo_object.end_dt
+
+                self.segment = pmeo_object.segment
+                self.sector = pmeo_object.sector
+                self.division = pmeo_object.division
+                self.business_unit = pmeo_object.business
+
+            except PMEOMDWHMapping.DoesNotExist:
+                # Record does not exist in PMEO, nothing to do.
+                pass
+
+            if save:
+                self.save_without_date_update()
+
+        elif self.project_type in [PROJECT_TYPE_PROPOSAL]:
+            # Use CRM to update fields
+            try:
+                crm_object = (
+                    CRM.objects.filter(opportunity_id=self.opportunity_id)
+                    .order_by("modified_date")
+                    .last()
+                )
+
+                self.sole_source = get_crm_competition_type(crm_object.competition_type)
+                self.contract_type = get_crm_contract_type(crm_object.contract_type)
+                self.l3harris_role = get_crm_business_arrangement(
+                    crm_object.business_arrange
+                )
+                self.international_domestic_commercial = get_crm_business_type(
+                    crm_object.place_of_performance, crm_object.commercial_govt
+                )
+                self.sector = get_crm_sector(crm_object.business_area)
+                self.proj_description = crm_object.opportunity_name
+
+                # Dividing by 1 million because this will be in a field
+                # where it states the proposed value is in 'millions'
+                self.annual_revenue_in_millions = crm_object.estimated_value / 1000000
+                self.program_manager = crm_object.owner_name
+                self.program_manager_email = crm_object.owner_email
+
+                if not self.program_manager_email:
+                    self.program_manager_email = get_email_from_name(
+                        self.program_manager
+                    )
+
+            except CRM.DoesNotExist:
+                # Record does not exist in PMEO, nothing to do.
+                pass
+
+            if save:
+                self.save_without_date_update()
+        else:
+            # Invalid project type, should never happen at time of writing this code.
+            raise ValidationError(
+                (
+                    f"Invalid project_type {self.project_type}."
+                    "\nHint: If you are adding a new Project Type, "
+                    "add it to ProjectTable.update_manager_emails "
+                    "along with code to update any relevant "
+                    "manager fields."
+                )
+            )
+
+        return self
 
     class Meta:
         """Meta of the ProjectTable class."""
