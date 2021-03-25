@@ -122,18 +122,19 @@ const ProjectInfo = ({
   const [BusinessUnit, setBusinessUnit] = React.useState("");
 
   React.useEffect(() => {
-    if (
-      segment &&
-      Object.keys(SegmentSectorDivisionMapping[segment]) !== sectors
-    ) {
-      setSectors(Object.keys(SegmentSectorDivisionMapping[segment]));
+    if (segment && SegmentSectorDivisionMapping[segment]) {
+      if (Object.keys(SegmentSectorDivisionMapping[segment]) !== sectors) {
+        setSectors(Object.keys(SegmentSectorDivisionMapping[segment]));
+      }
     }
     // eslint-disable-next-line
   }, [segment]);
 
   React.useEffect(() => {
-    if (sector && SegmentSectorDivisionMapping[segment][sector] !== divisions) {
-      setDivisions(SegmentSectorDivisionMapping[segment][sector]);
+    if (sector && SegmentSectorDivisionMapping[segment]) {
+      if (SegmentSectorDivisionMapping[segment][sector] !== divisions) {
+        setDivisions(SegmentSectorDivisionMapping[segment][sector]);
+      }
     }
     // eslint-disable-next-line
   }, [sector]);
@@ -323,7 +324,6 @@ const ProjectInfo = ({
           <Select
             isClearable={false}
             title="Segment"
-            className={segments.includes(segment) ? "" : "is-invalid"}
             options={makeSelectOptions(segments)}
             value={{
               label: segment,
@@ -336,21 +336,11 @@ const ProjectInfo = ({
             isClearable={false}
             title="Division"
             options={makeSelectOptions(divisions)}
-            className={
-              divisions && divisions.includes(division) ? "" : "is-invalid"
-            }
             maxMenuHeight={5000}
-            value={
-              division
-                ? {
-                    label: division,
-                    value: division,
-                  }
-                : {
-                    label: "Defensive Solutions",
-                    value: "Defensive Solutions",
-                  }
-            }
+            value={{
+              label: division,
+              value: division,
+            }}
             onChange={divisionOnChange}
             isdisabled={!(project || forceCreateNew)}
           />
@@ -401,7 +391,6 @@ const ProjectInfo = ({
           <Select
             isClearable={false}
             title="Sector"
-            className={sectors && sectors.includes(sector) ? "" : "is-invalid"}
             options={makeSelectOptions(sectors)}
             value={{
               label: sector,
