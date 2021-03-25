@@ -133,7 +133,7 @@ const ProjectInfo = ({
   React.useEffect(() => {
     if (sector && SegmentSectorDivisionMapping[segment]) {
       if (SegmentSectorDivisionMapping[segment][sector] !== divisions) {
-      setDivisions(SegmentSectorDivisionMapping[segment][sector]);
+        setDivisions(SegmentSectorDivisionMapping[segment][sector]);
       }
     }
     // eslint-disable-next-line
@@ -337,17 +337,10 @@ const ProjectInfo = ({
             title="Division"
             options={makeSelectOptions(divisions)}
             maxMenuHeight={5000}
-            value={
-              division
-                ? {
-                    label: division,
-                    value: division,
-                  }
-                : {
-                    label: "Defensive Solutions",
-                    value: "Defensive Solutions",
-                  }
-            }
+            value={{
+              label: division,
+              value: division,
+            }}
             onChange={divisionOnChange}
             isdisabled={!(project || forceCreateNew)}
           />
