@@ -497,6 +497,7 @@ def calculate_tiering(
         weight_program_type = get_weight_program_type(project)
         weight_solution_type = get_weight_solution_type(project)
         weight_teaming_content = get_weight_teaming_content(project)
+        # pylint: disable=line-too-long
         weight_international_domestic_commercial = get_weight_international_domestic_commercial(
             project
         )
