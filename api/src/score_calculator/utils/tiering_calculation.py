@@ -221,7 +221,7 @@ def calculate_irad_cost_score(project):
         elif project.segment.lower() == "as":
             score = float(
                 AsCostRange.objects.filter(low__lt=cost)
-                .filter(high__lte=cost)[0]
+                .filter(high__gte=cost)[0]
                 .weight
             )
     except Exception as e:
