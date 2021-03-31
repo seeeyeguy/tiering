@@ -1,10 +1,18 @@
 version: "3.7"
+
+x-logging-settings: &logging-settings
+    logging:
+        driver: "json-file"
+        options:
+            max-size: "512m"
+
 services:
     redis:
         image: "redis"
         command: redis-server --appendonly yes
         environment:
             - REDIS_REPLICATION_MODE=master
+        <<: *logging-settings
         volumes:
             - ./redis-data:/data
 
@@ -12,6 +20,7 @@ services:
     database:
         image: mcr.microsoft.com/mssql/server:2017-CU8-ubuntu
         restart: unless-stopped
+        <<: *logging-settings
         environment:
             SA_PASSWORD: ${DB_PASSWORD}
             ALLOW_IP_RANGE: 0.0.0.0/0
@@ -29,6 +38,7 @@ services:
                 UID: ${UID}
         restart: unless-stopped
         command: python manage.py runserver 0.0.0.0:8080
+        <<: *logging-settings
         depends_on:
             - database
         environment:
@@ -69,7 +79,7 @@ services:
             - FDW_PASSWORD=${FDW_PASSWORD}
             - FDW_HOST=${FDW_HOST}
             - FDW_PORT=${FDW_PORT}
-
+        # ...
         ports:
             - ${PORT_API}:8080
         volumes:
@@ -82,6 +92,7 @@ services:
         image: tiering/api-dev:${USER}
         restart: unless-stopped
         command: python manage.py rqworker default
+        <<: *logging-settings
         depends_on:
             - database
         environment:
@@ -118,6 +129,7 @@ services:
         image: tiering/api-dev:${USER}
         restart: unless-stopped
         command: rqscheduler --host redis
+        <<: *logging-settings
         depends_on:
             - database
         environment:
@@ -157,6 +169,7 @@ services:
             context: ./web/
         restart: unless-stopped
         command: npm start
+        <<: *logging-settings
         depends_on:
             - api
             - database

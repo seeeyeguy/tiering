@@ -1,8 +1,16 @@
 version: "3.7"
+
+x-logging-settings: &logging-settings
+  logging:
+      driver: "json-file"
+      options:
+          max-size: "512m"
+
 services:
     redis:
         image: "redis"
         command: redis-server --appendonly yes
+        <<: *logging-settings
         environment:
             - REDIS_REPLICATION_MODE=master
         volumes:
@@ -13,6 +21,7 @@ services:
         build:
             context: ./api/
             dockerfile: Dockerfile.production
+        <<: *logging-settings
         ports:
             - ${PORT_API}:8080
         restart: unless-stopped
@@ -61,6 +70,7 @@ services:
     worker:
         image: "tiering-api-prod"
         restart: unless-stopped
+        <<: *logging-settings
         command: python manage.py rqworker default
         environment:
             - REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-bundle.crt
@@ -93,6 +103,7 @@ services:
     scheduler:
         image: "tiering-api-prod"
         restart: unless-stopped
+        <<: *logging-settings
         command: rqscheduler --host redis
         environment:
             - REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-bundle.crt
@@ -127,6 +138,7 @@ services:
         build:
             context: ./web/
             dockerfile: Dockerfile.production
+        <<: *logging-settings
         depends_on:
             - api
         environment:
