@@ -4,7 +4,8 @@ x-logging-settings: &logging-settings
     logging:
         driver: "json-file"
         options:
-            max-size: "512m"
+            max-size: "256k"
+            max-file: "3"
 
 services:
     redis:
