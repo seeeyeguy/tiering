@@ -1,0 +1,42 @@
+import logging
+
+from pathlib import Path
+from django.db import connection, transaction, IntegrityError, DatabaseError
+
+LOGGER = logging.getLogger(__name__)
+
+TABLEAU_SQL_FILE_PATH = str(Path(__file__).resolve().parent) + "/tableau_main_view.sql"
+
+
+def run():
+    """ Script to create/update the Tableau Tiering database view."""
+    try:
+
+        # Open the SQL file and get the query
+        sql_file = open(TABLEAU_SQL_FILE_PATH, "r")
+
+        TABLEAU_TIERING_VIEW_SQL_QUERY = sql_file.read()
+
+        with transaction.atomic():
+
+            cursor = connection.cursor()
+
+            # Create/update the Tableau Tiering view
+            cursor.execute(TABLEAU_TIERING_VIEW_SQL_QUERY)
+
+            # Fetch from the view to verify that it exists.
+            cursor.execute("SELECT PA_ID FROM tiering_all_columns_static_view")
+            fetch_results = cursor.fetchall()
+
+            if len(fetch_results) <= 0:
+                raise DatabaseError("The Tableau Tiering view was not created/updated.")
+
+        LOGGER.info("Tableau Tiering view was succesfully create/updated.")
+
+    except (IntegrityError, DatabaseError, Exception) as exc:
+        LOGGER.info(
+            """
+                    An error ocurred while creating/updating
+                    the tiering tableau view: %s""",
+            exc,
+        )

@@ -34,9 +34,9 @@ class TestCalculate(TestCase):
         project.contract_value = "10000"
         project.capital_proposal = "10000"
         project.direct_sales = "10000"
-        project.fy19_cost_score = "10000"
-        project.fy19_oi_score = "10000"
-        project.fy19_rev_score = "10000"
+        project.cost_score = "10000"
+        project.oi_score = "10000"
+        project.rev_score = "10000"
         project.irad_current_fy_cost = "10000"
         project.irad_proposal = "10000"
 
@@ -56,9 +56,9 @@ class TestCalculate(TestCase):
         project.contract_value = "10000"
         project.capital_proposal = "10000"
         project.direct_sales = "10000"
-        project.fy19_cost_score = "10000"
-        project.fy19_oi_score = "10000"
-        project.fy19_rev_score = "10000"
+        project.cost_score = "10000"
+        project.oi_score = "10000"
+        project.rev_score = "10000"
         project.irad_current_fy_cost = "10000"
         project.irad_proposal = "10000"
 
@@ -78,9 +78,9 @@ class TestCalculate(TestCase):
         project.contract_value = "10000"
         project.capital_proposal = "10000"
         project.direct_sales = "10000"
-        project.fy19_cost_score = "10000"
-        project.fy19_oi_score = "10000"
-        project.fy19_rev_score = "10000"
+        project.cost_score = "10000"
+        project.oi_score = "10000"
+        project.rev_score = "10000"
         project.irad_current_fy_cost = "10000"
         project.irad_proposal = "10000"
 
@@ -99,9 +99,9 @@ class TestCalculate(TestCase):
         project.contract_value = 123.123456789123456789123456789123456789
         project.capital_proposal = 123.123456789123456789123456789123456789
         project.direct_sales = 123.123456789123456789123456789123456789
-        project.fy19_cost_score = 123.123456789123456789123456789123456789
-        project.fy19_oi_score = 123.123456789123456789123456789123456789
-        project.fy19_rev_score = 123.123456789123456789123456789123456789
+        project.cost_score = 123.123456789123456789123456789123456789
+        project.oi_score = 123.123456789123456789123456789123456789
+        project.rev_score = 123.123456789123456789123456789123456789
         project.irad_current_fy_cost = 123.123456789123456789123456789123456789
         project.irad_proposal = 123.123456789123456789123456789123456789
 
