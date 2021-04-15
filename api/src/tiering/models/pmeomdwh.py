@@ -23,11 +23,20 @@ class PMEOMDWHMapping(PMEOMDWHModel):
     project_manager = models.TextField(
         db_column="project_manager", blank=True, null=True
     )
+    project_manager_email = models.TextField(
+        db_column="project_manager_email", blank=True, null=True
+    )
     finance_manager = models.TextField(
         db_column="finance_manager", blank=True, null=True
     )
+    finance_manager_email = models.TextField(
+        db_column="finance_manager_email", blank=True, null=True
+    )
     contract_manager = models.TextField(
         db_column="contract_manager", blank=True, null=True
+    )
+    contract_manager_email = models.TextField(
+        db_column="contract_manager_email", blank=True, null=True
     )
 
     def __str__(self):

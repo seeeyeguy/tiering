@@ -204,19 +204,25 @@ def get_pmeo_fields(pa_number: str) -> str:
     pa_number.
 
     Return:
-    Either an empty list if entries with that pa_number are not known, or the list
-    of the manager fields.
+    A dictionary of values from PMEO MD, initialized to None if no
+    data was found for the given PA.
     """
 
     # Initializing Manager Fields to None
     pmeo_fields = {
         "finance_manager": None,
+        "finance_manager_email": None,
         "contract_manager": None,
+        "contract_manager_email": None,
         "project_manager": None,
+        "project_manager_email": None,
         "contract_value": None,
         "start_date": None,
         "end_date": None,
         "business": None,
+        "segment": None,
+        "sector": None,
+        "division": None,
     }
 
     if not pa_number:
@@ -231,30 +237,31 @@ def get_pmeo_fields(pa_number: str) -> str:
             # PMEO entry
             pmeo_entry = PMM.objects.filter(project_id=str(pa_number))[0]
             LOGGER.debug("PMEO Entry: %s", pmeo_entry)
+
             # Manager Fields from PMEO entry
-            finance_manager = pmeo_entry.finance_manager
-            contract_manager = pmeo_entry.contract_manager
-            project_manager = pmeo_entry.project_manager
-            LOGGER.debug("Finance Manager: %s", finance_manager)
-            LOGGER.debug("Contracts Manager: %s", contract_manager)
-            LOGGER.debug("Project Manager: %s", project_manager)
-            pmeo_fields["finance_manager"] = finance_manager
-            pmeo_fields["contract_manager"] = contract_manager
-            pmeo_fields["project_manager"] = project_manager
+            pmeo_fields["finance_manager"] = pmeo_entry.finance_manager
+            pmeo_fields["finance_manager_email"] = pmeo_entry.finance_manager_email
+
+            pmeo_fields["contract_manager"] = pmeo_entry.contract_manager
+            pmeo_fields["contract_manager_email"] = pmeo_entry.contract_manager_email
+
+            pmeo_fields["project_manager"] = pmeo_entry.project_manager
+            pmeo_fields["project_manager_email"] = pmeo_entry.project_manager_email
+
             pmeo_fields["business"] = pmeo_entry.business
+            pmeo_fields["segment"] = pmeo_entry.segment
+            pmeo_fields["sector"] = pmeo_entry.sector
+            pmeo_fields["division"] = pmeo_entry.division
 
             # Date fields from PMEO entry
-            start_date = pmeo_entry.start_dt
-            end_date = pmeo_entry.end_dt
+            pmeo_fields["start_date"] = pmeo_entry.start_dt
+            pmeo_fields["end_date"] = pmeo_entry.end_dt
 
-            LOGGER.debug("Start Date: %s", start_date)
-            LOGGER.debug("End Date: %s", end_date)
-            pmeo_fields["start_date"] = start_date
-            pmeo_fields["end_date"] = end_date
             # Contract Value from PMEO entry
-            contract_value = pmeo_entry.contract_value
-            LOGGER.debug("Contract Value: %s", contract_value)
-            pmeo_fields["contract_value"] = contract_value
+            pmeo_fields["contract_value"] = pmeo_entry.contract_value
+
+            LOGGER.debug(pmeo_fields)
+
             return pmeo_fields
 
     except (Exception, psycopg2.Error) as error:

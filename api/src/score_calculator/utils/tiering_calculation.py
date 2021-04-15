@@ -220,8 +220,8 @@ def calculate_irad_cost_score(project):
             )
         elif project.segment.lower() == "as":
             score = float(
-                AsCostRange.objects.filter(low__gt=cost)
-                .filter(high__lte=cost)[0]
+                AsCostRange.objects.filter(low__lt=cost)
+                .filter(high__gte=cost)[0]
                 .weight
             )
     except Exception as e:
@@ -497,6 +497,7 @@ def calculate_tiering(
         weight_program_type = get_weight_program_type(project)
         weight_solution_type = get_weight_solution_type(project)
         weight_teaming_content = get_weight_teaming_content(project)
+        # pylint: disable=line-too-long
         weight_international_domestic_commercial = get_weight_international_domestic_commercial(
             project
         )

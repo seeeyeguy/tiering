@@ -1,3 +1,5 @@
+from ast import literal_eval
+
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from os import getenv
@@ -6,19 +8,47 @@ import smtplib
 from datetime import date
 from tiering.settings import SERVER, FROM, PORT
 from tiering.models.EmailLog import EmailLog
-from tiering.utils.tabletools import (
-    get_stored_program_manager_email_list as getspm,
-    get_stored_contract_manager_email_list as getscm,
-    get_stored_program_manager as getspmname,
-    get_stored_finance_manager as getsfmname,
-    get_stored_contracts_manager as getscmname,
-)
 
 from tiering.utils.pmeo_utils import get_start_date, get_end_date, get_contract_value
 from tiering.utils.pmo_exception import PMOException
 
 
 LOGGER = logging.getLogger(__name__)
+
+
+def get_email_recipients(project) -> list:
+    """ Construct list repr of email recipeints using fields in
+        Project object """
+
+    # Unfortunately some emails in Tiering take the form
+    # 'FIRST.LAST@L3Harris.com', while others take the form
+    # '["FIRST.LAST@L3Harris.com"]'. I don't know what we'll settle on,
+    # so I'm handling both cases.
+    pm_list = []
+    cm_list = []
+
+    # Calling literal_eval on a plain string causes a ValueError
+    # This was tested by passing an email address, like below example:
+    # >>> literal_eval("Steven.Rohr@L3Harris.com")
+    # Traceback (most recent call last):
+    # File "<console>", line 1, in <module>
+    # File "/usr/local/lib/python3.6/ast.py", line 85, in literal_eval
+    #     return _convert(node_or_string)
+    # File "/usr/local/lib/python3.6/ast.py", line 84, in _convert
+    #     raise ValueError('malformed node or string: ' + repr(node))
+    # ValueError: malformed node or string: <_ast.BinOp object at 0x7f9d5ef20f28>
+
+    try:
+        pm_list = literal_eval(project.program_manager_email)
+    except ValueError:
+        pm_list = [project.program_manager_email]
+
+    try:
+        cm_list = literal_eval(project.contracts_manager_email)
+    except ValueError:
+        cm_list = [project.contracts_manager_email]
+
+    return pm_list + cm_list
 
 
 def send_email(project, use_case="update", TO=None, force_send_email=False):
@@ -60,13 +90,9 @@ def send_email(project, use_case="update", TO=None, force_send_email=False):
 
     # Concat the lists so everyone gets notified at the same time; A list of
     # recipients is required by the SMTP library
-    # Note: Multiple emails for a PM/CM might be stored (i.e. multiple people
-    # in the company had the same name) - don't email any of them in this case
-    # to avoid bothering the wrong people.
     if TO is None:
-        pm_email_list = getspm(project, exactly_one=True)
-        cm_email_list = getscm(project, exactly_one=True)
-        TO: list = pm_email_list + cm_email_list
+
+        TO: list = get_email_recipients(project)
 
     # Stakeholders requested noop on empty recipient list
     if not TO:
@@ -242,20 +268,13 @@ def send_new_projects_email(new_projects, force_send_email=False):
         # PA number for the new project
         pa_number = n_project.pa_number
         # The the names and emails of the POCs of the new project
-        pm_name = getspmname(n_project)
-        cm_name = getscmname(n_project)
-        fm_name = getsfmname(n_project)
-        pm_email = ", ".join(getspm(n_project, exactly_one=True))
-        cm_email = ",".join(getscm(n_project, exactly_one=True))
+        pm_name = n_project.program_manager
+        cm_name = n_project.contracts_manager
+        fm_name = n_project.finance_manager
+        pm_email = n_project.program_manager_email
+        cm_email = n_project.contracts_manager_email
+        fm_email = n_project.finance_manager_email
 
-        if fm_name and fm_name != "Not Specified":
-            # Get FM email by extracting information from the FM's name
-            fm_name_split = fm_name.split(",")
-            fm_last_name = fm_name_split[0].split(" ")[0].strip()
-            fm_first_name = fm_name_split[1].split(" ")[0].strip()
-            fm_email = f"{fm_first_name}.{fm_last_name}@l3harris.com"
-        else:
-            fm_email = ""
         # Get the contract value of the new project
         contract_value = get_contract_value(pa_number)
         # Get start and end dates of the project

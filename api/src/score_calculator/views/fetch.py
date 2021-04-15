@@ -287,9 +287,15 @@ def pmeo_data(request):
     try:
         result = get_pmeo_fields(pa)
         business = result["business"]
+        segment = result["segment"]
+        sector = result["sector"]
+        division = result["division"]
     # pylint: disable=bare-except
     except:
         business = None
+        segment = None
+        sector = None
+        division = None
 
     data = add_external_project_fields(data)
 
@@ -300,6 +306,9 @@ def pmeo_data(request):
             "EndDate": data["end_date"],
             "ContractValue": data["contract_value"],
             "BusinessUnit": business,
+            "segment": segment,
+            "sector": sector,
+            "division": division,
         },
         safe=False,
     )
