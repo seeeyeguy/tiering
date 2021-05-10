@@ -196,7 +196,7 @@ class ProjectTable(models.Model):
                     )
 
             except CRM.DoesNotExist:
-                # Record does not exist in PMEO, nothing to do.
+                # Record does not exist in CRM, nothing to do.
                 pass
 
             if save:
