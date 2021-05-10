@@ -168,6 +168,11 @@ class ProjectTable(models.Model):
                     .last()
                 )
 
+                if not crm_object:
+                    raise CRM.DoesNotExist(
+                        f"CRM entry does not exist for crm_id={self.opportunity_id}"
+                    )
+
                 self.sole_source = get_crm_competition_type(crm_object.competition_type)
                 self.contract_type = get_crm_contract_type(crm_object.contract_type)
                 self.l3harris_role = get_crm_business_arrangement(
