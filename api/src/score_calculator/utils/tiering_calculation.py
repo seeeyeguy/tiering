@@ -1,6 +1,7 @@
 import logging
 from pprint import pprint
 
+from django.db import transaction, IntegrityError, DatabaseError
 import reversion
 
 from score_calculator.models.SummaryHelper import SummaryHelper
@@ -401,13 +402,13 @@ def project_type_info_valid(project):
         is_valid = False
         print("Invalid 1")
     elif project.project_type.lower() == "pgm" and (
-            project.annual_revenue_in_millions is None
-            or project.annual_oi_annual_gross_margin_in_millions is None
+        project.annual_revenue_in_millions is None
+        or project.annual_oi_annual_gross_margin_in_millions is None
     ):
         is_valid = False
         print("Invalid 2")
     elif project.project_type.lower() == "proposal" and (
-            project.annual_revenue_in_millions is None
+        project.annual_revenue_in_millions is None
     ):
         is_valid = False
         print("Invalid 3")
@@ -512,9 +513,7 @@ def calculate_risk_proposal(project):
     weight_program_type = get_weight_program_type(project)
     weight_solution_type = get_weight_solution_type(project)
     weight_teaming_content = get_weight_teaming_content(project)
-    weight_international_domestic_comm = get_weight_international_domestic_comm(
-        project
-    )
+    weight_international_domestic_comm = get_weight_international_domestic_comm(project)
     weight_l3harris_role = get_weight_l3harris_role(project)
     weight_investment = get_weight_investment(project)
 
@@ -545,8 +544,7 @@ def calculate_results(project, risk, impact, e_value):
         combined_score = round(e_value + risk)
         risk = combined_score
     elif (
-        project.project_type.lower() == "pgm" or
-        project.project_type.lower() == "irad"
+        project.project_type.lower() == "pgm" or project.project_type.lower() == "irad"
     ):
         combined_score = round(impact * 0.5 + risk * 0.5)
 
@@ -598,8 +596,8 @@ def calculate_tiering(
     if is_valid:
         # Measurements for Program and Irad projects
         if (
-            project.project_type.lower() == "pgm" or
-            project.project_type.lower() == "irad"
+            project.project_type.lower() == "pgm"
+            or project.project_type.lower() == "irad"
         ):
             risk = calculate_risk_program_irad(project)
             impact = calculate_impact(project)
@@ -637,22 +635,30 @@ def calculate_tiering(
                 project.save_without_date_update()
 
             else:
-                # Save using django-reversion revision block
-                # See following for more information:
-                # https://django-reversion.readthedocs.io/en/stable/api.html
-                with reversion.create_revision():
-                    if save_as_new:
-                        # Force Django to perform an Insert rather than an update
-                        project.save(force_insert=True)
-                        print(f"Saved new project! ID is now '{project.id}'")
 
-                    else:
-                        # Allow Django to determine insert vs update itself
-                        project.save()
+                try:
 
-                    reversion.set_comment(
-                        "%s (%s)" % (project.last_edited_at, project.last_edited_by)
-                    )
+                    with transaction.atomic():
+                        # Save using django-reversion revision block
+                        # See following for more information:
+                        # https://django-reversion.readthedocs.io/en/stable/api.html
+                        with reversion.create_revision():
+                            if save_as_new:
+                                # Force Django to perform an Insert
+                                # rather than an update
+                                project.save(force_insert=True)
+                                print(f"Saved new project! ID is now '{project.id}'")
+
+                            else:
+                                # Allow Django to determine insert vs update itself
+                                project.save()
+
+                            reversion.set_comment(
+                                "%s (%s)"
+                                % (project.last_edited_at, project.last_edited_by)
+                            )
+                except (IntegrityError, DatabaseError, Exception) as exc:
+                    LOGGER.error("The following error: %s ocurred when saving.", exc)
 
         return_result = {
             "id": project.id,
