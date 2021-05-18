@@ -1,6 +1,7 @@
 import os
+import logging
 
-from django.db import models
+from django.db import models, transaction, IntegrityError, DatabaseError
 from django.core.exceptions import ValidationError
 import reversion
 
@@ -22,6 +23,8 @@ SOURCE_PIMT = "PIMT"
 PROJECT_TYPE_IRAD = "IRAD"
 PROJECT_TYPE_PROGRAM = "Pgm"
 PROJECT_TYPE_PROPOSAL = "Proposal"
+
+LOGGER = logging.getLogger(__name__)
 
 
 @reversion.register()
@@ -116,7 +119,11 @@ class ProjectTable(models.Model):
         ProjectTable._meta.get_field("last_edited_at").auto_now = False
 
         # Perform normal save
-        self.save()
+        try:
+            with transaction.atomic():
+                self.save()
+        except (IntegrityError, DatabaseError, Exception) as exc:
+            LOGGER.error("An error ocurred when saving: %s", exc)
 
         # Re-enable auto-now update
         ProjectTable._meta.get_field("last_edited_at").auto_now = True
@@ -168,6 +175,11 @@ class ProjectTable(models.Model):
                     .last()
                 )
 
+                if not crm_object:
+                    raise CRM.DoesNotExist(
+                        f"CRM entry does not exist for crm_id={self.opportunity_id}"
+                    )
+
                 self.sole_source = get_crm_competition_type(crm_object.competition_type)
                 self.contract_type = get_crm_contract_type(crm_object.contract_type)
                 self.l3harris_role = get_crm_business_arrangement(
@@ -176,7 +188,8 @@ class ProjectTable(models.Model):
                 self.international_domestic_commercial = get_crm_business_type(
                     crm_object.place_of_performance, crm_object.commercial_govt
                 )
-                self.sector = get_crm_sector(crm_object.business_area)
+                crm_sector = get_crm_sector(crm_object.business_area)
+                self.sector = crm_sector if crm_sector else self.sector
                 self.proj_description = crm_object.opportunity_name
 
                 # Dividing by 1 million because this will be in a field
@@ -191,7 +204,7 @@ class ProjectTable(models.Model):
                     )
 
             except CRM.DoesNotExist:
-                # Record does not exist in PMEO, nothing to do.
+                # Record does not exist in CRM, nothing to do.
                 pass
 
             if save:

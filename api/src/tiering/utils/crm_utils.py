@@ -65,8 +65,9 @@ BUSINESS_TYPES = {
 SECTORS = {
     "IC": "Intel & Cyber",
     "EW": "Electronic Warfare",
-    "MA": "Mission Avionics",
-    "SG": "Space Superiority & Geo Spatial",
+    "Avionics": "Mission Avionics",
+    "Space": "Space Systems",
+    "SSGeo": "Space Superiority & Geo Spatial",
 }
 
 
