@@ -1,3 +1,4 @@
+import logging
 import json
 from datetime import date, timedelta
 from django.db import transaction
@@ -11,6 +12,7 @@ from score_calculator.utils.notification import send_email
 from tiering.controllers.job_queue import enqueue_job, retry_failed_ingest_email
 from tiering.models.IngestLog import IngestLog
 
+LOGGER = logging.getLogger(__name__)
 
 FIRST_EVER_DATE = parser.parse(
     "06/01/2020"
@@ -107,22 +109,36 @@ def entry_needs_to_be_excluded(entry):
 
 
 def run():
-    """Get the new rows."""
-    start_date, end_date = get_next_date_range()
+    """
+        This script is resonsible for the PIM ingest into Tiering's
+        production database.
+    """
 
-    response = requests.post(
-        PIM_DATE_QUERY_URL,
-        headers=HEADERS,
-        data=json.dumps(
-            {
-                "start_date": start_date.strftime("%Y/%m/%d"),
-                "end_date": end_date.strftime("%Y/%m/%d"),
-            }
-        ),
-    )
+    try:
+        # Get the date ranges for the PIM API request.
+        start_date, end_date = get_next_date_range()
 
-    results = json.loads(response.text)
-    projects = []
+        response = requests.post(
+            PIM_DATE_QUERY_URL,
+            headers=HEADERS,
+            data=json.dumps(
+                {
+                    "start_date": start_date.strftime("%Y/%m/%d"),
+                    "end_date": end_date.strftime("%Y/%m/%d"),
+                }
+            ),
+        )
+
+        results = json.loads(response.text)
+    except (json.decoder.JSONDecodeError, Exception) as exc:
+        LOGGER.error(
+            """
+            The following error ocurred: %s; while making a request
+            to the PIM API.
+            """,
+            exc,
+        )
+        results = []
 
     print(
         (
@@ -131,13 +147,15 @@ def run():
         )
     )
 
+    projects = []
+
     for result in results:
         try:
             project_name_req = requests.get(
                 GET_PROJECT_NAME_URL_TEMPLATE % result["id"]
             )
             project_name = json.loads(project_name_req.text)
-        except json.decoder.JSONDecodeError:
+        except (json.decoder.JSONDecodeError, Exception):
             # Could not get name, just use PA as name
             project_name = result["project_id"]
 
@@ -184,7 +202,7 @@ def run():
                 )
                 try:
                     success = send_email(project, "ingest")
-                except IndexError:
+                except (IndexError, TypeError, Exception) as exc:
                     success = False
 
                 if not success:
