@@ -194,8 +194,7 @@ const ProjectInfo = ({
           segmentOnChange({ value: resp.data.segment });
           sectorOnChange({ value: resp.data.sector });
           divisionOnChange({ value: resp.data.division });
-          setDisabledFields(fields => ({
-            ...fields,
+          setDisabledFields(({
             segment: !!resp.data.segment,
             sector: !!resp.data.sector,
             division: !!resp.data.division,

@@ -154,11 +154,15 @@ class ProjectTable(models.Model):
                 self.start_date = pmeo_object.start_dt
                 self.end_date = pmeo_object.end_dt
 
-                self.segment = pmeo_object.segment
-                self.sector = pmeo_object.sector
-                self.division = pmeo_object.division
-                self.business_unit = pmeo_object.business
-
+                pmeo_segment = pmeo_object.segment
+                pmeo_sector = pmeo_object.sector
+                pmeo_division = pmeo_object.division
+                pmeo_business = pmeo_object.business
+                self.segment = pmeo_segment if pmeo_segment else self.segment
+                self.sector = pmeo_sector if pmeo_sector else self.sector
+                self.division = pmeo_division if pmeo_division else self.division
+                self.business_unit = pmeo_business if pmeo_business else self.business_unit
+                
             except PMEOMDWHMapping.DoesNotExist:
                 # Record does not exist in PMEO, nothing to do.
                 pass
