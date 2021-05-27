@@ -110,7 +110,7 @@ def send_email(project, use_case="update", TO=None, force_send_email=False):
         if MODE == "prod" and not force_send_email
         else []
     )
-    if use_case !="failure":
+    if use_case != "failure":
         TIME = project.last_edited_at.strftime("%m/%d/%Y at %I:%M:%S %p")
         NAME = project.proj_description or "(Unnamed)"
         url = f"https://usmlb1pmeo1p.rootforest.com/score-calculator/{project.id}"
@@ -136,7 +136,7 @@ If you are not the manager for this project then please email {FROM} to inform u
 
 Thank you
         """
-    elif use_case =="failure":
+    elif use_case == "failure":
         message[
             "Subject"
         ] = "PIM Ingest Failure"
