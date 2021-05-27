@@ -142,7 +142,6 @@ def run():
         )
         ingest_failed = True
         results = []
-    
     if ingest_failed:
         try:
 

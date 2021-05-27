@@ -200,7 +200,7 @@ Thank you
         LOGGER.info(text)
         LOGGER.info("\n\n")
 
-    if use_case =="failure":
+    if use_case == "failure":
         EmailLog.objects.create(
         recipients=str(";".join(TO)),
         email_succeeded=True,
