@@ -110,16 +110,15 @@ def send_email(project, use_case="update", TO=None, force_send_email=False):
         if MODE == "prod" and not force_send_email
         else []
     )
-
-    TIME = project.last_edited_at.strftime("%m/%d/%Y at %I:%M:%S %p")
-    NAME = project.proj_description or "(Unnamed)"
+    if use_case !="failure":
+        TIME = project.last_edited_at.strftime("%m/%d/%Y at %I:%M:%S %p")
+        NAME = project.proj_description or "(Unnamed)"
+        url = f"https://usmlb1pmeo1p.rootforest.com/score-calculator/{project.id}"
 
     message = MIMEMultipart("alternative")
     message["From"] = FROM
     message["To"] = ";".join(TO)
     message["Cc"] = ";".join(CC)
-
-    url = f"https://usmlb1pmeo1p.rootforest.com/score-calculator/{project.id}"
 
     # If use case is update in tiering then send specific template to program managers
     if use_case == "update":
@@ -137,7 +136,17 @@ If you are not the manager for this project then please email {FROM} to inform u
 
 Thank you
         """
+    elif use_case =="failure":
+        message[
+            "Subject"
+        ] = "PIM Ingest Failure"
+        text = f"""\
+Hello developers,
 
+Tiering has encountered a PIM ingest failure. Please resolve this issue.
+
+Thank you
+        """
     # Case: project imported from PIM
     elif use_case == "ingest":
         message["Subject"] = (
@@ -191,13 +200,22 @@ Thank you
         LOGGER.info(text)
         LOGGER.info("\n\n")
 
-    EmailLog.objects.create(
+    if use_case =="failure":
+        EmailLog.objects.create(
         recipients=str(";".join(TO)),
         email_succeeded=True,
         case=use_case,
-        project=project,
-        pa_number=project.pa_number,
+        project=None,
+        pa_number=None,
     )
+    else:
+        EmailLog.objects.create(
+            recipients=str(";".join(TO)),
+            email_succeeded=True,
+            case=use_case,
+            project=project,
+            pa_number=project.pa_number,
+        )
 
     # Signal success
     return True

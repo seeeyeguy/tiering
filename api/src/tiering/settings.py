@@ -30,6 +30,7 @@ USE_HTTPS = os.getenv("USE_HTTPS", "true") in [True, "true"]
 USE_SIGN_IN = os.getenv("USE_SIGN_IN", "true") in ["true", True]
 GROUP_TIERING_USERS = os.getenv("GROUP_TIERING_USERS", None)
 GROUP_TIERING_ADMINS = os.getenv("GROUP_TIERING_ADMINS", None)
+DEV_ENGINEERS = os.getenv("DEV_ENGINEERS", None)
 
 ALLOWED_HOSTS = [
     "web",

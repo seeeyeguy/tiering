@@ -11,6 +11,7 @@ from score_calculator.models.ProjectTable import ProjectTable, SOURCE_PIMT
 from score_calculator.utils.notification import send_email
 from tiering.controllers.job_queue import enqueue_job, retry_failed_ingest_email
 from tiering.models.IngestLog import IngestLog
+from tiering.settings import DEV_ENGINEERS
 
 LOGGER = logging.getLogger(__name__)
 
@@ -114,6 +115,7 @@ def run():
         production database.
     """
 
+    ingest_failed = False
     try:
         # Get the date ranges for the PIM API request.
         start_date, end_date = get_next_date_range()
@@ -130,6 +132,7 @@ def run():
         )
 
         results = json.loads(response.text)
+        raise Exception("")
     except (json.decoder.JSONDecodeError, Exception) as exc:
         LOGGER.error(
             """
@@ -138,7 +141,15 @@ def run():
             """,
             exc,
         )
+        ingest_failed = True
         results = []
+    
+    if ingest_failed:
+        try:
+            # set to False when committing
+            send_email(None, use_case="failure", TO=dev_engineers, force_send_email=True)
+        except (IndexError, TypeError, Exception) as exc:
+            LOGGER.error("An error %s", exc)
 
     print(
         (
