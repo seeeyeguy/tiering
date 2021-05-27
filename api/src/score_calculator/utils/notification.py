@@ -50,7 +50,8 @@ def get_email_recipients(project) -> list:
 
     return pm_list + cm_list
 
-
+# pylint: disable=too-many-branches
+# pylint: disable=too-many-statements
 def send_email(project, use_case="update", TO=None, force_send_email=False):
     """
     SendEmail function is used to send email to program managers if any change
