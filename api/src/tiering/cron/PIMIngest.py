@@ -132,7 +132,6 @@ def run():
         )
 
         results = json.loads(response.text)
-        raise Exception("")
     except (json.decoder.JSONDecodeError, Exception) as exc:
         LOGGER.error(
             """
@@ -146,8 +145,9 @@ def run():
     
     if ingest_failed:
         try:
-            # set to False when committing
-            send_email(None, use_case="failure", TO=dev_engineers, force_send_email=True)
+
+            email_list = json.loads(DEV_ENGINEERS)
+            send_email(None, use_case="failure", TO=email_list, force_send_email=False)
         except (IndexError, TypeError, Exception) as exc:
             LOGGER.error("An error %s", exc)
 
