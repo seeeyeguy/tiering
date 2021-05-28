@@ -137,6 +137,7 @@ If you are not the manager for this project then please email {FROM} to inform u
 
 Thank you
         """
+    # Case: use case is failure in tiering then send specific template to developers to resolve the issue        
     elif use_case == "failure":
         message[
             "Subject"
@@ -203,12 +204,12 @@ Thank you
 
     if use_case == "failure":
         EmailLog.objects.create(
-        recipients=str(";".join(TO)),
-        email_succeeded=True,
-        case=use_case,
-        project=None,
-        pa_number=None,
-    )
+            recipients=str(";".join(TO)),
+            email_succeeded=True,
+            case=use_case,
+            project=None,
+            pa_number=None,
+        )
     else:
         EmailLog.objects.create(
             recipients=str(";".join(TO)),

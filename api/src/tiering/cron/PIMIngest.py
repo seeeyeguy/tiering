@@ -149,7 +149,7 @@ def run():
             # pylint: disable = line-too-long
             send_email(None, use_case="failure", TO=email_list, force_send_email=False)
         except (IndexError, TypeError, Exception) as exc:
-            LOGGER.error("An error %s", exc)
+            LOGGER.error("An error occurred %s; while sending notification email to dev engineers.", exc)
 
     print(
         (
