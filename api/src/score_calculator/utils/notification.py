@@ -137,6 +137,7 @@ If you are not the manager for this project then please email {FROM} to inform u
 
 Thank you
         """
+    # pylint: disable = line-too-long    
     # Case: use case is failure in tiering then send specific template to developers to resolve the issue
     elif use_case == "failure":
         message[
