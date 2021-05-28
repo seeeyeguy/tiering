@@ -50,8 +50,7 @@ def get_email_recipients(project) -> list:
 
     return pm_list + cm_list
 
-# pylint: disable=too-many-branches
-# pylint: disable=too-many-statements
+# pylint: disable=too-many-branches, too-many-statements
 def send_email(project, use_case="update", TO=None, force_send_email=False):
     """
     SendEmail function is used to send email to program managers if any change
@@ -137,7 +136,7 @@ If you are not the manager for this project then please email {FROM} to inform u
 
 Thank you
         """
-    # pylint: disable = line-too-long    
+    # pylint: disable = line-too-long
     # Case: use case is failure in tiering then send specific template to developers to resolve the issue
     elif use_case == "failure":
         message[
