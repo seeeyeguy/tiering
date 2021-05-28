@@ -142,6 +142,7 @@ def run():
         )
         ingest_failed = True
         results = []
+    # If PIM Ingest fails, then send an email to the development team
     if ingest_failed:
         try:
 
