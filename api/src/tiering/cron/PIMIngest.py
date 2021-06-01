@@ -111,8 +111,8 @@ def entry_needs_to_be_excluded(entry):
 
 def run():
     """
-        This script is resonsible for the PIM ingest into Tiering's
-        production database.
+    This script is resonsible for the PIM ingest into Tiering's
+    production database.
     """
 
     ingest_failed = False
@@ -147,10 +147,15 @@ def run():
         try:
 
             email_list = json.loads(DEV_ENGINEERS)
-            # pylint: disable = line-too-long
             send_email(None, use_case="failure", TO=email_list, force_send_email=False)
         except (IndexError, TypeError, Exception) as exc:
-            LOGGER.error("An error occurred %s; while sending notification email to dev engineers.", exc)
+            LOGGER.error(
+                """
+                An error occurred %s;
+                while sending notification email to dev engineers.
+                """,
+                exc,
+            )
 
     print(
         (
