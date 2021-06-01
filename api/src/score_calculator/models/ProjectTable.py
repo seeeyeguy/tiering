@@ -1,6 +1,7 @@
 import os
+import logging
 
-from django.db import models
+from django.db import models, transaction, IntegrityError, DatabaseError
 from django.core.exceptions import ValidationError
 import reversion
 
@@ -23,21 +24,23 @@ PROJECT_TYPE_IRAD = "IRAD"
 PROJECT_TYPE_PROGRAM = "Pgm"
 PROJECT_TYPE_PROPOSAL = "Proposal"
 
+LOGGER = logging.getLogger(__name__)
+
 
 @reversion.register()
 class ProjectTable(models.Model):
     """Schema of the ProjectTable."""
 
-    annual_oi_annual_gross_margin_in_millions = models.FloatField(blank=True, null=True)
-    annual_revenue_in_millions = models.FloatField(blank=True, null=True)
+    annual_oi_annual_gross_margin_in_millions = models.FloatField(null=True)
+    annual_revenue_in_millions = models.FloatField(null=True)
     business_unit = models.TextField(blank=True, null=True)
-    calculated_tier = models.IntegerField(blank=True, null=True)
+    calculated_tier = models.IntegerField(null=True)
     capital_proposal = models.FloatField(blank=True, null=True)
-    combined_score = models.IntegerField(blank=True, null=True)
+    combined_score = models.IntegerField(null=True)
     comments = models.TextField(blank=True, null=True)
     contract_number = models.CharField(max_length=50, blank=True, null=True)
     contract_type = models.TextField(blank=True, null=True)
-    contract_value = models.FloatField(blank=True, null=True)
+    contract_value = models.FloatField(null=True)
     contracts_manager = models.TextField(blank=True, null=True)
     contracts_manager_email = models.TextField(blank=True, null=True)
     customer = models.TextField(blank=True, null=True)
@@ -45,15 +48,15 @@ class ProjectTable(models.Model):
     direct_sales = models.FloatField(blank=True, null=True)
     division = models.TextField(blank=True, null=True)
     end_date = models.DateTimeField(null=True)
-    final_tier = models.IntegerField(blank=True, null=True)
+    final_tier = models.IntegerField(null=True)
     finance_manager = models.TextField(blank=True, null=True)
     finance_manager_email = models.TextField(blank=True, null=True)
-    cost_score = models.FloatField(blank=True, null=True)
-    oi_score = models.FloatField(blank=True, null=True)
-    rev_score = models.FloatField(blank=True, null=True)
-    impact = models.FloatField(blank=True, null=True)
+    cost_score = models.FloatField(null=True)
+    oi_score = models.FloatField(null=True)
+    rev_score = models.FloatField(null=True)
+    impact = models.FloatField(null=True)
     international_domestic_commercial = models.TextField(blank=True, null=True)
-    irad_current_fy_cost = models.FloatField(blank=True, null=True)
+    irad_current_fy_cost = models.FloatField(null=True)
     irad_proposal = models.FloatField(blank=True, null=True)
     is_active = models.BooleanField()
     is_active_locked = models.BooleanField()
@@ -64,7 +67,7 @@ class ProjectTable(models.Model):
     mr = models.TextField(blank=True, null=True)
     opportunity_id = models.TextField(blank=True, null=True)
     original_source = models.CharField(max_length=20)
-    override_tier = models.IntegerField(blank=True, null=True)
+    override_tier = models.IntegerField(null=True)
     pa_number = models.CharField(max_length=50, blank=True, null=True)
     program_manager = models.TextField(blank=True, null=True)
     program_manager_email = models.TextField(blank=True, null=True)
@@ -72,9 +75,9 @@ class ProjectTable(models.Model):
     proj_description = models.CharField(max_length=256, blank=True, null=True)
     project_type = models.CharField(max_length=50)
     proposal_contract_type = models.TextField(blank=True, null=True)
-    proposed_tier = models.IntegerField(blank=True, null=True)
+    proposed_tier = models.IntegerField(null=True)
     proposed_tier_justification = models.TextField(blank=True, null=True)
-    risk = models.FloatField(blank=True, null=True)
+    risk = models.FloatField(null=True)
     schedule = models.TextField(blank=True, null=True)
     sector = models.TextField()
     segment = models.CharField(max_length=50)
@@ -116,7 +119,11 @@ class ProjectTable(models.Model):
         ProjectTable._meta.get_field("last_edited_at").auto_now = False
 
         # Perform normal save
-        self.save()
+        try:
+            with transaction.atomic():
+                self.save()
+        except (IntegrityError, DatabaseError, Exception) as exc:
+            LOGGER.error("An error ocurred when saving: %s", exc)
 
         # Re-enable auto-now update
         ProjectTable._meta.get_field("last_edited_at").auto_now = True
@@ -147,10 +154,14 @@ class ProjectTable(models.Model):
                 self.start_date = pmeo_object.start_dt
                 self.end_date = pmeo_object.end_dt
 
-                self.segment = pmeo_object.segment
-                self.sector = pmeo_object.sector
-                self.division = pmeo_object.division
-                self.business_unit = pmeo_object.business
+                pmeo_segment = pmeo_object.segment
+                pmeo_sector = pmeo_object.sector
+                pmeo_division = pmeo_object.division
+                pmeo_bus = pmeo_object.business
+                self.segment = pmeo_segment if pmeo_segment else self.segment
+                self.sector = pmeo_sector if pmeo_sector else self.sector
+                self.division = pmeo_division if pmeo_division else self.division
+                self.business_unit = pmeo_bus if pmeo_bus else self.business_unit
 
             except PMEOMDWHMapping.DoesNotExist:
                 # Record does not exist in PMEO, nothing to do.
@@ -168,6 +179,11 @@ class ProjectTable(models.Model):
                     .last()
                 )
 
+                if not crm_object:
+                    raise CRM.DoesNotExist(
+                        f"CRM entry does not exist for crm_id={self.opportunity_id}"
+                    )
+
                 self.sole_source = get_crm_competition_type(crm_object.competition_type)
                 self.contract_type = get_crm_contract_type(crm_object.contract_type)
                 self.l3harris_role = get_crm_business_arrangement(
@@ -176,7 +192,8 @@ class ProjectTable(models.Model):
                 self.international_domestic_commercial = get_crm_business_type(
                     crm_object.place_of_performance, crm_object.commercial_govt
                 )
-                self.sector = get_crm_sector(crm_object.business_area)
+                crm_sector = get_crm_sector(crm_object.business_area)
+                self.sector = crm_sector if crm_sector else self.sector
                 self.proj_description = crm_object.opportunity_name
 
                 # Dividing by 1 million because this will be in a field
@@ -191,7 +208,7 @@ class ProjectTable(models.Model):
                     )
 
             except CRM.DoesNotExist:
-                # Record does not exist in PMEO, nothing to do.
+                # Record does not exist in CRM, nothing to do.
                 pass
 
             if save:

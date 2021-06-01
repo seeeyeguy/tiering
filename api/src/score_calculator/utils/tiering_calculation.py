@@ -1,6 +1,7 @@
 import logging
 from pprint import pprint
 
+from django.db import transaction, IntegrityError, DatabaseError
 import reversion
 
 from score_calculator.models.SummaryHelper import SummaryHelper
@@ -121,7 +122,7 @@ def get_weight_teaming_content(project):
     return weight_teaming_content
 
 
-def get_weight_international_domestic_commercial(project):
+def get_weight_international_domestic_comm(project):
     """Returns the weight of international_domestic_commercial."""
     weight_international_domestic_commercial = ProposalSummaryHelper.objects.get(
         international_domestic_commercial=project.international_domestic_commercial
@@ -190,6 +191,20 @@ def get_weight_investment(project):
         raise e
 
     return investment_weight
+
+
+def round_if_not_null(project_field, ndigits):
+    """"Round all floats."""
+    if project_field:
+        project_field = round(project_field, ndigits)
+    return project_field
+
+
+def empty_string_to_null(project_field):
+    """"Convert empty string to null."""
+    if project_field == "":
+        project_field = None
+    return project_field
 
 
 def calculate_irad_cost_score(project):
@@ -292,6 +307,16 @@ def calculate_program_cost_score(project):
     return (0.6 * revenue_score) + (0.4 * oi_score)
 
 
+def calculate_impact(project):
+    """"Determines impact based on project type."""
+    impact = 0
+    if project.project_type.lower() == "irad":
+        impact = calculate_irad_cost_score(project)
+    elif project.project_type.lower() == "pgm":
+        impact = calculate_program_cost_score(project)
+    return impact
+
+
 def calculate_proposal_estimated_program_value(project):
     """Returns the proposal estimated program value."""
     # The proposal program value set equal to the annual revenue belonging to a program
@@ -333,8 +358,7 @@ def calculate_proposal_estimated_program_value(project):
 
 
 def enforce_numeric(value):
-    """ Ensure provided value is Numeric """
-
+    """Ensure provided value is Numeric."""
     # Case not number, return None
     if value in [None, "", "NaN"]:
         return None
@@ -348,12 +372,30 @@ def enforce_numeric(value):
         return None
 
 
-# On calculate_tiering function, add proposal validation and weight
-# measurements
-def calculate_tiering(
-    project, save=False, save_as_new=False, save_without_tracking_update=False
-):
-    """Returns the tiering calculation."""
+def set_fields_to_numeric(project):
+    """Enforce numeric values on relevant fields."""
+    project.annual_oi_annual_gross_margin_in_millions = enforce_numeric(
+        project.annual_oi_annual_gross_margin_in_millions
+    )
+    project.annual_revenue_in_millions = enforce_numeric(
+        project.annual_revenue_in_millions
+    )
+    project.contract_value = enforce_numeric(project.contract_value)
+    project.capital_proposal = enforce_numeric(project.capital_proposal)
+    project.direct_sales = enforce_numeric(project.direct_sales)
+    project.cost_score = enforce_numeric(project.cost_score)
+    project.oi_score = enforce_numeric(project.oi_score)
+    project.rev_score = enforce_numeric(project.rev_score)
+    project.irad_current_fy_cost = enforce_numeric(project.irad_current_fy_cost)
+    project.irad_proposal = enforce_numeric(project.irad_proposal)
+
+    LOGGER.info("Post-sanitization values")
+    pprint(project.__dict__)
+
+
+def project_type_info_valid(project):
+    """Check fields for validity based on project type."""
+
     is_valid = True
 
     if project.project_type.lower() == "irad" and project.irad_current_fy_cost is None:
@@ -372,23 +414,7 @@ def calculate_tiering(
         print("Invalid 3")
 
     # Enforce numeric values on relevant fields
-    project.annual_oi_annual_gross_margin_in_millions = enforce_numeric(
-        project.annual_oi_annual_gross_margin_in_millions
-    )
-    project.annual_revenue_in_millions = enforce_numeric(
-        project.annual_revenue_in_millions
-    )
-    project.contract_value = enforce_numeric(project.contract_value)
-    project.capital_proposal = enforce_numeric(project.capital_proposal)
-    project.direct_sales = enforce_numeric(project.direct_sales)
-    project.cost_score = enforce_numeric(project.cost_score)
-    project.oi_score = enforce_numeric(project.oi_score)
-    project.rev_score = enforce_numeric(project.rev_score)
-    project.irad_current_fy_cost = enforce_numeric(project.irad_current_fy_cost)
-    project.irad_proposal = enforce_numeric(project.irad_proposal)
-
-    LOGGER.info("Post-sanitization values")
-    pprint(project.__dict__)
+    set_fields_to_numeric(project)
 
     # Verify we have values for all required fields for Program and/or IRAD
     if project.project_type.lower() == "pgm" or project.project_type.lower() == "irad":
@@ -453,140 +479,140 @@ def calculate_tiering(
             print("project.direct_sales = %s" % str(project.direct_sales))
             print("project.irad_proposal = %s" % str(project.irad_proposal))
             print("project.capital_proposal = %s" % str(project.capital_proposal))
+    return is_valid
 
-    # Initializing variables
-    impact = 0
-    risk = 0
-    e_value = 0
 
-    # Measurements for Program and Irad projects
-    if (is_valid) and (
+def calculate_risk_program_irad(project):
+    """Calculate risk for programs and irad project types."""
+    weight_contract_type = get_weight_contract_type(project)
+    weight_customer = get_weight_customer(project)
+    weight_schedule = get_weight_schedule(project)
+    weight_technical = get_weight_technical(project)
+    weight_dependency = get_weight_dependency(project)
+    weight_sub_k_sc = get_weight_sub_k_sc(project)
+    weight_mr = get_weight_mr(project)
+    weight_strategic = get_weight_strategic(project)
+
+    risk = (
+        (weight_contract_type * 0.25)
+        + (weight_customer * 0.03)
+        + (weight_schedule * 0.05)
+        + (weight_technical * 0.28)
+        + (weight_dependency * 0.05)
+        + (weight_sub_k_sc * 0.07)
+        + (weight_mr * 0.2)
+        + (weight_strategic * 0.07)
+    )
+    return risk
+
+
+def calculate_risk_proposal(project):
+    """Calculate risk for proposal project type."""
+    weight_proposal_contract_type = get_weight_proposal_contract_type(project)
+    weight_strategic_importance = get_weight_strategic_importance(project)
+    weight_program_type = get_weight_program_type(project)
+    weight_solution_type = get_weight_solution_type(project)
+    weight_teaming_content = get_weight_teaming_content(project)
+    weight_international_domestic_comm = get_weight_international_domestic_comm(project)
+    weight_l3harris_role = get_weight_l3harris_role(project)
+    weight_investment = get_weight_investment(project)
+
+    # risk will be the combined score for Proposal
+    risk = (
+        (weight_proposal_contract_type * 0.15)
+        + (weight_strategic_importance * 0.2)
+        + (weight_program_type * 0.1)
+        + (weight_solution_type * 0.15)
+        + (weight_teaming_content * 0.1)
+        + (weight_international_domestic_comm * 0.05)
+        + (weight_l3harris_role * 0.35)
+        + (weight_investment * 0.05)
+    )
+    # These are adjustments required for sole source and l3harris role fields
+    if project.sole_source == "9 - Yes":
+        risk = risk - 2.5
+    return risk
+
+
+def calculate_results(project, risk, impact, e_value):
+    """Determine tiering calculation results fields."""
+    combined_score = 0
+    tier = 0
+
+    if project.project_type.lower() == "proposal":
+        # risk for proposal is used for accumulated score
+        combined_score = round(e_value + risk)
+        risk = combined_score
+    elif (
         project.project_type.lower() == "pgm" or project.project_type.lower() == "irad"
     ):
-        weight_contract_type = get_weight_contract_type(project)
-        weight_customer = get_weight_customer(project)
-        weight_schedule = get_weight_schedule(project)
-        weight_technical = get_weight_technical(project)
-        weight_dependency = get_weight_dependency(project)
-        weight_sub_k_sc = get_weight_sub_k_sc(project)
-        weight_mr = get_weight_mr(project)
-        weight_strategic = get_weight_strategic(project)
+        combined_score = round(impact * 0.5 + risk * 0.5)
 
-        impact = 0
+    if 0 <= combined_score < 3:
+        tier = 4
+    elif 3 <= combined_score < 5:
+        tier = 3
+    elif 5 <= combined_score < 8:
+        tier = 2
+    elif combined_score >= 8:
+        tier = 1
 
-        if project.project_type.lower() == "irad":
-            impact = calculate_irad_cost_score(project)
-        elif project.project_type.lower() == "pgm":
-            impact = calculate_program_cost_score(project)
+    project.risk = risk
+    project.impact = impact
+    project.combined_score = combined_score
+    project.calculated_tier = tier
 
-        risk = (
-            (weight_contract_type * 0.25)
-            + (weight_customer * 0.03)
-            + (weight_schedule * 0.05)
-            + (weight_technical * 0.28)
-            + (weight_dependency * 0.05)
-            + (weight_sub_k_sc * 0.07)
-            + (weight_mr * 0.2)
-            + (weight_strategic * 0.07)
-        )
+    # Empty string --> None
+    project.proposed_tier = empty_string_to_null(project.proposed_tier)
+    project.mp = empty_string_to_null(project.mp)
+    project.business_unit = empty_string_to_null(project.business_unit)
+    project.division = empty_string_to_null(project.division)
+    project.opportunity_id = empty_string_to_null(project.opportunity_id)
+    project.pa_number = empty_string_to_null(project.pa_number)
 
-    # Measurements for Proposal project
-    elif (is_valid) and (project.project_type.lower() == "proposal"):
-        weight_proposal_contract_type = get_weight_proposal_contract_type(project)
-        weight_strategic_importance = get_weight_strategic_importance(project)
-        weight_program_type = get_weight_program_type(project)
-        weight_solution_type = get_weight_solution_type(project)
-        weight_teaming_content = get_weight_teaming_content(project)
-        # pylint: disable=line-too-long
-        weight_international_domestic_commercial = get_weight_international_domestic_commercial(
-            project
-        )
-        weight_l3harris_role = get_weight_l3harris_role(project)
-        weight_investment = get_weight_investment(project)
+    if project.override_tier is not None and project.override_tier != "":
+        project.final_tier = int(project.override_tier)
+    elif project.proposed_tier is not None and project.proposed_tier != "":
+        project.final_tier = int(project.proposed_tier)
+    else:
+        project.final_tier = tier
 
-        e_value = 0
-        e_value = calculate_proposal_estimated_program_value(project)
 
-        # risk will be the combined score for Proposal
-        risk = (
-            (weight_proposal_contract_type * 0.15)
-            + (weight_strategic_importance * 0.2)
-            + (weight_program_type * 0.1)
-            + (weight_solution_type * 0.15)
-            + (weight_teaming_content * 0.1)
-            + (weight_international_domestic_commercial * 0.05)
-            + (weight_l3harris_role * 0.35)
-            + (weight_investment * 0.05)
-        )
-        # These are adjustments required for sole source and l3harris role fields
-        if project.sole_source == "9 - Yes":
-            risk = risk - 2.5
+# On calculate_tiering function, add proposal validation and weight
+# measurements
+def calculate_tiering(
+    project, save=False, save_as_new=False, save_without_tracking_update=False
+):
+    """Returns the tiering calculation."""
+    is_valid = project_type_info_valid(project)
 
-    # Cap risk and impact at 10.
-    risk = risk if risk <= 10 else 10
-    impact = impact if impact <= 10 else 10
-
+    # Initializing variables
+    risk = 0
+    impact = 0
+    e_value = 0
     return_result = {}
+
+    # Measurements for Program and Irad projects
     if is_valid:
-        if project.project_type.lower() == "proposal":
-            # risk for proposal is used for accumulated score
-            combined_score = e_value + risk
-            combined_score = round(combined_score)
-            risk = combined_score
-        elif (
+        # Measurements for Program and Irad projects
+        if (
             project.project_type.lower() == "pgm"
             or project.project_type.lower() == "irad"
         ):
-            combined_score = round(impact * 0.5 + risk * 0.5)
+            risk = calculate_risk_program_irad(project)
+            impact = calculate_impact(project)
+        # Measurements for Proposal project
+        elif project.project_type.lower() == "proposal":
+            e_value = calculate_proposal_estimated_program_value(project)
+            risk = calculate_risk_proposal(project)
 
-        tier = 0
+        # Cap risk and impact at 10
+        impact = impact if impact <= 10 else 10
+        risk = risk if risk <= 10 else 10
 
-        if 0 <= combined_score < 3:
-            tier = 4
-        elif 3 <= combined_score < 5:
-            tier = 3
-        elif 5 <= combined_score < 8:
-            tier = 2
-        elif combined_score >= 8:
-            tier = 1
-
-        project.risk = risk
-        project.impact = impact
-        project.combined_score = combined_score
-        project.calculated_tier = tier
-
-        # Empty string --> None
-        if project.proposed_tier == "":
-            project.proposed_tier = None
-
-        if project.mp == "":
-            project.mp = None
-
-        if project.business_unit == "":
-            project.business_unit = None
-
-        if project.division == "":
-            project.division = None
-
-        if project.opportunity_id == "":
-            project.opportunity_id = None
-
-        if project.pa_number == "":
-            project.pa_number = None
-
-        if project.override_tier is not None and project.override_tier != "":
-            project.final_tier = int(project.override_tier)
-        elif project.proposed_tier is not None and project.proposed_tier != "":
-            project.final_tier = int(project.proposed_tier)
-        else:
-            project.final_tier = tier
+        calculate_results(project, risk, impact, e_value)
 
         # Round all floats
-        def round_if_not_null(x, ndigits):
-            if x:
-                return round(x, ndigits)
-            return x
-
         project.capital_proposal = round_if_not_null(project.capital_proposal, 4)
         project.direct_sales = round_if_not_null(project.direct_sales, 4)
         project.cost_score = round_if_not_null(project.cost_score, 4)
@@ -609,22 +635,30 @@ def calculate_tiering(
                 project.save_without_date_update()
 
             else:
-                # Save using django-reversion revision block
-                # See following for more information:
-                # https://django-reversion.readthedocs.io/en/stable/api.html
-                with reversion.create_revision():
-                    if save_as_new:
-                        # Force Django to perform an Insert rather than an update
-                        project.save(force_insert=True)
-                        print(f"Saved new project! ID is now '{project.id}'")
 
-                    else:
-                        # Allow Django to determine insert vs update itself
-                        project.save()
+                try:
 
-                    reversion.set_comment(
-                        "%s (%s)" % (project.last_edited_at, project.last_edited_by)
-                    )
+                    with transaction.atomic():
+                        # Save using django-reversion revision block
+                        # See following for more information:
+                        # https://django-reversion.readthedocs.io/en/stable/api.html
+                        with reversion.create_revision():
+                            if save_as_new:
+                                # Force Django to perform an Insert
+                                # rather than an update
+                                project.save(force_insert=True)
+                                print(f"Saved new project! ID is now '{project.id}'")
+
+                            else:
+                                # Allow Django to determine insert vs update itself
+                                project.save()
+
+                            reversion.set_comment(
+                                "%s (%s)"
+                                % (project.last_edited_at, project.last_edited_by)
+                            )
+                except (IntegrityError, DatabaseError, Exception) as exc:
+                    LOGGER.error("The following error: %s ocurred when saving.", exc)
 
         return_result = {
             "id": project.id,

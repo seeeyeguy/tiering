@@ -121,6 +121,13 @@ const ProjectInfo = ({
   const [ContractValue, setContractValue] = React.useState("");
   const [BusinessUnit, setBusinessUnit] = React.useState("");
 
+  const [disabledFields, setDisabledFields] = React.useState({
+    segment: false,
+    sector: false,
+    division: false,
+    businessUnit: false,
+  });
+
   React.useEffect(() => {
     if (segment && SegmentSectorDivisionMapping[segment]) {
       if (Object.keys(SegmentSectorDivisionMapping[segment]) !== sectors) {
@@ -187,6 +194,12 @@ const ProjectInfo = ({
           segmentOnChange({ value: resp.data.segment });
           sectorOnChange({ value: resp.data.sector });
           divisionOnChange({ value: resp.data.division });
+          setDisabledFields(({
+            segment: !!resp.data.segment,
+            sector: !!resp.data.sector,
+            division: !!resp.data.division,
+            businessUnit: !!resp.data.BusinessUnit,
+          }));
         } else {
           // Case PMEO Database is not online
           setWarningText(`Error: ${resp.data}`);
@@ -330,7 +343,7 @@ const ProjectInfo = ({
               value: segment,
             }}
             onChange={segmentOnChange}
-            isdisabled={!(project || forceCreateNew)}
+            isDisabled={disabledFields.segment}
           />
           <Select
             isClearable={false}
@@ -342,13 +355,13 @@ const ProjectInfo = ({
               value: division,
             }}
             onChange={divisionOnChange}
-            isdisabled={!(project || forceCreateNew)}
+            isDisabled={disabledFields.division}
           />
           <InputField
             title="Business Unit / Product Line"
             value={businessUnit || BusinessUnit}
             onChange={businessUnitOnChange}
-            disabled={!(project || forceCreateNew)}
+            disabled={disabledFields.businessUnit}
             debounce
           />
           <InputField
@@ -397,7 +410,7 @@ const ProjectInfo = ({
               value: sector,
             }}
             onChange={sectorOnChange}
-            isdisabled={!(project || forceCreateNew)}
+            isDisabled={disabledFields.sector}
           />
           <InfoField
             title="Major Program"
@@ -451,7 +464,7 @@ const ProjectInfo = ({
           { label: "IR&D", value: PROJECT_TYPE.IRAD },
           { label: "Proposal", value: PROJECT_TYPE.PROPOSAL },
         ]}
-        isdisabled={!(project || forceCreateNew)}
+        isDisabled={!(project || forceCreateNew)}
       />
       <DeleteProjectModal
         projectName={projectName || ""}

@@ -27,7 +27,7 @@ export const opportunityCRMToolTip = (
 export const majorProgramToolTip = (
   <p>
     Optional field that allows the user to tie this project in to a family of
-    other progects.
+    other projects.
   </p>
 );
 
