@@ -80,6 +80,7 @@ services:
             - FDW_PASSWORD=${FDW_PASSWORD}
             - FDW_HOST=${FDW_HOST}
             - FDW_PORT=${FDW_PORT}
+			- DEV_ENGINEERS=${DEV_ENGINEERS}
         ports:
             - ${PORT_API}:8080
         volumes:

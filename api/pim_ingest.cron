@@ -1,6 +1,6 @@
 PATH=/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/app
 
-0 4 * * * python /app/manage.py runscript tiering.cron.PIMIngest
+30 4 * * * python /app/manage.py runscript tiering.cron.PIMIngest
 0 0 1 * * python /app/manage.py runscript tiering.cron.emailIfNoUpdated
 0 0 * * * python /app/manage.py runscript tiering.cron.emailNewProjects
 0 5 * * * python /app/manage.py runscript score_calculator.cron.update_external_fields

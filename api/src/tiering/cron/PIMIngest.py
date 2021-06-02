@@ -11,6 +11,7 @@ from score_calculator.models.ProjectTable import ProjectTable, SOURCE_PIMT
 from score_calculator.utils.notification import send_email
 from tiering.controllers.job_queue import enqueue_job, retry_failed_ingest_email
 from tiering.models.IngestLog import IngestLog
+from tiering.settings import DEV_ENGINEERS
 
 LOGGER = logging.getLogger(__name__)
 
@@ -110,10 +111,11 @@ def entry_needs_to_be_excluded(entry):
 
 def run():
     """
-        This script is resonsible for the PIM ingest into Tiering's
-        production database.
+    This script is resonsible for the PIM ingest into Tiering's
+    production database.
     """
 
+    ingest_failed = False
     try:
         # Get the date ranges for the PIM API request.
         start_date, end_date = get_next_date_range()
@@ -138,7 +140,22 @@ def run():
             """,
             exc,
         )
+        ingest_failed = True
         results = []
+    # If PIM Ingest fails, then send an email to the development team
+    if ingest_failed:
+        try:
+
+            email_list = json.loads(DEV_ENGINEERS)
+            send_email(None, use_case="failure", TO=email_list, force_send_email=False)
+        except (IndexError, TypeError, Exception) as exc:
+            LOGGER.error(
+                """
+                An error occurred %s;
+                while sending notification email to dev engineers.
+                """,
+                exc,
+            )
 
     print(
         (
