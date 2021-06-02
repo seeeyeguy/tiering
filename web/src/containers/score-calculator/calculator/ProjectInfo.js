@@ -15,7 +15,6 @@ import {
   InputField,
   InfoField,
 } from "../../../components/StyledComponents";
-import Button from "../../../components/Button";
 import { PROJECT_TYPE } from "./CostFields";
 import { makeSelectOptions } from "../../../utils/fieldHelpers";
 import IsActiveToggle from "./IsActiveToggle";
@@ -57,9 +56,20 @@ const TopRightHoverable = styled.div`
   }
 `;
 
+/**
+ * Calls `setValue` with `value` as a parameter, but only when `value` is defined.
+ *
+ * @param {T | null | undefined} value a possibly undefined value
+ * @param {(value: T) => void} cb a conditionally executed callback
+ */
+function callIfDefined(value, cb) {
+  if (value !== null && value !== undefined) {
+    cb(value);
+  }
+}
+
 const ProjectInfo = ({
   project,
-  projects,
   projectName,
   forceCreateNew,
   projectLastEditedTime,
@@ -108,11 +118,11 @@ const ProjectInfo = ({
   const [deleteModalVisible, setDeleteModalVisible] = React.useState(false);
   const [userIsAdmin, setUserIsAdmin] = React.useState(false);
 
-  const [sectors, setSectors] = React.useState([]);
+  const [sectors, setSectors] = React.useState(/** @type {string[]} */ ([]));
   const [divisions, setDivisions] = React.useState([]);
 
-  const [mode, setMode] = React.useState(null);
-  const [warningText, setWarningText] = React.useState("");
+  const [, setMode] = React.useState(null);
+  const [, setWarningText] = React.useState("");
   const [ProgramManager, setProgramManager] = React.useState("");
   const [ContractsManager, setContractsManager] = React.useState("");
   const [FinanceManager, setFinanceManager] = React.useState("");
@@ -172,8 +182,8 @@ const ProjectInfo = ({
       .then(resp => {
         if (resp.status === 200) {
           setWarningText("");
-          setProgramManager(resp.data.ProgramManager);
-          setContractsManager(resp.data.ContractsManager);
+          callIfDefined(resp.data.ProgramManager, setProgramManager);
+          callIfDefined(resp.data.ContractsManager, setContractsManager);
         } else {
           // Case GCH Database is not online
           setWarningText(`Error: ${resp.data}`);
@@ -186,20 +196,20 @@ const ProjectInfo = ({
       .then(resp => {
         if (resp.status === 200) {
           setWarningText("");
-          setFinanceManager(resp.data.FinanceManager);
-          setBusinessUnit(resp.data.BusinessUnit);
-          setStartDate(resp.data.StartDate);
-          setEndDate(resp.data.EndDate);
-          setContractValue(resp.data.ContractValue);
-          segmentOnChange({ value: resp.data.segment });
-          sectorOnChange({ value: resp.data.sector });
-          divisionOnChange({ value: resp.data.division });
-          setDisabledFields(({
+          callIfDefined(resp.data.FinanceManager, setFinanceManager);
+          callIfDefined(resp.data.BusinessUnit, setBusinessUnit);
+          callIfDefined(resp.data.StartDate, setStartDate);
+          callIfDefined(resp.data.EndDate, setEndDate);
+          callIfDefined(resp.data.ContractValue, setContractValue);
+          callIfDefined(resp.data.segment, value => segmentOnChange({ value }));
+          callIfDefined(resp.data.sector, value => sectorOnChange({ value }));
+          callIfDefined(resp.data.sector, value => divisionOnChange({ value }));
+          setDisabledFields({
             segment: !!resp.data.segment,
             sector: !!resp.data.sector,
             division: !!resp.data.division,
             businessUnit: !!resp.data.BusinessUnit,
-          }));
+          });
         } else {
           // Case PMEO Database is not online
           setWarningText(`Error: ${resp.data}`);
