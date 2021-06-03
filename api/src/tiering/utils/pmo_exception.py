@@ -2,3 +2,6 @@ class PMOException(Exception):
     def __init__(self, message, status):
         self.message = message
         self.status = status
+
+    def __str__(self):
+        return f"PMOException (status {self.status}): {self.message}"
