@@ -40,8 +40,7 @@ REMOVE_DIVISIONS_THAT_CONTAIN = [
 ]  # Divisions that include these strings will be exluded.
 
 # PIM endpoints
-# PIM_DEPLOYMENT = "http://uspby1lnhdped02.gcsd.harris.com:3500"
-PIM_DEPLOYMENT = "http://uspby1lnhdped02.gcsd.harris.com:9112"
+PIM_DEPLOYMENT = "http://uspby1lnhdped02.gcsd.harris.com:3500"
 PIM_DATE_QUERY_URL = f"{PIM_DEPLOYMENT}/PIM/projects/date_added_in_range"
 PIM_DATE_CURSOR_QUERY_URL = f"{PIM_DEPLOYMENT}/PIM/projects_by_cursor/date_added_in_range"
 GET_PROJECT_NAME_URL_TEMPLATE = (
