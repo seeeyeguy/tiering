@@ -40,8 +40,8 @@ REMOVE_DIVISIONS_THAT_CONTAIN = [
 ]  # Divisions that include these strings will be exluded.
 
 # PIM endpoints
-PIM_DEPLOYMENT = "http://uspby1lnhdped02.gcsd.harris.com:3500"
-# PIM_DEPLOYMENT = "http://uspby1lnhdped02.gcsd.harris.com:9112"
+# PIM_DEPLOYMENT = "http://uspby1lnhdped02.gcsd.harris.com:3500"
+PIM_DEPLOYMENT = "http://uspby1lnhdped02.gcsd.harris.com:9112"
 PIM_DATE_QUERY_URL = f"{PIM_DEPLOYMENT}/PIM/projects/date_added_in_range"
 PIM_DATE_CURSOR_QUERY_URL = f"{PIM_DEPLOYMENT}/PIM/projects_by_cursor/date_added_in_range"
 GET_PROJECT_NAME_URL_TEMPLATE = (
@@ -55,6 +55,7 @@ BAD_REQUEST = 400
 METHOD_NOT_ALLOWED = 405
 IM_A_TEAPOT = 418
 INTERNAL_SERVER_ERROR = 500
+BAD_GATEWAY = 502
 
 
 def get_next_date_range():
@@ -68,11 +69,6 @@ def get_next_date_range():
         latest_ingest_end_date = IngestLog.objects.latest(
             "ingest_end_date"
         ).ingest_end_date
-
-    # Only for testing
-    latest_ingest_end_date = parser.parse(
-        "05/01/2021"
-    )
 
     today = date.today()
 
@@ -122,17 +118,24 @@ def entry_needs_to_be_excluded(entry):
     return False
 
 
-def get_ingest_exception(response, endpoint_name):
+def get_ingest_exception(
+    response,
+    endpoint_name,
+    start_date,
+    end_date,
+):
     """
     Generates PMOException if response indicates ingest failure.
 
     Parameters:
-    response: A dictionary containing a PIM project.
+    response: A Response object from PIM
+    endpoint_name: A string denoting which PIM endpoint was used
+    start_date: Datetime object passed to PIM
+    end_date: Datetime object passed to PIM
 
     Return:
-    True if the entry contains a property that meets one of the
-    exclusion rules and therefore must be excluded from the ingest,
-    False otherwise
+    None if no ingest failure occurred, otherwise a PMOException
+    object describing the failure.
 
     """
     err = None
@@ -159,9 +162,20 @@ def get_ingest_exception(response, endpoint_name):
             ),
             status=INTERNAL_SERVER_ERROR,
         )
+    elif response.status_code == BAD_GATEWAY:
+        err = PMOException(
+            message=(
+                f"{endpoint_name}: Bad Gateway error; "
+                + f"Response: {response.text}"
+            ),
+            status=INTERNAL_SERVER_ERROR,
+        )
     elif response.status_code != SUCCESS_RESPONSE:
         err = PMOException(
-            message=f"{endpoint_name}: Unanticipated ingest error",
+            message=(
+                f"{endpoint_name}: Unanticipated ingest error; "
+                + f"Response (status {response.status_code}): {response.text}"
+            ),
             status=IM_A_TEAPOT,
         )
 
@@ -176,12 +190,14 @@ def run():
 
     ingest_failed = False
     query_success = False
+    session_err = None
+    cursor_err = None
+
+    # Get the date ranges for the PIM API request.
+    start_date, end_date = get_next_date_range()
 
     # This is the original session-based date range endpoint.
     try:
-        # Get the date ranges for the PIM API request.
-        start_date, end_date = get_next_date_range()
-
         response = requests.post(
             PIM_DATE_QUERY_URL,
             headers=HEADERS,
@@ -194,9 +210,14 @@ def run():
         )
 
         # Check for failure
-        err = get_ingest_exception(response, "PIM session endpoint")
-        if err is not None:
-            raise err
+        session_err = get_ingest_exception(
+            response,
+            "PIM cursor endpoint",
+            start_date,
+            end_date,
+        )
+        if session_err is not None:
+            raise session_err
 
         # Attempt decoding
         results = json.loads(response.text)
@@ -216,9 +237,6 @@ def run():
         print("Switching to alternate endpoint...")
 
         try:
-            # Get the date ranges for the PIM API request.
-            start_date, end_date = get_next_date_range()
-
             response = requests.post(
                 PIM_DATE_CURSOR_QUERY_URL,
                 headers=HEADERS,
@@ -231,9 +249,14 @@ def run():
             )
 
             # Check for failure
-            err = get_ingest_exception(response, "PIM cursor endpoint")
-            if err is not None:
-                raise err
+            cursor_err = get_ingest_exception(
+                response,
+                "PIM cursor endpoint",
+                start_date,
+                end_date,
+            )
+            if cursor_err is not None:
+                raise cursor_err
 
             # Attempt decoding
             results = json.loads(response.text)
@@ -251,9 +274,17 @@ def run():
     # If PIM Ingest fails, then send an email to the development team
     if ingest_failed:
         try:
-
             email_list = json.loads(DEV_ENGINEERS)
-            send_email(None, use_case="failure", TO=email_list, force_send_email=False)
+            send_email(
+                None,
+                use_case="failure",
+                TO=email_list,
+                force_send_email=False,
+                message_details=(
+                    f"Session endpoint error:\n{session_err}\n\n"
+                    + f"Cursor endpoint error:\n{cursor_err}\n"
+                ),
+            )
         except (IndexError, TypeError, Exception) as exc:
             LOGGER.error(
                 """
