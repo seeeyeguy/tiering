@@ -52,12 +52,12 @@ def get_email_recipients(project) -> list:
 
 # pylint: disable=too-many-branches, too-many-statements
 def send_email(
-        project,
-        use_case="update",
-        TO=None,
-        force_send_email=False,
-        message_details="N/A",
-    ):
+    project,
+    use_case="update",
+    TO=None,
+    force_send_email=False,
+    message_details="N/A",
+):
     """
     SendEmail function is used to send email to program managers if any change
     is made in tiering system
