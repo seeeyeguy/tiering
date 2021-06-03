@@ -42,7 +42,9 @@ REMOVE_DIVISIONS_THAT_CONTAIN = [
 # PIM endpoints
 PIM_DEPLOYMENT = "http://uspby1lnhdped02.gcsd.harris.com:3500"
 PIM_DATE_QUERY_URL = f"{PIM_DEPLOYMENT}/PIM/projects/date_added_in_range"
-PIM_DATE_CURSOR_QUERY_URL = f"{PIM_DEPLOYMENT}/PIM/projects_by_cursor/date_added_in_range"
+PIM_DATE_CURSOR_QUERY_URL = (
+    f"{PIM_DEPLOYMENT}/PIM/projects_by_cursor/date_added_in_range"
+)
 GET_PROJECT_NAME_URL_TEMPLATE = (
     f"{PIM_DEPLOYMENT}/PIM/project_ids/by_id/%s/project_name/"
 )
@@ -181,6 +183,61 @@ def get_ingest_exception(
     return err
 
 
+def extract_from_pim(
+    start_date,
+    end_date,
+    query_url,
+    endpoint_name
+):
+    """
+    Parameters:
+    start_date: Start of period to get new PIM projects
+    end_date: End of period to get new PIM projects
+    query_url: REST endpoint URL for PIM
+    endpoint_name: String denoting which endpoint is used
+    """
+    err = None
+    results = []
+
+    # This is the original session-based date range endpoint.
+    try:
+        response = requests.post(
+            query_url,
+            headers=HEADERS,
+            data=json.dumps(
+                {
+                    "start_date": start_date.strftime("%Y/%m/%d"),
+                    "end_date": end_date.strftime("%Y/%m/%d"),
+                }
+            ),
+        )
+
+        # Check for failure
+        err = get_ingest_exception(
+            response,
+            endpoint_name,
+            start_date,
+            end_date,
+        )
+        if err is not None:
+            raise err
+
+        # Attempt decoding
+        results = json.loads(response.text)
+        query_success = True
+    except (json.decoder.JSONDecodeError, Exception) as exc:
+        LOGGER.error(
+            """
+            The following error ocurred: %s; while making a request
+            to the PIM API.
+            """,
+            exc,
+        )
+        results = []
+
+    return results, err
+
+
 def run():
     """
     This script is resonsible for the PIM ingest into Tiering's
@@ -196,79 +253,23 @@ def run():
     start_date, end_date = get_next_date_range()
 
     # This is the original session-based date range endpoint.
-    try:
-        response = requests.post(
-            PIM_DATE_QUERY_URL,
-            headers=HEADERS,
-            data=json.dumps(
-                {
-                    "start_date": start_date.strftime("%Y/%m/%d"),
-                    "end_date": end_date.strftime("%Y/%m/%d"),
-                }
-            ),
-        )
-
-        # Check for failure
-        session_err = get_ingest_exception(
-            response,
-            "PIM cursor endpoint",
-            start_date,
-            end_date,
-        )
-        if session_err is not None:
-            raise session_err
-
-        # Attempt decoding
-        results = json.loads(response.text)
-        query_success = True
-    except (json.decoder.JSONDecodeError, Exception) as exc:
-        LOGGER.error(
-            """
-            The following error ocurred: %s; while making a request
-            to the PIM API.
-            """,
-            exc,
-        )
-        results = []
+    results, session_err = extract_from_pim(
+        start_date,
+        end_date,
+        PIM_DATE_QUERY_URL,
+        "PIM session endpoint",
+    )
 
     # This is the alternative cursor-based endpoint if the first one fails.
-    if not query_success:
+    if session_err is not None:
         print("Switching to alternate endpoint...")
-
-        try:
-            response = requests.post(
-                PIM_DATE_CURSOR_QUERY_URL,
-                headers=HEADERS,
-                data=json.dumps(
-                    {
-                        "start_date": start_date.strftime("%Y/%m/%d"),
-                        "end_date": end_date.strftime("%Y/%m/%d"),
-                    }
-                ),
-            )
-
-            # Check for failure
-            cursor_err = get_ingest_exception(
-                response,
-                "PIM cursor endpoint",
-                start_date,
-                end_date,
-            )
-            if cursor_err is not None:
-                raise cursor_err
-
-            # Attempt decoding
-            results = json.loads(response.text)
-        except (json.decoder.JSONDecodeError, PMOException, Exception) as exc:
-            LOGGER.error(
-                """
-                The following error ocurred: %s; while making a request
-                to the PIM API.
-                """,
-                exc,
-            )
-            ingest_failed = True
-            results = []
+        results, cursor_err = extract_from_pim(
+            start_date,
+            end_date,
+            PIM_DATE_CURSOR_QUERY_URL,
+            "PIM cursor endpoint",
+        )
+    ingest_failed = not (cursor_err is None or session_err is None)
 
     # If PIM Ingest fails, then send an email to the development team
     if ingest_failed:
