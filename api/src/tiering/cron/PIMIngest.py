@@ -190,11 +190,18 @@ def extract_from_pim(
     endpoint_name
 ):
     """
+    Invokes PIM's REST API date range endpoint to get records
+    of projects within a date range.
+
     Parameters:
     start_date: Start of period to get new PIM projects
     end_date: End of period to get new PIM projects
     query_url: REST endpoint URL for PIM
     endpoint_name: String denoting which endpoint is used
+
+    Return:
+    results: list of value dicts per project
+    err: A PMOException object describing ingest failure, or None
     """
     err = None
     results = []
@@ -224,7 +231,6 @@ def extract_from_pim(
 
         # Attempt decoding
         results = json.loads(response.text)
-        query_success = True
     except (json.decoder.JSONDecodeError, Exception) as exc:
         LOGGER.error(
             """
@@ -245,7 +251,6 @@ def run():
     """
 
     ingest_failed = False
-    query_success = False
     session_err = None
     cursor_err = None
 

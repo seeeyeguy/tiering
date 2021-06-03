@@ -1,7 +1,9 @@
 class PMOException(Exception):
+    """Exception class for Tiering-specific errors."""
+
     def __init__(self, message, status):
         """Constructor"""
-        super(Exception, self).__init__()
+        super().__init__()
         self.message = message
         self.status = status
 
