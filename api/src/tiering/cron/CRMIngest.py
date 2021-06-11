@@ -23,7 +23,7 @@ from score_calculator.utils.notification import send_email
 
 # The initial date used for ingesting records the first time
 # the script is ran.
-INITIAL_START_DATE = date(2021, 6, 1)
+INITIAL_START_DATE = date(2021, 1, 1)
 
 
 def get_next_ingest_date_range():
