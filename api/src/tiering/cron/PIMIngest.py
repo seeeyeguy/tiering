@@ -12,6 +12,7 @@ from score_calculator.utils.notification import send_email
 from tiering.controllers.job_queue import enqueue_job, retry_failed_ingest_email
 from tiering.models.IngestLog import IngestLog
 from tiering.settings import DEV_ENGINEERS
+from tiering.utils.pmo_exception import PMOException
 
 LOGGER = logging.getLogger(__name__)
 
@@ -41,12 +42,21 @@ REMOVE_DIVISIONS_THAT_CONTAIN = [
 # PIM endpoints
 PIM_DEPLOYMENT = "http://uspby1lnhdped02.gcsd.harris.com:3500"
 PIM_DATE_QUERY_URL = f"{PIM_DEPLOYMENT}/PIM/projects/date_added_in_range"
+PIM_DATE_CURSOR_QUERY_URL = (
+    f"{PIM_DEPLOYMENT}/PIM/projects_by_cursor/date_added_in_range"
+)
 GET_PROJECT_NAME_URL_TEMPLATE = (
     f"{PIM_DEPLOYMENT}/PIM/project_ids/by_id/%s/project_name/"
 )
 
 # Other constants we need
 HEADERS = {"Content-Type": "application/json"}
+SUCCESS_RESPONSE = 200
+BAD_REQUEST = 400
+METHOD_NOT_ALLOWED = 405
+IM_A_TEAPOT = 418
+INTERNAL_SERVER_ERROR = 500
+BAD_GATEWAY = 502
 
 
 def get_next_date_range():
@@ -109,19 +119,97 @@ def entry_needs_to_be_excluded(entry):
     return False
 
 
-def run():
+def get_ingest_exception(
+    response,
+    endpoint_name,
+    start_date,
+    end_date,
+):
     """
-    This script is resonsible for the PIM ingest into Tiering's
-    production database.
-    """
+    Generates PMOException if response indicates ingest failure.
 
-    ingest_failed = False
+    Parameters:
+    response: A Response object from PIM
+    endpoint_name: A string denoting which PIM endpoint was used
+    start_date: Datetime object passed to PIM
+    end_date: Datetime object passed to PIM
+
+    Return:
+    None if no ingest failure occurred, otherwise a PMOException
+    object describing the failure.
+
+    """
+    err = None
+
+    if response.status_code == BAD_REQUEST:
+        err = PMOException(
+            message=(
+                f"{endpoint_name}: Invalid inputs to date range endpoint: "
+                + f"start_date: {start_date}, end_date: {end_date}, "
+                + f"Response: {response}"
+            ),
+            status=BAD_REQUEST,
+        )
+    elif response.status_code == METHOD_NOT_ALLOWED:
+        err = PMOException(
+            message=f"{endpoint_name} unavailable",
+            status=METHOD_NOT_ALLOWED,
+        )
+    elif response.status_code == INTERNAL_SERVER_ERROR:
+        err = PMOException(
+            message=(
+                f"{endpoint_name}: Internal server error; "
+                + f"Response: {response.text}"
+            ),
+            status=INTERNAL_SERVER_ERROR,
+        )
+    elif response.status_code == BAD_GATEWAY:
+        err = PMOException(
+            message=(
+                f"{endpoint_name}: Bad Gateway error; "
+                + f"Response: {response.text}"
+            ),
+            status=INTERNAL_SERVER_ERROR,
+        )
+    elif response.status_code != SUCCESS_RESPONSE:
+        err = PMOException(
+            message=(
+                f"{endpoint_name}: Unanticipated ingest error; "
+                + f"Response (status {response.status_code}): {response.text}"
+            ),
+            status=IM_A_TEAPOT,
+        )
+
+    return err
+
+
+def extract_from_pim(
+    start_date,
+    end_date,
+    query_url,
+    endpoint_name
+):
+    """
+    Invokes PIM's REST API date range endpoint to get records
+    of projects within a date range.
+
+    Parameters:
+    start_date: Start of period to get new PIM projects
+    end_date: End of period to get new PIM projects
+    query_url: REST endpoint URL for PIM
+    endpoint_name: String denoting which endpoint is used
+
+    Return:
+    results: list of value dicts per project
+    err: A PMOException object describing ingest failure, or None
+    """
+    err = None
+    results = []
+
+    # This is the original session-based date range endpoint.
     try:
-        # Get the date ranges for the PIM API request.
-        start_date, end_date = get_next_date_range()
-
         response = requests.post(
-            PIM_DATE_QUERY_URL,
+            query_url,
             headers=HEADERS,
             data=json.dumps(
                 {
@@ -131,6 +219,17 @@ def run():
             ),
         )
 
+        # Check for failure
+        err = get_ingest_exception(
+            response,
+            endpoint_name,
+            start_date,
+            end_date,
+        )
+        if err is not None:
+            raise err
+
+        # Attempt decoding
         results = json.loads(response.text)
     except (json.decoder.JSONDecodeError, Exception) as exc:
         LOGGER.error(
@@ -140,14 +239,57 @@ def run():
             """,
             exc,
         )
-        ingest_failed = True
         results = []
+
+    return results, err
+
+
+def run():
+    """
+    This script is resonsible for the PIM ingest into Tiering's
+    production database.
+    """
+
+    ingest_failed = False
+    session_err = None
+    cursor_err = None
+
+    # Get the date ranges for the PIM API request.
+    start_date, end_date = get_next_date_range()
+
+    # This is the original session-based date range endpoint.
+    results, session_err = extract_from_pim(
+        start_date,
+        end_date,
+        PIM_DATE_QUERY_URL,
+        "PIM session endpoint",
+    )
+
+    # This is the alternative cursor-based endpoint if the first one fails.
+    if session_err is not None:
+        print("Switching to alternate endpoint...")
+        results, cursor_err = extract_from_pim(
+            start_date,
+            end_date,
+            PIM_DATE_CURSOR_QUERY_URL,
+            "PIM cursor endpoint",
+        )
+    ingest_failed = not (cursor_err is None or session_err is None)
+
     # If PIM Ingest fails, then send an email to the development team
     if ingest_failed:
         try:
-
             email_list = json.loads(DEV_ENGINEERS)
-            send_email(None, use_case="failure", TO=email_list, force_send_email=False)
+            send_email(
+                None,
+                use_case="failure",
+                TO=email_list,
+                force_send_email=False,
+                message_details=(
+                    f"Session endpoint error:\n{session_err}\n\n"
+                    + f"Cursor endpoint error:\n{cursor_err}\n"
+                ),
+            )
         except (IndexError, TypeError, Exception) as exc:
             LOGGER.error(
                 """

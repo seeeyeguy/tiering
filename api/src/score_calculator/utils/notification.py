@@ -51,7 +51,13 @@ def get_email_recipients(project) -> list:
     return pm_list + cm_list
 
 # pylint: disable=too-many-branches, too-many-statements
-def send_email(project, use_case="update", TO=None, force_send_email=False):
+def send_email(
+    project,
+    use_case="update",
+    TO=None,
+    force_send_email=False,
+    message_details="N/A",
+):
     """
     SendEmail function is used to send email to program managers if any change
     is made in tiering system
@@ -59,13 +65,14 @@ def send_email(project, use_case="update", TO=None, force_send_email=False):
         - project <ProjectTable>: Model object of project email is about
         - use_case <string>: Variable to specify different templates depending
                     on the use case. Possible values are "update" (default),
-                    "ingest", or "request_update".
+                    "ingest", "failure", or "request_update".
         - TO <list> or None: Recipient list. If None provided reach out to
                     GCS DWH to determine recipients. If something provided as
                     parameter use that instead verbatim. Used for testing.
         - force_send_mail <bool>: If passed True, short-circuit the logic
                     that prevents mail being sent outside of prod configuration.
                     Used for testing.
+        - message_details <string>: Details to add to email notification.
     Return value(s):
         - Case email was sent: True
         - Case no recipients found: False
@@ -146,6 +153,8 @@ Thank you
 Hello developers,
 
 Tiering has encountered a PIM ingest failure. Please resolve this issue.
+
+Error Details:\n{message_details}
 
 Thank you
         """
