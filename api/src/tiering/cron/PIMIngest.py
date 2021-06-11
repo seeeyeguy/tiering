@@ -147,7 +147,9 @@ def run():
         try:
 
             email_list = json.loads(DEV_ENGINEERS)
-            send_email(None, use_case="failure", TO=email_list, force_send_email=False)
+            send_email(
+                None, use_case="pim_failure", TO=email_list, force_send_email=False
+            )
         except (IndexError, TypeError, Exception) as exc:
             LOGGER.error(
                 """

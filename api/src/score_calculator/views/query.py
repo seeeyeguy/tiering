@@ -1,10 +1,13 @@
 import json
 import logging
-from dateutil.parser import parse
 
 from django.forms.models import model_to_dict
 from django.http import JsonResponse, HttpResponse
 from django.views.decorators.csrf import csrf_exempt
+
+from dateutil.parser import parse
+
+
 from reversion.models import Version
 
 from dsa_auth.decorators import tiering_users_only, use_authentication

@@ -1,6 +1,8 @@
-from dateutil.parser import parse
-
 from django.forms.models import model_to_dict
+
+from dateutil.parser import parse
+from dsa_auth.decorators.tiering_admins_only import LOGGER
+
 
 from tiering.models.EmailLog import EmailLog
 from tiering.settings import TZ_INFO
@@ -16,12 +18,12 @@ def filter_email_log(search_parameters, limit=100):
     emails = EmailLog.objects.filter(date_sent__range=(start_date, end_date)).order_by(
         "-date_sent"
     )
-
+    LOGGER.info("\n\n\n Emails:%s \n\n\n", len(emails))
     # Filter by all given parameters
-    if "paNumber" in search_parameters:
+    if "paNumber" in search_parameters and search_parameters["paNumber"]:
         emails = emails.filter(pa_number__contains=search_parameters["paNumber"])
 
-    if "projectName" in search_parameters:
+    if "projectName" in search_parameters and search_parameters["projectName"]:
         emails = emails.filter(
             project__proj_description__contains=search_parameters["projectName"]
         )
@@ -29,18 +31,21 @@ def filter_email_log(search_parameters, limit=100):
     if "emailType" in search_parameters and search_parameters["emailType"] != "All":
         emailType = {
             "New from PIM": "ingest",
+            "New from CRM": "crm_ingest",
             "User Edit": "update",
             "Request for Annual Update": "request_update",
             "New Project Added": "project_added",
         }[search_parameters["emailType"]]
         emails = emails.filter(case=emailType)
 
-    if "recipients" in search_parameters:
+    if "recipients" in search_parameters and search_parameters["recipients"]:
         emails = emails.filter(recipients__contains=search_parameters["recipients"])
 
     if "result" in search_parameters and search_parameters["result"] != "All":
         result = search_parameters["result"] == "Only Successes"
         emails = emails.filter(email_succeeded=result)
+
+    LOGGER.info("\n\n\n Emails:%s \n\n\n", len(emails))
 
     # Convert to JSON serializable format
     ret = []
