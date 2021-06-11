@@ -84,6 +84,7 @@ FDW_PASSWORD=${Get from another developer}
 FDW_HOST=USROC7ORASDB01P.cs.myharris.net
 FDW_PORT=1526
 DEV_ENGINEERS=[Comma-separated list of developers working on the project]
+RUN_CRM_INGEST=false
 HOST_NAME=<Your machine's HOST_NAME where you are running containers from>
 
 ```
