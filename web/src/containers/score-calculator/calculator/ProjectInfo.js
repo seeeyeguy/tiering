@@ -121,8 +121,8 @@ const ProjectInfo = ({
   const [sectors, setSectors] = React.useState(/** @type {string[]} */ ([]));
   const [divisions, setDivisions] = React.useState([]);
 
-  const [, setMode] = React.useState(null);
-  const [, setWarningText] = React.useState("");
+  const [_mode, setMode] = React.useState(null);
+  const [_warningText, setWarningText] = React.useState("");
   const [ProgramManager, setProgramManager] = React.useState("");
   const [ContractsManager, setContractsManager] = React.useState("");
   const [FinanceManager, setFinanceManager] = React.useState("");

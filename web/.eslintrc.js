@@ -13,6 +13,10 @@ module.exports = {
     "react/prop-types": "off",
     "react/jsx-filename-extension": "off",
     "react/jsx-props-no-spreading": "off",
+    "no-unused-vars": [
+      "error",
+      { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
+    ],
     "flowtype/no-types-missing-file-annotation": "off",
   },
 };
