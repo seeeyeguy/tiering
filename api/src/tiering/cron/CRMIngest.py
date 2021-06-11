@@ -114,6 +114,8 @@ def run():
         # with CRM data.
         projects = []
 
+        # Error message (will collect any errors during ingest)
+        error_message = ""
         try:
 
             # Get all CRM records in the date range
@@ -207,6 +209,7 @@ def run():
             except (IntegrityError, DatabaseError, Exception) as exc:
                 LOGGER.error("CRM Ingest failed due to the following error: %s", exc)
                 ingest_failed = True
+                error_message = f"{error_message} Error:{exc}"
 
         except Exception as exc:
             LOGGER.error(
@@ -216,6 +219,7 @@ def run():
                 exc,
             )
             ingest_failed = True
+            error_message = f"{error_message} Error:{exc}"
 
         # If ingest failed send email to team
         if ingest_failed:
@@ -224,7 +228,11 @@ def run():
                 LOGGER.info("CRM Ingest failed sending email to devs.")
                 email_list = json.loads(DEV_ENGINEERS)
                 send_email(
-                    None, use_case="crm_failure", TO=email_list, force_send_email=False
+                    None,
+                    use_case="crm_failure",
+                    TO=email_list,
+                    force_send_email=False,
+                    message_details=error_message,
                 )
 
             except (IndexError, TypeError, Exception) as exc:
