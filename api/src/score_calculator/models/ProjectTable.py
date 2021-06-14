@@ -142,37 +142,40 @@ class ProjectTable(models.Model):
                 pmeo_object = PMEOMDWHMapping.objects.get(project_id=self.pa_number)
 
                 # Only overwrite fields if PMEO data is not null
+                def setValue(prev, curr):
+                    return curr if curr else prev
 
-                if pmeo_object.contract_manager:
-                    self.contracts_manager = pmeo_object.contract_manager
-                if pmeo_object.contract_manager_email:
-                    self.contracts_manager_email = pmeo_object.contract_manager_email
+                self.contracts_manager = setValue(
+                    self.contracts_manager, pmeo_object.contact_manager
+                )
+                self.contracts_manager_email = setValue(
+                    self.contracts_manager_email, pmeo_object.contract_manager_email
+                )
 
-                if pmeo_object.finance_manager:
-                    self.finance_manager = pmeo_object.finance_manager
-                if pmeo_object.finance_manager_email:
-                    self.finance_manager_email = pmeo_object.finance_manager_email
+                self.finance_manager = setValue(
+                    self.finance_manager, pmeo_object.finance_manager
+                )
+                self.finance_manager_email = setValue(
+                    self.finance_manager_email, pmeo_object.finance_manager_email
+                )
 
-                if pmeo_object.project_manager:
-                    self.program_manager = pmeo_object.project_manager
-                if pmeo_object.project_manager_email:
-                    self.program_manager_email = pmeo_object.project_manager_email
+                self.program_manager = setValue(
+                    self.program_manager, pmeo_object.program_manager
+                )
+                self.program_manager_email = setValue(
+                    self.program_manager_email, pmeo_object.program_manager_email
+                )
 
-                if pmeo_object.contract_value:
-                    self.contract_value = pmeo_object.contract_value
-                if pmeo_object.start_dt:
-                    self.start_date = pmeo_object.start_dt
-                if pmeo_object.end_dt:
-                    self.end_date = pmeo_object.end_dt
+                self.contract_value = setValue(
+                    self.contract_value, pmeo_object.contract_value
+                )
+                self.start_date = setValue(self.start_date, pmeo_object.start_dt)
+                self.end_date = setValue(self.end_date, pmeo_object.end_dt)
 
-                if pmeo_object.segment:
-                    self.segment = pmeo_object.segment
-                if pmeo_object.sector:
-                    self.sector = pmeo_object.sector
-                if pmeo_object.division:
-                    self.division = pmeo_object.division
-                if pmeo_object.business:
-                    self.business_unit = pmeo_object.business
+                self.segment = setValue(self.segment, pmeo_object.segment)
+                self.sector = setValue(self.sector, pmeo_object.sector)
+                self.division = setValue(self.division, pmeo_object.division)
+                self.business_unit = setValue(self.business_unit, pmeo_object.business)
 
             except PMEOMDWHMapping.DoesNotExist:
                 # Record does not exist in PMEO, nothing to do.
