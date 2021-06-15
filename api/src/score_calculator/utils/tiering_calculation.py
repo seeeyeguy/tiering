@@ -328,34 +328,34 @@ def calculate_proposal_estimated_program_value(project):
     try:
         # e_value is the estimated program value as per proposal calculation
         # requirements (in millions)
-        # Weight of 0.3 is applied here
-        e_value = 0
+        e_value = 0.01
 
         if 1 < program_value <= 5:
-            e_value = 0.08
+            e_value = 0.25
         elif program_value <= 25:
-            e_value = 0.15
+            e_value = 0.5
         elif program_value <= 50:
-            e_value = 0.45
-        elif program_value <= 100:
-            e_value = 0.9
-        elif program_value <= 125:
             e_value = 1.5
+        elif program_value <= 100:
+            e_value = 3.0
+        elif program_value <= 125:
+            e_value = 5.0
         elif program_value <= 150:
-            e_value = 2.1
+            e_value = 7.0
         elif program_value <= 200:
-            e_value = 2.7
+            e_value = 9.0
         elif program_value <= 300:
-            e_value = 3.3
+            e_value = 11.0
         elif program_value <= 500:
-            e_value = 3.9
+            e_value = 13.0
         elif program_value > 500:
-            e_value = 4.5
+            e_value = 15.0
 
     except Exception as e:
         raise e
 
-    return e_value
+    # Apply weight of 0.3
+    return e_value * 0.3
 
 
 def enforce_numeric(value):
