@@ -16,6 +16,12 @@ import Comment from "./Comment";
 
 import * as API from "./api";
 
+/**
+ * Get the last item in a list.
+ * @param {any[]} list
+ */
+const last = (list = []) => list[list.length - 1];
+
 class Calculator extends Component {
   constructor(props) {
     super(props);
@@ -58,13 +64,9 @@ class Calculator extends Component {
       strategic_importance: null,
       program_type: null,
       solution_type: null,
-      teaming_content: null,
       international_domestic_commercial: null,
       sole_source: null,
       l3harris_role: null,
-      direct_sales: null,
-      irad_proposal: null,
-      capital_proposal: null,
       proposed_tier: null,
       proposed_tier_justification: null,
       override_tier: null,
@@ -82,6 +84,10 @@ class Calculator extends Component {
       newProjectModalVisible: false,
       searchProjectsModalVisible: false,
       user: null,
+      strategic_beachheads: [],
+      strategic_beachhead: "",
+      opportunity_types: [],
+      opportunity_type: "",
     };
   }
 
@@ -108,12 +114,10 @@ class Calculator extends Component {
         strategic_importance: resp.strategic_importances.slice(-1)[0],
         program_type: resp.program_types.slice(-1)[0],
         solution_type: resp.solution_types.slice(-1)[0],
-        teaming_content: resp.teaming_contents.slice(-1)[0],
-        international_domestic_commercial: resp.international_domestic_commercials.slice(
-          -1
-        )[0],
         sole_source: resp.sole_sources.slice(-1)[0],
         l3harris_role: resp.l3harris_roles.slice(-1)[0],
+        strategic_beachhead: resp.strategic_beachheads.slice(-1)[0],
+        opportunity_type: resp.opportunity_types.slice(-1)[0],
       })
     );
     if (project_id) {
@@ -173,7 +177,7 @@ class Calculator extends Component {
     if (this.state.project_type === "Pgm") {
       requiredKeys.push("annual_oi_annual_gross_margin_in_millions");
     }
-    if (this.state.project_type == "IRAD") {
+    if (this.state.project_type === "IRAD") {
       requiredKeys = ["irad_current_fy_cost"];
     }
     const requiredState = Object.keys(this.state)
@@ -253,35 +257,18 @@ class Calculator extends Component {
         "strategic_importance",
         "program_type",
         "solution_type",
-        "teaming_content",
         "international_domestic_commercial",
         "sole_source",
         "l3harris_role",
         "last_edited_by",
         "annual_revenue_in_millions",
+        "strategic_beachhead",
+        "opportunity_type",
       ]) {
         if (!state[el]) {
           console.log(
             `Disabling Save because non-nullable field [${el}] is null/falsey!`
           );
-          return true;
-        }
-      }
-
-      // Numeric, minumim 0
-      for (const el of ["direct_sales", "irad_proposal", "capital_proposal"]) {
-        console.log(state[el]);
-        if (
-          state[el] === "" ||
-          state[el] === null ||
-          state[el] === undefined ||
-          isNaN(state[el])
-        ) {
-          console.log(`Disabling Save because field [${el}] is not a number!`);
-          return true;
-        }
-        if (state[el] < 0) {
-          console.log(`Disabling Save because field [${el}] is below 0!`);
           return true;
         }
       }
@@ -395,26 +382,26 @@ class Calculator extends Component {
           });
 
           // Reload to render new values
-          API.loadProjectData(resp.id).then(resp => {
+          API.loadProjectData(resp.id).then(projData => {
             this.setState({
-              ...resp,
-              project: resp.id,
-              last_editor: resp.last_edited_by,
-              last_edited_by: resp.last_edited_by,
+              ...projData,
+              project: projData.id,
+              last_editor: projData.last_edited_by,
+              last_edited_by: projData.last_edited_by,
               forceCreateNew: false,
             });
 
             // Update project_id in URL bar if it has changed
-            if (project_id !== resp.project_id) {
+            if (project_id !== projData.project_id) {
               // eslint-disable-next-line no-restricted-globals
               history.pushState(
-                { project_id: resp.project_id },
+                { project_id: projData.project_id },
                 "Tiering",
-                `/score-calculator/${resp.project_id}`
+                `/score-calculator/${projData.project_id}`
               );
             }
 
-            return resp;
+            return projData;
           });
         }
       );
@@ -442,6 +429,7 @@ class Calculator extends Component {
   /* This function will remove white spaces from Proposal Dropdown Options,
   if any, and set 9 as the default value for each option, if they're null. */
   proposalDropdownHelper = vars => {
+    //! FIXME: This function knowingly mutates function parameters.
     if (vars.proposal_contract_types !== undefined) {
       const index = vars.proposal_contract_types.indexOf("");
       if (index > -1) {
@@ -478,15 +466,6 @@ class Calculator extends Component {
         vars.solution_type = vars.solution_types.slice(-1)[0];
       }
     }
-    if (vars.teaming_contents !== undefined) {
-      const index = vars.teaming_contents.indexOf("");
-      if (index > -1) {
-        vars.teaming_contents.splice(index, 1);
-      }
-      if (vars.teaming_content === null) {
-        vars.teaming_content = vars.teaming_contents.slice(-1)[0];
-      }
-    }
     if (vars.international_domestic_commercials !== undefined) {
       const index = vars.international_domestic_commercials.indexOf("");
       if (index > -1) {
@@ -514,6 +493,27 @@ class Calculator extends Component {
       }
       if (vars.l3harris_role === null) {
         vars.l3harris_role = vars.l3harris_roles.slice(-1)[0];
+      }
+    }
+    if (vars.strategic_beachheads !== undefined) {
+      const index = vars.strategic_beachheads.indexOf("");
+      if (index > -1) {
+        vars.strategic_beachheads.splice(index, 1);
+      }
+      if (
+        vars.strategic_beachhead === null ||
+        vars.strategic_beachhead === ""
+      ) {
+        vars.strategic_beachhead = last(vars.strategic_beachheads);
+      }
+    }
+    if (vars.opportunity_types !== undefined) {
+      const index = vars.opportunity_types.indexOf("");
+      if (index > -1) {
+        vars.opportunity_types.splice(index, 1);
+      }
+      if (vars.opportunity_type === null || vars.opportunity_type === "") {
+        vars.opportunity_type = last(vars.opportunity_types);
       }
     }
   };
@@ -566,17 +566,10 @@ class Calculator extends Component {
       program_types,
       solution_type,
       solution_types,
-      teaming_content,
-      teaming_contents,
-      international_domestic_commercial,
-      international_domestic_commercials,
       sole_source,
       sole_sources,
       l3harris_role,
       l3harris_roles,
-      direct_sales,
-      irad_proposal,
-      capital_proposal,
       irad_current_fy_cost,
       annual_revenue_in_millions,
       annual_oi_annual_gross_margin_in_millions,
@@ -598,10 +591,15 @@ class Calculator extends Component {
       forceCreateNew,
       newProjectModalVisible,
       comments,
+      strategic_beachhead,
+      strategic_beachheads,
+      opportunity_type,
+      opportunity_types,
     } = this.state;
 
     const { project_id } = this.props;
 
+    //! FIXME: use of `proposalDropdownHelper` method below directly mutates the component state object.
     this.proposalDropdownHelper(this.state);
 
     return (
@@ -633,11 +631,9 @@ class Calculator extends Component {
                   strategic_importance: strategic_importances.slice(-1)[0],
                   program_type: program_types.slice(-1)[0],
                   solution_type: solution_types.slice(-1)[0],
-                  teaming_content: teaming_contents.slice(-1)[0],
-                  international_domestic_commercial: international_domestic_commercials.slice(
-                    -1
-                  )[0],
                   sole_source: sole_sources.slice(-1)[0],
+                  strategic_beachhead: last(strategic_beachheads),
+                  opportunity_type: last(opportunity_types),
                   l3harris_role: l3harris_roles.slice(-1)[0],
                   // Set results & other fields no null/defaults
                   segment: "SAS",
@@ -665,9 +661,6 @@ class Calculator extends Component {
                   final_tier: null,
                   last_edited_at: null,
                   irad_current_fy_cost: null,
-                  direct_sales: null,
-                  irad_proposal: null,
-                  capital_proposal: null,
                   annual_revenue_in_millions: null,
                   annual_oi_annual_gross_margin_in_millions: null,
                   opportunity_id: crm,
@@ -832,23 +825,26 @@ class Calculator extends Component {
                             override_tier: null,
                           })
                         );
-                        API.loadProposalDropdownOptions().then(resp =>
+                        API.loadProposalDropdownOptions().then(opts =>
                           this.setState({
-                            ...resp,
-                            proposal_contract_type: resp.proposal_contract_types.slice(
+                            ...opts,
+                            proposal_contract_type: opts.proposal_contract_types.slice(
                               -1
                             )[0],
-                            strategic_importance: resp.strategic_importances.slice(
+                            strategic_importance: opts.strategic_importances.slice(
                               -1
                             )[0],
-                            program_type: resp.program_types.slice(-1)[0],
-                            solution_type: resp.solution_types.slice(-1)[0],
-                            teaming_content: resp.teaming_contents.slice(-1)[0],
-                            international_domestic_commercial: resp.international_domestic_commercials.slice(
+                            program_type: opts.program_types.slice(-1)[0],
+                            solution_type: opts.solution_types.slice(-1)[0],
+                            international_domestic_commercial: opts.international_domestic_commercials.slice(
                               -1
                             )[0],
-                            sole_source: resp.sole_sources.slice(-1)[0],
-                            l3harris_role: resp.l3harris_roles.slice(-1)[0],
+                            sole_source: opts.sole_sources.slice(-1)[0],
+                            l3harris_role: opts.l3harris_roles.slice(-1)[0],
+                            strategic_beachhead: last(
+                              opts.strategic_beachheads
+                            ),
+                            opportunity_type: last(opts.strategic_beachheads),
                           })
                         );
                       }
@@ -859,9 +855,6 @@ class Calculator extends Component {
                         irad_current_fy_cost,
                         annual_revenue_in_millions,
                         annual_oi_annual_gross_margin_in_millions,
-                        direct_sales,
-                        irad_proposal,
-                        capital_proposal,
                       } = this.state;
 
                       this.setState({
@@ -874,11 +867,6 @@ class Calculator extends Component {
                         annual_oi_annual_gross_margin_in_millions: parseFloat(
                           annual_oi_annual_gross_margin_in_millions
                         ).toFixed(2),
-                        direct_sales: parseFloat(direct_sales).toFixed(2),
-                        irad_proposal: parseFloat(irad_proposal).toFixed(2),
-                        capital_proposal: parseFloat(capital_proposal).toFixed(
-                          2
-                        ),
                       });
                     });
                 } else {
@@ -936,12 +924,13 @@ class Calculator extends Component {
                       )[0],
                       program_type: resp.program_types.slice(-1)[0],
                       solution_type: resp.solution_types.slice(-1)[0],
-                      teaming_content: resp.teaming_contents.slice(-1)[0],
                       international_domestic_commercial: resp.international_domestic_commercials.slice(
                         -1
                       )[0],
                       sole_source: resp.sole_sources.slice(-1)[0],
                       l3harris_role: resp.l3harris_roles.slice(-1)[0],
+                      strategic_beachhead: last(resp.strategic_beachheads),
+                      opportunity_type: last(resp.strategic_beachheads),
                     })
                   );
 
@@ -956,17 +945,10 @@ class Calculator extends Component {
               isActive={is_active}
               activityButtonLocked={is_active_locked}
               setActive={value => this.setState({ is_active: value })}
-              setActivityButtonLocked={value =>
-                this.setState({ is_active_locked: value })
-              }
+              setActivityButtonLocked={value => {
+                this.setState({ is_active_locked: value });
+              }}
               toggleIsActive={async () => {
-                const {
-                  is_active,
-                  user,
-                  project,
-                  proj_description,
-                  pa_number,
-                } = this.state;
                 // If transitioning from active --> inactive, also trigger a save.
                 await this.setState({
                   buttonIsActive: BUTTON_STATE.PROCESSING,
@@ -1022,41 +1004,41 @@ class Calculator extends Component {
               majorProgram={mp}
               majorProgramOnChange={e => this.setState({ mp: e.target.value })}
               contractsManager={contracts_manager}
-              contractsManagerOnChange={opt =>
-                this.setState({ contractsManager: opt.value })
-              }
+              contractsManagerOnChange={opt => {
+                this.setState({ contractsManager: opt.value });
+              }}
               contractsManagerEmail={contracts_manager_email}
-              contractsManagerEmailOnChange={opt =>
-                this.setState({ contractsManagerEmail: opt.value })
-              }
+              contractsManagerEmailOnChange={opt => {
+                this.setState({ contractsManagerEmail: opt.value });
+              }}
               financeManager={finance_manager}
-              financeManagerOnChange={opt =>
-                this.setState({ financeManager: opt.value })
-              }
+              financeManagerOnChange={opt => {
+                this.setState({ financeManager: opt.value });
+              }}
               financeManagerEmail={finance_manager_email}
-              financeManagerEmailOnChange={opt =>
-                this.setState({ financeManagerEmail: opt.value })
-              }
+              financeManagerEmailOnChange={opt => {
+                this.setState({ financeManagerEmail: opt.value });
+              }}
               programManager={program_manager}
-              programManagerOnChange={opt =>
-                this.setState({ programManager: opt.value })
-              }
+              programManagerOnChange={opt => {
+                this.setState({ programManager: opt.value });
+              }}
               programManagerEmail={program_manager_email}
-              programManagerEmailOnChange={opt =>
-                this.setState({ programManagerEmail: opt.value })
-              }
+              programManagerEmailOnChange={opt => {
+                this.setState({ programManagerEmail: opt.value });
+              }}
               contractValue={contract_value}
-              contractValueOnChange={opt =>
-                this.setState({ contractValue: opt.value })
-              }
+              contractValueOnChange={opt => {
+                this.setState({ contractValue: opt.value });
+              }}
               startDate={start_date}
               startDateOnChange={opt => this.setState({ startDate: opt.value })}
               endDate={end_date}
               endDateOnChange={opt => this.setState({ endDate: opt.value })}
               businessUnit={business_unit}
-              businessUnitOnChange={e =>
-                this.setState({ business_unit: e.target.value })
-              }
+              businessUnitOnChange={e => {
+                this.setState({ business_unit: e.target.value });
+              }}
               contractType={proposal_contract_type}
               contractTypeOnChange={e => {
                 this.setState({ proposal_contract_type: e });
@@ -1079,41 +1061,18 @@ class Calculator extends Component {
                 this.setState({ l3harris_role: e });
                 this.handleRecalculate(e, "l3arris_role", true, true);
               }}
-              directSalesOnChange={e => {
-                this.setState({ direct_sales: e });
-                this.handleRecalculate(e, "direct_sales", true, true);
-              }}
-              iradProposalOnChange={e => {
-                this.setState({ irad_proposal: e });
-                this.handleRecalculate(e, "irad_proposal", true, true);
-              }}
-              capitalProposalOnChange={e => {
-                this.setState({ capital_proposal: e });
-                console.log(e);
-                console.log(typeof e);
-                this.handleRecalculate(e, "capital_proposal", true, true);
-              }}
-              internationalDomesticCommercialOnChange={e => {
-                this.setState({ international_domestic_commercial: e });
-                this.handleRecalculate(
-                  e,
-                  "international_domestic_commercial",
-                  true,
-                  true
-                );
-              }}
               sectorAutoOnChange={e => {
                 this.setState({ sector: e });
                 this.handleRecalculate(e, "sector", true, true);
               }}
               searchProjectsModalVisible={searchProjectsModalVisible}
-              setSearchProjectsModalVisible={x =>
-                this.setState({ searchProjectsModalVisible: x })
-              }
+              setSearchProjectsModalVisible={x => {
+                this.setState({ searchProjectsModalVisible: x });
+              }}
               newProjectModalVisible={newProjectModalVisible}
-              setNewProjectModalVisible={x =>
-                this.setState({ newProjectModalVisible: x })
-              }
+              setNewProjectModalVisible={x => {
+                this.setState({ newProjectModalVisible: x });
+              }}
               toggleVisibleModals={() => {
                 this.setState({
                   newProjectModalVisible: !newProjectModalVisible,
@@ -1149,9 +1108,9 @@ class Calculator extends Component {
 
             <UserIdentification
               user={user}
-              userOnChange={event =>
-                this.setState({ last_edited_by: event.target.value })
-              }
+              userOnChange={event => {
+                this.setState({ last_edited_by: event.target.value });
+              }}
               project={project}
               lastEditor={last_editor}
               lastEditedAt={last_edited_at}
@@ -1187,22 +1146,6 @@ class Calculator extends Component {
                 this.handleRecalculate(e, "solution_type");
               }}
               solutionTypes={solution_types}
-              // Teaming Content
-              teamingContent={teaming_content}
-              teamingContentOnChange={e => {
-                this.handleRecalculate(e, "teaming_content");
-              }}
-              teamingContents={teaming_contents}
-              // International Domestic Commercial
-              internationalDomesticCommercial={
-                international_domestic_commercial
-              }
-              internationalDomesticCommercialOnChange={e => {
-                this.handleRecalculate(e, "international_domestic_commercial");
-              }}
-              internationalDomesticCommercials={
-                international_domestic_commercials
-              }
               // Sole Source
               soleSource={sole_source}
               soleSourceOnChange={e => {
@@ -1215,20 +1158,18 @@ class Calculator extends Component {
                 this.handleRecalculate(e, "l3harris_role");
               }}
               l3HarrisRoles={l3harris_roles}
-              // Direct Sales
-              directSales={direct_sales}
-              directSalesOnChange={event => {
-                this.handleRecalculate(event, "direct_sales", true);
+              // Strategic Beachhead
+              strategicBeachhead={strategic_beachhead}
+              strategicBeachheads={strategic_beachheads}
+              strategicBeachheadOnChange={event => {
+                this.handleRecalculate(event, "strategic_beachhead");
               }}
-              iradProposal={irad_proposal}
-              iradProposalOnChange={event => {
-                this.handleRecalculate(event, "irad_proposal", true);
+              // OpportunityType
+              opportunityType={opportunity_type}
+              opportunityTypes={opportunity_types}
+              opportunityTypeOnChange={event => {
+                this.handleRecalculate(event, "opportunity_type");
               }}
-              capitalProposal={capital_proposal}
-              capitalProposalOnChange={event => {
-                this.handleRecalculate(event, "capital_proposal", true);
-              }}
-              forceCreateNew={forceCreateNew}
               // Contract Type
               contractType={contract_type}
               contractTypes={contract_types}

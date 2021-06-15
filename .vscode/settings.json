@@ -1,18 +1,18 @@
 {
-    "python.pythonPath": "./api/.venv/bin/python",
-    "python.formatting.provider": "black",
-    "editor.formatOnSave": true,
-    "python.linting.mypyEnabled": false,
-    "python.linting.pylintEnabled": true,
-    "python.linting.pylintArgs": [
-        "--load-plugins=pylint_django",
-        "--rcfile=api/.pylintrc"
-    ],
-    "files.exclude": {
-        "**/.mypy_cache": true
-    },
-    "python.linting.enabled": true,
-    "git.ignoreLimitWarning": true,
-    "prettier.tabWidth": 4,
-    "eslint.workingDirectories": ["./web"]
+  "python.pythonPath": "./api/.venv/bin/python",
+  "python.formatting.provider": "black",
+  "editor.formatOnSave": true,
+  "python.linting.mypyEnabled": false,
+  "python.linting.pylintEnabled": true,
+  "python.linting.pylintArgs": [
+    "--load-plugins=pylint_django",
+    "--rcfile=api/.pylintrc"
+  ],
+  "files.exclude": {
+    "**/.mypy_cache": true
+  },
+  "python.linting.enabled": true,
+  "git.ignoreLimitWarning": true,
+  "prettier.tabWidth": 2,
+  "eslint.workingDirectories": ["web"]
 }

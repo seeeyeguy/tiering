@@ -90,6 +90,8 @@ class ProjectTable(models.Model):
     sub_k_sc = models.TextField(blank=True, null=True)
     teaming_content = models.TextField(blank=True, null=True)
     technical = models.TextField(blank=True, null=True)
+    strategic_beachhead = models.TextField(blank=True, null=True)
+    opportunity_type = models.TextField(blank=True, null=True)
 
     def __str__(self):
         return_result = ""

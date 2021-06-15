@@ -245,6 +245,12 @@ def get_proposal_dropdowns(request):
             "l3harris_roles": sort_tiering_options(
                 get_unique(ProposalSummaryHelper, "l3harris_role")
             ),
+            "strategic_beachheads": sort_tiering_options(
+                get_unique(ProposalSummaryHelper, "strategic_beachhead")
+            ),
+            "opportunity_types": sort_tiering_options(
+                get_unique(ProposalSummaryHelper, "opportunity_type")
+            ),
         }
     )
 

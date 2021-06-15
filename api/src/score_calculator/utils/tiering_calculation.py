@@ -141,7 +141,7 @@ def get_weight_l3harris_role(project):
 
 
 def get_weight_investment(project):
-    """Returns the weigth of the proposal investment."""
+    """Returns the weight of the proposal investment."""
 
     direct_sales = project.direct_sales
     direct_sales = float(direct_sales)
@@ -454,6 +454,8 @@ def project_type_info_valid(project):
             and project.international_domestic_commercial
             and project.sole_source
             and project.l3harris_role
+            and project.strategic_beachhead
+            and project.opportunity_type
             and project.direct_sales >= 0
             and project.irad_proposal >= 0
             and project.capital_proposal >= 0
@@ -477,6 +479,8 @@ def project_type_info_valid(project):
             )
             print("project.sole_source = %s" % str(project.sole_source))
             print("project.l3harris_role = %s" % str(project.l3harris_role))
+            print("project.strategic_beachhead = %s" % str(project.strategic_beachhead))
+            print("project.opportunity_type = %s" % str(project.opportunity_type))
             print("project.direct_sales = %s" % str(project.direct_sales))
             print("project.irad_proposal = %s" % str(project.irad_proposal))
             print("project.capital_proposal = %s" % str(project.capital_proposal))
@@ -526,6 +530,13 @@ def calculate_risk_proposal(project):
     # These are adjustments required for sole source and l3harris role fields
     if project.sole_source == "9 - Yes":
         risk = risk - 2.5
+
+    if project.strategic_beachhead.startswith("9"):
+        risk = risk + 3
+
+    if project.opportunity_type.startswith("9"):
+        risk = risk - 3
+
     return risk
 
 
