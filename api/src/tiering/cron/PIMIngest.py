@@ -119,12 +119,7 @@ def entry_needs_to_be_excluded(entry):
     return False
 
 
-def get_ingest_exception(
-    response,
-    endpoint_name,
-    start_date,
-    end_date,
-):
+def get_ingest_exception(response, endpoint_name, start_date, end_date):
     """
     Generates PMOException if response indicates ingest failure.
 
@@ -152,8 +147,7 @@ def get_ingest_exception(
         )
     elif response.status_code == METHOD_NOT_ALLOWED:
         err = PMOException(
-            message=f"{endpoint_name} unavailable",
-            status=METHOD_NOT_ALLOWED,
+            message=f"{endpoint_name} unavailable", status=METHOD_NOT_ALLOWED
         )
     elif response.status_code == INTERNAL_SERVER_ERROR:
         err = PMOException(
@@ -166,8 +160,7 @@ def get_ingest_exception(
     elif response.status_code == BAD_GATEWAY:
         err = PMOException(
             message=(
-                f"{endpoint_name}: Bad Gateway error; "
-                + f"Response: {response.text}"
+                f"{endpoint_name}: Bad Gateway error; " + f"Response: {response.text}"
             ),
             status=INTERNAL_SERVER_ERROR,
         )
@@ -183,12 +176,7 @@ def get_ingest_exception(
     return err
 
 
-def extract_from_pim(
-    start_date,
-    end_date,
-    query_url,
-    endpoint_name
-):
+def extract_from_pim(start_date, end_date, query_url, endpoint_name):
     """
     Invokes PIM's REST API date range endpoint to get records
     of projects within a date range.
@@ -220,12 +208,7 @@ def extract_from_pim(
         )
 
         # Check for failure
-        err = get_ingest_exception(
-            response,
-            endpoint_name,
-            start_date,
-            end_date,
-        )
+        err = get_ingest_exception(response, endpoint_name, start_date, end_date)
         if err is not None:
             raise err
 
@@ -259,20 +242,14 @@ def run():
 
     # This is the original session-based date range endpoint.
     results, session_err = extract_from_pim(
-        start_date,
-        end_date,
-        PIM_DATE_QUERY_URL,
-        "PIM session endpoint",
+        start_date, end_date, PIM_DATE_QUERY_URL, "PIM session endpoint"
     )
 
     # This is the alternative cursor-based endpoint if the first one fails.
     if session_err is not None:
         print("Switching to alternate endpoint...")
         results, cursor_err = extract_from_pim(
-            start_date,
-            end_date,
-            PIM_DATE_CURSOR_QUERY_URL,
-            "PIM cursor endpoint",
+            start_date, end_date, PIM_DATE_CURSOR_QUERY_URL, "PIM cursor endpoint"
         )
     ingest_failed = not (cursor_err is None or session_err is None)
 
@@ -282,7 +259,7 @@ def run():
             email_list = json.loads(DEV_ENGINEERS)
             send_email(
                 None,
-                use_case="failure",
+                use_case="pim_failure",
                 TO=email_list,
                 force_send_email=False,
                 message_details=(

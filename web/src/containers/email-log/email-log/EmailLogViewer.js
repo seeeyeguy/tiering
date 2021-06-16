@@ -82,6 +82,7 @@ const EmailLogViewer = () => {
   const emailTypeOptions = makeSelectOptions([
     "All",
     "New from PIM",
+    "New from CRM",
     "Request for Annual Update",
     "User Edit",
     "New Project Added",

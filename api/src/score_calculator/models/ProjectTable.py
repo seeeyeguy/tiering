@@ -19,6 +19,7 @@ from tiering.utils.crm_utils import (
 
 SOURCE_USER_ENTERED = "User-Entered"
 SOURCE_PIMT = "PIMT"
+SOURCE_CRM = "CRM"
 
 PROJECT_TYPE_IRAD = "IRAD"
 PROJECT_TYPE_PROGRAM = "Pgm"

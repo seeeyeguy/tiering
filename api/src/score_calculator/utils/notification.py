@@ -50,13 +50,10 @@ def get_email_recipients(project) -> list:
 
     return pm_list + cm_list
 
+
 # pylint: disable=too-many-branches, too-many-statements
 def send_email(
-    project,
-    use_case="update",
-    TO=None,
-    force_send_email=False,
-    message_details="N/A",
+    project, use_case="update", TO=None, force_send_email=False, message_details="N/A"
 ):
     """
     SendEmail function is used to send email to program managers if any change
@@ -65,7 +62,8 @@ def send_email(
         - project <ProjectTable>: Model object of project email is about
         - use_case <string>: Variable to specify different templates depending
                     on the use case. Possible values are "update" (default),
-                    "ingest", "failure", or "request_update".
+                    "ingest", "crm_ingest", "pim_failure", "crm_failure,
+                    or "request_update".
         - TO <list> or None: Recipient list. If None provided reach out to
                     GCS DWH to determine recipients. If something provided as
                     parameter use that instead verbatim. Used for testing.
@@ -98,8 +96,10 @@ def send_email(
     # Concat the lists so everyone gets notified at the same time; A list of
     # recipients is required by the SMTP library
     if TO is None:
-
-        TO: list = get_email_recipients(project)
+        try:
+            TO: list = get_email_recipients(project)
+        except Exception:
+            LOGGER.info("Couldn't generate list of emails for project: %s", project)
 
     # Stakeholders requested noop on empty recipient list
     if not TO:
@@ -117,7 +117,7 @@ def send_email(
         if MODE == "prod" and not force_send_email
         else []
     )
-    if use_case != "failure":
+    if use_case not in ("pim_failure", "crm_failure"):
         TIME = project.last_edited_at.strftime("%m/%d/%Y at %I:%M:%S %p")
         NAME = project.proj_description or "(Unnamed)"
         url = f"https://usmlb1pmeo1p.rootforest.com/score-calculator/{project.id}"
@@ -145,31 +145,33 @@ Thank you
         """
     # pylint: disable = line-too-long
     # Case: use case is failure in tiering then send specific template to developers to resolve the issue
-    elif use_case == "failure":
-        message[
-            "Subject"
-        ] = "PIM Ingest Failure"
+    elif use_case in ("pim_failure", "crm_failure"):
+
+        ingest_name = "PIM" if use_case == "pim_failure" else "CRM"
+        message["Subject"] = f"{ingest_name} Ingest Failure"
         text = f"""\
 Hello developers,
 
-Tiering has encountered a PIM ingest failure. Please resolve this issue.
+Tiering has encountered a {ingest_name} ingest failure. Please resolve this issue.
 
 Error Details:\n{message_details}
 
 Thank you
         """
-    # Case: project imported from PIM
-    elif use_case == "ingest":
+    # Case: project imported from PIM or CRM
+    elif use_case in ("ingest", "crm_ingest"):
         message["Subject"] = (
             "Tiering requires more information "
             f"about your project '{project.proj_description}'"
         )
-
+        project_identifier = (
+            project.pa_number if use_case == "ingest" else project.opportunity_id
+        )
         # Plain text email template
         text = f"""\
 Hello,
 
-Your project "{NAME}" ({project.pa_number}) was added to Tiering on {TIME}. 
+Your project "{NAME}" ({project_identifier}) was added to Tiering on {TIME}. 
 You can view this project at the following URL: {url}
 If you are not the manager for this project then please email {FROM} to inform us of this error.
 
@@ -211,7 +213,7 @@ Thank you
         LOGGER.info(text)
         LOGGER.info("\n\n")
 
-    if use_case == "failure":
+    if use_case in ("pim_failure", "crm_failure"):
         EmailLog.objects.create(
             recipients=str(";".join(TO)),
             email_succeeded=True,
