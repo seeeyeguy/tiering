@@ -328,33 +328,34 @@ def calculate_proposal_estimated_program_value(project):
     try:
         # e_value is the estimated program value as per proposal calculation
         # requirements (in millions)
-        e_value = 0
+        e_value = 0.01
 
         if 1 < program_value <= 5:
-            e_value = 0.09
+            e_value = 0.25
         elif program_value <= 25:
-            e_value = 0.18
+            e_value = 0.5
         elif program_value <= 50:
-            e_value = 0.53
+            e_value = 1.5
         elif program_value <= 100:
-            e_value = 1.05
+            e_value = 3.0
         elif program_value <= 125:
-            e_value = 1.75
+            e_value = 5.0
         elif program_value <= 150:
-            e_value = 2.45
+            e_value = 7.0
         elif program_value <= 200:
-            e_value = 3.15
+            e_value = 9.0
         elif program_value <= 300:
-            e_value = 3.85
+            e_value = 11.0
         elif program_value <= 500:
-            e_value = 4.55
+            e_value = 13.0
         elif program_value > 500:
-            e_value = 5.25
+            e_value = 15.0
 
     except Exception as e:
         raise e
 
-    return e_value
+    # Apply weight of 0.3
+    return e_value * 0.3
 
 
 def enforce_numeric(value):
@@ -512,21 +513,15 @@ def calculate_risk_proposal(project):
     weight_strategic_importance = get_weight_strategic_importance(project)
     weight_program_type = get_weight_program_type(project)
     weight_solution_type = get_weight_solution_type(project)
-    weight_teaming_content = get_weight_teaming_content(project)
-    weight_international_domestic_comm = get_weight_international_domestic_comm(project)
     weight_l3harris_role = get_weight_l3harris_role(project)
-    weight_investment = get_weight_investment(project)
 
     # risk will be the combined score for Proposal
     risk = (
         (weight_proposal_contract_type * 0.15)
-        + (weight_strategic_importance * 0.2)
+        + (weight_strategic_importance * 0.3)
         + (weight_program_type * 0.1)
         + (weight_solution_type * 0.15)
-        + (weight_teaming_content * 0.1)
-        + (weight_international_domestic_comm * 0.05)
         + (weight_l3harris_role * 0.35)
-        + (weight_investment * 0.05)
     )
     # These are adjustments required for sole source and l3harris role fields
     if project.sole_source == "9 - Yes":
@@ -548,13 +543,13 @@ def calculate_results(project, risk, impact, e_value):
     ):
         combined_score = round(impact * 0.5 + risk * 0.5)
 
-    if 0 <= combined_score < 3:
+    if combined_score < 2.5:
         tier = 4
-    elif 3 <= combined_score < 5:
+    elif 2.5 <= combined_score < 5.5:
         tier = 3
-    elif 5 <= combined_score < 8:
+    elif 5.5 <= combined_score < 8.5:
         tier = 2
-    elif combined_score >= 8:
+    elif combined_score >= 8.5:
         tier = 1
 
     project.risk = risk
