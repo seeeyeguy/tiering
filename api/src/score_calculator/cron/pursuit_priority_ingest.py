@@ -1,7 +1,7 @@
 import os
-import traceback
+
 from django.db import transaction
-from django.db.models.query import prefetch_related_objects
+
 import pandas as pd
 
 from score_calculator.models.ProjectTable import (
