@@ -5,7 +5,7 @@
   "scripts": {
     "start": "react-scripts start",
     "build": "react-scripts build",
-    "test": "react-scripts test",
+    "test": "react-scripts test --transformIgnorePatterns \"node_modules/(?!(@pmo-common))/\"",
     "eject": "react-scripts eject",
     "flow": "flow",
     "postinstall": "flow-typed install"
@@ -29,6 +29,8 @@
     "@fortawesome/free-solid-svg-icons": "^5.10.2",
     "@fortawesome/react-fontawesome": "^0.1.4",
     "@pmo-common/react-components": "git+ssh://git@lnsvr0329.gcsd.harris.com:7999/dsa/pmo-common.git",
+    "@testing-library/jest-dom": "^5.14.1",
+    "@testing-library/react": "^11.2.7",
     "@tippy.js/react": "^2.2.3",
     "axios": "^0.19.0",
     "bulma": "^0.7.5",
@@ -67,6 +69,7 @@
     "eslint-plugin-react-hooks": "^1.7.0",
     "flow-bin": "^0.108.0",
     "flow-typed": "^3.3.1",
+    "msw": "^0.29.0",
     "prettier": "^1.18.2",
     "typescript": "^3.6.3"
   }

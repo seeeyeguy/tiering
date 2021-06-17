@@ -4,6 +4,7 @@ import React, { Component } from "react";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.min.css";
 
+import { last } from "utils/arrays";
 import Button, { BUTTON_STATE } from "../../../components/Button";
 import ProjectInfo from "./ProjectInfo";
 import CostField, { PROJECT_TYPE } from "./CostFields";
@@ -13,14 +14,43 @@ import ResultsSection from "./ResultsSection";
 import UserIdentification from "./UserIdentification";
 import SelectSaveActionModal from "./SelectSaveActionModal";
 import Comment from "./Comment";
-
 import * as API from "./api";
+import { defaultDropdowns, defaultProposalDropdowns } from "./dropdowns";
 
-/**
- * Get the last item in a list.
- * @param {any[]} list
- */
-const last = (list = []) => list[list.length - 1];
+export const requiredIradPrgmKeys = [
+  "proj_description",
+  "sector",
+  "segment",
+  "project_type",
+  "division",
+  "contract_type",
+  "customer",
+  "dependency",
+  "mr",
+  "schedule",
+  "strategic",
+  "sub_k_sc",
+  "technical",
+  "last_edited_by",
+];
+
+export const requiredProposalKeys = [
+  "opportunity_id",
+  "sector",
+  "segment",
+  "project_type",
+  "division",
+  "proposal_contract_type",
+  "strategic_importance",
+  "program_type",
+  "solution_type",
+  "sole_source",
+  "l3harris_role",
+  "last_edited_by",
+  "annual_revenue_in_millions",
+  "strategic_beachhead",
+  "opportunity_type",
+];
 
 class Calculator extends Component {
   constructor(props) {
@@ -84,41 +114,29 @@ class Calculator extends Component {
       newProjectModalVisible: false,
       searchProjectsModalVisible: false,
       user: null,
-      strategic_beachheads: [],
       strategic_beachhead: "",
-      opportunity_types: [],
       opportunity_type: "",
     };
   }
+
+  setDefaultDropdowns = state => ({
+    ...state,
+    ...defaultDropdowns(state),
+  });
+
+  setDefaultPropDropdowns = state => ({
+    ...state,
+    ...defaultProposalDropdowns(state),
+  });
 
   componentDidMount = () => {
     const { project_id } = this.props;
 
     API.loadDropdownOptions().then(resp =>
-      this.setState({
-        ...resp,
-        contract_type: resp.contract_types.slice(-1)[0],
-        customer: resp.customers.slice(-1)[0],
-        dependency: resp.dependencies.slice(-1)[0],
-        mr: resp.mrs.slice(-1)[0],
-        schedule: resp.schedules.slice(-1)[0],
-        strategic: resp.strategics.slice(-1)[0],
-        sub_k_sc: resp.subkscs.slice(-1)[0],
-        technical: resp.technicals.slice(-1)[0],
-      })
+      this.setState({ ...this.setDefaultDropdowns(resp) })
     );
     API.loadProposalDropdownOptions().then(resp =>
-      this.setState({
-        ...resp,
-        proposal_contract_type: resp.proposal_contract_types.slice(-1)[0],
-        strategic_importance: resp.strategic_importances.slice(-1)[0],
-        program_type: resp.program_types.slice(-1)[0],
-        solution_type: resp.solution_types.slice(-1)[0],
-        sole_source: resp.sole_sources.slice(-1)[0],
-        l3harris_role: resp.l3harris_roles.slice(-1)[0],
-        strategic_beachhead: resp.strategic_beachheads.slice(-1)[0],
-        opportunity_type: resp.opportunity_types.slice(-1)[0],
-      })
+      this.setState({ ...this.setDefaultPropDropdowns(resp) })
     );
     if (project_id) {
       console.log(` --- Load Project ${project_id} ---`);
@@ -223,22 +241,7 @@ class Calculator extends Component {
       project_type === PROJECT_TYPE.IRAD ||
       project_type === PROJECT_TYPE.PROGRAM
     ) {
-      for (const el of [
-        "proj_description",
-        "sector",
-        "segment",
-        "project_type",
-        "division",
-        "contract_type",
-        "customer",
-        "dependency",
-        "mr",
-        "schedule",
-        "strategic",
-        "sub_k_sc",
-        "technical",
-        "last_edited_by",
-      ]) {
+      for (const el of requiredIradPrgmKeys) {
         if (!state[el]) {
           console.log(
             `Disabling Save because non-nullable field [${el}] is null/falsey!`
@@ -247,24 +250,7 @@ class Calculator extends Component {
         }
       }
     } else {
-      for (const el of [
-        "opportunity_id",
-        "sector",
-        "segment",
-        "project_type",
-        "division",
-        "proposal_contract_type",
-        "strategic_importance",
-        "program_type",
-        "solution_type",
-        "international_domestic_commercial",
-        "sole_source",
-        "l3harris_role",
-        "last_edited_by",
-        "annual_revenue_in_millions",
-        "strategic_beachhead",
-        "opportunity_type",
-      ]) {
+      for (const el of requiredProposalKeys) {
         if (!state[el]) {
           console.log(
             `Disabling Save because non-nullable field [${el}] is null/falsey!`
@@ -426,95 +412,49 @@ class Calculator extends Component {
     }
   };
 
-  /* This function will remove white spaces from Proposal Dropdown Options,
-  if any, and set 9 as the default value for each option, if they're null. */
+  /* Sets 9 as the default value for each option, if they're null. */
   proposalDropdownHelper = vars => {
     //! FIXME: This function knowingly mutates function parameters.
-    if (vars.proposal_contract_types !== undefined) {
-      const index = vars.proposal_contract_types.indexOf("");
-      if (index > -1) {
-        vars.proposal_contract_types.splice(index, 1);
-      }
-      if (vars.proposal_contract_type === null) {
-        vars.proposal_contract_type = vars.proposal_contract_types.slice(-1)[0];
-      }
+    if (
+      vars.proposal_contract_types !== undefined &&
+      vars.proposal_contract_type === null
+    ) {
+      vars.proposal_contract_type = last(vars.proposal_contract_types);
     }
-    if (vars.strategic_importances !== undefined) {
-      const index = vars.strategic_importances.indexOf("");
-      if (index > -1) {
-        vars.strategic_importances.splice(index, 1);
-      }
-      if (vars.strategic_importance === null) {
-        vars.strategic_importance = vars.strategic_importances.slice(-1)[0];
-      }
+    if (
+      vars.strategic_importances !== undefined &&
+      vars.strategic_importance === null
+    ) {
+      vars.strategic_importance = last(vars.strategic_importances);
     }
-    if (vars.program_types !== undefined) {
-      const index = vars.program_types.indexOf("");
-      if (index > -1) {
-        vars.program_types.splice(index, 1);
-      }
-      if (vars.program_type === null) {
-        vars.program_type = vars.program_types.slice(-1)[0];
-      }
+    if (vars.program_types !== undefined && vars.program_type === null) {
+      vars.program_type = last(vars.program_types);
     }
-    if (vars.solution_types !== undefined) {
-      const index = vars.solution_types.indexOf("");
-      if (index > -1) {
-        vars.solution_types.splice(index, 1);
-      }
-      if (vars.solution_type === null) {
-        vars.solution_type = vars.solution_types.slice(-1)[0];
-      }
+    if (vars.solution_types !== undefined && vars.solution_type === null) {
+      vars.solution_type = last(vars.solution_types);
     }
-    if (vars.international_domestic_commercials !== undefined) {
-      const index = vars.international_domestic_commercials.indexOf("");
-      if (index > -1) {
-        vars.international_domestic_commercials.splice(index, 1);
-      }
-      if (vars.international_domestic_commercial === null) {
-        vars.international_domestic_commercial = vars.international_domestic_commercials.slice(
-          -1
-        )[0];
-      }
+    if (
+      vars.international_domestic_commercials !== undefined &&
+      vars.international_domestic_commercial === null
+    ) {
+      vars.international_domestic_commercial = last(
+        vars.international_domestic_commercials
+      );
     }
-    if (vars.sole_sources !== undefined) {
-      const index = vars.sole_sources.indexOf("");
-      if (index > -1) {
-        vars.sole_sources.splice(index, 1);
-      }
-      if (vars.sole_source === null) {
-        vars.sole_source = vars.sole_sources.slice(-1)[0];
-      }
+    if (vars.sole_sources !== undefined && vars.sole_source === null) {
+      vars.sole_source = last(vars.sole_sources);
     }
-    if (vars.l3harris_roles !== undefined) {
-      const index = vars.l3harris_roles.indexOf("");
-      if (index > -1) {
-        vars.l3harris_roles.splice(index, 1);
-      }
-      if (vars.l3harris_role === null) {
-        vars.l3harris_role = vars.l3harris_roles.slice(-1)[0];
-      }
+    if (vars.l3harris_roles !== undefined && vars.l3harris_role === null) {
+      vars.l3harris_role = last(vars.l3harris_roles);
     }
-    if (vars.strategic_beachheads !== undefined) {
-      const index = vars.strategic_beachheads.indexOf("");
-      if (index > -1) {
-        vars.strategic_beachheads.splice(index, 1);
-      }
-      if (
-        vars.strategic_beachhead === null ||
-        vars.strategic_beachhead === ""
-      ) {
-        vars.strategic_beachhead = last(vars.strategic_beachheads);
-      }
+    if (
+      vars.strategic_beachheads !== undefined &&
+      vars.strategic_beachhead === ""
+    ) {
+      vars.strategic_beachhead = last(vars.strategic_beachheads);
     }
-    if (vars.opportunity_types !== undefined) {
-      const index = vars.opportunity_types.indexOf("");
-      if (index > -1) {
-        vars.opportunity_types.splice(index, 1);
-      }
-      if (vars.opportunity_type === null || vars.opportunity_type === "") {
-        vars.opportunity_type = last(vars.opportunity_types);
-      }
+    if (vars.opportunity_types !== undefined && vars.opportunity_type === "") {
+      vars.opportunity_type = last(vars.opportunity_types);
     }
   };
 
@@ -804,49 +744,17 @@ class Calculator extends Component {
                         Object.entries(resp).length === 0
                       ) {
                         // New project
-                        API.loadDropdownOptions().then(resp =>
-                          this.setState({
-                            ...resp,
-                            // Set all dropdowns to highest value
-                            contract_type: resp.contract_types.slice(-1)[0],
-                            customer: resp.customers.slice(-1)[0],
-                            dependency: resp.dependencies.slice(-1)[0],
-                            mr: resp.mrs.slice(-1)[0],
-                            schedule: resp.schedules.slice(-1)[0],
-                            strategic: resp.strategics.slice(-1)[0],
-                            sub_k_sc: resp.subkscs.slice(-1)[0],
-                            technical: resp.technicals.slice(-1)[0],
-                            // Set project description back to it's new value
-                            // (API will return null for this on new project)
-                            proj_description: opt.value,
-                            // Clear any other stale values
-                            proposed_tier: null,
-                            proposed_tier_justification: null,
-                            override_tier: null,
-                          })
-                        );
-                        API.loadProposalDropdownOptions().then(opts =>
-                          this.setState({
-                            ...opts,
-                            proposal_contract_type: opts.proposal_contract_types.slice(
-                              -1
-                            )[0],
-                            strategic_importance: opts.strategic_importances.slice(
-                              -1
-                            )[0],
-                            program_type: opts.program_types.slice(-1)[0],
-                            solution_type: opts.solution_types.slice(-1)[0],
-                            international_domestic_commercial: opts.international_domestic_commercials.slice(
-                              -1
-                            )[0],
-                            sole_source: opts.sole_sources.slice(-1)[0],
-                            l3harris_role: opts.l3harris_roles.slice(-1)[0],
-                            strategic_beachhead: last(
-                              opts.strategic_beachheads
-                            ),
-                            opportunity_type: last(opts.strategic_beachheads),
-                          })
-                        );
+                        this.setState(this.setDefaultDropdowns);
+                        this.setState(this.setDefaultPropDropdowns);
+                        this.setState({
+                          // Set project description back to it's new value
+                          // (API will return null for this on new project)
+                          proj_description: opt.value,
+                          // Clear any other stale values
+                          proposed_tier: null,
+                          proposed_tier_justification: null,
+                          override_tier: null,
+                        });
                       }
                       return resp;
                     })

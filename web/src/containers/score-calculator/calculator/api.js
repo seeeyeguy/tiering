@@ -3,6 +3,7 @@ import API from "utils/api";
 import { tagValue } from "utils/logging";
 import validApiKeys from "./resources/validAPIStateKeys.json";
 import { conditionallyRedirect } from "../../../utils/errorPageRedirect";
+import { dropdownNormalizer, proposalDropdownKeys } from "./dropdowns";
 
 /**
  * @param {string} name
@@ -42,13 +43,11 @@ export const loadDropdownOptions = () => {
     .then(tagValue("Dropdown Options"));
 };
 
-/**
- * @returns {Promise<Object.<string, string[]>>}
- */
 export const loadProposalDropdownOptions = () => {
   return axios
     .get(API.SCORE_CALCULATOR.v1.PROPOSAL_DROPDOWN_OPTIONS)
     .then(resp => resp.data)
+    .then(dropdownNormalizer(proposalDropdownKeys))
     .then(tagValue("Proposal Dropdown Options"));
 };
 

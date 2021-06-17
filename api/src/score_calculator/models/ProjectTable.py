@@ -219,6 +219,8 @@ class ProjectTable(models.Model):
                 self.program_manager = crm_object.owner_name
                 self.program_manager_email = crm_object.owner_email
 
+                self.opportunity_type = crm_object.opportunity_type
+
                 if not self.program_manager_email:
                     self.program_manager_email = get_email_from_name(
                         self.program_manager

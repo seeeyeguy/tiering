@@ -14,7 +14,6 @@ const StatusSelect = ({
   ...rest
 }) => {
   const invalid = project != null && value == null;
-  console.log(makeSelectOptions(optionsArr));
   return (
     <InfoField
       title={title}
@@ -62,6 +61,7 @@ const ProposalProjectStatus = ({
       <EqualColumns>
         <>
           <StatusSelect
+            inputId="contract-type-select"
             title="Contract Type"
             hoverText={TIP.contractTypeToolTip}
             value={proposalContractType}

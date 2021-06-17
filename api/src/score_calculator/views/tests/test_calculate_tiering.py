@@ -222,6 +222,8 @@ class TestUpdate(APITestCase):
             "direct_sales": 50000,
             "irad_proposal": 1000000,
             "capital_proposal": 200000,
+            "strategic_beachhead": "9 - Yes",
+            "opportunity_type": "0 - No",
             "impact": 0,
             "risk": 7.8,
             "combined_score": 7.8,
