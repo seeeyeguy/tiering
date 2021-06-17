@@ -210,6 +210,13 @@ def get_crm_sector(business_area: str):
 
 
 def get_crm_opportunity_type(award_type_name: str):
+    """
+    Given a crm award type, return the associated opportunity type.
+
+    Return:
+    String corresponding to the Tiering opportunity type for the
+    provided award type.
+    """
     if award_type_name in AWARD_TYPES:
         return AWARD_TYPES[award_type_name]
     return None
