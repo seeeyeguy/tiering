@@ -94,7 +94,6 @@ class Calculator extends Component {
       strategic_importance: null,
       program_type: null,
       solution_type: null,
-      international_domestic_commercial: null,
       sole_source: null,
       l3harris_role: null,
       proposed_tier: null,
@@ -432,14 +431,6 @@ class Calculator extends Component {
     }
     if (vars.solution_types !== undefined && vars.solution_type === null) {
       vars.solution_type = last(vars.solution_types);
-    }
-    if (
-      vars.international_domestic_commercials !== undefined &&
-      vars.international_domestic_commercial === null
-    ) {
-      vars.international_domestic_commercial = last(
-        vars.international_domestic_commercials
-      );
     }
     if (vars.sole_sources !== undefined && vars.sole_source === null) {
       vars.sole_source = last(vars.sole_sources);
@@ -832,9 +823,6 @@ class Calculator extends Component {
                       )[0],
                       program_type: resp.program_types.slice(-1)[0],
                       solution_type: resp.solution_types.slice(-1)[0],
-                      international_domestic_commercial: resp.international_domestic_commercials.slice(
-                        -1
-                      )[0],
                       sole_source: resp.sole_sources.slice(-1)[0],
                       l3harris_role: resp.l3harris_roles.slice(-1)[0],
                       strategic_beachhead: last(resp.strategic_beachheads),
