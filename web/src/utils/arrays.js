@@ -18,3 +18,14 @@ export const first = (list = []) => list[0];
  * @param {T[]} list
  */
 export const filterFalsey = (list = []) => list.filter(Boolean);
+
+/**
+ * Merge multiple arrays
+ * @template T
+ * @param  {...T[]} lists
+ */
+export const mergeAll = (...lists) => {
+  return lists.reduce((acc, curr) => {
+    return acc.concat(curr);
+  }, []);
+};

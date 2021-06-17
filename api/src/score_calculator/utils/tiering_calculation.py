@@ -531,10 +531,10 @@ def calculate_risk_proposal(project):
     if project.sole_source == "9 - Yes":
         risk = risk - 2.5
 
-    if project.strategic_beachhead.startswith("9"):
+    if project.strategic_beachhead == "9 - Yes":
         risk = risk + 3
 
-    if project.opportunity_type.startswith("9"):
+    if project.opportunity_type == "9 - Follow On / ECP":
         risk = risk - 3
 
     return risk
