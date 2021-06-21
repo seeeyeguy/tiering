@@ -450,15 +450,10 @@ def project_type_info_valid(project):
             and project.strategic_importance
             and project.program_type
             and project.solution_type
-            and project.teaming_content
-            and project.international_domestic_commercial
             and project.sole_source
             and project.l3harris_role
             and project.strategic_beachhead
             and project.opportunity_type
-            and project.direct_sales >= 0
-            and project.irad_proposal >= 0
-            and project.capital_proposal >= 0
         ):
             is_valid = False
             print("Invalid 5")
@@ -472,18 +467,10 @@ def project_type_info_valid(project):
             )
             print("project.program_type = %s" % str(project.program_type))
             print("project.solution_type = %s" % str(project.solution_type))
-            print("project.teaming_content = %s" % str(project.teaming_content))
-            print(
-                "project.international_domestic_commercial = %s"
-                % str(project.international_domestic_commercial)
-            )
             print("project.sole_source = %s" % str(project.sole_source))
             print("project.l3harris_role = %s" % str(project.l3harris_role))
             print("project.strategic_beachhead = %s" % str(project.strategic_beachhead))
             print("project.opportunity_type = %s" % str(project.opportunity_type))
-            print("project.direct_sales = %s" % str(project.direct_sales))
-            print("project.irad_proposal = %s" % str(project.irad_proposal))
-            print("project.capital_proposal = %s" % str(project.capital_proposal))
     return is_valid
 
 
