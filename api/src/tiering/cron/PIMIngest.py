@@ -75,9 +75,6 @@ def get_next_date_range():
 
     # Return paramenters are expected to be two dates in
     # the order: start_date, end_date
-    latest_ingest_end_date = parser.parse(
-        "06/01/2021"
-    )
     return (latest_ingest_end_date, today)
 
 
