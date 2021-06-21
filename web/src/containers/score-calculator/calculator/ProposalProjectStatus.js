@@ -119,7 +119,7 @@ const ProposalProjectStatus = ({
           />
           <StatusSelect
             title="Strategic Beachhead"
-            hoverText="TBD"
+            hoverText={TIP.strategicBeachheadTooltip}
             value={strategicBeachhead}
             project={project}
             optionsArr={strategicBeachheads}
@@ -128,7 +128,7 @@ const ProposalProjectStatus = ({
           />
           <StatusSelect
             title="Opportunity Type"
-            hoverText="TBD"
+            hoverText={TIP.opportunityTypeTooltip}
             value={opportunityType}
             project={project}
             optionsArr={opportunityTypes}
