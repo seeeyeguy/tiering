@@ -222,6 +222,8 @@ class TestUpdate(APITestCase):
             "direct_sales": 50000,
             "irad_proposal": 1000000,
             "capital_proposal": 200000,
+            "strategic_beachhead": "9 - Yes",
+            "opportunity_type": "0 - No",
             "impact": 0,
             "risk": 7.8,
             "combined_score": 7.8,
@@ -236,9 +238,9 @@ class TestUpdate(APITestCase):
 
         data = json.loads(resp.content)
 
-        self.assertEqual(data["risk"], 9)
+        self.assertEqual(data["risk"], 12)
         self.assertEqual(data["impact"], 0)
-        self.assertEqual(data["combined_score"], 9)
+        self.assertEqual(data["combined_score"], 12)
         self.assertEqual(data["tier"], 1)
         self.assertEqual(data["final_tier"], 1)
 

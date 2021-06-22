@@ -70,6 +70,8 @@
     "is_active",
     "is_active_locked",
     "forceCreateNew",
-    "comments"
+    "comments",
+    "strategic_beachhead",
+    "opportunity_type"
   ]
 }

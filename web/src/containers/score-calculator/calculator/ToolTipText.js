@@ -148,3 +148,10 @@ export const soleSourceToolTip = <p>Is this a sole source proposal?</p>;
 export const l3HarrisRoleToolTip = (
   <p> What is the L3Harris role for this proposal?</p>
 );
+
+export const opportunityTypeTooltip = (
+  <p>What category does this opportunity fall into?</p>
+);
+export const strategicBeachheadTooltip = (
+  <p>Does this opportunity open a path to significant future work?</p>
+);
