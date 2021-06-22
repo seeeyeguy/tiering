@@ -22,7 +22,7 @@ import SegmentSectorDivisionMapping from "./resources/segmentSectorDivisionMappi
 import SelectProjectModal from "./SelectProjectModal";
 import CreateNewProjectModal from "./CreateNewProjectModal";
 import DeleteProjectModal from "./DeleteProjectModal";
-import { deleteProject, checkIfPAActive, getCRMData } from "./api";
+import { deleteProject, checkIfPAActive, getCRMData, getPMEOData } from "./api";
 import { GetIsAdmin } from "../../api";
 
 import API from "../../../utils/api";
@@ -189,32 +189,28 @@ const ProjectInfo = ({
           setWarningText(`Error: ${resp.data}`);
         }
       });
-    axios
-      .post(API.SCORE_CALCULATOR.v1.PMEO_DATA, {
-        pa_number: paNumber,
-      })
-      .then(resp => {
-        if (resp.status === 200) {
-          setWarningText("");
-          callIfDefined(resp.data.FinanceManager, setFinanceManager);
-          callIfDefined(resp.data.BusinessUnit, setBusinessUnit);
-          callIfDefined(resp.data.StartDate, setStartDate);
-          callIfDefined(resp.data.EndDate, setEndDate);
-          callIfDefined(resp.data.ContractValue, setContractValue);
-          callIfDefined(resp.data.segment, value => segmentOnChange({ value }));
-          callIfDefined(resp.data.sector, value => sectorOnChange({ value }));
-          callIfDefined(resp.data.sector, value => divisionOnChange({ value }));
-          setDisabledFields({
-            segment: !!resp.data.segment,
-            sector: !!resp.data.sector,
-            division: !!resp.data.division,
-            businessUnit: !!resp.data.BusinessUnit,
-          });
-        } else {
-          // Case PMEO Database is not online
-          setWarningText(`Error: ${resp.data}`);
-        }
-      });
+
+    getPMEOData({ pa_number: paNumber }).then(resp => {
+      if (resp.error !== undefined) {
+        setWarningText(`Error: ${resp.error.message}`);
+      } else {
+        setWarningText("");
+        callIfDefined(resp.data.FinanceManager, setFinanceManager);
+        callIfDefined(resp.data.BusinessUnit, setBusinessUnit);
+        callIfDefined(resp.data.StartDate, setStartDate);
+        callIfDefined(resp.data.EndDate, setEndDate);
+        callIfDefined(resp.data.ContractValue, setContractValue);
+        callIfDefined(resp.data.segment, value => segmentOnChange({ value }));
+        callIfDefined(resp.data.sector, value => sectorOnChange({ value }));
+        callIfDefined(resp.data.sector, value => divisionOnChange({ value }));
+        setDisabledFields({
+          segment: !!resp.data.segment,
+          sector: !!resp.data.sector,
+          division: !!resp.data.division,
+          businessUnit: !!resp.data.BusinessUnit,
+        });
+      }
+    });
   }, [paNumber]);
 
   React.useEffect(() => {

@@ -70,6 +70,15 @@ SECTORS = {
     "SSGeo": "Space Superiority & Geo Spatial",
 }
 
+AWARD_TYPES = {
+    "ECP": "9 - Follow On / ECP",
+    "ECP (Solicited)": "9 - Follow On / ECP",
+    "ECP (Unsolicited)": "9 - Follow On / ECP",
+    "Follow-On": "9 - Follow On / ECP",
+    "New": "0 - New Work / Recompete",
+    "Recompete": "0 - New Work / Recompete",
+}
+
 
 def get_email_from_name(name: str):
     """ Sometimes CRM will have hundreds to thousands of
@@ -200,6 +209,19 @@ def get_crm_sector(business_area: str):
     return None
 
 
+def get_crm_opportunity_type(award_type_name: str):
+    """
+    Given a crm award type, return the associated opportunity type.
+
+    Return:
+    String corresponding to the Tiering opportunity type for the
+    provided award type.
+    """
+    if award_type_name in AWARD_TYPES:
+        return AWARD_TYPES[award_type_name]
+    return None
+
+
 def get_crm_data(crm_id: str):
     """
     Given a crm id, return crm data associated with it
@@ -219,7 +241,7 @@ def get_crm_data(crm_id: str):
     sector = None
     crm_entry = None
     opportunity_name = None
-    business_type = None
+    opportunity_type = None
     owner_name = None
     owner_email = None
 
@@ -238,11 +260,9 @@ def get_crm_data(crm_id: str):
             business_arrangement = get_crm_business_arrangement(
                 crm_entry.business_arrange
             )
-            business_type = get_crm_business_type(
-                crm_entry.place_of_performance, crm_entry.commercial_govt
-            )
             sector = get_crm_sector(crm_entry.business_area)
             opportunity_name = crm_entry.opportunity_name
+            opportunity_type = get_crm_opportunity_type(crm_entry.opportunity_type)
             if crm_entry.estimated_value:
                 # Dividing by 1 million because this will be in a field
                 # where it states the proposed value is in 'millions'
@@ -263,7 +283,7 @@ def get_crm_data(crm_id: str):
     result["l3harris_role"] = business_arrangement
     result["sector"] = sector
     result["opportunity_name"] = opportunity_name
-    result["business_type"] = business_type
+    result["opportunity_type"] = opportunity_type
     result["owner_name"] = owner_name
     result["owner_email"] = owner_email
 

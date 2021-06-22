@@ -12,6 +12,7 @@ from tiering.utils.crm_utils import (
     get_crm_contract_type,
     get_crm_business_arrangement,
     get_crm_business_type,
+    get_crm_opportunity_type,
     get_crm_sector,
     get_email_from_name,
 )
@@ -90,6 +91,8 @@ class ProjectTable(models.Model):
     sub_k_sc = models.TextField(blank=True, null=True)
     teaming_content = models.TextField(blank=True, null=True)
     technical = models.TextField(blank=True, null=True)
+    strategic_beachhead = models.TextField(blank=True, null=True)
+    opportunity_type = models.TextField(blank=True, null=True)
 
     def __str__(self):
         return_result = ""
@@ -216,6 +219,10 @@ class ProjectTable(models.Model):
                 self.annual_revenue_in_millions = crm_object.estimated_value / 1000000
                 self.program_manager = crm_object.owner_name
                 self.program_manager_email = crm_object.owner_email
+
+                self.opportunity_type = get_crm_opportunity_type(
+                    crm_object.opportunity_type
+                )
 
                 if not self.program_manager_email:
                     self.program_manager_email = get_email_from_name(

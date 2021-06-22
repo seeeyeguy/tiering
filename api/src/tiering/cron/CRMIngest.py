@@ -7,6 +7,7 @@ import reversion
 
 from tiering.models import CRM, CRMIngestLog
 from tiering.utils.crm_utils import (
+    get_crm_opportunity_type,
     get_crm_sector,
     get_crm_business_arrangement,
     get_crm_competition_type,
@@ -174,6 +175,9 @@ def run():
                         last_edited_by="Tiering Automated Ingest",
                         sole_source=get_crm_competition_type(
                             crm_record.competition_type
+                        ),
+                        opportunity_type=get_crm_opportunity_type(
+                            crm_record.opportunity_type
                         ),
                         is_active=True,
                         is_active_locked=False,
