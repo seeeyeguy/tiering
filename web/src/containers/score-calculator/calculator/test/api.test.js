@@ -1,5 +1,5 @@
-import { server } from "mocks/server";
-import { loadProposalDropdownOptions } from "./api";
+import { server } from "test/mocks/server";
+import { loadProposalDropdownOptions } from "../api";
 import { proposalDropdowns } from "./mocks/fixtures";
 
 beforeAll(() => {

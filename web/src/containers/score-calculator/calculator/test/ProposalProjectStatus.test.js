@@ -1,6 +1,6 @@
 import React from "react";
 import { render, screen } from "@testing-library/react";
-import ProposalProjectStatus from "./ProposalProjectStatus";
+import ProposalProjectStatus from "../ProposalProjectStatus";
 
 const props = {
   proposalContractType: "9 - Fixed Price",
