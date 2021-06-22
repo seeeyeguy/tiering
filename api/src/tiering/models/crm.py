@@ -45,6 +45,18 @@ class CRM(CRMModel):
         db_column="OWNER_INTERNALEMAILADDRESS", blank=True, null=True
     )
     stage = models.TextField(db_column="ELOGIC_SALES_STAGE_NAME", blank=True, null=True)
+    opportunity_type = models.TextField(
+        db_column="ELOGIC_AWARD_TYPE_NAME", blank=True, null=True
+    )
+    aggregation_category_name = models.TextField(
+        db_column="ELOGIC_AGGREGATIONCATEGORYNAME", blank=True, null=True
+    )
+    contracting_customer_name = models.TextField(
+        db_column="ELOGIC_CONTRACTINGCUSTOMERNAME", blank=True, null=True
+    )
+    end_customer_name = models.TextField(
+        db_column="ELOGIC_END_CUSTOMER_NAME", blank=True, null=True
+    )
 
     class Meta(CRMModel.Meta):
         managed = False  # Read-Only connection to FDW.

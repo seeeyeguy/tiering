@@ -1,0 +1,11 @@
+{
+  // While none of these extensions are explicitly required, it is highly recommended you install
+  // at least the first 3. The rest are entirely up to you!
+  "recommendations": [
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode",
+    "ms-python.python",
+    "eamodio.gitlens",
+    "jpoissonnier.vscode-styled-components"
+  ]
+}

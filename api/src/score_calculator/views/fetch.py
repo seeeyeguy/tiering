@@ -245,6 +245,12 @@ def get_proposal_dropdowns(request):
             "l3harris_roles": sort_tiering_options(
                 get_unique(ProposalSummaryHelper, "l3harris_role")
             ),
+            "strategic_beachheads": sort_tiering_options(
+                get_unique(ProposalSummaryHelper, "strategic_beachhead")
+            ),
+            "opportunity_types": sort_tiering_options(
+                get_unique(ProposalSummaryHelper, "opportunity_type")
+            ),
         }
     )
 
@@ -347,10 +353,10 @@ def crm_data(request):
             "EstimatedValue": result["estimated_value"],
             "Sector": result["sector"],
             "ContractType": result["contract_type"],
-            "BusinessType": result["business_type"],
             "CompetitionType": result["competition_type"],
             "L3HarrisRole": result["l3harris_role"],
             "ProgramManager": result["owner_name"],
+            "OpportunityType": result["opportunity_type"],
         },
         safe=False,
     )
