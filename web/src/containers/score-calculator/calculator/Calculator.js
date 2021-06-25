@@ -564,7 +564,7 @@ class Calculator extends Component {
                   solution_type: solution_types.slice(-1)[0],
                   sole_source: sole_sources.slice(-1)[0],
                   strategic_beachhead: last(strategic_beachheads),
-                  opportunity_type: last(opportunity_types),
+                  opportunity_type: first(opportunity_types),
                   l3harris_role: l3harris_roles.slice(-1)[0],
                   // Set results & other fields no null/defaults
                   segment: "SAS",
@@ -826,7 +826,7 @@ class Calculator extends Component {
                       sole_source: resp.sole_sources.slice(-1)[0],
                       l3harris_role: resp.l3harris_roles.slice(-1)[0],
                       strategic_beachhead: last(resp.strategic_beachheads),
-                      opportunity_type: last(resp.strategic_beachheads),
+                      opportunity_type: first(resp.strategic_beachheads),
                     })
                   );
 
