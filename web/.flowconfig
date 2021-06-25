@@ -11,5 +11,6 @@ flow-typed
 
 [options]
 module.name_mapper='^\([^\.].*\)$' -> '<PROJECT_ROOT>/src/\1'
+esproposal.optional_chaining=enable
 
 [strict]

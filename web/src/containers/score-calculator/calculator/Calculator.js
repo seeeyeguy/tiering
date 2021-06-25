@@ -4,7 +4,7 @@ import React, { Component } from "react";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.min.css";
 
-import { last } from "utils/arrays";
+import { first, last } from "utils/arrays";
 import Button, { BUTTON_STATE } from "../../../components/Button";
 import ProjectInfo from "./ProjectInfo";
 import CostField, { PROJECT_TYPE } from "./CostFields";
@@ -445,7 +445,7 @@ class Calculator extends Component {
       vars.strategic_beachhead = last(vars.strategic_beachheads);
     }
     if (vars.opportunity_types !== undefined && vars.opportunity_type === "") {
-      vars.opportunity_type = last(vars.opportunity_types);
+      vars.opportunity_type = first(vars.opportunity_types);
     }
   };
 

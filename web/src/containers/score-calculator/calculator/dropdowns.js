@@ -1,4 +1,4 @@
-import { last, filterFalsey } from "utils/arrays";
+import { last, filterFalsey, first } from "utils/arrays";
 
 export const dropdownKeys = Object.freeze([
   "contract_types",
@@ -23,6 +23,8 @@ export const proposalDropdownKeys = Object.freeze([
 ]);
 
 /**
+ * Creates a normalizing function which removes falsey values
+ * from every dropdown option list.
  * @param {string[]} keys
  */
 export const dropdownNormalizer = keys => {
@@ -35,6 +37,7 @@ export const dropdownNormalizer = keys => {
   return normalizeFn;
 };
 /**
+ * Create a map of default dropdown options.
  * @param {Object.<string, string[]>} state
  */
 export const defaultDropdowns = state => ({
@@ -49,7 +52,8 @@ export const defaultDropdowns = state => ({
 });
 
 /**
- * @param {object.<string, string[]>} state
+ * Creates a map of default proposal dropdown options.
+ * @param {Object.<string, string[]>} state
  */
 export const defaultProposalDropdowns = state => ({
   proposal_contract_type: last(state.proposal_contract_types),
@@ -59,5 +63,5 @@ export const defaultProposalDropdowns = state => ({
   sole_source: last(state.sole_sources),
   l3harris_role: last(state.l3harris_roles),
   strategic_beachhead: last(state.strategic_beachheads),
-  opportunity_type: last(state.opportunity_types),
+  opportunity_type: first(state.opportunity_types),
 });
