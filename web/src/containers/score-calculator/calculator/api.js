@@ -1,3 +1,4 @@
+// @flow
 import axios from "axios";
 import API from "utils/api";
 import { tagValue } from "utils/logging";
@@ -5,32 +6,26 @@ import validApiKeys from "./resources/validAPIStateKeys.json";
 import { conditionallyRedirect } from "../../../utils/errorPageRedirect";
 import { dropdownNormalizer, proposalDropdownKeys } from "./dropdowns";
 
-/**
- * @param {string} name
- * @param {string} message
- * @returns {Error}
- */
-const createError = (name = "Unknown", message = "Not specified") => {
+const createError = (
+  name: string = "Unknown",
+  message: string = "Not specified"
+) => {
   return { name, message };
 };
 
 /**
  * Return a function that reduces an object to contain only those properties whose
  * keys are included in `list`.
- * @param {string[]} list A list of keys to filter by
  */
-function filterState(list) {
+function filterState(list: string[]): { [key: string]: any } {
   return state =>
-    list.reduce(
-      (acc, key) => {
-        const value = state[key];
-        if (value !== undefined) {
-          acc[key] = value;
-        }
-        return acc;
-      },
-      /** @type {Object.<string, any>} */ ({})
-    );
+    list.reduce((acc, key) => {
+      const value = state[key];
+      if (value !== undefined) {
+        acc[key] = value;
+      }
+      return acc;
+    }, {});
 }
 
 const filterCalcTierState = filterState(validApiKeys.calculateTiering);
@@ -236,7 +231,7 @@ export const getCRMData = (crmId, projectId) => {
  */
 export const getPMEOData = async body => {
   try {
-    const resp = axios
+    const resp = await axios
       .post(API.SCORE_CALCULATOR.v1.PMEO_DATA, body)
       .then(tagValue("getPMEOData"));
 

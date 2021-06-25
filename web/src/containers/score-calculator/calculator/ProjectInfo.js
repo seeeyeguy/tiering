@@ -202,7 +202,7 @@ const ProjectInfo = ({
         callIfDefined(resp.data.ContractValue, setContractValue);
         callIfDefined(resp.data.segment, value => segmentOnChange({ value }));
         callIfDefined(resp.data.sector, value => sectorOnChange({ value }));
-        callIfDefined(resp.data.sector, value => divisionOnChange({ value }));
+        callIfDefined(resp.data.division, value => divisionOnChange({ value }));
         setDisabledFields({
           segment: !!resp.data.segment,
           sector: !!resp.data.sector,
