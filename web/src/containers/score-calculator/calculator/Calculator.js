@@ -4,7 +4,7 @@ import React, { Component } from "react";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.min.css";
 
-import { last } from "utils/arrays";
+import { first, last } from "utils/arrays";
 import Button, { BUTTON_STATE } from "../../../components/Button";
 import ProjectInfo from "./ProjectInfo";
 import CostField, { PROJECT_TYPE } from "./CostFields";
@@ -445,7 +445,7 @@ class Calculator extends Component {
       vars.strategic_beachhead = last(vars.strategic_beachheads);
     }
     if (vars.opportunity_types !== undefined && vars.opportunity_type === "") {
-      vars.opportunity_type = last(vars.opportunity_types);
+      vars.opportunity_type = first(vars.opportunity_types);
     }
   };
 
@@ -564,7 +564,7 @@ class Calculator extends Component {
                   solution_type: solution_types.slice(-1)[0],
                   sole_source: sole_sources.slice(-1)[0],
                   strategic_beachhead: last(strategic_beachheads),
-                  opportunity_type: last(opportunity_types),
+                  opportunity_type: first(opportunity_types),
                   l3harris_role: l3harris_roles.slice(-1)[0],
                   // Set results & other fields no null/defaults
                   segment: "SAS",
@@ -826,7 +826,7 @@ class Calculator extends Component {
                       sole_source: resp.sole_sources.slice(-1)[0],
                       l3harris_role: resp.l3harris_roles.slice(-1)[0],
                       strategic_beachhead: last(resp.strategic_beachheads),
-                      opportunity_type: last(resp.strategic_beachheads),
+                      opportunity_type: first(resp.strategic_beachheads),
                     })
                   );
 
