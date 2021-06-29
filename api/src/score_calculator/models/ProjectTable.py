@@ -12,6 +12,7 @@ from tiering.utils.crm_utils import (
     get_crm_contract_type,
     get_crm_business_arrangement,
     get_crm_business_type,
+    get_crm_opportunity_type,
     get_crm_sector,
     get_email_from_name,
 )
@@ -19,6 +20,7 @@ from tiering.utils.crm_utils import (
 
 SOURCE_USER_ENTERED = "User-Entered"
 SOURCE_PIMT = "PIMT"
+SOURCE_CRM = "CRM"
 
 PROJECT_TYPE_IRAD = "IRAD"
 PROJECT_TYPE_PROGRAM = "Pgm"
@@ -89,6 +91,8 @@ class ProjectTable(models.Model):
     sub_k_sc = models.TextField(blank=True, null=True)
     teaming_content = models.TextField(blank=True, null=True)
     technical = models.TextField(blank=True, null=True)
+    strategic_beachhead = models.TextField(blank=True, null=True)
+    opportunity_type = models.TextField(blank=True, null=True)
 
     def __str__(self):
         return_result = ""
@@ -141,27 +145,41 @@ class ProjectTable(models.Model):
             try:
                 pmeo_object = PMEOMDWHMapping.objects.get(project_id=self.pa_number)
 
-                self.contracts_manager = pmeo_object.contract_manager
-                self.contracts_manager_email = pmeo_object.contract_manager_email
+                # Only overwrite fields if PMEO data is not null
+                def setValue(prev, curr):
+                    return curr if curr else prev
 
-                self.finance_manager = pmeo_object.finance_manager
-                self.finance_manager_email = pmeo_object.finance_manager_email
+                self.contracts_manager = setValue(
+                    self.contracts_manager, pmeo_object.contact_manager
+                )
+                self.contracts_manager_email = setValue(
+                    self.contracts_manager_email, pmeo_object.contract_manager_email
+                )
 
-                self.program_manager = pmeo_object.project_manager
-                self.program_manager_email = pmeo_object.project_manager_email
+                self.finance_manager = setValue(
+                    self.finance_manager, pmeo_object.finance_manager
+                )
+                self.finance_manager_email = setValue(
+                    self.finance_manager_email, pmeo_object.finance_manager_email
+                )
 
-                self.contract_value = pmeo_object.contract_value
-                self.start_date = pmeo_object.start_dt
-                self.end_date = pmeo_object.end_dt
+                self.program_manager = setValue(
+                    self.program_manager, pmeo_object.program_manager
+                )
+                self.program_manager_email = setValue(
+                    self.program_manager_email, pmeo_object.program_manager_email
+                )
 
-                pmeo_segment = pmeo_object.segment
-                pmeo_sector = pmeo_object.sector
-                pmeo_division = pmeo_object.division
-                pmeo_bus = pmeo_object.business
-                self.segment = pmeo_segment if pmeo_segment else self.segment
-                self.sector = pmeo_sector if pmeo_sector else self.sector
-                self.division = pmeo_division if pmeo_division else self.division
-                self.business_unit = pmeo_bus if pmeo_bus else self.business_unit
+                self.contract_value = setValue(
+                    self.contract_value, pmeo_object.contract_value
+                )
+                self.start_date = setValue(self.start_date, pmeo_object.start_dt)
+                self.end_date = setValue(self.end_date, pmeo_object.end_dt)
+
+                self.segment = setValue(self.segment, pmeo_object.segment)
+                self.sector = setValue(self.sector, pmeo_object.sector)
+                self.division = setValue(self.division, pmeo_object.division)
+                self.business_unit = setValue(self.business_unit, pmeo_object.business)
 
             except PMEOMDWHMapping.DoesNotExist:
                 # Record does not exist in PMEO, nothing to do.
@@ -201,6 +219,10 @@ class ProjectTable(models.Model):
                 self.annual_revenue_in_millions = crm_object.estimated_value / 1000000
                 self.program_manager = crm_object.owner_name
                 self.program_manager_email = crm_object.owner_email
+
+                self.opportunity_type = get_crm_opportunity_type(
+                    crm_object.opportunity_type
+                )
 
                 if not self.program_manager_email:
                     self.program_manager_email = get_email_from_name(

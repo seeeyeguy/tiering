@@ -7,3 +7,4 @@ from tiering.models.gcsdwh import (
 from tiering.models.pmeomdwh import PMEOMDWHMapping
 from tiering.models.EmailLog import EmailLog
 from tiering.models.crm import CRM
+from tiering.models.CRMIngestLog import CRMIngestLog

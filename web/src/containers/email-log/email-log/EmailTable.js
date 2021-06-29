@@ -20,6 +20,7 @@ const makeTableRows = emails => {
       const sent = email.email_succeeded ? "Yes" : "No";
       const email_type = {
         ingest: "New from PIM",
+        crm_ingest: "New from CRM",
         update: "User Edit",
         request_update: "Request for Annual Update",
         project_added: "New Project Added",
@@ -73,8 +74,8 @@ const ResultsTable = ({ emails, loading }) => {
               </div>
             </Centered>
           ) : (
-              makeTableRows(emails)
-            )}
+            makeTableRows(emails)
+          )}
         </tbody>
       </table>
     </StyledTable>

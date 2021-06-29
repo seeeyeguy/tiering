@@ -4,6 +4,7 @@ from django.db import models
 
 class ProposalSummaryHelper(models.Model):
     """Schema of the ProposalSummaryHelper."""
+
     weight = models.FloatField()
     score = models.IntegerField()
     proposal_contract_type_hidden = models.CharField(max_length=50)
@@ -22,6 +23,10 @@ class ProposalSummaryHelper(models.Model):
     sole_source = models.TextField()
     l3harris_role_hidden = models.TextField()
     l3harris_role = models.TextField()
+    strategic_beachhead_hidden = models.TextField()
+    strategic_beachhead = models.TextField()
+    opportunity_type_hidden = models.TextField()
+    opportunity_type = models.TextField()
 
     class Meta:
         # If MODE is dev, manage table, else do not
