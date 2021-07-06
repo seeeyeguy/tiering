@@ -50,7 +50,6 @@ def get_connections_status():
 
             LOGGER.info("Querying %s", CONNECTION)
             EXTERNAL_MODEL.objects.all().first()
-            # raise Exception(f"{CONNECTION} failed")
             LOGGER.info("%s query was successful.", CONNECTION)
 
         except (OperationalError, ConnectionDoesNotExist, Exception) as exc:
