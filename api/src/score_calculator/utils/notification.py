@@ -218,7 +218,7 @@ Here are the details:{message_details}
         text = f"""\
 Hello,
 
-Tiering has restored to connection to the following all the external sources.
+Tiering has restored the connection to all the external sources.
 
 Thank you
         """
