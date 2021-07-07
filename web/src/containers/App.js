@@ -80,6 +80,37 @@ const DemoBanner = () => {
   );
 };
 
+const ConnectBanner = () => {
+  const Banner = styled.div`
+    background-color: var(--color-stealth);
+    color: var(--color-vibrant-green);
+    width: 100%;
+    text-align: center;
+    font-weight: bold;
+    font-size: 1.2em;
+
+    label,
+    a {
+      padding-left: 0.75em;
+      padding-right: 0.75em;
+    }
+
+    a:hover {
+      color: var(--color-data-blue-light) !important;
+    }
+
+    a {
+      text-decoration: underline;
+    }
+  `;
+
+  return (
+    <Banner>
+      <label>CONNECTION STATUS: </label>
+    </Banner>
+  );
+};
+
 const RenderIfLoggedIn = (mode, useSignIn, child) => {
   // Make API call to server to verify user is logged in
   const [authenticated, setAuthenticated] = useState(false);
@@ -121,8 +152,15 @@ function App() {
           setUser(!useSignIn ? "Developer" : "");
         }
       });
-
   }, [mode, useSignIn]);
+
+  // Determine if connectivity status
+  useEffect(() => {
+    axios
+      .get(API.TIERING.v1.GET_CONN_STATUS)
+      .then(resp => resp.data)
+      .then(resp => {});
+  }, [crm_status, gcsdwh_status, pmeomd_status]);
 
   useEffect(() => {
     axios
@@ -136,9 +174,9 @@ function App() {
       .then(resp => {
         setMode(resp.mode);
         if (!resp.sign_in) {
-            setUseSignIn(false);
-            setUser("Developer");
-          }
+          setUseSignIn(false);
+          setUser("Developer");
+        }
       });
   }, []);
 
@@ -147,6 +185,7 @@ function App() {
   return (
     <BrowserRouter>
       {mode === "dev" ? <DemoBanner /> : null}
+      {<ConnectBanner />}
       {RenderIfLoggedIn(
         mode,
         useSignIn,
