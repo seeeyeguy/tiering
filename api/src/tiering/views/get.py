@@ -21,10 +21,13 @@ def get_mode(request):
 @json_view(methods=["GET"])
 def get_conn_status(request):
     """ Returns random boolean for testing """
-    db_list = ["crm", "gcsdwh", "pmeomd"]
-    conn_status = {}
-    for db in db_list:
-        status = random.choice([True, False])
-        conn_status[f"{db}_status"] = status
-        LOGGER.info("%s status: %s", db, str(status))
+    # db_list = ["crm", "pmeomd"]
+    # conn_status = {}
+    # for db in db_list:
+    #     status = random.choice(["Connected", "Disconnected"])
+    #     conn_status[f"{db}_status"] = status
+    #     LOGGER.info("%s status: %s", db, status)
+    # return conn_status
+    conn_status = {"crmIndicator": "Connected", "pmeomdIndicator": "Disconnected"}
+    LOGGER.info("Indicators: %s", str(conn_status))
     return conn_status

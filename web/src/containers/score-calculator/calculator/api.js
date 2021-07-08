@@ -250,3 +250,10 @@ export const getPMEOData = async body => {
     };
   }
 };
+
+/**
+ * Fetches connectivity status for external data stores.
+ */
+export const getConnStatus = () => {
+  return axios.get(API.TIERING.v1.GET_CONN_STATUS).then(resp => resp.data);
+};
