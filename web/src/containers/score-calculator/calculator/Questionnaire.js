@@ -7,6 +7,8 @@ import { PROJECT_TYPE } from "./CostFields";
 const Questionnaire = ({
   project_type,
   project,
+  projectName,
+  sector,
   proposalContractType,
   proposalContractTypeOnChange,
   proposalContractTypes,
@@ -66,6 +68,9 @@ const Questionnaire = ({
         <ProposalProjectStatus
           // Project Name - For purposes of validating dropdowns
           project={project}
+          projectName={projectName}
+          // Sector - For purposes of validating strategic importance field
+          sector={sector}
           // Contract Type
           proposalContractType={proposalContractType}
           proposalContractTypes={proposalContractTypes}

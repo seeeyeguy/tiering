@@ -9,6 +9,8 @@ export const BUTTON_STATE = Object.freeze({
   UNDO_COMPLETE: 2,
   STANDBY: 3,
   DOWNLOAD_COMPLETE: 4,
+  PROCESS_STARTED: 5,
+  PROCESS_FAILED: 6,
 });
 
 const StyledButton = styled.button`
@@ -49,7 +51,6 @@ const Button = ({ children, status, color = null, ...rest }) => {
           Reset Successful
         </StyledButton>
       );
-
     case BUTTON_STATE.DOWNLOAD_COMPLETE:
       return (
         <StyledButton className="button is-success" {...rest} disabled>
@@ -58,6 +59,26 @@ const Button = ({ children, status, color = null, ...rest }) => {
             style={{ marginRight: "0.5rem" }}
           />
           File Downloading
+        </StyledButton>
+      );
+    case BUTTON_STATE.PROCESS_STARTED:
+      return (
+        <StyledButton className="button is-success" {...rest} disabled>
+          <FontAwesomeIcon
+            icon={faFileDownload}
+            style={{ marginRight: "0.5rem" }}
+          />
+          Process started, please allow time to finish
+        </StyledButton>
+      );
+      case BUTTON_STATE.PROCESS_FAILED:
+      return (
+        <StyledButton className="button is-danger" {...rest} disabled>
+          <FontAwesomeIcon
+            icon={faFileDownload}
+            style={{ marginRight: "0.5rem" }}
+          />
+          Process failed
         </StyledButton>
       );
 

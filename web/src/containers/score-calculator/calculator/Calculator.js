@@ -412,7 +412,7 @@ class Calculator extends Component {
     }
   };
 
-  /* Sets 9 as the default value for each option, if they're null. */
+  /* Sets the default values for each option, if they're null */
   proposalDropdownHelper = vars => {
     //! FIXME: This function knowingly mutates function parameters.
     if (
@@ -425,7 +425,7 @@ class Calculator extends Component {
       vars.strategic_importances !== undefined &&
       vars.strategic_importance === null
     ) {
-      vars.strategic_importance = last(vars.strategic_importances);
+      vars.strategic_importance = first(vars.strategic_importances);
     }
     if (vars.program_types !== undefined && vars.program_type === null) {
       vars.program_type = last(vars.program_types);
@@ -560,7 +560,7 @@ class Calculator extends Component {
                   sub_k_sc: subkscs.slice(-1)[0],
                   technical: technicals.slice(-1)[0],
                   proposal_contract_type: proposal_contract_types.slice(-1)[0],
-                  strategic_importance: strategic_importances.slice(-1)[0],
+                  strategic_importance: first(strategic_importances),
                   program_type: program_types.slice(-1)[0],
                   solution_type: solution_types.slice(-1)[0],
                   sole_source: sole_sources.slice(-1)[0],
@@ -819,9 +819,7 @@ class Calculator extends Component {
                       proposal_contract_type: resp.proposal_contract_types.slice(
                         -1
                       )[0],
-                      strategic_importance: resp.strategic_importances.slice(
-                        -1
-                      )[0],
+                      strategic_importance: first(strategic_importances),
                       program_type: resp.program_types.slice(-1)[0],
                       solution_type: resp.solution_types.slice(-1)[0],
                       sole_source: resp.sole_sources.slice(-1)[0],

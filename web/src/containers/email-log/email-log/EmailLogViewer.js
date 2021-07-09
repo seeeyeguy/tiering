@@ -16,6 +16,7 @@ import DownloadButton from "./DownloadButton";
 import DownloadMissingButton from "./DownloadMissing";
 import { BUTTON_STATE } from "../../../components/Button";
 import API_ENDPOINTS from "../../../utils/api";
+import FileUploader from "./FileUploader";
 
 const getOneMonthAgo = () => {
   // This is used to set the startDateTime of the query.
@@ -64,6 +65,12 @@ const EmailLogViewer = () => {
     BUTTON_STATE.STANDBY
   );
   const [buttonMissingStatus, setButtonMissingStatus] = useState(
+    BUTTON_STATE.STANDBY
+  );
+  const [buttonPriorityExportStatus, setButtonPriorityExportStatus] = useState(
+  BUTTON_STATE.STANDBY
+  );
+  const [buttonStrategicValidate, setButtonValidateStatus] = useState(
     BUTTON_STATE.STANDBY
   );
   // Emails to render
@@ -145,6 +152,35 @@ const EmailLogViewer = () => {
     setButtonExportAllStatus(BUTTON_STATE.STANDBY);
   };
 
+  // OnClick function for Pursuit Priorites export button
+  const downloadPriorityExport = () => {
+    setButtonPriorityExportStatus(BUTTON_STATE.PROCESSING);
+    API.getPursuitPrioritesExport()
+      .then(() => setButtonPriorityExportStatus(BUTTON_STATE.PROCESS_STARTED))
+      .then(async () => await sleep(2000))
+      .then(() => setButtonPriorityExportStatus(BUTTON_STATE.STANDBY))
+      .catch( async (err) => {
+        console.error(`ERROR: ${err}`)
+        setButtonPriorityExportStatus(BUTTON_STATE.PROCESS_FAILED);
+        await sleep(2000);
+        setButtonPriorityExportStatus(BUTTON_STATE.STANDBY);
+      });
+  };
+
+  const validateStrategicImport = () => {
+    setButtonValidateStatus(BUTTON_STATE.PROCESSING);
+    API.validateStrategicImportance()
+      .then(() => setButtonValidateStatus(BUTTON_STATE.PROCESS_STARTED))
+      .then(async () => await sleep(2000))
+      .then(() => setButtonValidateStatus(BUTTON_STATE.STANDBY))
+      .catch( async (err) => {
+        console.error(`ERROR: ${err}`)
+        setButtonValidateStatus(BUTTON_STATE.PROCESS_FAILED);
+        await sleep(2000);
+        setButtonValidateStatus(BUTTON_STATE.STANDBY);
+      });
+  };
+
   useEffect(() => {
     axios
       .get(API_ENDPOINTS.TIERING.v1.GET_MODE)
@@ -214,6 +250,55 @@ const EmailLogViewer = () => {
           </Column>
         </Columns>
       </TitledBox>
+      <TitledBox title="Upload Pursuit Priority">
+          <div className="content">
+            <span>
+              <b>General Rules: </b>
+              <ul>
+                <li>
+                  The import template must be an .xlsx, .xls, .xlsm. We will not
+                  be supporting .csv files.
+                </li>
+                <li>
+                  Only one sheet is allowed
+                </li>
+                <li>
+                  <b> Required columns: </b>
+                  Sector (Column A), Opportunity Name (Column D), and Priority
+                  Level (Column J).
+                </li>
+              </ul>
+            </span>
+            <br />
+            <p>
+              <b>Update Strategic Importance: </b>
+              Upload excel file with new strategic importance.
+            </p>
+            <p>
+              <b>Export Pursuit Priorities: </b>
+              Exports the current pursuit priorities.
+            </p>
+            <p>
+              <b>Validate Strategic Importance: </b>
+              Verify that current strategic importance file is correct.
+            </p>
+          </div>
+      </TitledBox>
+        <FileUploader />
+      <br />
+      <EqualColumns>
+        <DownloadButton
+          title="Export Pursuit Priorities"
+          downloadButtonOnClick={downloadPriorityExport}
+          status={buttonPriorityExportStatus}
+        />
+        <DownloadButton
+          title="Validate Strategic Importance"
+          color="is-warning"
+          downloadButtonOnClick={validateStrategicImport}
+          status={buttonStrategicValidate}
+        />
+      </EqualColumns>
       <TitledBox
         title="Email Log"
         style={{ position: "relative", height: "39em" }}

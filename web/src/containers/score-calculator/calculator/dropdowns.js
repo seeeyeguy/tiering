@@ -57,7 +57,7 @@ export const defaultDropdowns = state => ({
  */
 export const defaultProposalDropdowns = state => ({
   proposal_contract_type: last(state.proposal_contract_types),
-  strategic_importance: last(state.strategic_importances),
+  strategic_importance: first(state.strategic_importances),
   program_type: last(state.program_types),
   solution_type: last(state.solution_types),
   sole_source: last(state.sole_sources),
