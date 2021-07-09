@@ -62,8 +62,8 @@ def send_email(
         - project <ProjectTable>: Model object of project email is about
         - use_case <string>: Variable to specify different templates depending
                     on the use case. Possible values are "update" (default),
-                    "ingest", "crm_ingest", "pim_failure", "crm_failure,
-                    or "request_update".
+                    "ingest", "crm_ingest", "pim_failure", "crm_failure",
+                    , "request_update", "connection_failure", "connection_restored".
         - TO <list> or None: Recipient list. If None provided reach out to
                     GCS DWH to determine recipients. If something provided as
                     parameter use that instead verbatim. Used for testing.
@@ -117,7 +117,12 @@ def send_email(
         if MODE == "prod" and not force_send_email
         else []
     )
-    if use_case not in ("pim_failure", "crm_failure"):
+    if use_case not in (
+        "pim_failure",
+        "crm_failure",
+        "connection_failure",
+        "connection_restored",
+    ):
         TIME = project.last_edited_at.strftime("%m/%d/%Y at %I:%M:%S %p")
         NAME = project.proj_description or "(Unnamed)"
         url = f"https://usmlb1pmeo1p.rootforest.com/score-calculator/{project.id}"
@@ -195,6 +200,29 @@ If you are not the manager for this project then please email {FROM} to inform u
 
 Thank you
         """
+    elif use_case == "connection_failure":
+        message["Subject"] = "Tiering external source(s) connection failure"
+
+        # Plain text email template
+        text = f"""\
+Hello,
+
+Tiering has failed to connect to external source(s).
+
+Here are the details:{message_details}
+        """
+    elif use_case == "connection_restored":
+        message["Subject"] = "Tiering external sources connection restored"
+
+        # Plain text email template
+        text = f"""\
+Hello,
+
+Tiering has restored the connection to all the external sources.
+
+Thank you
+        """
+
     else:
         print("use_case not valid")
         raise ValueError
@@ -213,7 +241,12 @@ Thank you
         LOGGER.info(text)
         LOGGER.info("\n\n")
 
-    if use_case in ("pim_failure", "crm_failure"):
+    if use_case in (
+        "pim_failure",
+        "crm_failure",
+        "connection_failure",
+        "connection_restored",
+    ):
         EmailLog.objects.create(
             recipients=str(";".join(TO)),
             email_succeeded=True,
