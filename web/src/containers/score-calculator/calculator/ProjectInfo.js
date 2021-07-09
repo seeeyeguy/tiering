@@ -129,7 +129,6 @@ const ProjectInfo = ({
   const [StartDate, setStartDate] = React.useState("");
   const [EndDate, setEndDate] = React.useState("");
   const [ContractValue, setContractValue] = React.useState("");
-  const [BusinessUnit, setBusinessUnit] = React.useState("");
 
   const [disabledFields, setDisabledFields] = React.useState({
     segment: false,
@@ -196,7 +195,6 @@ const ProjectInfo = ({
       } else {
         setWarningText("");
         callIfDefined(resp.data.FinanceManager, setFinanceManager);
-        callIfDefined(resp.data.BusinessUnit, setBusinessUnit);
         callIfDefined(resp.data.StartDate, setStartDate);
         callIfDefined(resp.data.EndDate, setEndDate);
         callIfDefined(resp.data.ContractValue, setContractValue);
@@ -209,6 +207,10 @@ const ProjectInfo = ({
           division: !!resp.data.division,
           businessUnit: !!resp.data.BusinessUnit,
         });
+
+        if (resp.data.BusinessUnit){
+           businessUnitOnChange({target:{value:resp.data.BusinessUnit}})
+        }
       }
     });
   }, [paNumber]);
@@ -365,7 +367,7 @@ const ProjectInfo = ({
           />
           <InputField
             title="Business Unit / Product Line"
-            value={businessUnit || BusinessUnit}
+            value={businessUnit || ""}
             onChange={businessUnitOnChange}
             disabled={disabledFields.businessUnit}
             debounce
