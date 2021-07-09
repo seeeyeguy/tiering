@@ -155,3 +155,7 @@ export const opportunityTypeTooltip = (
 export const strategicBeachheadTooltip = (
   <p>Does this opportunity open a path to significant future work?</p>
 );
+
+export const downloadFormulasToolTip = (
+  <p>Click on the gray info icon to download the formulas document.</p>
+);

@@ -3,6 +3,7 @@ import { EqualColumns } from "@pmo-common/react-components";
 import { faInfoCircle } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Tippy from "@tippy.js/react";
+import * as TIP from "./ToolTipText";
 import { PROJECT_TYPE } from "./CostFields";
 import {
   VibrantTitledBox,
@@ -32,8 +33,8 @@ const ResultsSection = ({ impact, risk, tier, finalTier, project_type }) => {
               <div> 
                 <div>
                   <Tippy
-                    content="Click here to download the Tiering formulas."
-                    placement="bottom-start"
+                    content={TIP.downloadFormulasToolTip}
+                    placement="bottom-end"
                     // style={{}}
                     // The [,] array below tells Tippy to "use default values"
                     // eslint-disable-next-line no-sparse-arrays
@@ -84,8 +85,8 @@ const ResultsSection = ({ impact, risk, tier, finalTier, project_type }) => {
               <div> 
                 <div>
                   <Tippy
-                    content="Click here to download the Tiering formulas."
-                    placement="bottom-start"
+                    content={TIP.downloadFormulasToolTip}
+                    placement="bottom-end"
                     // style={{}}
                     // The [,] array below tells Tippy to "use default values"
                     // eslint-disable-next-line no-sparse-arrays
