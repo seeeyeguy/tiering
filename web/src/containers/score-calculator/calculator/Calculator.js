@@ -8,7 +8,10 @@ import { first, last } from "utils/arrays";
 import Button, { BUTTON_STATE } from "../../../components/Button";
 import ProjectInfo from "./ProjectInfo";
 import CostField, { PROJECT_TYPE } from "./CostFields";
-import ConnectionIndicators from "./ConnectionIndicators";
+import {
+  ConnectionIndicators,
+  ConnectionIndicatorsShort,
+} from "./ConnectionIndicators";
 import Questionnaire from "./Questionnaire";
 import Overrides from "./Overrides";
 import ResultsSection from "./ResultsSection";
@@ -1016,6 +1019,7 @@ class Calculator extends Component {
             />
           </div>
           <div className="column" style={{ flexGrow: 10 }}>
+            {/*<ConnectionIndicatorsShort />*/}
             <EqualColumns>
               <Questionnaire
                 project_type={project_type}

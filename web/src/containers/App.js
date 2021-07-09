@@ -18,6 +18,7 @@ import LoginScreen from "../components/LoginScreen";
 import ScoreCalculator from "./score-calculator";
 import ChangeTracking from "./change-tracking";
 import EmailLog from "./email-log";
+import { ConnectionBanner } from "./score-calculator/calculator/ConnectionIndicators";
 
 // Based on preliminary research, it seems like we need to use <BrowserRouter>
 // instead of <HashRouter>. See the following links:
@@ -146,6 +147,7 @@ function App() {
   return (
     <BrowserRouter>
       {mode === "dev" ? <DemoBanner /> : null}
+      <ConnectionBanner />
       {RenderIfLoggedIn(
         mode,
         useSignIn,
