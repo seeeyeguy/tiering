@@ -1,6 +1,10 @@
 from score_calculator.utils.export import export_complete_project_table_plus_people
+from tiering import settings
 
 
 def run():
     """ Re-run the export script. This will overwrite the previous file """
-    export_complete_project_table_plus_people()
+    """ Don't run the export script if in production mode to hopefully lower
+        CPU utilization. """
+    if settings.MODE == "prod":
+        export_complete_project_table_plus_people()
