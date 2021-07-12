@@ -157,5 +157,5 @@ export const strategicBeachheadTooltip = (
 );
 
 export const downloadFormulasToolTip = (
-  <p>Click on the gray info icon to download the formulas document.</p>
+  <p>Click on this gray info icon to download the formulas document.</p>
 );
