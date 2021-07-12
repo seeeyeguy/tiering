@@ -201,16 +201,15 @@ const ProjectInfo = ({
         callIfDefined(resp.data.segment, value => segmentOnChange({ value }));
         callIfDefined(resp.data.sector, value => sectorOnChange({ value }));
         callIfDefined(resp.data.division, value => divisionOnChange({ value }));
+        callIfDefined(resp.data.BusinessUnit, value =>
+          businessUnitOnChange({ target: { value } })
+        );
         setDisabledFields({
           segment: !!resp.data.segment,
           sector: !!resp.data.sector,
           division: !!resp.data.division,
           businessUnit: !!resp.data.BusinessUnit,
         });
-
-        if (resp.data.BusinessUnit){
-           businessUnitOnChange({target:{value:resp.data.BusinessUnit}})
-        }
       }
     });
   }, [paNumber]);
