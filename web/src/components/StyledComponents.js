@@ -96,6 +96,11 @@ export const StyledTable = styled.div`
   }
 `;
 
+// Added this component to style ToolTip that downloads Tiering Formulas.
+export const FloatRightAnchor = styled.a`
+  float: right;
+`;
+
 export const PulledRightItalics = styled.div`
   padding-top: 0.2em;
   font-style: italic;
