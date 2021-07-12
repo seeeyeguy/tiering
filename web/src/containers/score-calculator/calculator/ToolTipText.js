@@ -163,11 +163,16 @@ export const downloadFormulasToolTip = (
  * 3: External Data Store Connectivity
  */
 
-export const connectionStatusToolTip = (
+export const crmStatusToolTip = (
   <p>
-    Connectivity to external data stores is indicated here. If CRM (via FDW)
-    connection is down, you will be unable to save until connectivity has been
-    restored. If PMEO Metadata connection is down, you will still be able to
-    save project information to the Tiering database.
+    If CRM (via FDW) connection is down, you will be unable to save until
+    connectivity has been restored.
+  </p>
+);
+
+export const pmeomdStatusToolTip = (
+  <p>
+    If PMEO Metadata connection is down, you will still be able to save project
+    information to the Tiering database.
   </p>
 );

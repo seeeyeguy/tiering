@@ -147,7 +147,6 @@ function App() {
   return (
     <BrowserRouter>
       {mode === "dev" ? <DemoBanner /> : null}
-      <ConnectionBanner />
       {RenderIfLoggedIn(
         mode,
         useSignIn,
