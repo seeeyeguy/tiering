@@ -166,15 +166,15 @@ export const downloadFormulasToolTip = (
 
 export const crmStatusToolTip = (
   <p>
-    If CRM (via FDW) connection is down, you will be unable to save until
-    connectivity has been restored.
+    If CRM (via FDW) connection is down, you can manually populate the
+    information from CRM, but once the CRM connection is restored it is
+    recommended to resave your entry to capture all CRM data.
   </p>
 );
 
 export const pmeomdStatusToolTip = (
   <p>
-    If CRM (via FDW) connection is down, you can manually populate the
-    information from CRM, but once the CRM connection is restored it is
-    recommended to resave your entry to capture all CRM data.
+    If PMEO Metadata connection is down, you will still be able to save project
+    information to the Tiering database.
   </p>
 );
