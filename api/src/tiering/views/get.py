@@ -20,7 +20,8 @@ LOGGER = logging.getLogger(__name__)
 @json_view(methods=["GET"])
 def get_mode(request):
     """ Return MODE env var """
-    LOGGER.info(f"Supplying frontend with MODE variable ({os.getenv('MODE')})")
+    LOGGER.info("Supplying frontend with MODE variable (%s)" % str(os.getenv('MODE')))
+    # pylint: disable=invalid-envvar-default
     return {"mode": os.getenv("MODE"), "sign_in": os.getenv("USE_SIGN_IN", False)}
 
 
@@ -59,9 +60,9 @@ def get_conn_status(request):
 
     except (KeyError, Exception) as e:
 
-        LOGGER.exception("Connection Status Construction Failed")
+        LOGGER.exception("Connection Status Construction Failed: %s" % str(e))
         raise PMOException(
-            "Connection Status Construction Failed: %s" % str(connections),
+            "Connection Status Construction Failed: %s" % str(e),
             500,
         )
 

@@ -17,8 +17,6 @@ from django.contrib import admin
 from django.urls import path, include
 
 from tiering import views
-from dsa_auth import views as dsa_auth_views
-
 
 urlpatterns = [
     path("admin/", admin.site.urls),
