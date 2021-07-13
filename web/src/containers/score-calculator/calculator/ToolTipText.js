@@ -173,7 +173,8 @@ export const crmStatusToolTip = (
 
 export const pmeomdStatusToolTip = (
   <p>
-    If PMEO Metadata connection is down, you will still be able to save project
-    information to the Tiering database.
+    If CRM (via FDW) connection is down, you can manually populate the
+    information from CRM, but once the CRM connection is restored it is
+    recommended to resave your entry to capture all CRM data.
   </p>
 );
