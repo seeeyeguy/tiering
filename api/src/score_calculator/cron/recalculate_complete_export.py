@@ -6,7 +6,7 @@ def run(*args):
     """ Re-run the export script. This will overwrite the previous file """
     # Don't run the export script if in development mode to hopefully lower
     # CPU utilization on production servers.
-    # Can manually run the script in dev mode using the following command split across the following lines:
+    # Can manually run the script using the following command:
     # docker-compose exec api python manage.py runscript
     # score_calculator.cron.recalculate_complete_export --script-args manual_dev_export
 
