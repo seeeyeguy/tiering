@@ -159,6 +159,7 @@ export const strategicBeachheadTooltip = (
 export const downloadFormulasToolTip = (
   <p>Click on this gray info icon to download the formulas document.</p>
 );
+
 /**
  * 3: External Data Store Connectivity
  */
