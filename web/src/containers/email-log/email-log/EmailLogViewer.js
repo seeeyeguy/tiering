@@ -167,10 +167,11 @@ const EmailLogViewer = () => {
       });
   };
 
+  // OnClick function for Pursuit Priorites validate button
   const validateStrategicImport = () => {
     setButtonValidateStatus(BUTTON_STATE.PROCESSING);
     API.validateStrategicImportance().then(async resp => {
-      const processState = resp.status
+      const processState = resp.data.status
         ? BUTTON_STATE.PROCESS_SUCCESS
         : BUTTON_STATE.PROCESS_FAILED;
       setButtonValidateStatus(BUTTON_STATE.PROCESS_STARTED);
@@ -259,11 +260,11 @@ const EmailLogViewer = () => {
                 The import template must be an .xlsx, .xls, .xlsm. We will not
                 be supporting .csv files.
               </li>
-              <li>Only one sheet is allowed</li>
+              <li>Upload one file at a time.</li>
+              <li>Data needs to be on first sheet.</li>
               <li>
                 <b> Required columns: </b>
-                Sector (Column A), Opportunity Name (Column D), and Priority
-                Level (Column J).
+                Sector, Opportunity Name, and Priority Level.
               </li>
             </ul>
           </span>

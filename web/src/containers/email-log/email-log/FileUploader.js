@@ -3,8 +3,6 @@ import React, { Component } from "react";
 import styled from "styled-components";
 
 import api from "../../../utils/api";
-// import ProjectInfo from "containers/score-calculator/calculator/ProjectInfo";
-// import { updateStrategicImportance } from "containers/email-log/email-log/api";
 
 const DashedBox = styled.div`
   margin-top: 5% auto;
@@ -82,11 +80,11 @@ const DEFAULT_DROPZONE_MSG = (
   </label>
 );
 
+// Implementation modified from CAC
 class FileUploader extends Component {
   // ESLint wants the below line to be outside the class definition. However, this results in
   // "Syntax error: Unexpected reserved word 'static'"
   // eslint-disable-next-line react/static-property-placement
-  // Implementation modified from CAC
 
   constructor(props) {
     super(props);
@@ -100,7 +98,6 @@ class FileUploader extends Component {
 
   async componentDidMount() {
     Dropzone.autoDiscover = false;
-    // if (!ProjectInfo.project) return;
 
     if (this.dropzoneRef.current) {
       this.handleLoad();
@@ -128,7 +125,6 @@ class FileUploader extends Component {
 
     this.dropzone.on("complete", file => {
       this.setState({ uploading: false });
-      // this.dropzone.removeFile(file);
     });
 
     this.dropzone.on("success", (_file, message) => {

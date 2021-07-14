@@ -1,5 +1,3 @@
-import os
-import json
 import logging
 
 from django.http import HttpResponse, JsonResponse
@@ -13,6 +11,7 @@ from dsa_auth.decorators import (
 )
 
 from score_calculator.cron.pursuit_priority_ingest import (
+    IMPORT_EXCEL_FILE_PATH,
     populate_pursuit_priorities_from_excel_file,
     update_stragic_importance_from_priorities,
     validate_strategic_importance_excel_file,
@@ -60,30 +59,18 @@ def update_strategic_importance(request):
     if f.size < 1:
         LOGGER.exception("Error: Pursuit Priority has no data.")
 
-    dest_filename = SAVED_FILENAME
+    dest_filename = IMPORT_EXCEL_FILE_PATH
     with open(dest_filename, "wb+") as destination:
         for chunk in f.chunks():
             destination.write(chunk)
 
-    # data = json.load(request)
-    # filepath = data["filepath"] if "filepath" in data else ""
     use_email = getattr(request, "user") and (str(request.user) != "AnonymousUser")
     user_email_list = [str(request.user)] if use_email else []
-
-    # LOGGER.info("--- Incoming Strategic Importance Updates ---")
-    # LOGGER.info(data)
-    # LOGGER.info("Email List: %s", str(user_email_list))
-    # LOGGER.info("----------------------------------------------")
 
     if dest_filename != "":
         try:
             # This invokes the delay() function, which runs the task asynchronously.
             update_strategic_importance_wrapper.delay(dest_filename, user_email_list)
-            # update_strategic_importance_wrapper(dest_filename, user_email_list)
-            scheduler = django_rq.get_scheduler("default")
-            jobs = scheduler.get_jobs()
-            for job in jobs:
-                LOGGER.info("THIS IS THE JOB: %s", job)
         except Exception as err:
             LOGGER.error("Error in pursuit priorities update from file:\n%s", str(err))
             return HttpResponse(status=502)
@@ -102,8 +89,9 @@ def validate_strategic_importance(request):
     """ View to validate format of user-provided Excel file with updated
         opportunity priorities."""
 
-    filepath = SAVED_FILENAME
+    filepath = IMPORT_EXCEL_FILE_PATH
     LOGGER.info("--- Validating Strategic Importance Updates ---")
+    LOGGER.info(request)
     LOGGER.info(filepath)
     LOGGER.info("------------------------------------------------")
 

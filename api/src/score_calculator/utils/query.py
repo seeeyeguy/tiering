@@ -100,8 +100,5 @@ def get_pursuit_priorities(
 
         if limit > 0 and len(ret) == limit:
             break
-    
-    LOGGER.info("proj_opportunity_name FROM QUERY: %s", str(proj_opportunity_name))
-    LOGGER.info("proj_sector FROM QUERY: %s", str(proj_sector))
-    LOGGER.info("FORMAT OF RET FROM QUERY: %s", str(ret))
+
     return {"priorities": ret, "nResults": len(ret)}

@@ -365,7 +365,6 @@ def get_pursuit_priorities_export(request):
         axis=1,
     )
 
-    # TMP_FILE_NAME = "/tmp/pursuit_priorities_export.xlsx"
     TMP_FILE_NAME = "/tmp/Pursuit Priority.xlsx"
 
     # pylint: disable=abstract-class-instantiated

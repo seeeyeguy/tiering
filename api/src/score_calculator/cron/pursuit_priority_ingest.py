@@ -126,8 +126,8 @@ def populate_pursuit_priorities_from_excel_file(
             with transaction.atomic():
                 for entry in entries:
                     entry.save()
-                    LOGGER.info("%s (%s)"
-                        % (timestamp, str(email_list))
+                    LOGGER.info("%s (%s)",
+                        (timestamp, str(email_list))
                     )
         except (IntegrityError, DatabaseError, Exception) as exc:
             LOGGER.error(
@@ -247,15 +247,6 @@ def update_stragic_importance_from_priorities():
             # Save number of projects updated for this project_name/project_sector
             num_proj_updated = 0
 
-            LOGGER.info(
-                """
-                Querying existing projects with that contain the following name:%s,
-                and have the following Sector:%s\n
-                """,
-                project_name,
-                project_sector,
-            )
-
             # Query the ProjectTable for matching instances
             matching_instances = ProjectTable.objects.filter(
                 proj_description__icontains=project_name,
@@ -287,16 +278,7 @@ def update_stragic_importance_from_priorities():
                     )
                     num_proj_updated += 1
 
-            if not matching_instances:
-                LOGGER.info(
-                    """
-                    Matching instances were not found with
-                    the Sector: %s and containing: %s in their
-                    names.""",
-                    project_sector,
-                    project_name,
-                )
-            else:
+            if matching_instances:
                 record.num_projects_updated = num_proj_updated
                 record.save()
 

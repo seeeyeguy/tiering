@@ -398,9 +398,6 @@ def fetch_project_strategic_importance(request):
             exc,
         )
 
-    LOGGER.info("PROJECT NAME FROM FETCH: %s", str(proj_opportunity_name))
-    LOGGER.info("SECTOR FROM FETCH: %s", str(proj_sector))
-    LOGGER.info("STRATEGIC IMPORTANCE FROM FETCH: %s", str(strategic_importance))
     return JsonResponse(
         {
             "StrategicImportance": strategic_importance,
