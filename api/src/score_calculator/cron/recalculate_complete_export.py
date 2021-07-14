@@ -17,5 +17,5 @@ def run(*args):
     else:
         print(
             "Did not recalculate export because MODE is dev.",
-            "Please add '--scripts-args manual_dev_export' to run manually.",
+            "Please add '--script-args manual_dev_export' to run manually.",
         )
