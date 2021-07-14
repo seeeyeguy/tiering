@@ -27,11 +27,17 @@ const IsConnectedToggle = ({ title, isConnected, toolTipContent }) => {
             title="Connection Established"
             style={{ color: "green" }}
           />
-        ) : (
+        ) : isConnected === "Disconnected" ? (
           <FontAwesomeIcon
             icon={faNetworkWired}
             title="Connection Not Found"
             style={{ color: "red" }}
+          ></FontAwesomeIcon>
+        ) : (
+          <FontAwesomeIcon
+            icon={faNetworkWired}
+            title="Loading"
+            style={{ color: "gray" }}
           ></FontAwesomeIcon>
         )}
       </label>
@@ -51,8 +57,8 @@ const IsConnectedToggle = ({ title, isConnected, toolTipContent }) => {
 };
 
 export const ConnectionIndicators = () => {
-  const [crmIndicator, setCrmIndicator] = React.useState("");
-  const [pmeomdIndicator, setPmeomdIndicator] = React.useState("");
+  const [crmIndicator, setCrmIndicator] = React.useState("Loading...");
+  const [pmeomdIndicator, setPmeomdIndicator] = React.useState("Loading...");
   const [_warningText, setWarningText] = React.useState("");
 
   useEffect(() => {
@@ -64,7 +70,7 @@ export const ConnectionIndicators = () => {
         if (resp.crmIndicator) setCrmIndicator(resp.crmIndicator);
         if (resp.pmeomdIndicator) setPmeomdIndicator(resp.pmeomdIndicator);
       }
-    });
+    }, []);
   });
 
   return (
