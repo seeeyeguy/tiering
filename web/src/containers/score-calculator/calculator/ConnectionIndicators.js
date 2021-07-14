@@ -14,32 +14,42 @@ import {
 
 const defaultIconColor = "var(--color-light-gray-darkest)";
 
+// Renders an icon to indicate connectivity status
+function connStatus(isConnected) {
+  if (isConnected === "Connected") {
+    return (
+      <FontAwesomeIcon
+        icon={faNetworkWired}
+        title="Connection Established"
+        style={{ color: "green" }}
+      />
+    );
+  } else if (isConnected === "Connected") {
+    return (
+      <FontAwesomeIcon
+        icon={faNetworkWired}
+        title="Connection Not Found"
+        style={{ color: "red" }}
+      />
+    );
+  }
+
+  return (
+    <FontAwesomeIcon
+      icon={faNetworkWired}
+      title="Loading"
+      style={{ color: "gray" }}
+    />
+  );
+}
+
 // Label with info bubble icon
 const IsConnectedToggle = ({ title, isConnected, toolTipContent }) => {
   return (
     <EqualColumns>
       <label className="label">
         {title}
-        {" - "}
-        {isConnected === "Connected" ? (
-          <FontAwesomeIcon
-            icon={faNetworkWired}
-            title="Connection Established"
-            style={{ color: "green" }}
-          />
-        ) : isConnected === "Disconnected" ? (
-          <FontAwesomeIcon
-            icon={faNetworkWired}
-            title="Connection Not Found"
-            style={{ color: "red" }}
-          ></FontAwesomeIcon>
-        ) : (
-          <FontAwesomeIcon
-            icon={faNetworkWired}
-            title="Loading"
-            style={{ color: "gray" }}
-          ></FontAwesomeIcon>
-        )}
+        {connStatus(isConnected)}
       </label>
       <div>
         <Tippy content={toolTipContent} placement="bottom-end" delay={[,]}>
@@ -76,12 +86,12 @@ export const ConnectionIndicators = () => {
   return (
     <TitledBox title="External Connection Indicators">
       <IsConnectedToggle
-        title={`CRM (via FDW): ${crmIndicator}`}
+        title={`CRM (via FDW): ${crmIndicator} `}
         isConnected={crmIndicator}
         toolTipContent={TIP.crmStatusToolTip}
       />
       <IsConnectedToggle
-        title={`PMEO Metadata: ${pmeomdIndicator}`}
+        title={`PMEO Metadata: ${pmeomdIndicator} `}
         isConnected={pmeomdIndicator}
         toolTipContent={TIP.pmeomdStatusToolTip}
       />
