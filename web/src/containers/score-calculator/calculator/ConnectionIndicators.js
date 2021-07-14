@@ -24,7 +24,7 @@ function connStatus(isConnected) {
         style={{ color: "green" }}
       />
     );
-  } else if (isConnected === "Connected") {
+  } else if (isConnected === "Disconnected") {
     return (
       <FontAwesomeIcon
         icon={faNetworkWired}
