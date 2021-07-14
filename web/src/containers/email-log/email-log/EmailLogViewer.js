@@ -68,7 +68,7 @@ const EmailLogViewer = () => {
     BUTTON_STATE.STANDBY
   );
   const [buttonPriorityExportStatus, setButtonPriorityExportStatus] = useState(
-  BUTTON_STATE.STANDBY
+    BUTTON_STATE.STANDBY
   );
   const [buttonStrategicValidate, setButtonValidateStatus] = useState(
     BUTTON_STATE.STANDBY
@@ -159,8 +159,8 @@ const EmailLogViewer = () => {
       .then(() => setButtonPriorityExportStatus(BUTTON_STATE.PROCESS_STARTED))
       .then(async () => await sleep(2000))
       .then(() => setButtonPriorityExportStatus(BUTTON_STATE.STANDBY))
-      .catch( async (err) => {
-        console.error(`ERROR: ${err}`)
+      .catch(async err => {
+        console.error(`ERROR: ${err}`);
         setButtonPriorityExportStatus(BUTTON_STATE.PROCESS_FAILED);
         await sleep(2000);
         setButtonPriorityExportStatus(BUTTON_STATE.STANDBY);
@@ -169,16 +169,16 @@ const EmailLogViewer = () => {
 
   const validateStrategicImport = () => {
     setButtonValidateStatus(BUTTON_STATE.PROCESSING);
-    API.validateStrategicImportance()
-      .then(() => setButtonValidateStatus(BUTTON_STATE.PROCESS_STARTED))
-      .then(async () => await sleep(2000))
-      .then(() => setButtonValidateStatus(BUTTON_STATE.STANDBY))
-      .catch( async (err) => {
-        console.error(`ERROR: ${err}`)
-        setButtonValidateStatus(BUTTON_STATE.PROCESS_FAILED);
-        await sleep(2000);
-        setButtonValidateStatus(BUTTON_STATE.STANDBY);
-      });
+    API.validateStrategicImportance().then(async resp => {
+      const processState = resp.status
+        ? BUTTON_STATE.PROCESS_SUCCESS
+        : BUTTON_STATE.PROCESS_FAILED;
+      setButtonValidateStatus(BUTTON_STATE.PROCESS_STARTED);
+      await sleep(2000);
+      setButtonValidateStatus(processState);
+      await sleep(2000);
+      setButtonValidateStatus(BUTTON_STATE.STANDBY);
+    });
   };
 
   useEffect(() => {
@@ -251,40 +251,38 @@ const EmailLogViewer = () => {
         </Columns>
       </TitledBox>
       <TitledBox title="Upload Pursuit Priority">
-          <div className="content">
-            <span>
-              <b>General Rules: </b>
-              <ul>
-                <li>
-                  The import template must be an .xlsx, .xls, .xlsm. We will not
-                  be supporting .csv files.
-                </li>
-                <li>
-                  Only one sheet is allowed
-                </li>
-                <li>
-                  <b> Required columns: </b>
-                  Sector (Column A), Opportunity Name (Column D), and Priority
-                  Level (Column J).
-                </li>
-              </ul>
-            </span>
-            <br />
-            <p>
-              <b>Update Strategic Importance: </b>
-              Upload excel file with new strategic importance.
-            </p>
-            <p>
-              <b>Export Pursuit Priorities: </b>
-              Exports the current pursuit priorities.
-            </p>
-            <p>
-              <b>Validate Strategic Importance: </b>
-              Verify that current strategic importance file is correct.
-            </p>
-          </div>
+        <div className="content">
+          <span>
+            <b>General Rules: </b>
+            <ul>
+              <li>
+                The import template must be an .xlsx, .xls, .xlsm. We will not
+                be supporting .csv files.
+              </li>
+              <li>Only one sheet is allowed</li>
+              <li>
+                <b> Required columns: </b>
+                Sector (Column A), Opportunity Name (Column D), and Priority
+                Level (Column J).
+              </li>
+            </ul>
+          </span>
+          <br />
+          <p>
+            <b>Update Strategic Importance: </b>
+            Upload excel file with new strategic importance.
+          </p>
+          <p>
+            <b>Export Pursuit Priorities: </b>
+            Exports the current pursuit priorities.
+          </p>
+          <p>
+            <b>Validate Strategic Importance: </b>
+            Verify that current strategic importance file is correct.
+          </p>
+        </div>
       </TitledBox>
-        <FileUploader />
+      <FileUploader />
       <br />
       <EqualColumns>
         <DownloadButton

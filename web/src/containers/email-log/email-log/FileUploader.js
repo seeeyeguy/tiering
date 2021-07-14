@@ -116,15 +116,10 @@ class FileUploader extends Component {
   }
 
   handleLoad = () => {
-    // const { project } = ProjectInfo.props;
-
     this.dropzone = new Dropzone("div#dropzone", {
       url: api.SCORE_CALCULATOR.v1.UPDATE_STRATEGIC_IMPORTANCE,
       acceptedFiles: ".xls,.xlsm,.xlsx", // Only accept excel files
       parallelUploads: 1,
-      // params: {
-      //   project_id: project ? project.id : null,
-      // },
     });
 
     this.dropzone.on("sending", () => {
@@ -133,12 +128,10 @@ class FileUploader extends Component {
 
     this.dropzone.on("complete", file => {
       this.setState({ uploading: false });
-      this.dropzone.removeFile(file);
+      // this.dropzone.removeFile(file);
     });
 
     this.dropzone.on("success", (_file, message) => {
-      const data = JSON.parse(message.data)[0].fields;
-
       this.setState({
         message: (
           // eslint-disable-next-line jsx-a11y/label-has-associated-control
@@ -171,23 +164,11 @@ class FileUploader extends Component {
     });
   };
 
-  // getProjectId = () => {
-  //   try {
-  //     const { project } = this.props;
-  //     return project.id;
-  //   } catch (err) {
-  //     console.error("No Project Selected!");
-  //   }
-
-  //   return null;
-  // };
-
   render() {
-    const { message, uploading, document } = this.state;
-    // const projId = this.getProjectId();
+    const { message, uploading} = this.state;
     return (
       <>
-        <DashedBox id="dropzone" /*projectId={projId}*/ ref={this.dropzoneRef}>
+        <DashedBox id="dropzone" ref={this.dropzoneRef}>
           <UploadText className={` ${uploading ? "is-loading" : ""}`}>
             {message}
           </UploadText>

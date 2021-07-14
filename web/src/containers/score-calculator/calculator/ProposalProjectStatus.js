@@ -7,18 +7,6 @@ import * as TIP from "./ToolTipText";
 import { makeSelectOptions } from "../../../utils/fieldHelpers";
 import API from "../../../utils/api";
 
-/**
- * Calls `setValue` with `value` as a parameter, but only when `value` is defined.
- *
- * @param {T | null | undefined} value a possibly undefined value
- * @param {(value: T) => void} cb a conditionally executed callback
- */
-function callIfDefined(value, cb) {
-  if (value !== null && value !== undefined) {
-    cb(value);
-  }
-}
-
 const StatusSelect = ({
   title,
   hoverText,
@@ -40,6 +28,13 @@ const StatusSelect = ({
       {...rest}
     />
   );
+};
+
+const PRIORITY_MAP = {
+  "Segment Priority": "9 - High",
+  "Sector Priority": "5 - Medium",
+  "Division Priority": "3 - Low",
+  Other: "1 - Very Low",
 };
 
 const ProposalProjectStatus = ({
@@ -80,14 +75,19 @@ const ProposalProjectStatus = ({
         sector: sector,
       })
       .then(resp => {
-        if (resp.status === 200) {
-          if (resp.data.StrategicImportance !== strategicImportance) {
-              callIfDefined(resp.data.StrategicImportance, 
-                value => strategicImportanceOnChange({ value }));
-          }
+        if (
+          resp.status === 200 &&
+          resp.data.StrategicImportance &&
+          resp.data.StrategicImportance !== strategicImportance
+        ) {
+          strategicImportanceOnChange({
+            value: PRIORITY_MAP[resp.data.StrategicImportance],
+          });
+        } else {
+          strategicImportanceOnChange({ value: PRIORITY_MAP["Other"] });
         }
-      })
-  }, [strategicImportance]);
+      });
+  }, [sector, projectName]);
 
   return (
     <TitledBox title="Proposal Project Status">

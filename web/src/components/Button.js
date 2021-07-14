@@ -11,6 +11,7 @@ export const BUTTON_STATE = Object.freeze({
   DOWNLOAD_COMPLETE: 4,
   PROCESS_STARTED: 5,
   PROCESS_FAILED: 6,
+  PROCESS_SUCCESS: 7,
 });
 
 const StyledButton = styled.button`
@@ -79,6 +80,13 @@ const Button = ({ children, status, color = null, ...rest }) => {
             style={{ marginRight: "0.5rem" }}
           />
           Process failed
+        </StyledButton>
+      );
+      case BUTTON_STATE.PROCESS_SUCCESS:
+      return (
+        <StyledButton className="button is-success" {...rest} disabled>
+          <FontAwesomeIcon icon={faCheck} style={{ marginRight: "0.5rem" }} />
+          Process Successful
         </StyledButton>
       );
 

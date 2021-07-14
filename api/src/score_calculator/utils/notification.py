@@ -150,12 +150,17 @@ Thank you
         """
     # pylint: disable = line-too-long
     # Case: use case is failure in tiering then send specific template to developers to resolve the issue
-    elif use_case in ("pim_failure", "crm_failure"):
+    elif use_case in ("pim_failure", "crm_failure", "priority_failure"):
 
-        ingest_name = "PIM" if use_case == "pim_failure" else "CRM"
+        email_elems = {
+            "pim_failure": ("PIM", "developers"),
+            "crm_failure": ("CRM", "developers"),
+            "priority_failure": ("Pursuit Priorities", "admin"),
+        }
+        ingest_name, addressee = email_elems[use_case]
         message["Subject"] = f"{ingest_name} Ingest Failure"
         text = f"""\
-Hello developers,
+Hello {addressee},
 
 Tiering has encountered a {ingest_name} ingest failure. Please resolve this issue.
 

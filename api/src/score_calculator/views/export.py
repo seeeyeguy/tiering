@@ -16,7 +16,7 @@ from dsa_auth.decorators import (
     tiering_admins_only,
 )
 from score_calculator.utils.revisions import query_changes_in_daterange
-from score_calculator.utils.query import filter_email_log
+from score_calculator.utils.query import filter_email_log, get_pursuit_priorities
 from tiering.utils.email_utils import get_missing_program_contracts_manager
 from tiering.utils.excel_utils import autofit_columns, apply_color_diff, str_to_error
 from tiering.utils.pmo_exception import PMOException
@@ -332,5 +332,58 @@ def export_complete_project_table_plus_people(request):
 
     FILE_NAME = "tiering_complete_export.xlsx"
     TMP_FILE_NAME = f"/tmp/{FILE_NAME}"
+
+    return create_file_download_http_response(TMP_FILE_NAME)
+
+
+@csrf_exempt
+@use_authentication
+@tiering_admins_only
+def get_pursuit_priorities_export(request):
+    """ Generate download of PursuitPrioritiesHelper table."""
+
+    ret = get_pursuit_priorities()
+
+    # List of dictionaries
+    priorities = ret["priorities"]
+
+    # Convert to pandas df
+    priorities_pdf = pd.DataFrame(priorities)[
+        [
+            "sector",
+            "opportunity_name",
+            "priority_level",
+            "num_projects_updated",
+        ]
+    ].rename(
+        {
+            "sector": "Sector",
+            "opportunity_name": "Opportunity Name",
+            "priority_level": "Priority Level",
+            "num_projects_updated": "Num Projects Updated",
+        },
+        axis=1,
+    )
+
+    # TMP_FILE_NAME = "/tmp/pursuit_priorities_export.xlsx"
+    TMP_FILE_NAME = "/tmp/Pursuit Priority.xlsx"
+
+    # pylint: disable=abstract-class-instantiated
+    writer = pd.ExcelWriter(
+        TMP_FILE_NAME,
+        engine="xlsxwriter",
+        options={"remove_timezone": True, "nan_inf_to_errors": True},
+    )
+
+    # priorities_pdf = priorities_pdf.drop("id", axis=1)
+    priorities_pdf.to_excel(writer, sheet_name="Priority List", index=False, na_rep="")
+
+    workbook = writer.book
+    worksheet = writer.sheets["Priority List"]
+    worksheet = autofit_columns(priorities_pdf, worksheet, workbook)
+
+    writer.save()
+
+    LOGGER.info(priorities_pdf)
 
     return create_file_download_http_response(TMP_FILE_NAME)

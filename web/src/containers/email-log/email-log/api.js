@@ -177,13 +177,12 @@ export const validateStrategicImportance = () => {
     .post(
       API.SCORE_CALCULATOR.v1.VALIDATE_STRATEGIC_IMPORTANCE,
       {
-        filepath:
-          "../../../../../api/src/score_calculator/cron/resources/Pursuit Priority.xlsx",
-      },
-      {
         responseType: "blob",
       }
     )
+    .then(resp => {
+      return resp;
+    });
 };
 
 export const fetchStrategicImportance = () => {

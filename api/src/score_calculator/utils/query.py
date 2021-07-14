@@ -3,6 +3,9 @@ from django.forms.models import model_to_dict
 from dateutil.parser import parse
 from dsa_auth.decorators.tiering_admins_only import LOGGER
 
+from score_calculator.models.PursuitPrioritiesHelper import (
+    PursuitPrioritiesHelper as PPH,
+)
 
 from tiering.models.EmailLog import EmailLog
 from tiering.settings import TZ_INFO
@@ -62,3 +65,43 @@ def filter_email_log(search_parameters, limit=100):
             break
 
     return {"emails": ret, "nResults": n_results}
+
+
+def get_pursuit_priorities(
+    proj_opportunity_name="",
+    proj_sector="",
+    limit=-1
+):
+    """ Retrieve contents of tiering_pursuit_priorities_helper table """
+
+    ret = []
+    priorities = PPH.objects.all()
+
+    # If no opportunity name or sector are specified, fetch all entries.
+    do_filter = (proj_opportunity_name != "") and (proj_sector != "")
+    entry_matches = True
+
+    p_opp_name = proj_opportunity_name.lower()
+
+    for priority in priorities:
+        priority_dict = model_to_dict(priority)
+
+        if do_filter:
+            # Pursuit Priority matches Project if these criteria hold:
+            # 1. Project name contains priority name (case insensitive)
+            # 2. Sectors match (case sensitive)
+            entry_matches = (
+                (priority_dict["opportunity_name"].lower() in p_opp_name)
+                and (priority_dict["sector"] == proj_sector)
+            )
+
+        if entry_matches:
+            ret.append(priority_dict)
+
+        if limit > 0 and len(ret) == limit:
+            break
+    
+    LOGGER.info("proj_opportunity_name FROM QUERY: %s", str(proj_opportunity_name))
+    LOGGER.info("proj_sector FROM QUERY: %s", str(proj_sector))
+    LOGGER.info("FORMAT OF RET FROM QUERY: %s", str(ret))
+    return {"priorities": ret, "nResults": len(ret)}
