@@ -2,7 +2,6 @@ import logging
 
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
-import django_rq
 from django_rq import job as job_decorator
 
 from dsa_auth.decorators import (
@@ -18,10 +17,6 @@ from score_calculator.cron.pursuit_priority_ingest import (
 )
 
 LOGGER = logging.getLogger(__name__)
-
-NUM_MIN_DELAY = 1
-SAVED_FILENAME = "/tmp/pursuit_priorities_uploaded.xlsx"
-
 
 @job_decorator("default")
 def update_strategic_importance_wrapper(excel_file_path, user_email_list):

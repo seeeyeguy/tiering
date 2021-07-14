@@ -46,7 +46,7 @@ LOWEST_STRATEGIC_IMPORTANCE = "1 - Very Low"
 
 SEND_SUCCESS_EMAIL = False
 
-
+# pylint: disable=too-many-branches
 def populate_pursuit_priorities_from_excel_file(
     excel_file_path,
     email_list,
@@ -126,9 +126,7 @@ def populate_pursuit_priorities_from_excel_file(
             with transaction.atomic():
                 for entry in entries:
                     entry.save()
-                    LOGGER.info("%s (%s)",
-                        (timestamp, str(email_list))
-                    )
+                    LOGGER.info("%s (%s)", timestamp, str(email_list))
         except (IntegrityError, DatabaseError, Exception) as exc:
             LOGGER.error(
                 "Populating Strategic Importance table failed - error: %s",
