@@ -59,23 +59,23 @@ const CreateNewProjectModal = ({
 
   // Function to set error messages for when paNumber, projectName,
   // or crmId is null or an empty string so we don't hit the endpoint.
-  const checkForEmptyFields = (() => {
-    if (projectType === PROJECT_TYPE.PROGRAM
+  function checkForEmptyFields() {
+    let retVal = false;
+    if ((projectType === PROJECT_TYPE.PROGRAM
+        || projectType === PROJECT_TYPE.IRAD)
         && (!paNumber || !projectName
-        || paNumber === "" || projectName === ""))
-    {
+        || paNumber === "" || projectName === "")) {
       setCreateClickable(false);
       setWarningText("Neither name nor PA may be blank!");
-      return true;
-    }
-    else if (projectType === PROJECT_TYPE.PROPOSAL
-              && (!crmId || crmId === ""))
-    {
+      retVal = true;
+    } else if (projectType === PROJECT_TYPE.PROPOSAL
+              && (!crmId || crmId === "")) {
       setCreateClickable(false);
       setWarningText("CRM ID cannot be blank!");
-      return true;
+      retVal = true;
     }
-  });
+    return retVal;
+  }
 
   React.useEffect(() => {
     document.addEventListener("keydown", escFunction, false);
@@ -87,12 +87,11 @@ const CreateNewProjectModal = ({
 
   // Hook to update message to user/available actions.
   React.useEffect(() => {
-    {
-      if (checkForEmptyFields())
-      {}
-      else
-      {
-        projectType === PROJECT_TYPE.PROPOSAL ? (
+    if (checkForEmptyFields()) {
+      // empty (weird linter thing)
+    }
+    else {
+      projectType === PROJECT_TYPE.PROPOSAL ? (
         API.validatePartialProposalProject({
           opportunity_id: crmId
         }).then(resp => {
@@ -111,41 +110,40 @@ const CreateNewProjectModal = ({
             setWarningText(`Error: ${resp.data}`);
           }
         })
-        ) : (
-          (
-            API.validatePartialProject({
-              proj_description: projectName,
-              pa_number: paNumber
-            }).then(resp => {
-              setShowRedirectButton(false);
-              if (resp.status === 200) {
-                setCreateClickable(true);
-                setWarningText("");
-              } else if (resp.status === 300) {
-                // Case PA or Name already in use, but not in this combo.
-                // Confirm but allow.
-                setCreateClickable(true);
-                setWarningText(`Warning: ${resp.data}`);
-              } else if (resp.status === 409) {
-                // Case user wants to create something that already exists.
-                setCreateClickable(false);
-                setWarningText(`Error: ${resp.data}`);
-                // Also need to display button to open existing project
-                setShowRedirectButton(true);
-              } else {
-                setCreateClickable(false);
-                setWarningText(`Error: ${resp.data}`);
-              }
-            })
-          )
+      ) : (
+        (
+          API.validatePartialProject({
+            proj_description: projectName,
+            pa_number: paNumber
+          }).then(resp => {
+            setShowRedirectButton(false);
+            if (resp.status === 200) {
+              setCreateClickable(true);
+              setWarningText("");
+            } else if (resp.status === 300) {
+              // Case PA or Name already in use, but not in this combo.
+              // Confirm but allow.
+              setCreateClickable(true);
+              setWarningText(`Warning: ${resp.data}`);
+            } else if (resp.status === 409) {
+              // Case user wants to create something that already exists.
+              setCreateClickable(false);
+              setWarningText(`Error: ${resp.data}`);
+              // Also need to display button to open existing project
+              setShowRedirectButton(true);
+            } else {
+              setCreateClickable(false);
+              setWarningText(`Error: ${resp.data}`);
+            }
+          })
         )
-      }
+      )
     }
   }, [projectName, paNumber, crmId, projectType]);
 
   return (
     <div className={`modal ${visible ? "is-active" : ""}`}>
-      <div className="modal-background"></div>
+      <div className="modal-background" />
       <Modal className="modal-card">
         <ModalHeader className="modal-card-head">
           <p className="modal-card-title">
