@@ -72,6 +72,9 @@ const EmailLogViewer = () => {
   const [buttonStrategicValidate, setButtonValidateStatus] = useState(
     BUTTON_STATE.STANDBY
   );
+  const [isFileUploading, setIsFileUploading] = useState(
+    false
+  );
   // Emails to render
   const [emails, setEmails] = useState(null);
 
@@ -282,21 +285,21 @@ const EmailLogViewer = () => {
           </p>
         </div>
       </TitledBox>
-      <FileUploader />
+      <FileUploader setUploading={setIsFileUploading}/>
       <br />
       <EqualColumns>
         <DownloadButton
           title="Export Pursuit Priorities"
           downloadButtonOnClick={downloadPriorityExport}
           status={buttonPriorityExportStatus}
-          disabled={disableButton}
+          disabled={isFileUploading}
         />
         <DownloadButton
           title="Validate Strategic Importance"
           color="is-warning"
           downloadButtonOnClick={validateStrategicImport}
           status={buttonStrategicValidate}
-          disabled={disableButton}
+          disabled={isFileUploading}
         />
       </EqualColumns>
       <TitledBox

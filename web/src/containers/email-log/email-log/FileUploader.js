@@ -4,8 +4,6 @@ import styled from "styled-components";
 
 import api from "../../../utils/api";
 
-export let disableButton = false;
-
 const DashedBox = styled.div`
   margin-top: 5% auto;
   margin-bottom: 5% auto;
@@ -122,17 +120,17 @@ class FileUploader extends Component {
     });
 
     this.dropzone.on("sending", () => {
-      disableButton = true;
+      this.props.setUploading(true);
       this.setState({ uploading: true, message: DEFAULT_DROPZONE_MSG });
     });
 
     this.dropzone.on("complete", file => {
-      disableButton = false;
+      this.props.setUploading(false);
       this.setState({ uploading: false });
     });
 
     this.dropzone.on("success", (_file, message) => {
-      disableButton = false;
+      this.props.setUploading(false);
       this.setState({
         message: (
           // eslint-disable-next-line jsx-a11y/label-has-associated-control
@@ -149,8 +147,8 @@ class FileUploader extends Component {
     });
 
     this.dropzone.on("error", (_file, errorMessage) => {
-      disableButton = false;
       console.error(errorMessage);
+      this.props.setUploading(false);
       this.setState({
         message: (
           // eslint-disable-next-line jsx-a11y/label-has-associated-control
