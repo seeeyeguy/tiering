@@ -36,7 +36,8 @@ STRATEGIC_IMPORTANCE_SCORE_MAP = {
     "1 - Very Low": 1,
 }
 
-REQUIRED_INPUT_COLUMNS = [
+# REQUIRED_INPUT_COLUMNS
+REQUIRED_STRATEGIC_IMPORTANCE_COLUMNS = [
     "Sector",
     "Opportunity Name",
     "Priority Level"
@@ -79,7 +80,7 @@ def populate_pursuit_priorities_from_excel_file(
         # Read the data from the excel file
         # only importing the Columns we need.
         excel_data_df = pd.read_excel(
-            excel_file_path, usecols=REQUIRED_INPUT_COLUMNS
+            excel_file_path, usecols=REQUIRED_STRATEGIC_IMPORTANCE_COLUMNS
         )
         if delete_file:
             os.remove(excel_file_path)
@@ -360,7 +361,7 @@ def validate_strategic_importance_excel_file(excel_file_path):
     excel_data_df = pd.read_excel(excel_file_path)
 
     # Check if required columns are present within first sheet.
-    for col in REQUIRED_INPUT_COLUMNS:
+    for col in REQUIRED_STRATEGIC_IMPORTANCE_COLUMNS:
         if col not in excel_data_df.columns:
             return False, f"Missing column {col}"
 
@@ -371,14 +372,14 @@ def validate_strategic_importance_excel_file(excel_file_path):
     # Checking only required columns, get number of nulls per column,
     # then get sum of all columns' null counts.
     num_blanks = int(
-        excel_data_df[REQUIRED_INPUT_COLUMNS].isnull().sum().sum()
+        excel_data_df[REQUIRED_STRATEGIC_IMPORTANCE_COLUMNS].isnull().sum().sum()
     )
     if num_blanks > 0:
         err_msg = f"{num_blanks} blanks in required columns"
 
     # Check for duplicate entries per Sector/Opportunity.
     if err_msg == "":
-        excel_data_dedup_df = excel_data_df[REQUIRED_INPUT_COLUMNS[:-1]]
+        excel_data_dedup_df = excel_data_df[REQUIRED_STRATEGIC_IMPORTANCE_COLUMNS[:-1]]
         excel_data_dedup_df = excel_data_dedup_df.drop_duplicates()
         if len(excel_data_dedup_df) != len(excel_data_df):
             err_msg = "Excel file has multiple priorities for Sector/Opportunity."

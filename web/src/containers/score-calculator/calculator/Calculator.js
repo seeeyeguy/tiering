@@ -1017,6 +1017,12 @@ class Calculator extends Component {
               project_type={project_type}
               // Project Name - For purposes of validating dropdowns
               project={project}
+<<<<<<< c05eb6096d1fd977ef1224eeb1595443dec9663c
+=======
+              projectName={proj_description}
+              // Sector - For purposes of validating strategic importance field
+              sector={sector}
+>>>>>>> Add delayed scheduling, comments, removing conn indicators
               // Contract Type
               proposalContractType={proposal_contract_type}
               proposalContractTypeOnChange={e => {
