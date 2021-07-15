@@ -66,12 +66,12 @@ const CreateNewProjectModal = ({
         && (!paNumber || !projectName
         || paNumber === "" || projectName === "")) {
       setCreateClickable(false);
-      setWarningText("Neither name nor PA may be blank!");
+      setWarningText("Error: Neither name nor PA may be blank!");
       retVal = true;
     } else if (projectType === PROJECT_TYPE.PROPOSAL
               && (!crmId || crmId === "")) {
       setCreateClickable(false);
-      setWarningText("CRM ID cannot be blank!");
+      setWarningText("Error: CRM ID cannot be blank!");
       retVal = true;
     }
     return retVal;
