@@ -65,12 +65,10 @@ const CreateNewProjectModal = ({
         || projectType === PROJECT_TYPE.IRAD)
         && (!paNumber || !projectName
         || paNumber === "" || projectName === "")) {
-      setCreateClickable(false);
       setWarningText("Error: Neither name nor PA may be blank!");
       retVal = true;
     } else if (projectType === PROJECT_TYPE.PROPOSAL
               && (!crmId || crmId === "")) {
-      setCreateClickable(false);
       setWarningText("Error: CRM ID cannot be blank!");
       retVal = true;
     }
@@ -87,10 +85,7 @@ const CreateNewProjectModal = ({
 
   // Hook to update message to user/available actions.
   React.useEffect(() => {
-    if (checkForEmptyFields()) {
-      // empty (weird linter thing)
-    }
-    else {
+    !checkForEmptyFields() ? (
       projectType === PROJECT_TYPE.PROPOSAL ? (
         API.validatePartialProposalProject({
           opportunity_id: crmId
@@ -111,7 +106,6 @@ const CreateNewProjectModal = ({
           }
         })
       ) : (
-        (
           API.validatePartialProject({
             proj_description: projectName,
             pa_number: paNumber
@@ -137,8 +131,7 @@ const CreateNewProjectModal = ({
             }
           })
         )
-      )
-    }
+    ) : (setCreateClickable(false))
   }, [projectName, paNumber, crmId, projectType]);
 
   return (
