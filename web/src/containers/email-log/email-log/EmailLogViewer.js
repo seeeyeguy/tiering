@@ -13,10 +13,9 @@ import { Select, InputField } from "../../../components/StyledComponents";
 import EmailTable from "./EmailTable";
 import * as API from "./api";
 import DownloadButton from "./DownloadButton";
-import DownloadMissingButton from "./DownloadMissing";
 import { BUTTON_STATE } from "../../../components/Button";
 import API_ENDPOINTS from "../../../utils/api";
-import FileUploader from "./FileUploader";
+import FileUploader, { disableButton } from "./FileUploader";
 
 const getOneMonthAgo = () => {
   // This is used to set the startDateTime of the query.
@@ -261,11 +260,11 @@ const EmailLogViewer = () => {
                 be supporting .csv files.
               </li>
               <li>Upload one file at a time.</li>
-              <li>Data needs to be on first sheet.</li>
               <li>
                 <b> Required columns: </b>
                 Sector, Opportunity Name, and Priority Level.
               </li>
+              <li>Please wait ~1 minute after uploading to process file.</li>
             </ul>
           </span>
           <br />
@@ -290,12 +289,14 @@ const EmailLogViewer = () => {
           title="Export Pursuit Priorities"
           downloadButtonOnClick={downloadPriorityExport}
           status={buttonPriorityExportStatus}
+          disabled={disableButton}
         />
         <DownloadButton
           title="Validate Strategic Importance"
           color="is-warning"
           downloadButtonOnClick={validateStrategicImport}
           status={buttonStrategicValidate}
+          disabled={disableButton}
         />
       </EqualColumns>
       <TitledBox

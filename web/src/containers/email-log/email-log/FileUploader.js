@@ -4,6 +4,8 @@ import styled from "styled-components";
 
 import api from "../../../utils/api";
 
+export let disableButton = false;
+
 const DashedBox = styled.div`
   margin-top: 5% auto;
   margin-bottom: 5% auto;
@@ -120,19 +122,24 @@ class FileUploader extends Component {
     });
 
     this.dropzone.on("sending", () => {
+      disableButton = true;
       this.setState({ uploading: true, message: DEFAULT_DROPZONE_MSG });
     });
 
     this.dropzone.on("complete", file => {
+      disableButton = false;
       this.setState({ uploading: false });
     });
 
     this.dropzone.on("success", (_file, message) => {
+      disableButton = false;
       this.setState({
         message: (
           // eslint-disable-next-line jsx-a11y/label-has-associated-control
           <label>
             <UploadTextSuccess>Upload Successful</UploadTextSuccess>
+            Please allow ~1 minute to process
+            <br />
             Drag & Drop File Here
             <br />
             or Click to Overwrite
@@ -142,6 +149,7 @@ class FileUploader extends Component {
     });
 
     this.dropzone.on("error", (_file, errorMessage) => {
+      disableButton = false;
       console.error(errorMessage);
       this.setState({
         message: (
