@@ -64,11 +64,11 @@ const CreateNewProjectModal = ({
     if ((projectType === PROJECT_TYPE.PROGRAM
         || projectType === PROJECT_TYPE.IRAD)
         && (!paNumber || !projectName
-        || paNumber === "" || projectName === "")) {
+        || paNumber.trim() === "" || projectName.trim() === "")) {
       setWarningText("Error: Neither name nor PA may be blank!");
       retVal = true;
     } else if (projectType === PROJECT_TYPE.PROPOSAL
-              && (!crmId || crmId === "")) {
+              && (!crmId || crmId.trim() === "")) {
       setWarningText("Error: CRM ID cannot be blank!");
       retVal = true;
     }

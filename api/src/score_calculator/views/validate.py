@@ -47,30 +47,33 @@ def validate_partial_project(request):
         pa = data["pa_number"]
 
         # Case either option blank
-        if not name or not pa:
+        if not name.strip() or not pa.strip():
             return HttpResponse(
                 f"Neither name nor PA may be blank!", status=status.HTTP_400_BAD_REQUEST
             )
 
         matching_name = ProjectTable.objects.filter(proj_description=name)
         matching_PA = ProjectTable.objects.filter(pa_number=pa)
-        matching_name_and_PA = ProjectTable.objects.filter(proj_description=name,
-                                pa_number=pa)
+        matching_name_and_PA = ProjectTable.objects.filter(
+            proj_description=name, pa_number=pa
+        )
 
         # For Pylint errors
         return_response = 0
 
         # Case never-before-seen Name & PA (gold star!)
         if (
-            len(matching_name) == 0 and len(matching_PA) == 0 and
-            len(matching_name_and_PA) == 0
+            len(matching_name) == 0
+            and len(matching_PA) == 0
+            and len(matching_name_and_PA) == 0
         ):
             return_response = HttpResponse(status=status.HTTP_200_OK)
 
         # Case name already in use
         elif (
-            len(matching_name) != 0 and len(matching_PA) == 0 and
-            len(matching_name_and_PA) == 0
+            len(matching_name) != 0
+            and len(matching_PA) == 0
+            and len(matching_name_and_PA) == 0
         ):
             return_response = HttpResponse(
                 f"Another project with name '{name}' already exists.",
@@ -79,8 +82,9 @@ def validate_partial_project(request):
 
         # Case PA already in use
         elif (
-            len(matching_name) == 0 and len(matching_PA) != 0 and
-            len(matching_name_and_PA) == 0
+            len(matching_name) == 0
+            and len(matching_PA) != 0
+            and len(matching_name_and_PA) == 0
         ):
             return_response = HttpResponse(
                 f"Another project with PA number '{pa}' already exists.",
@@ -89,22 +93,26 @@ def validate_partial_project(request):
 
         # Case name and PA already in use, but not together
         elif (
-            len(matching_name) != 0 and len(matching_PA) != 0 and
-            len(matching_name_and_PA) == 0
+            len(matching_name) != 0
+            and len(matching_PA) != 0
+            and len(matching_name_and_PA) == 0
         ):
             # Pylint error fix
-            response = (f"Projects with PA number '{pa}' and projects with"
-                        f" name '{name}' already exists.")
+            response = (
+                f"Projects with PA number '{pa}' and projects with"
+                f" name '{name}' already exists."
+            )
             return_response = HttpResponse(
-                response,
-                status=status.HTTP_300_MULTIPLE_CHOICES,
+                response, status=status.HTTP_300_MULTIPLE_CHOICES
             )
 
         # Case PA already in use
         elif len(matching_name_and_PA) != 0:
             return_response = HttpResponse(
-                (f"Another project with PA number '{pa}' and name '{name}'"
-                 f"already exists."),
+                (
+                    f"Another project with PA number '{pa}' and name '{name}'"
+                    f"already exists."
+                ),
                 status=status.HTTP_409_CONFLICT,
             )
 
@@ -112,7 +120,7 @@ def validate_partial_project(request):
         else:
             return_response = HttpResponse(
                 "Unexpected error occured.",
-                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 
         return return_response
@@ -155,7 +163,7 @@ def validate_partial_proposal_project(request):
         return_response = 0
 
         # Case option is blank
-        if not crm:
+        if not crm.strip():
             return HttpResponse(
                 f"CRM ID cannot be blank!", status=status.HTTP_400_BAD_REQUEST
             )
