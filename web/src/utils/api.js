@@ -13,6 +13,7 @@ const api = {
   TIERING: {
     v1: {
       GET_MODE: "/tiering/v1/get_mode",
+      GET_CONN_STATUS: "/tiering/v1/get_conn_status",
     },
   },
   SCORE_CALCULATOR: {
@@ -29,7 +30,8 @@ const api = {
       MARK_PROJECT_INACTIVE: "/score_calculator/v1/mark_project_inactive",
       SEARCH_PROJECTS: "/score_calculator/v1/search_projects",
       VALIDATE_PARIAL_PROJECT: "/score_calculator/v1/validate_partial_project",
-      VALIDATE_PARIAL_PROPOSAL_PROJECT: "/score_calculator/v1/validate_partial_proposal_project",
+      VALIDATE_PARIAL_PROPOSAL_PROJECT:
+        "/score_calculator/v1/validate_partial_proposal_project",
       SEARCH_EMAIL_LOG: "/score_calculator/v1/search_email_log",
       EXPORT_EMAIL_LOG: "/score_calculator/v1/get_email_log_export",
       EXPORT_MISSING_PM: "/score_calculator/v1/get_missing_pm_export",
