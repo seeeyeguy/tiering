@@ -66,7 +66,7 @@ def copy_user_priority_file(user_file, dest_filepath):
     f = user_file
     if f.size < 1:
         LOGGER.exception("Error: Pursuit Priority has no data.")
-    dest_filename = IMPORT_EXCEL_FILE_PATH.replace("Priority", "KATZ")
+    dest_filename = IMPORT_EXCEL_FILE_PATH
     with open(dest_filename, "wb+") as destination:
         for chunk in f.chunks():
             destination.write(chunk)
