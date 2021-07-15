@@ -99,7 +99,10 @@ def update_strategic_importance(request):
             # Ensure that only one of these jobs is running at a time
             jobs = scheduler.get_jobs()
             for job in jobs:
-                if "job_name" in job.meta and job.meta["job_name"] == STRAT_IMPORT_JOB_NAME:
+                if (
+                    "job_name" in job.meta
+                    and job.meta["job_name"] == STRAT_IMPORT_JOB_NAME
+                ):
                     job.delete()
 
             # Schedule new job for updating strategic importance
