@@ -17,7 +17,6 @@ import SelectSaveActionModal from "./SelectSaveActionModal";
 import Comment from "./Comment";
 import * as API from "./api";
 import { defaultDropdowns, defaultProposalDropdowns } from "./dropdowns";
-import { EqualColumns } from "@pmo-common/react-components";
 
 export const requiredIradPrgmKeys = [
   "proj_description",
@@ -1016,111 +1015,108 @@ class Calculator extends Component {
             />
           </div>
           <div className="column" style={{ flexGrow: 10 }}>
-            <EqualColumns>
-              <Questionnaire
-                project_type={project_type}
-                // Project Name - For purposes of validating dropdowns
-                project={project}
-                // Contract Type
-                proposalContractType={proposal_contract_type}
-                proposalContractTypeOnChange={e => {
-                  this.handleRecalculate(e, "proposal_contract_type");
-                }}
-                proposalContractTypes={proposal_contract_types}
-                // Strategic Importance
-                strategicImportance={strategic_importance}
-                strategicImportanceOnChange={e => {
-                  this.handleRecalculate(e, "strategic_importance");
-                }}
-                strategicImportances={strategic_importances}
-                // Program Type
-                programType={program_type}
-                programTypeOnChange={e => {
-                  this.handleRecalculate(e, "program_type");
-                }}
-                programTypes={program_types}
-                // Solution Type
-                solutionType={solution_type}
-                solutionTypeOnChange={e => {
-                  this.handleRecalculate(e, "solution_type");
-                }}
-                solutionTypes={solution_types}
-                // Sole Source
-                soleSource={sole_source}
-                soleSourceOnChange={e => {
-                  this.handleRecalculate(e, "sole_source");
-                }}
-                soleSources={sole_sources}
-                // L3Harris Role
-                l3HarrisRole={l3harris_role}
-                l3HarrisRoleOnChange={e => {
-                  this.handleRecalculate(e, "l3harris_role");
-                }}
-                l3HarrisRoles={l3harris_roles}
-                // Strategic Beachhead
-                strategicBeachhead={strategic_beachhead}
-                strategicBeachheads={strategic_beachheads}
-                strategicBeachheadOnChange={event => {
-                  this.handleRecalculate(event, "strategic_beachhead");
-                }}
-                // OpportunityType
-                opportunityType={opportunity_type}
-                opportunityTypes={opportunity_types}
-                opportunityTypeOnChange={event => {
-                  this.handleRecalculate(event, "opportunity_type");
-                }}
-                // Contract Type
-                contractType={contract_type}
-                contractTypes={contract_types}
-                contractTypeOnChange={e => {
-                  this.handleRecalculate(e, "contract_type");
-                }}
-                // Customer
-                customer={customer}
-                customers={customers}
-                customerOnChange={e => {
-                  this.handleRecalculate(e, "customer");
-                }}
-                // Dependency
-                dependency={dependency}
-                dependencies={dependencies}
-                dependencyOnChange={e => {
-                  this.handleRecalculate(e, "dependency");
-                }}
-                // MR
-                mr={mr}
-                mrs={mrs}
-                mrOnChange={e => {
-                  this.handleRecalculate(e, "mr");
-                }}
-                // Schedule
-                schedule={schedule}
-                schedules={schedules}
-                scheduleOnChange={e => {
-                  this.handleRecalculate(e, "schedule");
-                }}
-                // Strategic
-                strategic={strategic}
-                strategics={strategics}
-                strategicOnChange={e => {
-                  this.handleRecalculate(e, "strategic");
-                }}
-                // Sub K/SC
-                sub_k_sc={sub_k_sc}
-                sub_k_scs={subkscs}
-                sub_k_scOnChange={e => {
-                  this.handleRecalculate(e, "sub_k_sc");
-                }}
-                // Technical
-                technical={technical}
-                technicals={technicals}
-                technicalOnChange={e => {
-                  this.handleRecalculate(e, "technical");
-                }}
-                forceCreateNew={forceCreateNew}
-              />
-              <ConnectionIndicators />
-            </EqualColumns>
+            <Questionnaire
+              project_type={project_type}
+              // Project Name - For purposes of validating dropdowns
+              project={project}
+              // Contract Type
+              proposalContractType={proposal_contract_type}
+              proposalContractTypeOnChange={e => {
+                this.handleRecalculate(e, "proposal_contract_type");
+              }}
+              proposalContractTypes={proposal_contract_types}
+              // Strategic Importance
+              strategicImportance={strategic_importance}
+              strategicImportanceOnChange={e => {
+                this.handleRecalculate(e, "strategic_importance");
+              }}
+              strategicImportances={strategic_importances}
+              // Program Type
+              programType={program_type}
+              programTypeOnChange={e => {
+                this.handleRecalculate(e, "program_type");
+              }}
+              programTypes={program_types}
+              // Solution Type
+              solutionType={solution_type}
+              solutionTypeOnChange={e => {
+                this.handleRecalculate(e, "solution_type");
+              }}
+              solutionTypes={solution_types}
+              // Sole Source
+              soleSource={sole_source}
+              soleSourceOnChange={e => {
+                this.handleRecalculate(e, "sole_source");
+              }}
+              soleSources={sole_sources}
+              // L3Harris Role
+              l3HarrisRole={l3harris_role}
+              l3HarrisRoleOnChange={e => {
+                this.handleRecalculate(e, "l3harris_role");
+              }}
+              l3HarrisRoles={l3harris_roles}
+              // Strategic Beachhead
+              strategicBeachhead={strategic_beachhead}
+              strategicBeachheads={strategic_beachheads}
+              strategicBeachheadOnChange={event => {
+                this.handleRecalculate(event, "strategic_beachhead");
+              }}
+              // OpportunityType
+              opportunityType={opportunity_type}
+              opportunityTypes={opportunity_types}
+              opportunityTypeOnChange={event => {
+                this.handleRecalculate(event, "opportunity_type");
+              }}
+              // Contract Type
+              contractType={contract_type}
+              contractTypes={contract_types}
+              contractTypeOnChange={e => {
+                this.handleRecalculate(e, "contract_type");
+              }}
+              // Customer
+              customer={customer}
+              customers={customers}
+              customerOnChange={e => {
+                this.handleRecalculate(e, "customer");
+              }}
+              // Dependency
+              dependency={dependency}
+              dependencies={dependencies}
+              dependencyOnChange={e => {
+                this.handleRecalculate(e, "dependency");
+              }}
+              // MR
+              mr={mr}
+              mrs={mrs}
+              mrOnChange={e => {
+                this.handleRecalculate(e, "mr");
+              }}
+              // Schedule
+              schedule={schedule}
+              schedules={schedules}
+              scheduleOnChange={e => {
+                this.handleRecalculate(e, "schedule");
+              }}
+              // Strategic
+              strategic={strategic}
+              strategics={strategics}
+              strategicOnChange={e => {
+                this.handleRecalculate(e, "strategic");
+              }}
+              // Sub K/SC
+              sub_k_sc={sub_k_sc}
+              sub_k_scs={subkscs}
+              sub_k_scOnChange={e => {
+                this.handleRecalculate(e, "sub_k_sc");
+              }}
+              // Technical
+              technical={technical}
+              technicals={technicals}
+              technicalOnChange={e => {
+                this.handleRecalculate(e, "technical");
+              }}
+              forceCreateNew={forceCreateNew}
+            />
             <ResultsSection
               project_type={project_type}
               impact={impact}

@@ -43,30 +43,27 @@ function connStatus(isConnected) {
   );
 }
 
-// Label with info bubble icon
+// Label with info bubble icon anchored right
 const IsConnectedToggle = ({ title, isConnected, toolTipContent }) => {
   return (
-    <EqualColumns>
-      <label className="label">
-        {title}
-        {connStatus(isConnected)}
-      </label>
-      <div>
-        <Tippy content={toolTipContent} placement="bottom-end" delay={[,]}>
-          <FloatRightAnchor className="fas fa-info-circle">
-            <FontAwesomeIcon
-              className="fas"
-              icon={faInfoCircle}
-              style={{ color: defaultIconColor }}
-            />
-          </FloatRightAnchor>
-        </Tippy>
-      </div>
-    </EqualColumns>
+    <label className="label">
+      {title}
+      {connStatus(isConnected)}
+      <Tippy content={toolTipContent} placement="bottom-end" delay={[,]}>
+        <FloatRightAnchor className="fas fa-info-circle">
+          <FontAwesomeIcon
+            className="fas"
+            icon={faInfoCircle}
+            style={{ color: defaultIconColor }}
+          />
+        </FloatRightAnchor>
+      </Tippy>
+    </label>
   );
 };
 
-export const ConnectionIndicators = () => {
+// Title box with indicators for CRM and PMEO Metadata
+const ConnectionIndicators = () => {
   const [crmIndicator, setCrmIndicator] = React.useState("Loading...");
   const [pmeomdIndicator, setPmeomdIndicator] = React.useState("Loading...");
   const [_warningText, setWarningText] = React.useState("");
@@ -98,3 +95,20 @@ export const ConnectionIndicators = () => {
     </TitledBox>
   );
 };
+
+// Indicators placed in flexgrow column
+const ConnIndFlexSection = () => {
+  return (
+    <>
+      <div className="columns is-desktop">
+        <div className="column">
+          <ConnectionIndicators />
+        </div>
+        {/* flexGrow options: 3.5, 3 */}
+        <div className="column" style={{ flexGrow: 3 }} />
+      </div>
+    </>
+  );
+};
+
+export default ConnIndFlexSection;
