@@ -110,6 +110,12 @@ const ProjectInfo = ({
   newProjectModalVisible,
   setNewProjectModalVisible,
   toggleVisibleModals,
+  programManager,
+  programManagerOnChange,
+  financeManager,
+  financeManagerOnChange,
+  contractsManager,
+  contractsManagerOnChange,
 }) => {
   const paValid = !project || paNumber;
   const segments = Object.keys(SegmentSectorDivisionMapping).sort();
@@ -123,9 +129,6 @@ const ProjectInfo = ({
 
   const [_mode, setMode] = React.useState(null);
   const [_warningText, setWarningText] = React.useState("");
-  const [ProgramManager, setProgramManager] = React.useState("");
-  const [ContractsManager, setContractsManager] = React.useState("");
-  const [FinanceManager, setFinanceManager] = React.useState("");
   const [StartDate, setStartDate] = React.useState("");
   const [EndDate, setEndDate] = React.useState("");
   const [ContractValue, setContractValue] = React.useState("");
@@ -181,8 +184,8 @@ const ProjectInfo = ({
       .then(resp => {
         if (resp.status === 200) {
           setWarningText("");
-          callIfDefined(resp.data.ProgramManager, setProgramManager);
-          callIfDefined(resp.data.ContractsManager, setContractsManager);
+          callIfDefined(resp.data.ProgramManager, value => programManagerOnChange({ value }));
+          callIfDefined(resp.data.ContractsManager, value => contractsManagerOnChange({ value }));
         } else {
           // Case GCH Database is not online
           setWarningText(`Error: ${resp.data}`);
@@ -194,7 +197,7 @@ const ProjectInfo = ({
         setWarningText(`Error: ${resp.error.message}`);
       } else {
         setWarningText("");
-        callIfDefined(resp.data.FinanceManager, setFinanceManager);
+        callIfDefined(resp.data.FinanceManager, value => financeManagerOnChange({ value }));
         callIfDefined(resp.data.StartDate, setStartDate);
         callIfDefined(resp.data.EndDate, setEndDate);
         callIfDefined(resp.data.ContractValue, setContractValue);
@@ -230,7 +233,7 @@ const ProjectInfo = ({
         if (resp.CompetitionType) soleSourceOnChange(resp.CompetitionType);
         if (resp.BusinessType)
           internationalDomesticCommercialOnChange(resp.BusinessType);
-        if (resp.ProgramManager) setProgramManager(resp.ProgramManager);
+        if (resp.ProgramManager) programManagerOnChange(resp.ProgramManager);
       })
       .catch(err => {
         setWarningText(`Error: ${err}`);
@@ -373,8 +376,8 @@ const ProjectInfo = ({
           />
           <InputField
             title="Contracts Manager"
-            value={ContractsManager || "Not Specified"}
-            onChange={setContractsManager}
+            value={contractsManager || "Not Specified"}
+            onChange={contractsManagerOnChange}
             debounce
             readOnly
             disabled
@@ -385,16 +388,16 @@ const ProjectInfo = ({
                 ? "BD Manager"
                 : "Program Manager"
             }
-            value={ProgramManager || "Not Specified"}
-            onChange={setProgramManager}
+            value={programManager || "Not Specified"}
+            onChange={programManagerOnChange}
             debounce
             readOnly
             disabled
           />
           <InputField
             title="Finance Manager"
-            value={FinanceManager || "Not Specified"}
-            onChange={setFinanceManager}
+            value={financeManager || "Not Specified"}
+            onChange={financeManagerOnChange}
             debounce
             readOnly
             disabled

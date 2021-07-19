@@ -49,7 +49,7 @@ def export_complete_project_table_plus_people():
         "final_tier",
         "calculated_tier",
         "contract_value",
-        "contract_manager",
+        "contracts_manager",
         "program_manager",
         "finance_manager",
         "is_active",
