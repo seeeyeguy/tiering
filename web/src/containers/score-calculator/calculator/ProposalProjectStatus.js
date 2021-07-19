@@ -37,6 +37,13 @@ const PRIORITY_MAP = {
   Other: "1 - Very Low",
 };
 
+const STRAT_IMPORTANCE_MAP = {
+  "9 - High": 4,
+  "5 - Medium": 3,
+  "3 - Low": 2,
+  "1 - Very Low": 1,
+};
+
 const ProposalProjectStatus = ({
   project,
   projectName,
@@ -75,16 +82,16 @@ const ProposalProjectStatus = ({
         sector: sector,
       })
       .then(resp => {
+        // Do not update Strategic Importance if it is lower
         if (
           resp.status === 200 &&
           resp.data.StrategicImportance &&
-          resp.data.StrategicImportance !== strategicImportance
+          STRAT_IMPORTANCE_MAP[PRIORITY_MAP[resp.data.StrategicImportance]] >=
+            STRAT_IMPORTANCE_MAP[strategicImportance]
         ) {
           strategicImportanceOnChange({
             value: PRIORITY_MAP[resp.data.StrategicImportance],
           });
-        } else {
-          strategicImportanceOnChange({ value: PRIORITY_MAP["Other"] });
         }
       });
   }, [sector, projectName]);
@@ -106,7 +113,7 @@ const ProposalProjectStatus = ({
           <StatusSelect
             title="Strategic Importance"
             hoverText={TIP.strategicToolTip}
-            value={strategicImportance || "1 - Very Low"}
+            value={strategicImportance}
             project={project}
             optionsArr={strategicImportances}
             onChange={strategicImportanceOnChange}
