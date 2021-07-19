@@ -24,6 +24,10 @@ const StyledButton = styled.button`
   }
 `;
 
+const StyledIcon = styled(FontAwesomeIcon)`
+  margin-right: 0.5rem;
+`;
+
 const CenterChildren = styled.div`
   width: 100%;
   display: flex;
@@ -41,51 +45,42 @@ const Button = ({ children, status, color = null, ...rest }) => {
     case BUTTON_STATE.SAVED:
       return (
         <StyledButton className="button is-success" {...rest} disabled>
-          <FontAwesomeIcon icon={faCheck} style={{ marginRight: "0.5rem" }} />
+          <StyledIcon icon={faCheck} />
           Save Successful
         </StyledButton>
       );
     case BUTTON_STATE.UNDO_COMPLETE:
       return (
         <StyledButton className="button is-primary" {...rest} disabled>
-          <FontAwesomeIcon icon={faCheck} style={{ marginRight: "0.5rem" }} />
+          <StyledIcon icon={faCheck} />
           Reset Successful
         </StyledButton>
       );
     case BUTTON_STATE.DOWNLOAD_COMPLETE:
       return (
         <StyledButton className="button is-success" {...rest} disabled>
-          <FontAwesomeIcon
-            icon={faFileDownload}
-            style={{ marginRight: "0.5rem" }}
-          />
+          <StyledIcon icon={faFileDownload} />
           File Downloading
         </StyledButton>
       );
     case BUTTON_STATE.PROCESS_STARTED:
       return (
         <StyledButton className="button is-success" {...rest} disabled>
-          <FontAwesomeIcon
-            icon={faFileDownload}
-            style={{ marginRight: "0.5rem" }}
-          />
+          <StyledIcon icon={faFileDownload} />
           Process started, please allow time to finish
         </StyledButton>
       );
       case BUTTON_STATE.PROCESS_FAILED:
       return (
         <StyledButton className="button is-danger" {...rest} disabled>
-          <FontAwesomeIcon
-            icon={faFileDownload}
-            style={{ marginRight: "0.5rem" }}
-          />
+          <StyledIcon icon={faFileDownload} />
           Process failed
         </StyledButton>
       );
       case BUTTON_STATE.PROCESS_SUCCESS:
       return (
         <StyledButton className="button is-success" {...rest} disabled>
-          <FontAwesomeIcon icon={faCheck} style={{ marginRight: "0.5rem" }} />
+          <StyledIcon icon={faCheck} />
           Process Successful
         </StyledButton>
       );

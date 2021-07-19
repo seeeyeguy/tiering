@@ -5,8 +5,8 @@ import styled from "styled-components";
 import api from "../../../utils/api";
 
 const DashedBox = styled.div`
-  margin-top: 5% auto;
-  margin-bottom: 5% auto;
+  margin-top: auto;
+  margin-bottom: auto;
   margin-right: 15%;
   margin-left: 15%;
   height: auto;
@@ -127,6 +127,7 @@ class FileUploader extends Component {
     this.dropzone.on("complete", file => {
       this.props.setUploading(false);
       this.setState({ uploading: false });
+      this.dropzone.removeFile(file);
     });
 
     this.dropzone.on("success", (_file, message) => {
