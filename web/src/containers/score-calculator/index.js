@@ -13,11 +13,13 @@ const StyledPageBackground = styled(PageBackground)`
 
 export default function TieringLayout(props) {
   return (
-    <StyledPageBackground className="box no-box-shadow">
-      <Calculator {...props} />
-    </StyledPageBackground>
-    <StyledPageBackground className="box no-box-shadow">
-      <ConnIndFlexSection/>
-    </StyledPageBackground>
+    <>
+      <StyledPageBackground className="box no-box-shadow">
+        <Calculator {...props} />
+      </StyledPageBackground>
+      <StyledPageBackground className="box no-box-shadow">
+        <ConnIndFlexSection />
+      </StyledPageBackground>
+    </>
   );
 }
