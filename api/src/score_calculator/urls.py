@@ -27,6 +27,26 @@ urlpatterns = [
         "calculate_tiering", views.calculate_tiering, name="calculate_tiering"
     ),
     path_generator(
+        "update_strategic_importance",
+        views.update_strategic_importance,
+        name="update_strategic_importance",
+    ),
+    path_generator(
+        "validate_strategic_importance",
+        views.validate_strategic_importance,
+        name="validate_strategic_importance",
+    ),
+    path_generator(
+        "fetch_project_strategic_importance",
+        views.fetch_project_strategic_importance,
+        name="fetch_project_strategic_importance",
+    ),
+    path_generator(
+        "get_pursuit_priorities_export",
+        views.get_pursuit_priorities_export,
+        name="get_pursuit_priorities_export",
+    ),
+    path_generator(
         "get_missing_pm_export",
         views.get_missing_pm_export,
         name="get_missing_pm_export",

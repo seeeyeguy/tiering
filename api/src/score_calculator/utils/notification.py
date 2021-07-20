@@ -63,7 +63,8 @@ def send_email(
         - use_case <string>: Variable to specify different templates depending
                     on the use case. Possible values are "update" (default),
                     "ingest", "crm_ingest", "pim_failure", "crm_failure",
-                    , "request_update", "connection_failure", "connection_restored".
+                    "request_update", "connection_failure",
+                    "connection_restored", "priority_failure".
         - TO <list> or None: Recipient list. If None provided reach out to
                     GCS DWH to determine recipients. If something provided as
                     parameter use that instead verbatim. Used for testing.
@@ -122,6 +123,7 @@ def send_email(
         "crm_failure",
         "connection_failure",
         "connection_restored",
+        "priority_failure",
     ):
         TIME = project.last_edited_at.strftime("%m/%d/%Y at %I:%M:%S %p")
         NAME = project.proj_description or "(Unnamed)"
@@ -150,12 +152,17 @@ Thank you
         """
     # pylint: disable = line-too-long
     # Case: use case is failure in tiering then send specific template to developers to resolve the issue
-    elif use_case in ("pim_failure", "crm_failure"):
+    elif use_case in ("pim_failure", "crm_failure", "priority_failure"):
 
-        ingest_name = "PIM" if use_case == "pim_failure" else "CRM"
+        email_elems = {
+            "pim_failure": ("PIM", "developers"),
+            "crm_failure": ("CRM", "developers"),
+            "priority_failure": ("Pursuit Priorities", "admin"),
+        }
+        ingest_name, addressee = email_elems[use_case]
         message["Subject"] = f"{ingest_name} Ingest Failure"
         text = f"""\
-Hello developers,
+Hello {addressee},
 
 Tiering has encountered a {ingest_name} ingest failure. Please resolve this issue.
 
@@ -246,6 +253,7 @@ Thank you
         "crm_failure",
         "connection_failure",
         "connection_restored",
+        "priority_failure",
     ):
         EmailLog.objects.create(
             recipients=str(";".join(TO)),

@@ -56,8 +56,6 @@ def get_conn_status(request):
             err_attrib = f"{indicator}Error"
             conn_status[err_attrib] = connections[conn]["error"]
 
-            LOGGER.info("Indicators: %s", str(conn_status))
-
     except (KeyError, Exception) as e:
 
         LOGGER.exception("Connection Status Construction Failed: %s", str(e))
