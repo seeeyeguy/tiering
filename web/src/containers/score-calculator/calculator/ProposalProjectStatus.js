@@ -82,7 +82,14 @@ const ProposalProjectStatus = ({
         sector: sector,
       })
       .then(resp => {
-        // Do not update Strategic Importance if it is lower
+        /*
+          Do not update Strategic Importance if it is lower
+          PRIORITY_MAP maps to strategic importance dropdown option
+          STRAT_IMPORTANCE_MAP maps to integer for comparison of the
+          dropdown options to determine if the strategic importance
+          in the response is greater than or equal to the current
+          strategic importance
+        */
         if (
           resp.status === 200 &&
           resp.data.StrategicImportance &&
