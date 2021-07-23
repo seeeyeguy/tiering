@@ -26,7 +26,7 @@ def export_complete_project_table_plus_people():
     for project in all_projects:
         p_dict = model_to_dict(project)
         p_dict["last_edited_at"] = str(project.last_edited_at)
-        p_dict = add_external_project_fields(p_dict)
+        # p_dict = add_external_project_fields(p_dict)
 
         all_projects_lod.append(p_dict)
 

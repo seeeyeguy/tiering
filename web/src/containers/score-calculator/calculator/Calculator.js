@@ -900,27 +900,15 @@ class Calculator extends Component {
               majorProgramOnChange={e => this.setState({ mp: e.target.value })}
               contractsManager={contracts_manager}
               contractsManagerOnChange={opt => {
-                this.setState({ contractsManager: opt.value });
-              }}
-              contractsManagerEmail={contracts_manager_email}
-              contractsManagerEmailOnChange={opt => {
-                this.setState({ contractsManagerEmail: opt.value });
+                this.setState({ contracts_manager: opt.value });
               }}
               financeManager={finance_manager}
               financeManagerOnChange={opt => {
-                this.setState({ financeManager: opt.value });
-              }}
-              financeManagerEmail={finance_manager_email}
-              financeManagerEmailOnChange={opt => {
-                this.setState({ financeManagerEmail: opt.value });
+                this.setState({ finance_manager: opt.value });
               }}
               programManager={program_manager}
               programManagerOnChange={opt => {
-                this.setState({ programManager: opt.value });
-              }}
-              programManagerEmail={program_manager_email}
-              programManagerEmailOnChange={opt => {
-                this.setState({ programManagerEmail: opt.value });
+                this.setState({ program_manager: opt.value });
               }}
               contractValue={contract_value}
               contractValueOnChange={opt => {

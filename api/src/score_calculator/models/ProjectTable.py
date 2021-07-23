@@ -249,6 +249,85 @@ class ProjectTable(models.Model):
 
         return self
 
+    def update_email_manager_fields(self, save=True):
+        """ Update email manager fields from either PMEO (Projects & IRADs) or
+        CRM (Proposals) """
+
+        # Abort if running in test mode (external tables don't exist there)
+        if os.getenv("ENV") == "test":
+            return self
+
+        if self.project_type in [PROJECT_TYPE_IRAD, PROJECT_TYPE_PROGRAM]:
+            # Use PMEO MD to update fields
+            try:
+                pmeo_object = PMEOMDWHMapping.objects.get(project_id=self.pa_number)
+
+                # Only overwrite fields if PMEO data is not null
+                def setValue(prev, curr):
+                    return curr if curr else prev
+
+                self.contracts_manager_email = setValue(
+                    self.contracts_manager_email, pmeo_object.contract_manager_email
+                )
+                self.finance_manager_email = setValue(
+                    self.finance_manager_email, pmeo_object.finance_manager_email
+                )
+                self.program_manager_email = setValue(
+                    self.program_manager_email, pmeo_object.program_manager_email
+                )
+
+            except PMEOMDWHMapping.DoesNotExist:
+                # Record does not exist in PMEO, nothing to do.
+                pass
+
+            if save:
+                self.save_without_date_update()
+
+        elif self.project_type in [PROJECT_TYPE_PROPOSAL]:
+            # Use CRM to update manager email fields
+            try:
+                crm_object = (
+                    CRM.objects.filter(opportunity_id=self.opportunity_id)
+                    .order_by("modified_date")
+                    .last()
+                )
+
+                if not crm_object:
+                    raise CRM.DoesNotExist(
+                        f"CRM entry does not exist for crm_id={self.opportunity_id}"
+                    )
+
+                LOGGER.info("Program Manager Email: %s", crm_object.owner_email)
+
+                self.program_manager_email = crm_object.owner_email
+
+                if not self.program_manager_email:
+                    self.program_manager_email = get_email_from_name(
+                        self.program_manager
+                    )
+
+                LOGGER.info("Program Manager Email: %s", self.program_manager_email)
+
+            except CRM.DoesNotExist:
+                # Record does not exist in CRM, nothing to do.
+                pass
+
+            if save:
+                self.save_without_date_update()
+        else:
+            # Invalid project type, should never happen at time of writing this code.
+            raise ValidationError(
+                (
+                    f"Invalid project_type {self.project_type}."
+                    "\nHint: If you are adding a new Project Type, "
+                    "add it to ProjectTable.update_manager_emails "
+                    "along with code to update any relevant "
+                    "manager fields."
+                )
+            )
+
+        return self
+
     class Meta:
         """Meta of the ProjectTable class."""
 

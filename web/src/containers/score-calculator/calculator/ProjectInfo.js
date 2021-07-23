@@ -233,7 +233,7 @@ const ProjectInfo = ({
         if (resp.CompetitionType) soleSourceOnChange(resp.CompetitionType);
         if (resp.BusinessType)
           internationalDomesticCommercialOnChange(resp.BusinessType);
-        if (resp.ProgramManager) programManagerOnChange(resp.ProgramManager);
+        if (resp.ProgramManager) programManagerOnChange({value:resp.ProgramManager});
       })
       .catch(err => {
         setWarningText(`Error: ${err}`);
