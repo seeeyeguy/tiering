@@ -64,7 +64,7 @@ services:
             - FDW_PASSWORD=${FDW_PASSWORD}
             - FDW_HOST=${FDW_HOST}
             - FDW_PORT=${FDW_PORT}
-			- DEV_ENGINEERS=${DEV_ENGINEERS}
+            - DEV_ENGINEERS=${DEV_ENGINEERS}
             - RUN_CRM_INGEST=${RUN_CRM_INGEST}
 
         volumes:

@@ -57,6 +57,24 @@ const CreateNewProjectModal = ({
     }
   }, []);
 
+  // Function to set error messages for when paNumber, projectName,
+  // or crmId is null or an empty string so we don't hit the endpoint.
+  function checkForEmptyFields() {
+    let retVal = false;
+    if ((projectType === PROJECT_TYPE.PROGRAM
+        || projectType === PROJECT_TYPE.IRAD)
+        && (!paNumber || !projectName
+        || paNumber.trim() === "" || projectName.trim() === "")) {
+      setWarningText("Error: Neither name nor PA may be blank!");
+      retVal = true;
+    } else if (projectType === PROJECT_TYPE.PROPOSAL
+              && (!crmId || crmId.trim() === "")) {
+      setWarningText("Error: CRM ID cannot be blank!");
+      retVal = true;
+    }
+    return retVal;
+  }
+
   React.useEffect(() => {
     document.addEventListener("keydown", escFunction, false);
 
@@ -67,7 +85,7 @@ const CreateNewProjectModal = ({
 
   // Hook to update message to user/available actions.
   React.useEffect(() => {
-    {
+    !checkForEmptyFields() ? (
       projectType === PROJECT_TYPE.PROPOSAL ? (
         API.validatePartialProposalProject({
           opportunity_id: crmId
@@ -113,12 +131,12 @@ const CreateNewProjectModal = ({
             }
           })
         )
-    }
+    ) : (setCreateClickable(false))
   }, [projectName, paNumber, crmId, projectType]);
 
   return (
     <div className={`modal ${visible ? "is-active" : ""}`}>
-      <div className="modal-background"></div>
+      <div className="modal-background" />
       <Modal className="modal-card">
         <ModalHeader className="modal-card-head">
           <p className="modal-card-title">

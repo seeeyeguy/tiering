@@ -7,7 +7,7 @@ import {
   TitledBox as BaseTitledBox,
   SelectField,
   InputField as BaseInputField,
-  TextAreaField as BaseTextAreaField
+  TextAreaField as BaseTextAreaField,
 } from "@pmo-common/react-components";
 // eslint-disable-next-line import/no-unresolved
 import VirtualizedSelectField from "react-select-virtualized";
@@ -94,6 +94,11 @@ export const StyledTable = styled.div`
       }
     }
   }
+`;
+
+// Added this component to style ToolTip that downloads Tiering Formulas.
+export const FloatRightAnchor = styled.a`
+  float: right;
 `;
 
 export const PulledRightItalics = styled.div`
@@ -230,7 +235,7 @@ const faIconInfoBoxStyle = {
   position: "absolute",
   top: "15px",
   right: "20px",
-  fontSize: "1em"
+  fontSize: "1em",
 };
 
 export const InputField = ({ className, ...rest }) => {
@@ -255,7 +260,7 @@ export const InfoField = ({
     <div
       style={{
         position: "relative",
-        paddingBottom: noBottomPad ? "0px" : "10px"
+        paddingBottom: noBottomPad ? "0px" : "10px",
       }}
     >
       <div
@@ -264,7 +269,7 @@ export const InfoField = ({
             ? {
                 ...faIconStyleField,
                 top: top || defaultTop,
-                right: right || defaultRightShift
+                right: right || defaultRightShift,
               }
             : { ...faIconStyleField }
         }
@@ -298,7 +303,7 @@ const defaultRightShift = "2px";
 const faIconStyleField = {
   ...faIconInfoBoxStyle,
   top: defaultTopShift,
-  right: defaultRightShift
+  right: defaultRightShift,
 };
 
 export const TextAreaField = ({ className, ...rest }) => {

@@ -155,3 +155,26 @@ export const opportunityTypeTooltip = (
 export const strategicBeachheadTooltip = (
   <p>Does this opportunity open a path to significant future work?</p>
 );
+
+export const downloadFormulasToolTip = (
+  <p>Click on this gray info icon to download the formulas document.</p>
+);
+
+/**
+ * 3: External Data Store Connectivity
+ */
+
+export const crmStatusToolTip = (
+  <p>
+    If CRM (via FDW) connection is down, you can manually populate the
+    information from CRM, but once the CRM connection is restored it is
+    recommended to resave your entry to capture all CRM data.
+  </p>
+);
+
+export const pmeomdStatusToolTip = (
+  <p>
+    If PMEO Metadata connection is down, you will still be able to save project
+    information to the Tiering database.
+  </p>
+);

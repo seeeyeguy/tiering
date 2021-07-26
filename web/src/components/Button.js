@@ -9,6 +9,9 @@ export const BUTTON_STATE = Object.freeze({
   UNDO_COMPLETE: 2,
   STANDBY: 3,
   DOWNLOAD_COMPLETE: 4,
+  PROCESS_STARTED: 5,
+  PROCESS_FAILED: 6,
+  PROCESS_SUCCESS: 7,
 });
 
 const StyledButton = styled.button`
@@ -19,6 +22,10 @@ const StyledButton = styled.button`
   &.is-primary {
     color: var(--color-light-grey-light) !important;
   }
+`;
+
+const StyledIcon = styled(FontAwesomeIcon)`
+  margin-right: 0.5rem;
 `;
 
 const CenterChildren = styled.div`
@@ -38,26 +45,43 @@ const Button = ({ children, status, color = null, ...rest }) => {
     case BUTTON_STATE.SAVED:
       return (
         <StyledButton className="button is-success" {...rest} disabled>
-          <FontAwesomeIcon icon={faCheck} style={{ marginRight: "0.5rem" }} />
+          <StyledIcon icon={faCheck} />
           Save Successful
         </StyledButton>
       );
     case BUTTON_STATE.UNDO_COMPLETE:
       return (
         <StyledButton className="button is-primary" {...rest} disabled>
-          <FontAwesomeIcon icon={faCheck} style={{ marginRight: "0.5rem" }} />
+          <StyledIcon icon={faCheck} />
           Reset Successful
         </StyledButton>
       );
-
     case BUTTON_STATE.DOWNLOAD_COMPLETE:
       return (
         <StyledButton className="button is-success" {...rest} disabled>
-          <FontAwesomeIcon
-            icon={faFileDownload}
-            style={{ marginRight: "0.5rem" }}
-          />
+          <StyledIcon icon={faFileDownload} />
           File Downloading
+        </StyledButton>
+      );
+    case BUTTON_STATE.PROCESS_STARTED:
+      return (
+        <StyledButton className="button is-success" {...rest} disabled>
+          <StyledIcon icon={faFileDownload} />
+          Process started, please allow time to finish
+        </StyledButton>
+      );
+      case BUTTON_STATE.PROCESS_FAILED:
+      return (
+        <StyledButton className="button is-danger" {...rest} disabled>
+          <StyledIcon icon={faFileDownload} />
+          Process failed
+        </StyledButton>
+      );
+      case BUTTON_STATE.PROCESS_SUCCESS:
+      return (
+        <StyledButton className="button is-success" {...rest} disabled>
+          <StyledIcon icon={faCheck} />
+          Process Successful
         </StyledButton>
       );
 

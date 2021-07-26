@@ -3,6 +3,7 @@ from django.forms.models import model_to_dict
 from dateutil.parser import parse
 from dsa_auth.decorators.tiering_admins_only import LOGGER
 
+from score_calculator.models.PursuitPrioritiesHelper import PursuitPrioritiesHelper
 
 from tiering.models.EmailLog import EmailLog
 from tiering.settings import TZ_INFO
@@ -62,3 +63,53 @@ def filter_email_log(search_parameters, limit=100):
             break
 
     return {"emails": ret, "nResults": n_results}
+
+
+def get_pursuit_priorities(
+    proj_opportunity_name="",
+    proj_sector="",
+    limit=-1
+):
+    """
+    Retrieve contents of tiering_pursuit_priorities_helper table.
+
+    Accepts:
+    * proj_opportunity_name: filter fetched entries containing this opportunity
+                                (if not empty string)
+    * proj_sector: filter fetched entries for this sector (if not empty string)
+    * limit: maximum number of entries to fetch, but will fetch all entries if negative
+
+    Returns: Json object with list of fetched entries, and number of entries
+    """
+
+    ret = []
+
+    # If no opportunity name or sector are specified, fetch all entries.
+    do_filter = (proj_opportunity_name != "") and (proj_sector != "")
+    entry_matches = True
+
+    if do_filter:
+        priorities = PursuitPrioritiesHelper.objects.filter(sector=proj_sector)
+    else:
+        priorities = PursuitPrioritiesHelper.objects.all()
+
+    p_opp_name = proj_opportunity_name.lower()
+
+    for priority in priorities:
+        priority_dict = model_to_dict(priority)
+
+        if do_filter:
+            # Pursuit Priority matches Project if these criteria hold:
+            # 1. Project name contains priority name (case insensitive)
+            # 2. Sectors match (case sensitive) - applied in earlier filter
+            entry_matches = (
+                priority_dict["opportunity_name"].lower() in p_opp_name
+            )
+
+        if entry_matches:
+            ret.append(priority_dict)
+
+        if limit > 0 and len(ret) == limit:
+            break
+
+    return {"priorities": ret, "nResults": len(ret)}

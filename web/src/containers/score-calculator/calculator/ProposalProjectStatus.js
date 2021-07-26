@@ -1,9 +1,11 @@
 /* eslint-disable camelcase */
 import React from "react";
+import axios from "axios";
 import { EqualColumns, TitledBox } from "@pmo-common/react-components";
 import { InfoField } from "../../../components/StyledComponents";
 import * as TIP from "./ToolTipText";
 import { makeSelectOptions } from "../../../utils/fieldHelpers";
+import API from "../../../utils/api";
 
 const StatusSelect = ({
   title,
@@ -28,8 +30,24 @@ const StatusSelect = ({
   );
 };
 
+const PRIORITY_MAP = {
+  "Segment Priority": "9 - High",
+  "Sector Priority": "5 - Medium",
+  "Division Priority": "3 - Low",
+  Other: "1 - Very Low",
+};
+
+const STRAT_IMPORTANCE_MAP = {
+  "9 - High": 4,
+  "5 - Medium": 3,
+  "3 - Low": 2,
+  "1 - Very Low": 1,
+};
+
 const ProposalProjectStatus = ({
   project,
+  projectName,
+  sector,
   proposalContractType,
   proposalContractTypes,
   proposalContractTypeOnChange,
@@ -56,6 +74,35 @@ const ProposalProjectStatus = ({
   opportunityTypes,
   opportunityTypeOnChange,
 }) => {
+  // Changes Strategic Importance to match the Pursuit Priority excel file
+  React.useEffect(() => {
+    axios
+      .post(API.SCORE_CALCULATOR.v1.FETCH_STRATEGIC_IMPORTANCE, {
+        opportunity_name: projectName,
+        sector: sector,
+      })
+      .then(resp => {
+        /*
+          Do not update Strategic Importance if it is lower
+          PRIORITY_MAP maps to strategic importance dropdown option
+          STRAT_IMPORTANCE_MAP maps to integer for comparison of the
+          dropdown options to determine if the strategic importance
+          in the response is greater than or equal to the current
+          strategic importance
+        */
+        if (
+          resp.status === 200 &&
+          resp.data.StrategicImportance &&
+          STRAT_IMPORTANCE_MAP[PRIORITY_MAP[resp.data.StrategicImportance]] >=
+            STRAT_IMPORTANCE_MAP[strategicImportance]
+        ) {
+          strategicImportanceOnChange({
+            value: PRIORITY_MAP[resp.data.StrategicImportance],
+          });
+        }
+      });
+  }, [sector, projectName]);
+
   return (
     <TitledBox title="Proposal Project Status">
       <EqualColumns>
@@ -68,7 +115,7 @@ const ProposalProjectStatus = ({
             project={project}
             optionsArr={proposalContractTypes}
             onChange={proposalContractTypeOnChange}
-            isdisabled={!(project || forceCreateNew)}
+            isDisabled={!(project || forceCreateNew)}
           />
           <StatusSelect
             title="Strategic Importance"
@@ -77,7 +124,7 @@ const ProposalProjectStatus = ({
             project={project}
             optionsArr={strategicImportances}
             onChange={strategicImportanceOnChange}
-            isdisabled={!(project || forceCreateNew)}
+            isDisabled={true}
           />
           <StatusSelect
             title="Program Type"
@@ -86,7 +133,7 @@ const ProposalProjectStatus = ({
             project={project}
             optionsArr={programTypes}
             onChange={programTypeOnChange}
-            isdisabled={!(project || forceCreateNew)}
+            isDisabled={!(project || forceCreateNew)}
           />
           <StatusSelect
             title="Solution Type"
@@ -95,7 +142,7 @@ const ProposalProjectStatus = ({
             project={project}
             optionsArr={solutionTypes}
             onChange={solutionTypeOnChange}
-            isdisabled={!(project || forceCreateNew)}
+            isDisabled={!(project || forceCreateNew)}
           />
         </>
         <>
@@ -106,7 +153,7 @@ const ProposalProjectStatus = ({
             project={project}
             optionsArr={soleSources}
             onChange={soleSourceOnChange}
-            isdisabled={!(project || forceCreateNew)}
+            isDisabled={!(project || forceCreateNew)}
           />
           <StatusSelect
             title="L3Harris Role"
@@ -115,7 +162,7 @@ const ProposalProjectStatus = ({
             project={project}
             optionsArr={l3HarrisRoles}
             onChange={l3HarrisRoleOnChange}
-            isdisabled={!(project || forceCreateNew)}
+            isDisabled={!(project || forceCreateNew)}
           />
           <StatusSelect
             title="Strategic Beachhead"
@@ -124,7 +171,7 @@ const ProposalProjectStatus = ({
             project={project}
             optionsArr={strategicBeachheads}
             onChange={strategicBeachheadOnChange}
-            isdisabled={!(project || forceCreateNew)}
+            isDisabled={!(project || forceCreateNew)}
           />
           <StatusSelect
             title="Opportunity Type"
@@ -133,7 +180,7 @@ const ProposalProjectStatus = ({
             project={project}
             optionsArr={opportunityTypes}
             onChange={opportunityTypeOnChange}
-            isdisabled={!(project || forceCreateNew)}
+            isDisabled={!(project || forceCreateNew)}
           />
         </>
       </EqualColumns>

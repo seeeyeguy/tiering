@@ -1,4 +1,5 @@
 from score_calculator.views.calculate_tiering import *
+from score_calculator.views.data_import import *
 from score_calculator.views.fetch import *
 from score_calculator.views.validate_override import *
 from score_calculator.views.update import mark_project_inactive
