@@ -190,28 +190,31 @@ class Calculator extends Component {
             : event.value
           : event
         : null;
-    this.setState({ [stateVar]: eventValue });
-    let requiredKeys = ["annual_revenue_in_millions", "project_type"];
-    if (this.state.project_type === "Pgm") {
-      requiredKeys.push("annual_oi_annual_gross_margin_in_millions");
-    }
-    if (this.state.project_type === "IRAD") {
-      requiredKeys = ["irad_current_fy_cost"];
-    }
-    const requiredState = Object.keys(this.state)
-      .filter(key => requiredKeys.indexOf(key) > -1)
-      .reduce((a, x) => {
-        const value = !!(this.state[x] && eventValue);
-        return a && value;
-      }, true);
-    if (requiredState) {
-      API.calculateTiering({
-        ...this.state,
-        [stateVar]: eventValue,
-      }).then(resp => {
-        if (resp) this.setState({ ...resp, calculated_tier: resp.tier });
-      });
-    }
+    this.setState({ 
+      [stateVar]: eventValue 
+    }, () => {
+      let requiredKeys = ["annual_revenue_in_millions", "project_type"];
+      if (this.state.project_type === "Pgm") {
+        requiredKeys.push("annual_oi_annual_gross_margin_in_millions");
+      }
+      if (this.state.project_type === "IRAD") {
+        requiredKeys = ["irad_current_fy_cost"];
+      }
+      const requiredState = Object.keys(this.state)
+        .filter(key => requiredKeys.indexOf(key) > -1)
+        .reduce((a, x) => {
+          const value = !!(this.state[x] && eventValue);
+          return a && value;
+        }, true);
+      if (requiredState) {
+        API.calculateTiering({
+          ...this.state,
+          [stateVar]: eventValue,
+        }).then(resp => {
+          if (resp) this.setState({ ...resp, calculated_tier: resp.tier });
+        });
+      }
+    });
   };
 
   sleep = ms => {
