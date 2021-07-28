@@ -3,6 +3,7 @@ import logging
 
 from django.db import models, transaction, IntegrityError, DatabaseError
 from django.core.exceptions import ValidationError
+from pytz import timezone
 import reversion
 
 from tiering.models.pmeomdwh import PMEOMDWHMapping
@@ -132,7 +133,7 @@ class ProjectTable(models.Model):
         # Re-enable auto-now update
         ProjectTable._meta.get_field("last_edited_at").auto_now = True
 
-    def update_external_fields(self, save=True):
+    def update_external_fields(self, save=True, is_table_export=False):
         """ Update external fields from either PMEO (Projects & IRADs) or
         CRM (Proposals) """
 
@@ -143,43 +144,54 @@ class ProjectTable(models.Model):
         if self.project_type in [PROJECT_TYPE_IRAD, PROJECT_TYPE_PROGRAM]:
             # Use PMEO MD to update fields
             try:
+                self.pa_number = str(self.pa_number).upper()
+
                 pmeo_object = PMEOMDWHMapping.objects.get(project_id=self.pa_number)
 
                 # Only overwrite fields if PMEO data is not null
                 def setValue(prev, curr):
                     return curr if curr else prev
 
-                self.contracts_manager = setValue(
-                    self.contracts_manager, pmeo_object.contact_manager
-                )
+                # Update these fields via update_external_fields script only,
+                # not complete table export script
+                if not is_table_export:
+                    self.contracts_manager = setValue(
+                        self.contracts_manager, pmeo_object.contract_manager
+                    )
+                    self.finance_manager = setValue(
+                        self.finance_manager, pmeo_object.finance_manager
+                    )
+                    self.program_manager = setValue(
+                        self.program_manager, pmeo_object.project_manager
+                    )
+
+                    self.segment = setValue(self.segment, pmeo_object.segment)
+                    self.sector = setValue(self.sector, pmeo_object.sector)
+                    self.division = setValue(self.division, pmeo_object.division)
+                    self.business_unit = setValue(self.business_unit, pmeo_object.business)
+
+                # Update these fields via update_external_fields script and
+                # complete table export script
                 self.contracts_manager_email = setValue(
                     self.contracts_manager_email, pmeo_object.contract_manager_email
-                )
-
-                self.finance_manager = setValue(
-                    self.finance_manager, pmeo_object.finance_manager
                 )
                 self.finance_manager_email = setValue(
                     self.finance_manager_email, pmeo_object.finance_manager_email
                 )
-
-                self.program_manager = setValue(
-                    self.program_manager, pmeo_object.program_manager
-                )
                 self.program_manager_email = setValue(
-                    self.program_manager_email, pmeo_object.program_manager_email
+                    self.program_manager_email, pmeo_object.project_manager_email
                 )
 
                 self.contract_value = setValue(
                     self.contract_value, pmeo_object.contract_value
                 )
+
                 self.start_date = setValue(self.start_date, pmeo_object.start_dt)
                 self.end_date = setValue(self.end_date, pmeo_object.end_dt)
 
-                self.segment = setValue(self.segment, pmeo_object.segment)
-                self.sector = setValue(self.sector, pmeo_object.sector)
-                self.division = setValue(self.division, pmeo_object.division)
-                self.business_unit = setValue(self.business_unit, pmeo_object.business)
+                # Make the timezones aware to appease django setting USE_TZ = True
+                self.start_date = (self.start_date).astimezone(timezone("EST"))
+                self.start_date = (self.end_date).astimezone(timezone("EST"))
 
             except PMEOMDWHMapping.DoesNotExist:
                 # Record does not exist in PMEO, nothing to do.
@@ -191,6 +203,7 @@ class ProjectTable(models.Model):
         elif self.project_type in [PROJECT_TYPE_PROPOSAL]:
             # Use CRM to update fields
             try:
+                self.opportunity_id = str(self.opportunity_id).upper()
                 crm_object = (
                     CRM.objects.filter(opportunity_id=self.opportunity_id)
                     .order_by("modified_date")
@@ -202,111 +215,37 @@ class ProjectTable(models.Model):
                         f"CRM entry does not exist for crm_id={self.opportunity_id}"
                     )
 
-                self.sole_source = get_crm_competition_type(crm_object.competition_type)
-                self.contract_type = get_crm_contract_type(crm_object.contract_type)
-                self.l3harris_role = get_crm_business_arrangement(
-                    crm_object.business_arrange
-                )
-                self.international_domestic_commercial = get_crm_business_type(
-                    crm_object.place_of_performance, crm_object.commercial_govt
-                )
-                crm_sector = get_crm_sector(crm_object.business_area)
-                self.sector = crm_sector if crm_sector else self.sector
-                self.proj_description = crm_object.opportunity_name
+                # Update these fields via update_external_fields script only,
+                # not complete table export script
+                if not is_table_export:
+                    self.sole_source = get_crm_competition_type(crm_object.competition_type)
+                    self.contract_type = get_crm_contract_type(crm_object.contract_type)
+                    self.l3harris_role = get_crm_business_arrangement(
+                        crm_object.business_arrange
+                    )
+                    self.international_domestic_commercial = get_crm_business_type(
+                        crm_object.place_of_performance, crm_object.commercial_govt
+                    )
+                    crm_sector = get_crm_sector(crm_object.business_area)
+                    self.sector = crm_sector if crm_sector else self.sector
+                    self.proj_description = crm_object.opportunity_name
 
-                # Dividing by 1 million because this will be in a field
-                # where it states the proposed value is in 'millions'
-                self.annual_revenue_in_millions = crm_object.estimated_value / 1000000
+                    # Dividing by 1 million because this will be in a field
+                    # where it states the proposed value is in 'millions'
+                    self.annual_revenue_in_millions = crm_object.estimated_value / 1000000
+
+                    self.opportunity_type = get_crm_opportunity_type(
+                        crm_object.opportunity_type
+                    )
+
+                # Update these fields via update_external_fields script and
+                # complete table export script
                 self.program_manager = crm_object.owner_name
                 self.program_manager_email = crm_object.owner_email
-
-                self.opportunity_type = get_crm_opportunity_type(
-                    crm_object.opportunity_type
-                )
-
                 if not self.program_manager_email:
                     self.program_manager_email = get_email_from_name(
                         self.program_manager
                     )
-
-            except CRM.DoesNotExist:
-                # Record does not exist in CRM, nothing to do.
-                pass
-
-            if save:
-                self.save_without_date_update()
-        else:
-            # Invalid project type, should never happen at time of writing this code.
-            raise ValidationError(
-                (
-                    f"Invalid project_type {self.project_type}."
-                    "\nHint: If you are adding a new Project Type, "
-                    "add it to ProjectTable.update_manager_emails "
-                    "along with code to update any relevant "
-                    "manager fields."
-                )
-            )
-
-        return self
-
-    def update_email_manager_fields(self, save=True):
-        """ Update email manager fields from either PMEO (Projects & IRADs) or
-        CRM (Proposals) """
-
-        # Abort if running in test mode (external tables don't exist there)
-        if os.getenv("ENV") == "test":
-            return self
-
-        if self.project_type in [PROJECT_TYPE_IRAD, PROJECT_TYPE_PROGRAM]:
-            # Use PMEO MD to update fields
-            try:
-                pmeo_object = PMEOMDWHMapping.objects.get(project_id=self.pa_number)
-
-                # Only overwrite fields if PMEO data is not null
-                def setValue(prev, curr):
-                    return curr if curr else prev
-
-                self.contracts_manager_email = setValue(
-                    self.contracts_manager_email, pmeo_object.contract_manager_email
-                )
-                self.finance_manager_email = setValue(
-                    self.finance_manager_email, pmeo_object.finance_manager_email
-                )
-                self.program_manager_email = setValue(
-                    self.program_manager_email, pmeo_object.program_manager_email
-                )
-
-            except PMEOMDWHMapping.DoesNotExist:
-                # Record does not exist in PMEO, nothing to do.
-                pass
-
-            if save:
-                self.save_without_date_update()
-
-        elif self.project_type in [PROJECT_TYPE_PROPOSAL]:
-            # Use CRM to update manager email fields
-            try:
-                crm_object = (
-                    CRM.objects.filter(opportunity_id=self.opportunity_id)
-                    .order_by("modified_date")
-                    .last()
-                )
-
-                if not crm_object:
-                    raise CRM.DoesNotExist(
-                        f"CRM entry does not exist for crm_id={self.opportunity_id}"
-                    )
-
-                LOGGER.info("Program Manager Email: %s", crm_object.owner_email)
-
-                self.program_manager_email = crm_object.owner_email
-
-                if not self.program_manager_email:
-                    self.program_manager_email = get_email_from_name(
-                        self.program_manager
-                    )
-
-                LOGGER.info("Program Manager Email: %s", self.program_manager_email)
 
             except CRM.DoesNotExist:
                 # Record does not exist in CRM, nothing to do.

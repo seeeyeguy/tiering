@@ -85,9 +85,6 @@ def calculate_tiering(request):
         data = remove_keys_from_dict(data, ["project"])
         project = ProjectTable(**data)
 
-    # Update manager emails.
-    project = project.update_email_manager_fields(save=True)
-
     results = tiering_calculator.calculate_tiering(
         project, save=save, save_as_new=save_as_new
     )

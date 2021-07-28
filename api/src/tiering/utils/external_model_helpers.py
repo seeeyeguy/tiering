@@ -15,7 +15,7 @@ def add_external_project_fields(project_dict: dict) -> dict:
 
     try:
         contract_manager = get_contract_manager_email_list(project_dict["pa_number"])
-        project_dict["contract_manager"] = (
+        project_dict["contracts_manager"] = (
             ", ".join(contract_manager) if contract_manager else ""
         )
     except IndexError:
