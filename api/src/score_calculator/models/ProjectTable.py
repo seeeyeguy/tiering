@@ -27,6 +27,8 @@ PROJECT_TYPE_IRAD = "IRAD"
 PROJECT_TYPE_PROGRAM = "Pgm"
 PROJECT_TYPE_PROPOSAL = "Proposal"
 
+MILL = 1000000
+
 LOGGER = logging.getLogger(__name__)
 
 
@@ -133,6 +135,7 @@ class ProjectTable(models.Model):
         # Re-enable auto-now update
         ProjectTable._meta.get_field("last_edited_at").auto_now = True
 
+    # pylint: disable=too-many-statements
     def update_external_fields(self, save=True, is_table_export=False):
         """ Update external fields from either PMEO (Projects & IRADs) or
         CRM (Proposals) """
@@ -168,7 +171,9 @@ class ProjectTable(models.Model):
                     self.segment = setValue(self.segment, pmeo_object.segment)
                     self.sector = setValue(self.sector, pmeo_object.sector)
                     self.division = setValue(self.division, pmeo_object.division)
-                    self.business_unit = setValue(self.business_unit, pmeo_object.business)
+                    self.business_unit = setValue(
+                      self.business_unit, pmeo_object.business
+                    )
 
                 # Update these fields via update_external_fields script and
                 # complete table export script
@@ -218,7 +223,9 @@ class ProjectTable(models.Model):
                 # Update these fields via update_external_fields script only,
                 # not complete table export script
                 if not is_table_export:
-                    self.sole_source = get_crm_competition_type(crm_object.competition_type)
+                    self.sole_source = get_crm_competition_type(
+                      crm_object.competition_type
+                    )
                     self.contract_type = get_crm_contract_type(crm_object.contract_type)
                     self.l3harris_role = get_crm_business_arrangement(
                         crm_object.business_arrange
@@ -232,7 +239,7 @@ class ProjectTable(models.Model):
 
                     # Dividing by 1 million because this will be in a field
                     # where it states the proposed value is in 'millions'
-                    self.annual_revenue_in_millions = crm_object.estimated_value / 1000000
+                    self.annual_revenue_in_millions = crm_object.estimated_value / MILL
 
                     self.opportunity_type = get_crm_opportunity_type(
                         crm_object.opportunity_type

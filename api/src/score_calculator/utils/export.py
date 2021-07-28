@@ -7,7 +7,6 @@ import pandas as pd
 
 from score_calculator.models.ProjectTable import ProjectTable
 from tiering.utils.excel_utils import autofit_columns
-from tiering.utils.external_model_helpers import add_external_project_fields
 
 LOGGER = logging.getLogger(__name__)
 
