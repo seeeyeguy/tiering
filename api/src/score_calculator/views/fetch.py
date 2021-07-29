@@ -22,7 +22,6 @@ from tiering.utils.tabletools import get_unique
 from tiering.utils.email_utils import get_contract_manager, get_program_manager
 from tiering.utils.pmeo_utils import get_pmeo_fields
 from tiering.utils.crm_utils import get_crm_data
-from tiering.utils.external_model_helpers import add_external_project_fields
 
 LOGGER = logging.getLogger(__name__)
 
