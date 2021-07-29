@@ -177,27 +177,14 @@ const ProjectInfo = ({
   }, [paNumber, segment]);
 
   React.useEffect(() => {
-    axios
-      .post(API.SCORE_CALCULATOR.v1.PROGRAM_CONTRACTS_NAME, {
-        pa_number: paNumber,
-      })
-      .then(resp => {
-        if (resp.status === 200) {
-          setWarningText("");
-          callIfDefined(resp.data.ProgramManager, value => programManagerOnChange({ value }));
-          callIfDefined(resp.data.ContractsManager, value => contractsManagerOnChange({ value }));
-        } else {
-          // Case GCH Database is not online
-          setWarningText(`Error: ${resp.data}`);
-        }
-      });
-
     getPMEOData({ pa_number: paNumber }).then(resp => {
       if (resp.error !== undefined) {
         setWarningText(`Error: ${resp.error.message}`);
       } else {
         setWarningText("");
         callIfDefined(resp.data.FinanceManager, value => financeManagerOnChange({ value }));
+        callIfDefined(resp.data.ContractManager, value => contractsManagerOnChange({ value }));
+        callIfDefined(resp.data.ProgramManager, value => programManagerOnChange({ value }));
         callIfDefined(resp.data.StartDate, setStartDate);
         callIfDefined(resp.data.EndDate, setEndDate);
         callIfDefined(resp.data.ContractValue, setContractValue);

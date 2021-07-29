@@ -297,25 +297,37 @@ def pmeo_data(request):
 
     try:
         result = get_pmeo_fields(pa)
+        finance_manager = result["finance_manager"]
+        contract_manager = result["contract_manager"]
+        program_manager = result["project_manager"]
         business = result["business"]
         segment = result["segment"]
         sector = result["sector"]
         division = result["division"]
+        start_date = result["start_date"]
+        end_date = result["end_date"]
+        contract_value = result["contract_value"]
     # pylint: disable=bare-except
     except:
+        finance_manager = None
+        contract_manager = None
+        program_manager = None
         business = None
         segment = None
         sector = None
         division = None
-
-    data = add_external_project_fields(data)
+        start_date = None
+        end_date = None
+        contract_value = None
 
     return JsonResponse(
         {
-            "FinanceManager": data["finance_manager"],
-            "StartDate": data["start_date"],
-            "EndDate": data["end_date"],
-            "ContractValue": data["contract_value"],
+            "FinanceManager": finance_manager,
+            "ContractManager": contract_manager,
+            "ProgramManager": program_manager,
+            "StartDate": start_date,
+            "EndDate": end_date,
+            "ContractValue": contract_value,
             "BusinessUnit": business,
             "segment": segment,
             "sector": sector,
