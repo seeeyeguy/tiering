@@ -1,9 +1,9 @@
 import os
 import logging
 
+from datetime import timezone as tz
 from django.db import models, transaction, IntegrityError, DatabaseError
 from django.core.exceptions import ValidationError
-from pytz import timezone
 import reversion
 
 from tiering.models.pmeomdwh import PMEOMDWHMapping
@@ -194,9 +194,13 @@ class ProjectTable(models.Model):
                 self.start_date = setValue(self.start_date, pmeo_object.start_dt)
                 self.end_date = setValue(self.end_date, pmeo_object.end_dt)
 
-                # Make the timezones aware to appease django setting USE_TZ = True
-                self.start_date = (self.start_date).astimezone(timezone("EST"))
-                self.start_date = (self.end_date).astimezone(timezone("EST"))
+                # Make datetimes timezone aware due to django setting: USE_TZ = True
+                self.start_date = setValue(
+                    self.start_date, (self.start_date).replace(tzinfo=tz.utc)
+                )
+                self.end_date = setValue(
+                    self.end_date, (self.end_date).replace(tzinfo=tz.utc)
+                )
 
             except PMEOMDWHMapping.DoesNotExist:
                 # Record does not exist in PMEO, nothing to do.
