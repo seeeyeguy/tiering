@@ -195,10 +195,16 @@ class ProjectTable(models.Model):
                 self.end_date = setValue(self.end_date, pmeo_object.end_dt)
 
                 # Make datetimes timezone aware due to django setting: USE_TZ = True
-                if self.start_date:
-                    self.start_date = (self.start_date).replace(tzinfo=tz.utc)
-                if self.end_date:
-                    self.end_date = (self.end_date).replace(tzinfo=tz.utc)
+                self.start_date = (
+                    (self.start_date).replace(tzinfo=tz.utc)
+                    if self.start_date
+                    else self.start_date
+                )
+                self.end_date = (
+                    (self.end_date).replace(tzinfo=tz.utc)
+                    if self.end_date
+                    else self.end_date
+                )
 
             except PMEOMDWHMapping.DoesNotExist:
                 # Record does not exist in PMEO, nothing to do.
