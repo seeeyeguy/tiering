@@ -55,7 +55,11 @@ def filter_email_log(search_parameters, limit=100):
     for email in emails:
         email_dict = model_to_dict(email)
         email_dict["date_sent"] = email.date_sent
-        email_dict["project"] = email.project.proj_description
+        email_dict["project"] = (
+            email.project.proj_description
+            if email.project is not None
+            else "No Project Name"
+        )
 
         ret.append(email_dict)
 
@@ -65,11 +69,7 @@ def filter_email_log(search_parameters, limit=100):
     return {"emails": ret, "nResults": n_results}
 
 
-def get_pursuit_priorities(
-    proj_opportunity_name="",
-    proj_sector="",
-    limit=-1
-):
+def get_pursuit_priorities(proj_opportunity_name="", proj_sector="", limit=-1):
     """
     Retrieve contents of tiering_pursuit_priorities_helper table.
 
@@ -102,9 +102,7 @@ def get_pursuit_priorities(
             # Pursuit Priority matches Project if these criteria hold:
             # 1. Project name contains priority name (case insensitive)
             # 2. Sectors match (case sensitive) - applied in earlier filter
-            entry_matches = (
-                priority_dict["opportunity_name"].lower() in p_opp_name
-            )
+            entry_matches = priority_dict["opportunity_name"].lower() in p_opp_name
 
         if entry_matches:
             ret.append(priority_dict)
