@@ -172,7 +172,7 @@ class ProjectTable(models.Model):
                     self.sector = setValue(self.sector, pmeo_object.sector)
                     self.division = setValue(self.division, pmeo_object.division)
                     self.business_unit = setValue(
-                      self.business_unit, pmeo_object.business
+                        self.business_unit, pmeo_object.business
                     )
 
                 # Update these fields via update_external_fields script and
@@ -195,12 +195,10 @@ class ProjectTable(models.Model):
                 self.end_date = setValue(self.end_date, pmeo_object.end_dt)
 
                 # Make datetimes timezone aware due to django setting: USE_TZ = True
-                self.start_date = setValue(
-                    self.start_date, (self.start_date).replace(tzinfo=tz.utc)
-                )
-                self.end_date = setValue(
-                    self.end_date, (self.end_date).replace(tzinfo=tz.utc)
-                )
+                if self.start_date:
+                    self.start_date = (self.start_date).replace(tzinfo=tz.utc)
+                if self.end_date:
+                    self.end_date = (self.end_date).replace(tzinfo=tz.utc)
 
             except PMEOMDWHMapping.DoesNotExist:
                 # Record does not exist in PMEO, nothing to do.
@@ -228,7 +226,7 @@ class ProjectTable(models.Model):
                 # not complete table export script
                 if not is_table_export:
                     self.sole_source = get_crm_competition_type(
-                      crm_object.competition_type
+                        crm_object.competition_type
                     )
                     self.contract_type = get_crm_contract_type(crm_object.contract_type)
                     self.l3harris_role = get_crm_business_arrangement(
