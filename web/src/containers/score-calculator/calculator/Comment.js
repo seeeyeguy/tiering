@@ -13,6 +13,7 @@ const CommentSection = ({ comments, CommentOnChange }) => {
         debounce="true"
         value={comments || ""}
         onChange={CommentOnChange}
+        data-testid="project_comment_box"
       ></TextAreaField>
     </TitledBox>
   );
