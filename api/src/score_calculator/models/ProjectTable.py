@@ -158,16 +158,6 @@ class ProjectTable(models.Model):
                 # Update these fields via update_external_fields script only,
                 # not complete table export script
                 if not is_table_export:
-                    self.contracts_manager = setValue(
-                        self.contracts_manager, pmeo_object.contract_manager
-                    )
-                    self.finance_manager = setValue(
-                        self.finance_manager, pmeo_object.finance_manager
-                    )
-                    self.program_manager = setValue(
-                        self.program_manager, pmeo_object.project_manager
-                    )
-
                     self.segment = setValue(self.segment, pmeo_object.segment)
                     self.sector = setValue(self.sector, pmeo_object.sector)
                     self.division = setValue(self.division, pmeo_object.division)
@@ -177,6 +167,15 @@ class ProjectTable(models.Model):
 
                 # Update these fields via update_external_fields script and
                 # complete table export script
+                self.contracts_manager = setValue(
+                    self.contracts_manager, pmeo_object.contract_manager
+                )
+                self.finance_manager = setValue(
+                    self.finance_manager, pmeo_object.finance_manager
+                )
+                self.program_manager = setValue(
+                    self.program_manager, pmeo_object.project_manager
+                )
                 self.contracts_manager_email = setValue(
                     self.contracts_manager_email, pmeo_object.contract_manager_email
                 )

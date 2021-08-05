@@ -110,12 +110,6 @@ const ProjectInfo = ({
   newProjectModalVisible,
   setNewProjectModalVisible,
   toggleVisibleModals,
-  programManager,
-  programManagerOnChange,
-  financeManager,
-  financeManagerOnChange,
-  contractsManager,
-  contractsManagerOnChange,
 }) => {
   const paValid = !project || paNumber;
   const segments = Object.keys(SegmentSectorDivisionMapping).sort();
@@ -129,6 +123,9 @@ const ProjectInfo = ({
 
   const [_mode, setMode] = React.useState(null);
   const [_warningText, setWarningText] = React.useState("");
+  const [ProgramManager, setProgramManager] = React.useState("");
+  const [ContractsManager, setContractsManager] = React.useState("");
+  const [FinanceManager, setFinanceManager] = React.useState("");
   const [StartDate, setStartDate] = React.useState("");
   const [EndDate, setEndDate] = React.useState("");
   const [ContractValue, setContractValue] = React.useState("");
@@ -182,9 +179,9 @@ const ProjectInfo = ({
         setWarningText(`Error: ${resp.error.message}`);
       } else {
         setWarningText("");
-        callIfDefined(resp.data.FinanceManager, value => financeManagerOnChange({ value }));
-        callIfDefined(resp.data.ContractManager, value => contractsManagerOnChange({ value }));
-        callIfDefined(resp.data.ProgramManager, value => programManagerOnChange({ value }));
+        callIfDefined(resp.data.FinanceManager, setFinanceManager);
+        callIfDefined(resp.data.ProgramManager, setProgramManager);
+        callIfDefined(resp.data.ContractManager, setContractsManager);
         callIfDefined(resp.data.StartDate, setStartDate);
         callIfDefined(resp.data.EndDate, setEndDate);
         callIfDefined(resp.data.ContractValue, setContractValue);
@@ -202,6 +199,7 @@ const ProjectInfo = ({
         });
       }
     });
+    
   }, [paNumber]);
 
   React.useEffect(() => {
@@ -209,7 +207,6 @@ const ProjectInfo = ({
       .then(resp => {
         setWarningText("");
         // Auto populate available fields pulled from CRM
-
         if (resp.OpportunityName)
           projectNameOnChange(resp.OpportunityName, false);
         if (resp.ContractType) contractTypeOnChange(resp.ContractType);
@@ -220,7 +217,7 @@ const ProjectInfo = ({
         if (resp.CompetitionType) soleSourceOnChange(resp.CompetitionType);
         if (resp.BusinessType)
           internationalDomesticCommercialOnChange(resp.BusinessType);
-        if (resp.ProgramManager) programManagerOnChange({value:resp.ProgramManager});
+        if (resp.ProgramManager) setProgramManager(resp.ProgramManager);
       })
       .catch(err => {
         setWarningText(`Error: ${err}`);
@@ -363,8 +360,8 @@ const ProjectInfo = ({
           />
           <InputField
             title="Contracts Manager"
-            value={contractsManager || "Not Specified"}
-            onChange={contractsManagerOnChange}
+            value={ContractsManager || "Not Specified"}
+            onChange={setContractsManager}
             debounce
             readOnly
             disabled
@@ -375,16 +372,16 @@ const ProjectInfo = ({
                 ? "BD Manager"
                 : "Program Manager"
             }
-            value={programManager || "Not Specified"}
-            onChange={programManagerOnChange}
+            value={ProgramManager || "Not Specified"}
+            onChange={setProgramManager}
             debounce
             readOnly
             disabled
           />
           <InputField
             title="Finance Manager"
-            value={financeManager || "Not Specified"}
-            onChange={financeManagerOnChange}
+            value={FinanceManager || "Not Specified"}
+            onChange={setFinanceManager}
             debounce
             readOnly
             disabled
