@@ -174,27 +174,14 @@ const ProjectInfo = ({
   }, [paNumber, segment]);
 
   React.useEffect(() => {
-    axios
-      .post(API.SCORE_CALCULATOR.v1.PROGRAM_CONTRACTS_NAME, {
-        pa_number: paNumber,
-      })
-      .then(resp => {
-        if (resp.status === 200) {
-          setWarningText("");
-          callIfDefined(resp.data.ProgramManager, setProgramManager);
-          callIfDefined(resp.data.ContractsManager, setContractsManager);
-        } else {
-          // Case GCH Database is not online
-          setWarningText(`Error: ${resp.data}`);
-        }
-      });
-
     getPMEOData({ pa_number: paNumber }).then(resp => {
       if (resp.error !== undefined) {
         setWarningText(`Error: ${resp.error.message}`);
       } else {
         setWarningText("");
         callIfDefined(resp.data.FinanceManager, setFinanceManager);
+        callIfDefined(resp.data.ProgramManager, setProgramManager);
+        callIfDefined(resp.data.ContractManager, setContractsManager);
         callIfDefined(resp.data.StartDate, setStartDate);
         callIfDefined(resp.data.EndDate, setEndDate);
         callIfDefined(resp.data.ContractValue, setContractValue);
@@ -212,6 +199,7 @@ const ProjectInfo = ({
         });
       }
     });
+    
   }, [paNumber]);
 
   React.useEffect(() => {
@@ -219,7 +207,6 @@ const ProjectInfo = ({
       .then(resp => {
         setWarningText("");
         // Auto populate available fields pulled from CRM
-
         if (resp.OpportunityName)
           projectNameOnChange(resp.OpportunityName, false);
         if (resp.ContractType) contractTypeOnChange(resp.ContractType);

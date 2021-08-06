@@ -646,6 +646,7 @@ class Calculator extends Component {
                       forceCreateNew: false,
                     });
 
+
                     // Update project_id in URL bar if it has changed
                     if (project_id !== resp.project_id) {
                       // eslint-disable-next-line no-restricted-globals
@@ -907,25 +908,13 @@ class Calculator extends Component {
               contractsManagerOnChange={opt => {
                 this.setState({ contractsManager: opt.value });
               }}
-              contractsManagerEmail={contracts_manager_email}
-              contractsManagerEmailOnChange={opt => {
-                this.setState({ contractsManagerEmail: opt.value });
-              }}
               financeManager={finance_manager}
               financeManagerOnChange={opt => {
                 this.setState({ financeManager: opt.value });
               }}
-              financeManagerEmail={finance_manager_email}
-              financeManagerEmailOnChange={opt => {
-                this.setState({ financeManagerEmail: opt.value });
-              }}
               programManager={program_manager}
               programManagerOnChange={opt => {
                 this.setState({ programManager: opt.value });
-              }}
-              programManagerEmail={program_manager_email}
-              programManagerEmailOnChange={opt => {
-                this.setState({ programManagerEmail: opt.value });
               }}
               contractValue={contract_value}
               contractValueOnChange={opt => {
