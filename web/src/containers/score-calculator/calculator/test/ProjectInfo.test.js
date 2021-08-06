@@ -27,25 +27,11 @@ const props = {
 test("render the fields in project info", () => {
   render(<ProjectInfo {...props} />);
 
-  expect(screen.getAllByTestId("projectinfo_project_name")).toHaveLength(1);
-  expect(screen.getAllByTestId("projectinfo_active_toggle")).toHaveLength(1);
-  expect(screen.getAllByTestId("projectinfo_pa_number")).toHaveLength(1);
-  expect(screen.getAllByTestId("projectinfo_project_name")).toHaveLength(1);
-  expect(screen.getAllByTestId("projectinfo_crm_id")).toHaveLength(1);
+  expect(screen.getAllByTestId(/projectinfo/)).toHaveLength(13);
+
   expect(screen.getAllByText("Segment")).toHaveLength(1);
   expect(screen.getAllByText("Sector")).toHaveLength(1);
   expect(screen.getAllByText("Division")).toHaveLength(1);
-  expect(screen.getAllByTestId("projectinfo_business_unit")).toHaveLength(1);
-  expect(screen.getAllByTestId("projectinfo_major_program")).toHaveLength(1);
-  expect(screen.getAllByTestId("projectinfo_contract_value")).toHaveLength(1);
-  expect(screen.getAllByTestId("projectinfo_contracts_manager")).toHaveLength(
-    1
-  );
-  expect(screen.getAllByTestId("projectinfo_program_manager")).toHaveLength(1);
-  expect(screen.getAllByTestId("projectinfo_finance_manager")).toHaveLength(1);
-  expect(screen.getAllByTestId("projectinfo_start_date")).toHaveLength(1);
-  expect(screen.getAllByTestId("projectinfo_end_date")).toHaveLength(1);
-  expect(screen.getAllByTestId("projectinfo_project_type")).toHaveLength(1);
 
   expect(screen.getAllByText("Create New Project")).toHaveLength(1);
   expect(screen.getAllByText("Search Projects")).toHaveLength(2);
