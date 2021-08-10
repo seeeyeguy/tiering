@@ -73,3 +73,27 @@ export type Tiering = {
   risk: number | null,
   tier: number | null,
 };
+
+export type PMEOData = {
+  FinanceManager: string | null,
+  ContractManager: string | null,
+  ProgramManager: string | null,
+  StartDate: string | null,
+  EndDate: string | null,
+  ContractValue: number | null,
+  BusinessUnit: string | null,
+  segment: string | null,
+  sector: string | null,
+  division: string | null,
+};
+
+export type CRMData = {
+  OpportunityName: string | null,
+  EstimatedValue: number | null,
+  Sector: string | null,
+  ContractType: string | null,
+  CompetitionType: string | null,
+  L3HarrisRole: string | null,
+  ProgramManager: string | null,
+  OpportunityType: string | null,
+};

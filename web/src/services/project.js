@@ -4,7 +4,7 @@ import { createApi } from "@reduxjs/toolkit/query/react";
 import api from "utils/api";
 import { axiosBaseQuery } from "utils/axiosBaseQuery";
 import { provideTags } from "./utilities";
-import type { Project } from "./types";
+import type { CRMData, PMEOData, Project } from "./types";
 
 /**
  * Create a query object for a project request.
@@ -26,7 +26,7 @@ function getProjectQuery(data) {
 export const projectApi = createApi({
   reducerPath: "projectApi",
   baseQuery: axiosBaseQuery({ baseUrl: "" }),
-  tagTypes: ["Project", "Tiering"],
+  tagTypes: ["Project", "PMEOData", "CRMData"],
   endpoints: builder => ({
     getProject: builder.query({
       query: project => getProjectQuery({ project_id: project }),
@@ -48,6 +48,24 @@ export const projectApi = createApi({
       query: version => getProjectQuery({ version_id: version }),
       providesTags: (result: Project) =>
         provideTags("Project", result?.project_id),
+    }),
+    getPMEOData: builder.query({
+      query: data => ({
+        url: api.SCORE_CALCULATOR.v1.PMEO_DATA,
+        method: "POST",
+        data,
+      }),
+      providesTags: (_result: PMEOData, _error, args) =>
+        provideTags("PMEOData", args.pa_number),
+    }),
+    getCRMData: builder.query({
+      query: ({ crmID, projectID }) => ({
+        url: api.SCORE_CALCULATOR.v1.CRM_DATA,
+        method: "POST",
+        data: { crm_id: crmID, project_id: projectID },
+      }),
+      providesTags: (_result: CRMData, _error, args) =>
+        provideTags("CRMData", args.crmID),
     }),
     searchProjects: builder.query({
       query: query => ({
