@@ -1,3 +1,5 @@
+import { PROJECT_TYPE } from "containers/score-calculator/calculator/CostFields";
+
 export function filterState(keyList = []) {
   return state =>
     keyList.reduce((acc, key) => {
@@ -71,8 +73,8 @@ export function createProject(partial = {}) {
     is_active: false,
     is_active_locked: false,
     l3harris_role: null,
-    last_edited_at: null,
-    last_edited_by: null,
+    last_edited_at: new Date(),
+    last_edited_by: "",
     mp: null,
     mr: null,
     oi_score: null,
@@ -85,15 +87,15 @@ export function createProject(partial = {}) {
     program_manager: null,
     program_type: null,
     proj_description: null,
-    project_type: null,
+    project_type: PROJECT_TYPE.PROGRAM,
     proposal_contract_type: null,
     proposed_tier_justification: null,
     proposed_tier: null,
     rev_score: null,
     risk: null,
     schedule: null,
-    sector: null,
-    segment: null,
+    sector: "Electronic Warfare",
+    segment: "SAS",
     sole_source: null,
     solution_type: null,
     start_date: null,
