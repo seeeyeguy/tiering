@@ -5,7 +5,7 @@ import { PROJECT_TYPE } from "../CostFields";
 
 const props = {
   impact: 8,
-  risk: 9,
+  risk: 10,
   tier: 1,
   finalTier: 1,
 };
