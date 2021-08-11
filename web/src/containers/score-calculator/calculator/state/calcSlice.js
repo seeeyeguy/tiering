@@ -1,3 +1,9 @@
+/**
+ * @fileoverview Represents the score-calculator's state which is for the most part the
+ * same as the currently loaded project. This file also includes selectors for commonly
+ * accessed state properties.
+ */
+
 // Matchers use Immer internally so its okay to write "mutate" state within them.
 /* eslint-disable no-param-reassign */
 import { createSlice } from "@reduxjs/toolkit";
@@ -41,10 +47,32 @@ export const calculatorSlice = createSlice({
   initialState: getInitialState(),
   reducers: {},
   extraReducers: builder => {
+    // When project is loaded, update the store with its state.
     builder.addMatcher(
       projectApi.endpoints.getProject.matchFulfilled,
       ({ ui }, { payload }) => ({ ...payload, ui })
     );
+
+    builder.addMatcher(
+      projectApi.endpoints.getProject.matchRejected,
+      (
+        state,
+        {
+          meta: {
+            condition,
+            arg: { originalArgs },
+          },
+        }
+      ) => {
+        if (condition) {
+          return { ...projectApi.endpoints.getProject(originalArgs) };
+        }
+        return state;
+      }
+    );
+
+    // When a new tiering value is computed for the currently active project, update
+    // the store's state accordingly.
     builder.addMatcher(
       tieringApi.endpoints.calculateTiering.matchFulfilled,
       (state, { payload }) => {
@@ -55,12 +83,16 @@ export const calculatorSlice = createSlice({
         state.calculated_tier = payload.tier;
       }
     );
+
+    // Add dropdowns to store's UI state on load.
     builder.addMatcher(
       miscApi.endpoints.loadDropdowns.matchFulfilled,
       (state, { payload }) => {
         state.ui.dropdowns = payload;
       }
     );
+
+    // Add proposal dropdowns to store's UI state on laod.
     builder.addMatcher(
       miscApi.endpoints.loadProposalDropdowns.matchFulfilled,
       (state, { payload }) => {
@@ -89,21 +121,32 @@ export const selectTiering = state => {
 };
 
 /**
+ * Selector for the entire calculator state.
+ *
+ * Use with care as **any** change to the calculator state will cause this selector to
+ * emit. Should probably be used with `selectFromResult`.
+ *
  * @param {import("appStore").AppRootState} state
  */
 export const selectCalcState = state => state.calculator;
 
 /**
+ * UI state selector.
+ *
  * @param {import("appStore").AppRootState} state
  */
 export const selectUIState = state => state.calculator.ui;
 
 /**
+ * Project dropdown options selector.
+ *
  * @param {import("appStore").AppRootState} state
  */
 export const selectDropdowns = state => state.calculator.ui.dropdowns;
 
 /**
+ * Proposal dropdown options selector.
+ *
  * @param {import("appStore").AppRootState} state
  */
 export const selectProposalDropdowns = state =>

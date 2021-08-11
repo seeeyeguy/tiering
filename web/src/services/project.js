@@ -27,6 +27,7 @@ export const projectApi = createApi({
   reducerPath: "projectApi",
   baseQuery: axiosBaseQuery({ baseUrl: "" }),
   tagTypes: ["Project", "PMEOData", "CRMData"],
+  refetchOnMountOrArgChange: true, // Every time the loaded project changes, refetch its data.
   endpoints: builder => ({
     getProject: builder.query({
       query: project => getProjectQuery({ project_id: project }),
@@ -73,10 +74,10 @@ export const projectApi = createApi({
         method: "POST",
         data: query,
       }),
-      providesTags: (result: Project[], _error, _arg) =>
+      providesTags: (result: { [x: number]: Project }, _error, _arg) =>
         result
           ? [
-              ...result.map(({ project_id }) => ({
+              ...Object.values(result).map(({ project_id }) => ({
                 type: "Project",
                 id: project_id,
               })),
