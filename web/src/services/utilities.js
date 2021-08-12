@@ -21,9 +21,7 @@ export const provideTags = (tag, id) => {
 };
 
 /**
- * Create an empty tiering object.
- *
- * If no `id` is provided, it is set to `null`.
+ * Create a tiering object.
  *
  * @param {Partial<import("./types").Tiering>} partial A partial tiering object.
  */
@@ -39,7 +37,7 @@ export function createTiering(partial = {}) {
 }
 
 /**
- * Create an empty project object.
+ * Create a project object.
  *
  * @param {Partial<import("./types").Project>=} partial A partial project object.
  */
