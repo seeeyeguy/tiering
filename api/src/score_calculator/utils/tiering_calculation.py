@@ -536,19 +536,26 @@ def calculate_results(project, risk, impact, e_value):
         # risk for proposal is used for accumulated score
         combined_score = round(e_value + risk)
         risk = combined_score
+        if combined_score < 2.5:
+            tier = 4
+        elif 2.5 <= combined_score < 5.5:
+            tier = 3
+        elif 5.5 <= combined_score < 8.5:
+            tier = 2
+        elif combined_score >= 8.5:
+            tier = 1
     elif (
         project.project_type.lower() == "pgm" or project.project_type.lower() == "irad"
     ):
         combined_score = round(impact * 0.5 + risk * 0.5)
-
-    if combined_score < 2.5:
-        tier = 4
-    elif 2.5 <= combined_score < 5.5:
-        tier = 3
-    elif 5.5 <= combined_score < 8.5:
-        tier = 2
-    elif combined_score >= 8.5:
-        tier = 1
+        if combined_score < 3:
+            tier = 4
+        elif 3 <= combined_score < 5:
+            tier = 3
+        elif 5 <= combined_score < 8:
+            tier = 2
+        elif combined_score >= 8:
+            tier = 1
 
     project.risk = risk
     project.impact = impact
