@@ -1,4 +1,5 @@
 version: "3.7"
+
 services:
     redis:
         image: "redis"
@@ -6,7 +7,7 @@ services:
         environment:
             - REDIS_REPLICATION_MODE=master
         volumes:
-            - ./redis-data:/data
+            - /scratchnobackup/redis:/data
 
     # MSSQL
     database:
@@ -74,8 +75,7 @@ services:
         ports:
             - ${PORT_API}:8080
         volumes:
-            # Mount local development files into container
-            - ./api/src:/app/
+            - /scratchnobackup/ssl/tiering/:/etc/tiering/ssl/
             # This volume is for fixing SSL CA Certs inside the container
             - /etc/ssl/certs/ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt:ro
 
@@ -110,8 +110,7 @@ services:
             - PORT_WEB=${PORT_WEB}
             - PORT_API=${PORT_API}
         volumes:
-            # Mount local development files into container
-            - ./api/src:/app/
+            - /scratchnobackup/ssl/tiering/:/etc/tiering/ssl/
             # This volume is for fixing SSL CA Certs inside the container
             - /etc/ssl/certs/ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt:ro
 
@@ -146,8 +145,7 @@ services:
             - PORT_WEB=${PORT_WEB}
             - PORT_API=${PORT_API}
         volumes:
-            # Mount local development files into container
-            - ./api/src:/app/
+            - /scratchnobackup/ssl/tiering/:/etc/tiering/ssl/
             # This volume is for fixing SSL CA Certs inside the container
             - /etc/ssl/certs/ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt:ro
 
@@ -156,8 +154,9 @@ services:
         image: tiering/web-dev:${USER}
         build:
             context: ./web/
+            dockerfile: Dockerfile.test
         restart: unless-stopped
-        command: npm test
+        command: npm --prefix /tiering/ test
         depends_on:
             - api
             - database
@@ -171,7 +170,6 @@ services:
         ports:
             - ${PORT_WEB}:3000
         volumes:
-            # Mount local development files into container
-            - ./web/:/tiering/
+            - /scratchnobackup/ssl/tiering/:/etc/nginx/ssl/
             # This volume is for fixing SSL CA Certs inside the container
             - /etc/ssl/certs/ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt:ro
