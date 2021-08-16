@@ -123,21 +123,24 @@ const SelectProjectModal = ({
             className="delete"
             aria-label="close"
             onClick={buttonCancelAction}
+            data-testid="select_project_modal_cancel_icon"
           />
         </ModalHeader>
         <Section className="modal-card-body">
           {/* Searching Controls */}
           <EqualColumns>
-            <Select
-              title="Search by Column"
-              options={selectOptions}
-              value={{
-                label: varNamesToHumanLegible[searchType],
-                value: searchType,
-              }}
-              isClearable={false}
-              onChange={event => setSearchType(event.value)}
-            />
+            <div data-testid="select_project_modal_filter">
+              <Select
+                title="Search by Column"
+                options={selectOptions}
+                value={{
+                  label: varNamesToHumanLegible[searchType],
+                  value: searchType,
+                }}
+                isClearable={false}
+                onChange={event => setSearchType(event.value)}
+              />
+            </div>
             <InputField
               title="Search Term"
               onChange={event => {
@@ -146,6 +149,7 @@ const SelectProjectModal = ({
                   : setSearchTerm(event.target.value);
               }}
               onKeyDown={event => event.key === "Enter" && searchProjects()}
+              data-testid="select_project_modal_term"
             />
             <button
               className="button is-fullwidth"
@@ -153,14 +157,15 @@ const SelectProjectModal = ({
               onClick={() => {
                 searchProjects();
               }}
+              data-testid="select_project_modal_search"
             >
               Search Projects
             </button>
           </EqualColumns>
           {/* Results Table */}
           <StyledTable>
-            <br/>
-            <table className="table">
+            <br />
+            <table className="table" data-testid="select_project_modal_table">
               <thead>
                 <tr>
                   <th>Proj. Name</th>
@@ -206,16 +211,13 @@ const SelectProjectModal = ({
                   </tr>
                 ))}
               </tbody>
-              { 
-                results && results.length == 0 &&
+              {results && results.length == 0 && (
                 <tbody>
-                  <tr style={{textAlign:"center"}}>
-                    <p style={{fontSize:"20px"}}>
-                      No matches found
-                    </p>
+                  <tr style={{ textAlign: "center" }}>
+                    <p style={{ fontSize: "20px" }}>No matches found</p>
                   </tr>
                 </tbody>
-              }
+              )}
             </table>
           </StyledTable>
         </Section>
@@ -234,13 +236,21 @@ const SelectProjectModal = ({
             Click a row to open that project
           </label>{" "}
           <br />
-          <Link className="subtitle is-6" onClick={switchToCreateAction}>
+          <Link
+            className="subtitle is-6"
+            onClick={switchToCreateAction}
+            data-testid="select_project_modal_switch"
+          >
             Can't find your project? Click here to create it!
           </Link>
         </section>
         <footer className="modal-card-foot">
           {/* Cancel button, simply closes the modal without actually making any API calls */}
-          <button className="button is-fullwidth" onClick={buttonCancelAction}>
+          <button
+            className="button is-fullwidth"
+            onClick={buttonCancelAction}
+            data-testid="select_project_modal_cancel"
+          >
             Cancel
           </button>
         </footer>

@@ -26,7 +26,7 @@ Tiering (and other PMO efforts) also make use of the repo PMO-Common for several
 
 We have also configured TeamCity as follows:
 
-- All branches will trigger a run of all Python test cases within TeamCity. Within a few minutes of pushing to a branch you should be able to see if the tests passed or failed in the Bitbucket Commit browser (in the website). Likewise, PRs will be tagged with test status (pass/fail/still running).
+- All branches will trigger a run of all React/Linter/Python test cases within TeamCity. Within a few minutes of pushing to a branch you should be able to see if the tests passed or failed in the Bitbucket Commit browser (in the website). Likewise, PRs will be tagged with test status (pass/fail/still running).
 - Any updates to `dev` will trigger a rebuild of the site hosted at https://uspby1lnhdped04.gcsd.harris.com:52500/score-calculator
   - This version of the site is a `fake-prod` which is actually much closer to `prod` than it is to `dev` (main difference being a local DB rather than the real prod DB). We did things this way largely due to TeamCity limitations, but this strategy also helps us detect potential prod-specific issues before actually updating `prod`.
   - At some point in the future we will (likely) do the same with pushes to Master and Prod.
@@ -36,7 +36,7 @@ We have also configured TeamCity as follows:
 When contributing to Tiering, please adhere to the following guidelines:
 
 - Start from an up-to-date copy of `dev` (or integration branch if story specifies)
-  - Hotfixes should start from `master`
+  - Hotfixes should start from `master` and then merge back to master. (Later, also apply the fix to `dev` branch.)
 - Make your changes on your own local development instance of the Tiering application
 - If possible/applicable, add or modify any automated tests to account for changes in behavior which your story introduces.
 - Check for Linter/Formatter warnings/errors and fix those best as you can. Sometimes our formatters and linters disagree, in that case disable the linter for that line/block of code.
@@ -48,9 +48,9 @@ When contributing to Tiering, please adhere to the following guidelines:
   - Summary of any concerns or notes for the future you have about these changes/things you saw/touched while working them.
   - A demo link (unless your change is un-demo-able, like just editing the README), if only so others can poke at your changes and ensure the application still functions as intended.
 - Respond to/handle any questions or requests for changes in your PR.
-- Only merge when you have 2 approvals, including at least one developer who is part of the Tiering "home team".
+- Only merge when you have 2 developer approvals and one lead approval.
 
-## Environmant Definiton (Required for dev & prod)
+## Environment Definiton (Required for dev & prod)
 
 Create a `.env` file and define the following variables:
 
@@ -159,7 +159,7 @@ When doing Sign-On related development, you need to be aware of a few more thing
 | Dev 3      | urn-tiering-dev3 | 45003 | https    |
 
 - Obviously **don't** set it to the Production or Demo ports. Coordinate with other Tiering developers to choose an API port which is not already in use.
-  - Also please don't take up one of the other ports on that list for your Web/DB containers.
+  - Also please do not take up one of the other ports on that list for your Web/DB containers.
 
 ## Running in Production
 
@@ -201,11 +201,19 @@ Or you could start an interactive Bash shell in the web container with the follo
 docker-compose exec web bash
 ```
 
+To run jest tests on the web service, which verifies rendering and values of React components, use this command:
+
+```sh
+docker-compose exec web npm test
+```
+
 Note that the Web application and API application containers mount your local directories and execute their development servers using those local files. Thus, you can edit application files from _outside_ the containers, and the development servers will hot-relaunch whenever you save files. For the most part you should not need to run many commands inside containers.
 
 ## Queries & Tables
 
 ### Tiering View for Tableau
+
+This command is run manually whenever the schema for Tiering projects changes.
 
 ```sql
 CREATE OR ALTER VIEW dbo.tiering_all_columns_static_view AS
@@ -267,3 +275,9 @@ GO;
 **Note**: In the above `CREATE OR ALTER VIEW` statement, `1` is used as a value for `TRUE` and `0` as a value for `FALSE` in the columns `HAS_BEEN_TIERED` and `IS_ACTIVE`.
 
 **Note**: If your story involves working with the RQ scheduler or worker (i.e send_email in notfications.py), you will have to restart your container every time you make changes, so that you can see the effect of your new changes.
+
+## References
+
+More documentation for Tiering is located on Confluence:
+
+https://confluenceopen01.gs.myharris.net/display/DSA/Tiering
