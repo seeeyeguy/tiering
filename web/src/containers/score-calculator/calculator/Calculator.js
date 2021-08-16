@@ -473,8 +473,14 @@ class Calculator extends Component {
       mp,
       business_unit,
       contracts_manager,
+      // TODO: Manager emails unused. Leaving for compatibility but should be removed.
+      /* eslint-disable no-unused-vars */
+      contracts_manager_email,
       finance_manager,
+      finance_manager_email,
       program_manager,
+      program_manager_email,
+      /* eslint-enable no-unused-vars */
       start_date,
       end_date,
       contract_value,

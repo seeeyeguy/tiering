@@ -1,7 +1,9 @@
 /* eslint-disable camelcase */
 import React from "react";
 import { EqualColumns, TitledBox } from "@pmo-common/react-components";
-import { InfoField } from "../../../components/StyledComponents";
+// TODO: Select unused. Leaving for compatibility but should be removed.
+// eslint-disable-next-line no-unused-vars
+import { Select, InfoField } from "../../../components/StyledComponents";
 import * as TIP from "./ToolTipText";
 import { makeSelectOptions } from "../../../utils/fieldHelpers";
 
