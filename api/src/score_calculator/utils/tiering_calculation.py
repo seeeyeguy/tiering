@@ -534,7 +534,7 @@ def calculate_results(project, risk, impact, e_value):
 
     if project.project_type.lower() == "proposal":
         # risk for proposal is used for accumulated score
-        combined_score = round(e_value + risk)
+        combined_score = e_value + risk
         risk = combined_score
         if combined_score < 2.5:
             tier = 4
