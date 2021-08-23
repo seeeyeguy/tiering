@@ -85,9 +85,6 @@ def calculate_tiering(request):
         data = remove_keys_from_dict(data, ["project"])
         project = ProjectTable(**data)
 
-    # Update external fields
-    project = project.update_external_fields(save=False)
-
     results = tiering_calculator.calculate_tiering(
         project, save=save, save_as_new=save_as_new
     )

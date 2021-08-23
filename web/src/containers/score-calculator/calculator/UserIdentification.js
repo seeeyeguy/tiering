@@ -22,10 +22,11 @@ const UserIdentification = ({
         value={user}
         onChange={userOnChange}
         disabled
+        data-testid="user_input_field"
       />
 
       {project ? (
-        <PulledRightItalics>
+        <PulledRightItalics data-testid="user_editor_field">
           {lastEditor
             ? `Last edited by "${lastEditor}" ${moment(
                 lastEditedAt

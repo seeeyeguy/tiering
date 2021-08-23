@@ -13,6 +13,7 @@ const api = {
   TIERING: {
     v1: {
       GET_MODE: "/tiering/v1/get_mode",
+      GET_CONN_STATUS: "/tiering/v1/get_conn_status",
     },
   },
   SCORE_CALCULATOR: {
@@ -29,13 +30,22 @@ const api = {
       MARK_PROJECT_INACTIVE: "/score_calculator/v1/mark_project_inactive",
       SEARCH_PROJECTS: "/score_calculator/v1/search_projects",
       VALIDATE_PARIAL_PROJECT: "/score_calculator/v1/validate_partial_project",
-      VALIDATE_PARIAL_PROPOSAL_PROJECT: "/score_calculator/v1/validate_partial_proposal_project",
+      VALIDATE_PARIAL_PROPOSAL_PROJECT:
+        "/score_calculator/v1/validate_partial_proposal_project",
       SEARCH_EMAIL_LOG: "/score_calculator/v1/search_email_log",
       EXPORT_EMAIL_LOG: "/score_calculator/v1/get_email_log_export",
       EXPORT_MISSING_PM: "/score_calculator/v1/get_missing_pm_export",
       DELETE_PROJECT: "/score_calculator/v1/delete_project",
       CHECK_IF_PA_ACTIVE: "/score_calculator/v1/check_if_pa_active",
       COMPLETE_DATA_EXPORT: "/score_calculator/v1/get_complete_projects_export",
+      UPDATE_STRATEGIC_IMPORTANCE:
+        "/score_calculator/v1/update_strategic_importance",
+      VALIDATE_STRATEGIC_IMPORTANCE:
+        "/score_calculator/v1/validate_strategic_importance",
+      EXPORT_PURSUIT_PRIORITES:
+        "/score_calculator/v1/get_pursuit_priorities_export",
+      FETCH_STRATEGIC_IMPORTANCE:
+        "/score_calculator/v1/fetch_project_strategic_importance",
     },
   },
   CHANGE_TRACKING: {

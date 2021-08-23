@@ -15,7 +15,6 @@ import {
   InputField,
   InfoField,
 } from "../../../components/StyledComponents";
-import Button from "../../../components/Button";
 import { PROJECT_TYPE } from "./CostFields";
 import { makeSelectOptions } from "../../../utils/fieldHelpers";
 import IsActiveToggle from "./IsActiveToggle";
@@ -23,7 +22,7 @@ import SegmentSectorDivisionMapping from "./resources/segmentSectorDivisionMappi
 import SelectProjectModal from "./SelectProjectModal";
 import CreateNewProjectModal from "./CreateNewProjectModal";
 import DeleteProjectModal from "./DeleteProjectModal";
-import { deleteProject, checkIfPAActive, getCRMData } from "./api";
+import { deleteProject, checkIfPAActive, getCRMData, getPMEOData } from "./api";
 import { GetIsAdmin } from "../../api";
 
 import API from "../../../utils/api";
@@ -57,9 +56,20 @@ const TopRightHoverable = styled.div`
   }
 `;
 
+/**
+ * Calls `setValue` with `value` as a parameter, but only when `value` is defined.
+ *
+ * @param {T | null | undefined} value a possibly undefined value
+ * @param {(value: T) => void} cb a conditionally executed callback
+ */
+function callIfDefined(value, cb) {
+  if (value !== null && value !== undefined) {
+    cb(value);
+  }
+}
+
 const ProjectInfo = ({
   project,
-  projects,
   projectName,
   forceCreateNew,
   projectLastEditedTime,
@@ -108,18 +118,24 @@ const ProjectInfo = ({
   const [deleteModalVisible, setDeleteModalVisible] = React.useState(false);
   const [userIsAdmin, setUserIsAdmin] = React.useState(false);
 
-  const [sectors, setSectors] = React.useState([]);
+  const [sectors, setSectors] = React.useState(/** @type {string[]} */ ([]));
   const [divisions, setDivisions] = React.useState([]);
 
-  const [mode, setMode] = React.useState(null);
-  const [warningText, setWarningText] = React.useState("");
+  const [_mode, setMode] = React.useState(null);
+  const [_warningText, setWarningText] = React.useState("");
   const [ProgramManager, setProgramManager] = React.useState("");
   const [ContractsManager, setContractsManager] = React.useState("");
   const [FinanceManager, setFinanceManager] = React.useState("");
   const [StartDate, setStartDate] = React.useState("");
   const [EndDate, setEndDate] = React.useState("");
   const [ContractValue, setContractValue] = React.useState("");
-  const [BusinessUnit, setBusinessUnit] = React.useState("");
+
+  const [disabledFields, setDisabledFields] = React.useState({
+    segment: false,
+    sector: false,
+    division: false,
+    businessUnit: false,
+  });
 
   React.useEffect(() => {
     if (segment && SegmentSectorDivisionMapping[segment]) {
@@ -158,40 +174,32 @@ const ProjectInfo = ({
   }, [paNumber, segment]);
 
   React.useEffect(() => {
-    axios
-      .post(API.SCORE_CALCULATOR.v1.PROGRAM_CONTRACTS_NAME, {
-        pa_number: paNumber,
-      })
-      .then(resp => {
-        if (resp.status === 200) {
-          setWarningText("");
-          setProgramManager(resp.data.ProgramManager);
-          setContractsManager(resp.data.ContractsManager);
-        } else {
-          // Case GCH Database is not online
-          setWarningText(`Error: ${resp.data}`);
-        }
-      });
-    axios
-      .post(API.SCORE_CALCULATOR.v1.PMEO_DATA, {
-        pa_number: paNumber,
-      })
-      .then(resp => {
-        if (resp.status === 200) {
-          setWarningText("");
-          setFinanceManager(resp.data.FinanceManager);
-          setBusinessUnit(resp.data.BusinessUnit);
-          setStartDate(resp.data.StartDate);
-          setEndDate(resp.data.EndDate);
-          setContractValue(resp.data.ContractValue);
-          segmentOnChange({ value: resp.data.segment });
-          sectorOnChange({ value: resp.data.sector });
-          divisionOnChange({ value: resp.data.division });
-        } else {
-          // Case PMEO Database is not online
-          setWarningText(`Error: ${resp.data}`);
-        }
-      });
+    getPMEOData({ pa_number: paNumber }).then(resp => {
+      if (resp.error !== undefined) {
+        setWarningText(`Error: ${resp.error.message}`);
+      } else {
+        setWarningText("");
+        callIfDefined(resp.data.FinanceManager, setFinanceManager);
+        callIfDefined(resp.data.ProgramManager, setProgramManager);
+        callIfDefined(resp.data.ContractManager, setContractsManager);
+        callIfDefined(resp.data.StartDate, setStartDate);
+        callIfDefined(resp.data.EndDate, setEndDate);
+        callIfDefined(resp.data.ContractValue, setContractValue);
+        callIfDefined(resp.data.segment, value => segmentOnChange({ value }));
+        callIfDefined(resp.data.sector, value => sectorOnChange({ value }));
+        callIfDefined(resp.data.division, value => divisionOnChange({ value }));
+        callIfDefined(resp.data.BusinessUnit, value =>
+          businessUnitOnChange({ target: { value } })
+        );
+        setDisabledFields({
+          segment: !!resp.data.segment,
+          sector: !!resp.data.sector,
+          division: !!resp.data.division,
+          businessUnit: !!resp.data.BusinessUnit,
+        });
+      }
+    });
+    
   }, [paNumber]);
 
   React.useEffect(() => {
@@ -199,7 +207,6 @@ const ProjectInfo = ({
       .then(resp => {
         setWarningText("");
         // Auto populate available fields pulled from CRM
-
         if (resp.OpportunityName)
           projectNameOnChange(resp.OpportunityName, false);
         if (resp.ContractType) contractTypeOnChange(resp.ContractType);
@@ -267,6 +274,7 @@ const ProjectInfo = ({
             onChange={e => projectNameOnChange(e.target.value)}
             debounce
             disabled={!(project || forceCreateNew)}
+            data-testid="projectinfo_project_name"
           />
           {userIsAdmin ? (
             <DeleteButton
@@ -281,6 +289,7 @@ const ProjectInfo = ({
                     : "Delete Project"
                   : ""
               }
+              data-testid="projectinfo_delete_button"
             >
               <FontAwesomeIcon icon={faTrashAlt} /> &nbsp;
             </DeleteButton>
@@ -297,6 +306,7 @@ const ProjectInfo = ({
             forceCreateNew={forceCreateNew}
             disableButton={activityButtonLocked}
             projectType={projectType}
+            data-testid="projectinfo_active_toggle"
           />
         </div>
       </div>
@@ -320,6 +330,7 @@ const ProjectInfo = ({
             style={{ "text-transform": "uppercase" }}
             debounce
             disabled={!(project || forceCreateNew)}
+            data-testid="projectinfo_pa_number"
           />
           <Select
             isClearable={false}
@@ -330,7 +341,8 @@ const ProjectInfo = ({
               value: segment,
             }}
             onChange={segmentOnChange}
-            isdisabled={!(project || forceCreateNew)}
+            isDisabled={disabledFields.segment}
+            data-testid="projectinfo_segment"
           />
           <Select
             isClearable={false}
@@ -342,14 +354,16 @@ const ProjectInfo = ({
               value: division,
             }}
             onChange={divisionOnChange}
-            isdisabled={!(project || forceCreateNew)}
+            isDisabled={disabledFields.division}
+            data-testid="projectinfo_division"
           />
           <InputField
             title="Business Unit / Product Line"
-            value={businessUnit || BusinessUnit}
+            value={businessUnit || ""}
             onChange={businessUnitOnChange}
-            disabled={!(project || forceCreateNew)}
+            disabled={disabledFields.businessUnit}
             debounce
+            data-testid="projectinfo_business_unit"
           />
           <InputField
             title="Contracts Manager"
@@ -358,6 +372,7 @@ const ProjectInfo = ({
             debounce
             readOnly
             disabled
+            data-testid="projectinfo_contracts_manager"
           />
           <InputField
             title={
@@ -370,6 +385,7 @@ const ProjectInfo = ({
             debounce
             readOnly
             disabled
+            data-testid="projectinfo_program_manager"
           />
           <InputField
             title="Finance Manager"
@@ -378,6 +394,7 @@ const ProjectInfo = ({
             debounce
             readOnly
             disabled
+            data-testid="projectinfo_finance_manager"
           />
         </>
         <>
@@ -387,6 +404,7 @@ const ProjectInfo = ({
             value={opCrmID || ""}
             onChange={opCrmIDOnChange}
             disabled={!(project || forceCreateNew)}
+            data-testid="projectinfo_crm_id"
           />
           <Select
             isClearable={false}
@@ -397,7 +415,8 @@ const ProjectInfo = ({
               value: sector,
             }}
             onChange={sectorOnChange}
-            isdisabled={!(project || forceCreateNew)}
+            isDisabled={disabledFields.sector}
+            data-testid="projectinfo_sector"
           />
           <InfoField
             title="Major Program"
@@ -405,6 +424,7 @@ const ProjectInfo = ({
             value={majorProgram || ""}
             onChange={majorProgramOnChange}
             disabled={!(project || forceCreateNew)}
+            data-testid="projectinfo_major_program"
           />
           <InfoField
             title="Contract Value"
@@ -414,6 +434,7 @@ const ProjectInfo = ({
             debounce
             readOnly
             disabled
+            data-testid="projectinfo_contract_value"
           />
           <InfoField
             title="Start Date"
@@ -423,6 +444,7 @@ const ProjectInfo = ({
             debounce
             readOnly
             disabled
+            data-testid="projectinfo_start_date"
           />
           <InfoField
             title="End Date"
@@ -432,27 +454,30 @@ const ProjectInfo = ({
             debounce
             readOnly
             disabled
+            data-testid="projectinfo_end_date"
           />
         </>
       </EqualColumns>
-      <Select
-        isClearable={false}
-        title="Project Type"
-        value={
-          projectType === PROJECT_TYPE.PROGRAM
-            ? { label: "Program", value: PROJECT_TYPE.PROGRAM }
-            : projectType === PROJECT_TYPE.IRAD
-            ? { label: "IR&D", value: PROJECT_TYPE.IRAD }
-            : { label: "Proposal", value: PROJECT_TYPE.PROPOSAL }
-        }
-        onChange={onChangeProjectType}
-        options={[
-          { label: "Program", value: PROJECT_TYPE.PROGRAM },
-          { label: "IR&D", value: PROJECT_TYPE.IRAD },
-          { label: "Proposal", value: PROJECT_TYPE.PROPOSAL },
-        ]}
-        isdisabled={!(project || forceCreateNew)}
-      />
+      <div data-testid="projectinfo_project_type">
+        <Select
+          isClearable={false}
+          title="Project Type"
+          value={
+            projectType === PROJECT_TYPE.PROGRAM
+              ? { label: "Program", value: PROJECT_TYPE.PROGRAM }
+              : projectType === PROJECT_TYPE.IRAD
+              ? { label: "IR&D", value: PROJECT_TYPE.IRAD }
+              : { label: "Proposal", value: PROJECT_TYPE.PROPOSAL }
+          }
+          onChange={onChangeProjectType}
+          options={[
+            { label: "Program", value: PROJECT_TYPE.PROGRAM },
+            { label: "IR&D", value: PROJECT_TYPE.IRAD },
+            { label: "Proposal", value: PROJECT_TYPE.PROPOSAL },
+          ]}
+          isDisabled={!(project || forceCreateNew)}
+        />
+      </div>
       <DeleteProjectModal
         projectName={projectName || ""}
         visible={deleteModalVisible}

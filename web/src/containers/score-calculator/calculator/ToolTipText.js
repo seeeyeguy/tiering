@@ -27,7 +27,7 @@ export const opportunityCRMToolTip = (
 export const majorProgramToolTip = (
   <p>
     Optional field that allows the user to tie this project in to a family of
-    other progects.
+    other projects.
   </p>
 );
 
@@ -147,4 +147,34 @@ export const totalDiscInvToolTip = (
 export const soleSourceToolTip = <p>Is this a sole source proposal?</p>;
 export const l3HarrisRoleToolTip = (
   <p> What is the L3Harris role for this proposal?</p>
+);
+
+export const opportunityTypeTooltip = (
+  <p>What category does this opportunity fall into?</p>
+);
+export const strategicBeachheadTooltip = (
+  <p>Does this opportunity open a path to significant future work?</p>
+);
+
+export const downloadFormulasToolTip = (
+  <p>Click on this gray info icon to download the formulas document.</p>
+);
+
+/**
+ * 3: External Data Store Connectivity
+ */
+
+export const crmStatusToolTip = (
+  <p>
+    If CRM (via FDW) connection is down, you can manually populate the
+    information from CRM, but once the CRM connection is restored it is
+    recommended to resave your entry to capture all CRM data.
+  </p>
+);
+
+export const pmeomdStatusToolTip = (
+  <p>
+    If PMEO Metadata connection is down, you will still be able to save project
+    information to the Tiering database.
+  </p>
 );

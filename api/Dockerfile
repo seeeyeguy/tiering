@@ -13,7 +13,7 @@ RUN curl https://packages.microsoft.com/keys/microsoft.asc | apt-key add -
 RUN curl https://packages.microsoft.com/config/debian/9/prod.list > /etc/apt/sources.list.d/mssql-release.list
 
 RUN apt-get clean all && \
-    apt-get update && \
+    apt-get --allow-releaseinfo-change update && \
     apt-get install -y vim && \
     apt-get dist-upgrade -y && \
     apt-get autoremove && \
@@ -38,9 +38,9 @@ RUN chmod 0644 /etc/cron.d/pim_ingest.cron
 
 # Apply overwrite of /usr/local/lib/python3.6/site-packages/mozilla_django_oidc/auth.py
 # I know this isn't great practice, but the library does not offer this as a setting.
-ADD replacement_code/auth.py /usr/local/lib/python3.6/site-packages/mozilla_django_oidc/auth.py 
-ADD replacement_code/middleware.py /usr/local/lib/python3.6/site-packages/mozilla_django_oidc/middleware.py 
-ADD replacement_code/views.py /usr/local/lib/python3.6/site-packages/mozilla_django_oidc/views.py 
+ADD replacement_code/auth.py /usr/local/lib/python3.6/site-packages/mozilla_django_oidc/auth.py
+ADD replacement_code/middleware.py /usr/local/lib/python3.6/site-packages/mozilla_django_oidc/middleware.py
+ADD replacement_code/views.py /usr/local/lib/python3.6/site-packages/mozilla_django_oidc/views.py
 
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod 777 /entrypoint.sh

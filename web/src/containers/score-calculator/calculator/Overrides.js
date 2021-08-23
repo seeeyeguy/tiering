@@ -1,34 +1,12 @@
 import React, { useState, useEffect } from "react";
-import styled from "styled-components";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faTimes, faCheck } from "@fortawesome/free-solid-svg-icons";
 
-import {
-  EqualColumns,
-  Columns,
-  InputField,
-  TextAreaField,
-  TitledBox,
-} from "@pmo-common/react-components";
+import { TitledBox } from "@pmo-common/react-components";
 
 import { Select } from "../../../components/StyledComponents";
-import Button from "../../../components/Button";
 import { makeSelectOptions } from "../../../utils/fieldHelpers";
 import DropdownOptions from "./resources/dropdowns.json";
-import * as API from "./api";
+
 import { GetIsAdmin } from "../../api";
-
-const PasswordWrapper = styled.div`
-  position: relative;
-`;
-
-const PasswordStatus = styled.span`
-  color: var(--color-vibrant-red);
-  position: absolute;
-  right: 2em;
-  top: 2.5em;
-  width: 0;
-`;
 
 const addIfNotIncluded = (options, newOption) => {
   let found = false;
@@ -77,30 +55,35 @@ const Overrides = ({
 
   return (
     <TitledBox title="Calculation Override">
-      <Select
-        title="Proposed Tier"
-        options={makeSelectOptions(DropdownOptions.tiers)}
-        value={
-          proposedTier ? { label: proposedTier, value: proposedTier } : null
-        }
-        onChange={proposedTierOnChange}
-      />
-      <Select
-        title="Reason for Tiering Proposal"
-        creatable={true}
-        className={` ${
-          proposedTier && !proposedTierJustification ? "is-invalid" : null
-        }`}
-        value={proposedTierJustification ? justificationOpt : null}
-        onChange={proposedTierJustificationOnChange}
-        options={justificationOptions}
-        isDisabled={!proposedTier}
-        placeholder={
-          proposedTier
-            ? "Select or enter justification..."
-            : "Unnessary without proposal"
-        }
-      />
+      <div data-testid="override_proposed_tier">
+        <Select
+          title="Proposed Tier"
+          options={makeSelectOptions(DropdownOptions.tiers)}
+          value={
+            proposedTier ? { label: proposedTier, value: proposedTier } : null
+          }
+          onChange={proposedTierOnChange}
+        />
+      </div>
+
+      <div data-testid="override_justification">
+        <Select
+          title="Reason for Tiering Proposal"
+          creatable={true}
+          className={` ${
+            proposedTier && !proposedTierJustification ? "is-invalid" : null
+          }`}
+          value={proposedTierJustification ? justificationOpt : null}
+          onChange={proposedTierJustificationOnChange}
+          options={justificationOptions}
+          isDisabled={!proposedTier}
+          placeholder={
+            proposedTier
+              ? "Select or enter justification..."
+              : "Unnessary without proposal"
+          }
+        />
+      </div>
 
       {userIsAdmin ? (
         <Select

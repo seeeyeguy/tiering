@@ -5,8 +5,10 @@
   "scripts": {
     "start": "react-scripts start",
     "build": "react-scripts build",
-    "test": "react-scripts test",
-    "eject": "react-scripts eject"
+    "test": "react-scripts test --watchAll=false --transformIgnorePatterns \"node_modules/(?!(@pmo-common))/\"",
+    "eject": "react-scripts eject",
+    "flow": "flow",
+    "postinstall": "flow-typed install"
   },
   "browserslist": {
     "production": [
@@ -27,6 +29,9 @@
     "@fortawesome/free-solid-svg-icons": "^5.10.2",
     "@fortawesome/react-fontawesome": "^0.1.4",
     "@pmo-common/react-components": "git+ssh://git@lnsvr0329.gcsd.harris.com:7999/dsa/pmo-common.git",
+    "@reduxjs/toolkit": "^1.6.1",
+    "@testing-library/jest-dom": "^5.14.1",
+    "@testing-library/react": "^11.2.7",
     "@tippy.js/react": "^2.2.3",
     "axios": "^0.19.0",
     "bulma": "^0.7.5",
@@ -42,6 +47,7 @@
     "react-debounce-input": "^3.2.2",
     "react-dom": "^16.9.0",
     "react-helmet": "^6.0.0",
+    "react-redux": "^7.2.4",
     "react-router-dom": "^5.0.1",
     "react-scripts": "^3.4.0",
     "react-select": "^3.0.4",
@@ -52,6 +58,8 @@
     "styled-components": "^4.3.2"
   },
   "devDependencies": {
+    "@types/jest": "^26.0.23",
+    "@types/react": "^16.9.2",
     "eslint": "^6.6.0",
     "eslint-config-airbnb": "^18.0.1",
     "eslint-config-prettier": "^6.2.0",
@@ -61,8 +69,9 @@
     "eslint-plugin-prettier": "^3.1.0",
     "eslint-plugin-react": "^7.14.3",
     "eslint-plugin-react-hooks": "^1.7.0",
-    "@types/react": "^16.9.2",
     "flow-bin": "^0.108.0",
+    "flow-typed": "^3.3.1",
+    "msw": "^0.29.0",
     "prettier": "^1.18.2",
     "typescript": "^3.6.3"
   }

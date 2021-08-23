@@ -59,7 +59,9 @@
       "is_active": true,
       "is_active_locked": false,
       "original_source": "",
-      "comments": "Whats up"
+      "comments": "Whats up",
+      "opportunity_type": "",
+      "strategic_beachhead": ""
     }
   },
   {
@@ -122,7 +124,9 @@
       "is_active": true,
       "is_active_locked": false,
       "original_source": "User-Entered",
-      "comments": "Whats up"
+      "comments": "Whats up",
+      "opportunity_type": "",
+      "strategic_beachhead": ""
     }
   },
   {
@@ -185,7 +189,9 @@
       "is_active": true,
       "is_active_locked": false,
       "original_source": "",
-      "comments": "Whats up"
+      "comments": "Whats up",
+      "opportunity_type": "",
+      "strategic_beachhead": ""
     }
   },
   {
@@ -247,7 +253,9 @@
       "last_edited_at": "2020-08-21T17:34:25.400Z",
       "is_active": true,
       "is_active_locked": false,
-      "original_source": ""
+      "original_source": "",
+      "strategic_beachhead": "",
+      "opportunity_type": ""
     }
   }
 ]

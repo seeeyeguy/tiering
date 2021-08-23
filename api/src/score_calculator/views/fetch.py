@@ -7,17 +7,21 @@ from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from reversion.models import Version
 
-from dsa_auth.decorators import tiering_users_only, use_authentication
+from dsa_auth.decorators import (
+    tiering_users_only,
+    tiering_admins_only,
+    use_authentication,
+)
 from score_calculator.models.ProjectTable import ProjectTable
 from score_calculator.models.SummaryHelper import SummaryHelper
 from score_calculator.models.ProposalSummaryHelper import ProposalSummaryHelper
+from score_calculator.utils.query import get_pursuit_priorities
 from score_calculator.utils.revisions import get_versions_for_project
 from tiering.controllers.pmeo_metadata import get_if_pa_active
 from tiering.utils.tabletools import get_unique
 from tiering.utils.email_utils import get_contract_manager, get_program_manager
 from tiering.utils.pmeo_utils import get_pmeo_fields
 from tiering.utils.crm_utils import get_crm_data
-from tiering.utils.external_model_helpers import add_external_project_fields
 
 LOGGER = logging.getLogger(__name__)
 
@@ -245,6 +249,12 @@ def get_proposal_dropdowns(request):
             "l3harris_roles": sort_tiering_options(
                 get_unique(ProposalSummaryHelper, "l3harris_role")
             ),
+            "strategic_beachheads": sort_tiering_options(
+                get_unique(ProposalSummaryHelper, "strategic_beachhead")
+            ),
+            "opportunity_types": sort_tiering_options(
+                get_unique(ProposalSummaryHelper, "opportunity_type")
+            ),
         }
     )
 
@@ -286,25 +296,37 @@ def pmeo_data(request):
 
     try:
         result = get_pmeo_fields(pa)
+        finance_manager = result["finance_manager"]
+        contract_manager = result["contract_manager"]
+        program_manager = result["project_manager"]
         business = result["business"]
         segment = result["segment"]
         sector = result["sector"]
         division = result["division"]
+        start_date = result["start_date"]
+        end_date = result["end_date"]
+        contract_value = result["contract_value"]
     # pylint: disable=bare-except
     except:
+        finance_manager = None
+        contract_manager = None
+        program_manager = None
         business = None
         segment = None
         sector = None
         division = None
-
-    data = add_external_project_fields(data)
+        start_date = None
+        end_date = None
+        contract_value = None
 
     return JsonResponse(
         {
-            "FinanceManager": data["finance_manager"],
-            "StartDate": data["start_date"],
-            "EndDate": data["end_date"],
-            "ContractValue": data["contract_value"],
+            "FinanceManager": finance_manager,
+            "ContractManager": contract_manager,
+            "ProgramManager": program_manager,
+            "StartDate": start_date,
+            "EndDate": end_date,
+            "ContractValue": contract_value,
             "BusinessUnit": business,
             "segment": segment,
             "sector": sector,
@@ -347,10 +369,49 @@ def crm_data(request):
             "EstimatedValue": result["estimated_value"],
             "Sector": result["sector"],
             "ContractType": result["contract_type"],
-            "BusinessType": result["business_type"],
             "CompetitionType": result["competition_type"],
             "L3HarrisRole": result["l3harris_role"],
             "ProgramManager": result["owner_name"],
+            "OpportunityType": result["opportunity_type"],
+        },
+        safe=False,
+    )
+
+
+@csrf_exempt
+@use_authentication
+@tiering_admins_only
+def fetch_project_strategic_importance(request):
+    """ Get strategic importance for PA based on pursuit priority."""
+
+    strategic_importance = ""
+
+    data = json.load(request)
+    proj_opportunity_name = data["opportunity_name"]
+    proj_sector = data["sector"]
+
+    # Get the strategic importance specified by the pursuit priority
+    try:
+        ret = get_pursuit_priorities(
+            proj_opportunity_name=proj_opportunity_name,
+            proj_sector=proj_sector,
+        )
+        if ret["nResults"] == 1:
+            strategic_importance = ret["priorities"][0]["priority_level"]
+
+    except (IndexError, Exception) as exc:
+
+        LOGGER.error(
+            """
+            The following error occurred %s;
+            while retrieving pursuit priority level.
+            """,
+            exc,
+        )
+
+    return JsonResponse(
+        {
+            "StrategicImportance": strategic_importance,
         },
         safe=False,
     )

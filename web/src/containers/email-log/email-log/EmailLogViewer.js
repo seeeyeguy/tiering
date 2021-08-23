@@ -13,9 +13,9 @@ import { Select, InputField } from "../../../components/StyledComponents";
 import EmailTable from "./EmailTable";
 import * as API from "./api";
 import DownloadButton from "./DownloadButton";
-import DownloadMissingButton from "./DownloadMissing";
 import { BUTTON_STATE } from "../../../components/Button";
 import API_ENDPOINTS from "../../../utils/api";
+import FileUploader, { disableButton } from "./FileUploader";
 
 const getOneMonthAgo = () => {
   // This is used to set the startDateTime of the query.
@@ -66,6 +66,15 @@ const EmailLogViewer = () => {
   const [buttonMissingStatus, setButtonMissingStatus] = useState(
     BUTTON_STATE.STANDBY
   );
+  const [buttonPriorityExportStatus, setButtonPriorityExportStatus] = useState(
+    BUTTON_STATE.STANDBY
+  );
+  const [buttonStrategicValidate, setButtonValidateStatus] = useState(
+    BUTTON_STATE.STANDBY
+  );
+  const [isFileUploading, setIsFileUploading] = useState(
+    false
+  );
   // Emails to render
   const [emails, setEmails] = useState(null);
 
@@ -82,6 +91,7 @@ const EmailLogViewer = () => {
   const emailTypeOptions = makeSelectOptions([
     "All",
     "New from PIM",
+    "New from CRM",
     "Request for Annual Update",
     "User Edit",
     "New Project Added",
@@ -142,6 +152,36 @@ const EmailLogViewer = () => {
     setButtonExportAllStatus(BUTTON_STATE.DOWNLOAD_COMPLETE);
     await sleep(200);
     setButtonExportAllStatus(BUTTON_STATE.STANDBY);
+  };
+
+  // OnClick function for Pursuit Priorites export button
+  const downloadPriorityExport = () => {
+    setButtonPriorityExportStatus(BUTTON_STATE.PROCESSING);
+    API.getPursuitPrioritesExport()
+      .then(() => setButtonPriorityExportStatus(BUTTON_STATE.PROCESS_STARTED))
+      .then(async () => await sleep(2000))
+      .then(() => setButtonPriorityExportStatus(BUTTON_STATE.STANDBY))
+      .catch(async err => {
+        console.error(`ERROR: ${err}`);
+        setButtonPriorityExportStatus(BUTTON_STATE.PROCESS_FAILED);
+        await sleep(2000);
+        setButtonPriorityExportStatus(BUTTON_STATE.STANDBY);
+      });
+  };
+
+  // OnClick function for Pursuit Priorites validate button
+  const validateStrategicImport = () => {
+    setButtonValidateStatus(BUTTON_STATE.PROCESSING);
+    API.validateStrategicImportance().then(async resp => {
+      const processState = resp.data.status
+        ? BUTTON_STATE.PROCESS_SUCCESS
+        : BUTTON_STATE.PROCESS_FAILED;
+      setButtonValidateStatus(BUTTON_STATE.PROCESS_STARTED);
+      await sleep(2000);
+      setButtonValidateStatus(processState);
+      await sleep(2000);
+      setButtonValidateStatus(BUTTON_STATE.STANDBY);
+    });
   };
 
   useEffect(() => {
@@ -213,6 +253,55 @@ const EmailLogViewer = () => {
           </Column>
         </Columns>
       </TitledBox>
+      <TitledBox title="Upload Pursuit Priority">
+        <div className="content">
+          <span>
+            <b>General Rules: </b>
+            <ul>
+              <li>
+                The import template must be an .xlsx, .xls, .xlsm. We will not
+                be supporting .csv files.
+              </li>
+              <li>Upload one file at a time.</li>
+              <li>
+                <b> Required columns: </b>
+                Sector, Opportunity Name, and Priority Level.
+              </li>
+              <li>Please wait ~1 minute after uploading to process file.</li>
+            </ul>
+          </span>
+          <br />
+          <p>
+            <b>Update Strategic Importance: </b>
+            Upload excel file with new strategic importance.
+          </p>
+          <p>
+            <b>Export Pursuit Priorities: </b>
+            Exports the current pursuit priorities.
+          </p>
+          <p>
+            <b>Validate Strategic Importance: </b>
+            Verify that current strategic importance file is correct.
+          </p>
+        </div>
+      </TitledBox>
+      <FileUploader setUploading={setIsFileUploading}/>
+      <br />
+      <EqualColumns>
+        <DownloadButton
+          title="Export Pursuit Priorities"
+          downloadButtonOnClick={downloadPriorityExport}
+          status={buttonPriorityExportStatus}
+          disabled={isFileUploading}
+        />
+        <DownloadButton
+          title="Validate Strategic Importance"
+          color="is-warning"
+          downloadButtonOnClick={validateStrategicImport}
+          status={buttonStrategicValidate}
+          disabled={isFileUploading}
+        />
+      </EqualColumns>
       <TitledBox
         title="Email Log"
         style={{ position: "relative", height: "39em" }}

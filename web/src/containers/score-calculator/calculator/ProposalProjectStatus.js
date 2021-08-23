@@ -1,28 +1,11 @@
 /* eslint-disable camelcase */
 import React from "react";
+import axios from "axios";
 import { EqualColumns, TitledBox } from "@pmo-common/react-components";
-import {
-  Select,
-  InfoField,
-  InputField,
-} from "../../../components/StyledComponents";
+import { InfoField } from "../../../components/StyledComponents";
 import * as TIP from "./ToolTipText";
 import { makeSelectOptions } from "../../../utils/fieldHelpers";
-
-function coerceCostField(value, min = null) {
-  if (value === null || value === undefined) return "";
-  if (isNaN(value)) return "";
-
-  return value.toString();
-}
-
-function getCostFieldCSSClasses(value, min = null) {
-  if (value === "" || value === null || value === undefined)
-    return "is-invalid";
-  if (isNaN(value)) return "is-invalid";
-  if (min !== null) if (parseFloat(value) < min) return "is-invalid";
-  return "";
-}
+import API from "../../../utils/api";
 
 const StatusSelect = ({
   title,
@@ -33,7 +16,6 @@ const StatusSelect = ({
   ...rest
 }) => {
   const invalid = project != null && value == null;
-
   return (
     <InfoField
       title={title}
@@ -48,8 +30,24 @@ const StatusSelect = ({
   );
 };
 
+const PRIORITY_MAP = {
+  "Segment Priority": "9 - High",
+  "Sector Priority": "5 - Medium",
+  "Division Priority": "3 - Low",
+  Other: "1 - Very Low",
+};
+
+const STRAT_IMPORTANCE_MAP = {
+  "9 - High": 4,
+  "5 - Medium": 3,
+  "3 - Low": 2,
+  "1 - Very Low": 1,
+};
+
 const ProposalProjectStatus = ({
   project,
+  projectName,
+  sector,
   proposalContractType,
   proposalContractTypes,
   proposalContractTypeOnChange,
@@ -62,38 +60,62 @@ const ProposalProjectStatus = ({
   solutionType,
   solutionTypes,
   solutionTypeOnChange,
-  teamingContent,
-  teamingContents,
-  teamingContentOnChange,
-  internationalDomesticCommercial,
-  internationalDomesticCommercials,
-  internationalDomesticCommercialOnChange,
   soleSource,
   soleSources,
   soleSourceOnChange,
   l3HarrisRole,
   l3HarrisRoles,
   l3HarrisRoleOnChange,
-  directSales,
-  directSalesOnChange,
-  iradProposal,
-  iradProposalOnChange,
-  capitalProposal,
-  capitalProposalOnChange,
   forceCreateNew,
+  strategicBeachhead,
+  strategicBeachheads,
+  strategicBeachheadOnChange,
+  opportunityType,
+  opportunityTypes,
+  opportunityTypeOnChange,
 }) => {
+  // Changes Strategic Importance to match the Pursuit Priority excel file
+  React.useEffect(() => {
+    axios
+      .post(API.SCORE_CALCULATOR.v1.FETCH_STRATEGIC_IMPORTANCE, {
+        opportunity_name: projectName,
+        sector: sector,
+      })
+      .then(resp => {
+        /*
+          Do not update Strategic Importance if it is lower
+          PRIORITY_MAP maps to strategic importance dropdown option
+          STRAT_IMPORTANCE_MAP maps to integer for comparison of the
+          dropdown options to determine if the strategic importance
+          in the response is greater than or equal to the current
+          strategic importance
+        */
+        if (
+          resp.status === 200 &&
+          resp.data.StrategicImportance &&
+          STRAT_IMPORTANCE_MAP[PRIORITY_MAP[resp.data.StrategicImportance]] >=
+            STRAT_IMPORTANCE_MAP[strategicImportance]
+        ) {
+          strategicImportanceOnChange({
+            value: PRIORITY_MAP[resp.data.StrategicImportance],
+          });
+        }
+      });
+  }, [sector, projectName]);
+
   return (
     <TitledBox title="Proposal Project Status">
       <EqualColumns>
         <>
           <StatusSelect
+            inputId="contract-type-select"
             title="Contract Type"
             hoverText={TIP.contractTypeToolTip}
             value={proposalContractType}
             project={project}
             optionsArr={proposalContractTypes}
             onChange={proposalContractTypeOnChange}
-            isdisabled={!(project || forceCreateNew)}
+            isDisabled={!(project || forceCreateNew)}
           />
           <StatusSelect
             title="Strategic Importance"
@@ -102,7 +124,7 @@ const ProposalProjectStatus = ({
             project={project}
             optionsArr={strategicImportances}
             onChange={strategicImportanceOnChange}
-            isdisabled={!(project || forceCreateNew)}
+            isDisabled={true}
           />
           <StatusSelect
             title="Program Type"
@@ -111,7 +133,7 @@ const ProposalProjectStatus = ({
             project={project}
             optionsArr={programTypes}
             onChange={programTypeOnChange}
-            isdisabled={!(project || forceCreateNew)}
+            isDisabled={!(project || forceCreateNew)}
           />
           <StatusSelect
             title="Solution Type"
@@ -120,28 +142,10 @@ const ProposalProjectStatus = ({
             project={project}
             optionsArr={solutionTypes}
             onChange={solutionTypeOnChange}
-            isdisabled={!(project || forceCreateNew)}
-          />
-          <StatusSelect
-            title="L3Harris Sub K%"
-            hoverText={TIP.teamingContentToolTip}
-            value={teamingContent}
-            project={project}
-            optionsArr={teamingContents}
-            onChange={teamingContentOnChange}
-            isdisabled={!(project || forceCreateNew)}
+            isDisabled={!(project || forceCreateNew)}
           />
         </>
         <>
-          <StatusSelect
-            title="International/Domestic & Commercial/Govt"
-            hoverText={TIP.intDomComToolTip}
-            value={internationalDomesticCommercial}
-            project={project}
-            optionsArr={internationalDomesticCommercials}
-            onChange={internationalDomesticCommercialOnChange}
-            isdisabled={!(project || forceCreateNew)}
-          />
           <StatusSelect
             title="Sole Source"
             hoverText={TIP.soleSourceToolTip}
@@ -149,7 +153,7 @@ const ProposalProjectStatus = ({
             project={project}
             optionsArr={soleSources}
             onChange={soleSourceOnChange}
-            isdisabled={!(project || forceCreateNew)}
+            isDisabled={!(project || forceCreateNew)}
           />
           <StatusSelect
             title="L3Harris Role"
@@ -158,40 +162,25 @@ const ProposalProjectStatus = ({
             project={project}
             optionsArr={l3HarrisRoles}
             onChange={l3HarrisRoleOnChange}
-            isdisabled={!(project || forceCreateNew)}
+            isDisabled={!(project || forceCreateNew)}
           />
-          <InputField
-            title="DS/B&P (Whole Dollars)"
-            className={project && getCostFieldCSSClasses(directSales, 0)}
-            type="number"
-            step="1"
-            min="0"
-            debounce
-            value={coerceCostField(directSales, 0)}
-            onChange={directSalesOnChange}
-            disabled={!(project || forceCreateNew)}
+          <StatusSelect
+            title="Strategic Beachhead"
+            hoverText={TIP.strategicBeachheadTooltip}
+            value={strategicBeachhead}
+            project={project}
+            optionsArr={strategicBeachheads}
+            onChange={strategicBeachheadOnChange}
+            isDisabled={!(project || forceCreateNew)}
           />
-          <InputField
-            title="IRAD (Whole Dollars)"
-            className={project && getCostFieldCSSClasses(iradProposal, 0)}
-            type="number"
-            step="1"
-            min="0"
-            debounce
-            value={coerceCostField(iradProposal, 0)}
-            onChange={iradProposalOnChange}
-            disabled={!(project || forceCreateNew)}
-          />
-          <InputField
-            title="Capital (Whole Dollars)"
-            className={project && getCostFieldCSSClasses(capitalProposal, 0)}
-            type="number"
-            step="1"
-            min="0"
-            debounce
-            value={coerceCostField(capitalProposal, 0)}
-            onChange={capitalProposalOnChange}
-            disabled={!(project || forceCreateNew)}
+          <StatusSelect
+            title="Opportunity Type"
+            hoverText={TIP.opportunityTypeTooltip}
+            value={opportunityType}
+            project={project}
+            optionsArr={opportunityTypes}
+            onChange={opportunityTypeOnChange}
+            isDisabled={!(project || forceCreateNew)}
           />
         </>
       </EqualColumns>

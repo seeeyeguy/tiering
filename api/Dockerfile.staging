@@ -1,0 +1,51 @@
+FROM python:3.6
+
+ARG APPDIR=/app/
+ENV PYTHONPATH ${APPDIR}
+ENV PYTHONUNBUFFERED 1
+
+# Support for MSSQL ODBC
+RUN apt-get update && apt-get install -my cron wget gnupg libaio1 apt-transport-https ca-certificates curl
+RUN curl https://packages.microsoft.com/keys/microsoft.asc | apt-key add -
+RUN curl https://packages.microsoft.com/config/debian/9/prod.list > /etc/apt/sources.list.d/mssql-release.list
+
+RUN buildDeps="gcc python-dev libssl-dev libsasl2-dev libldap2-dev" && \
+    apt-get clean all && \
+    apt-get --allow-releaseinfo-change update && \
+    apt-get dist-upgrade -y && \
+    ACCEPT_EULA=Y apt-get install -y msodbcsql17 && \
+    sed -i "s/\(CipherString *= *\).*/\1DEFAULT@SECLEVEL=1 /" "/etc/ssl/openssl.cnf" && \
+    apt-get install --fix-missing -y $buildDeps netcat gcc unixodbc-dev
+
+WORKDIR /opt/oracle
+RUN wget https://download.oracle.com/otn_software/linux/instantclient/instantclient-basiclite-linuxx64.zip && \
+    unzip instantclient-basiclite-linuxx64.zip && rm -f instantclient-basiclite-linuxx64.zip && \
+    cd /opt/oracle/instantclient* && rm -f *jdbc* *occi* *mysql* *README *jar uidrvci genezi adrci && \
+    echo /opt/oracle/instantclient* > /etc/ld.so.conf.d/oracle-instantclient.conf && ldconfig
+
+WORKDIR ${APPDIR}
+
+ADD requirements.txt .
+RUN pip install --upgrade pip && \
+    pip install -r requirements.txt && \
+    apt-get remove -y $buildDeps && \
+    apt-get -y autoremove
+
+# Apply overwrite of /usr/local/lib/python3.6/site-packages/mozilla_django_oidc/auth.py
+# I know this isn't great practice, but the library does not offer this as a setting.
+ADD replacement_code/auth.py /usr/local/lib/python3.6/site-packages/mozilla_django_oidc/auth.py
+ADD replacement_code/middleware.py /usr/local/lib/python3.6/site-packages/mozilla_django_oidc/middleware.py
+ADD replacement_code/views.py /usr/local/lib/python3.6/site-packages/mozilla_django_oidc/views.py
+
+ADD pim_ingest.cron /etc/cron.d/pim_ingest.cron
+RUN chmod 0644 /etc/cron.d/pim_ingest.cron
+
+ADD src/ ${APPDIR}
+WORKDIR ${APPDIR}
+
+COPY entrypoint-staging.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+ENTRYPOINT ["/entrypoint.sh"]
+
+EXPOSE 8000
+CMD ["gunicorn", "--bind", ":8080", "--workers", "3", "tiering.wsgi:application"]

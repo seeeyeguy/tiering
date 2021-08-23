@@ -21,14 +21,6 @@ const Modal = styled.div`
   min-width: 60rem;
 `;
 
-const varNamesToHumanLegible = {
-  pa_number: "PA Number",
-  proj_description: "Project Name",
-  calculated_tier: "Calculated Tier",
-  final_tier: "Final Tier",
-  last_edited_by: "Last Edited By",
-};
-
 const SelectSaveActionModal = ({
   visible,
   newName,
@@ -65,6 +57,7 @@ const SelectSaveActionModal = ({
             className="delete"
             aria-label="close"
             onClick={buttonCancelAction}
+            data-testid="select_save_modal_cancel"
           />
         </ModalHeader>
         {/* Instructions for user */}
@@ -93,6 +86,7 @@ const SelectSaveActionModal = ({
               <button
                 className="button is-fullwidth is-warning"
                 onClick={buttonSaveAction}
+                data-testid="select_save_modal_save"
               >
                 Rename
               </button>
@@ -101,6 +95,7 @@ const SelectSaveActionModal = ({
               <button
                 className="button is-fullwidth is-info"
                 onClick={buttonCreateAction}
+                data-testid="select_save_modal_create"
               >
                 Create New
               </button>
