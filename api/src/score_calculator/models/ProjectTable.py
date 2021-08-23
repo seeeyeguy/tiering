@@ -76,6 +76,8 @@ class ProjectTable(models.Model):
     pa_number = models.CharField(max_length=50, blank=True, null=True)
     program_manager = models.TextField(blank=True, null=True)
     program_manager_email = models.TextField(blank=True, null=True)
+    bd_manager = models.TextField(blank=True, null=True)
+    bd_manager_email = models.TextField(blank=True, null=True)
     program_type = models.TextField(blank=True, null=True)
     proj_description = models.CharField(max_length=256, blank=True, null=True)
     project_type = models.CharField(max_length=50)
@@ -176,6 +178,7 @@ class ProjectTable(models.Model):
                 self.program_manager = setValue(
                     self.program_manager, pmeo_object.project_manager
                 )
+                self.bd_manager = "Not Specified"
                 self.contracts_manager_email = setValue(
                     self.contracts_manager_email, pmeo_object.contract_manager_email
                 )
@@ -185,7 +188,7 @@ class ProjectTable(models.Model):
                 self.program_manager_email = setValue(
                     self.program_manager_email, pmeo_object.project_manager_email
                 )
-
+                self.bd_manager_email = ""
                 self.contract_value = setValue(
                     self.contract_value, pmeo_object.contract_value
                 )
@@ -254,12 +257,12 @@ class ProjectTable(models.Model):
 
                 # Update these fields via update_external_fields script and
                 # complete table export script
-                self.program_manager = crm_object.owner_name
-                self.program_manager_email = crm_object.owner_email
-                if not self.program_manager_email:
-                    self.program_manager_email = get_email_from_name(
-                        self.program_manager
-                    )
+                self.program_manager = "Not Specified"
+                self.program_manager_email = ""
+                self.bd_manager = crm_object.owner_name
+                self.bd_manager_email = crm_object.owner_email
+                if not self.bd_manager_email:
+                    self.bd_manager_email = get_email_from_name(self.bd_manager)
 
             except CRM.DoesNotExist:
                 # Record does not exist in CRM, nothing to do.
