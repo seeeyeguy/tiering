@@ -17,7 +17,7 @@ class TestSendEmail(TestCase):
             project,
             use_case="update",
             TO=["Steven.Rohr@L3Harris.com"],
-            force_send_email=True,
+            force_send_email=False,
         )
         self.assertIsInstance(project, ProjectTable)
 
@@ -29,6 +29,6 @@ class TestSendEmail(TestCase):
             project,
             use_case="update",
             TO=["Steven.Rohr@L3Harris.com", "Kahlil.Fonseca@L3Harris.com"],
-            force_send_email=True,
+            force_send_email=False,
         )
         self.assertIsInstance(project, ProjectTable)

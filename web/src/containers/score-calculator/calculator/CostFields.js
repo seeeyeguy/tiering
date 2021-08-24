@@ -35,56 +35,60 @@ const CostFields = ({
           value={iradCost || ""}
           onChange={iradCostOnChange}
           disabled={!(project || forceCreateNew)}
+          data-testid="irad_cost_field"
         />
       ) : (
-          <>
-            {projectType === PROJECT_TYPE.PROGRAM ? (
-              <>
-                <InputField
-                  title="Annual Revenue (Millions of Dollars)"
-                  className={
-                    project &&
-                      (!programRevenue || Number.isNaN(parseFloat(programRevenue)))
-                      ? "is-invalid"
-                      : ""
-                  }
-                  type="number"
-                  step="0.1"
-                  value={programRevenue || ""}
-                  onChange={programRevenueOnChange}
-                  disabled={!(project || forceCreateNew)}
-                />
-                <InputField
-                  title="Annual OI/Gross Margin (Millions of Dollars)"
-                  className={
-                    project && (!programOI || Number.isNaN(parseFloat(programOI)))
-                      ? "is-invalid"
-                      : ""
-                  }
-                  type="number"
-                  step="0.1"
-                  value={programOI || ""}
-                  onChange={programOIOnChange}
-                  disabled={!(project || forceCreateNew)}
-                />
-              </>
-            ) : (
-                <InputField
-                  title="Proposal Value (Millions of Dollars)"
-                  className={
-                    (!programRevenue || Number.isNaN(parseFloat(programRevenue)))
-                      ? "is-invalid"
-                      : ""
-                  }
-                  type="number"
-                  step="0.1"
-                  value={programRevenue || ""}
-                  onChange={programRevenueOnChange}
-                  disabled={!(project || forceCreateNew)}
-                />
-              )}
-          </>
-        )}
+        <>
+          {projectType === PROJECT_TYPE.PROGRAM ? (
+            <>
+              <InputField
+                title="Annual Revenue (Millions of Dollars)"
+                className={
+                  project &&
+                  (!programRevenue || Number.isNaN(parseFloat(programRevenue)))
+                    ? "is-invalid"
+                    : ""
+                }
+                type="number"
+                step="0.1"
+                value={programRevenue || ""}
+                onChange={programRevenueOnChange}
+                disabled={!(project || forceCreateNew)}
+                data-testid="program_revenue_field"
+              />
+              <InputField
+                title="Annual OI/Gross Margin (Millions of Dollars)"
+                className={
+                  project && (!programOI || Number.isNaN(parseFloat(programOI)))
+                    ? "is-invalid"
+                    : ""
+                }
+                type="number"
+                step="0.1"
+                value={programOI || ""}
+                onChange={programOIOnChange}
+                disabled={!(project || forceCreateNew)}
+                data-testid="program_oi_field"
+              />
+            </>
+          ) : (
+            <InputField
+              title="Proposal Value (Millions of Dollars)"
+              className={
+                !programRevenue || Number.isNaN(parseFloat(programRevenue))
+                  ? "is-invalid"
+                  : ""
+              }
+              type="number"
+              step="0.1"
+              value={programRevenue || ""}
+              onChange={programRevenueOnChange}
+              disabled={!(project || forceCreateNew)}
+              data-testid="proposal_value_field"
+            />
+          )}
+        </>
+      )}
     </TitledBox>
   );
 };

@@ -174,27 +174,14 @@ const ProjectInfo = ({
   }, [paNumber, segment]);
 
   React.useEffect(() => {
-    axios
-      .post(API.SCORE_CALCULATOR.v1.PROGRAM_CONTRACTS_NAME, {
-        pa_number: paNumber,
-      })
-      .then(resp => {
-        if (resp.status === 200) {
-          setWarningText("");
-          callIfDefined(resp.data.ProgramManager, setProgramManager);
-          callIfDefined(resp.data.ContractsManager, setContractsManager);
-        } else {
-          // Case GCH Database is not online
-          setWarningText(`Error: ${resp.data}`);
-        }
-      });
-
     getPMEOData({ pa_number: paNumber }).then(resp => {
       if (resp.error !== undefined) {
         setWarningText(`Error: ${resp.error.message}`);
       } else {
         setWarningText("");
         callIfDefined(resp.data.FinanceManager, setFinanceManager);
+        callIfDefined(resp.data.ProgramManager, setProgramManager);
+        callIfDefined(resp.data.ContractManager, setContractsManager);
         callIfDefined(resp.data.StartDate, setStartDate);
         callIfDefined(resp.data.EndDate, setEndDate);
         callIfDefined(resp.data.ContractValue, setContractValue);
@@ -212,6 +199,7 @@ const ProjectInfo = ({
         });
       }
     });
+    
   }, [paNumber]);
 
   React.useEffect(() => {
@@ -219,7 +207,6 @@ const ProjectInfo = ({
       .then(resp => {
         setWarningText("");
         // Auto populate available fields pulled from CRM
-
         if (resp.OpportunityName)
           projectNameOnChange(resp.OpportunityName, false);
         if (resp.ContractType) contractTypeOnChange(resp.ContractType);
@@ -287,6 +274,7 @@ const ProjectInfo = ({
             onChange={e => projectNameOnChange(e.target.value)}
             debounce
             disabled={!(project || forceCreateNew)}
+            data-testid="projectinfo_project_name"
           />
           {userIsAdmin ? (
             <DeleteButton
@@ -301,6 +289,7 @@ const ProjectInfo = ({
                     : "Delete Project"
                   : ""
               }
+              data-testid="projectinfo_delete_button"
             >
               <FontAwesomeIcon icon={faTrashAlt} /> &nbsp;
             </DeleteButton>
@@ -317,6 +306,7 @@ const ProjectInfo = ({
             forceCreateNew={forceCreateNew}
             disableButton={activityButtonLocked}
             projectType={projectType}
+            data-testid="projectinfo_active_toggle"
           />
         </div>
       </div>
@@ -340,6 +330,7 @@ const ProjectInfo = ({
             style={{ "text-transform": "uppercase" }}
             debounce
             disabled={!(project || forceCreateNew)}
+            data-testid="projectinfo_pa_number"
           />
           <Select
             isClearable={false}
@@ -351,6 +342,7 @@ const ProjectInfo = ({
             }}
             onChange={segmentOnChange}
             isDisabled={disabledFields.segment}
+            data-testid="projectinfo_segment"
           />
           <Select
             isClearable={false}
@@ -363,6 +355,7 @@ const ProjectInfo = ({
             }}
             onChange={divisionOnChange}
             isDisabled={disabledFields.division}
+            data-testid="projectinfo_division"
           />
           <InputField
             title="Business Unit / Product Line"
@@ -370,6 +363,7 @@ const ProjectInfo = ({
             onChange={businessUnitOnChange}
             disabled={disabledFields.businessUnit}
             debounce
+            data-testid="projectinfo_business_unit"
           />
           <InputField
             title="Contracts Manager"
@@ -378,6 +372,7 @@ const ProjectInfo = ({
             debounce
             readOnly
             disabled
+            data-testid="projectinfo_contracts_manager"
           />
           <InputField
             title={
@@ -390,6 +385,7 @@ const ProjectInfo = ({
             debounce
             readOnly
             disabled
+            data-testid="projectinfo_program_manager"
           />
           <InputField
             title="Finance Manager"
@@ -398,6 +394,7 @@ const ProjectInfo = ({
             debounce
             readOnly
             disabled
+            data-testid="projectinfo_finance_manager"
           />
         </>
         <>
@@ -407,6 +404,7 @@ const ProjectInfo = ({
             value={opCrmID || ""}
             onChange={opCrmIDOnChange}
             disabled={!(project || forceCreateNew)}
+            data-testid="projectinfo_crm_id"
           />
           <Select
             isClearable={false}
@@ -418,6 +416,7 @@ const ProjectInfo = ({
             }}
             onChange={sectorOnChange}
             isDisabled={disabledFields.sector}
+            data-testid="projectinfo_sector"
           />
           <InfoField
             title="Major Program"
@@ -425,6 +424,7 @@ const ProjectInfo = ({
             value={majorProgram || ""}
             onChange={majorProgramOnChange}
             disabled={!(project || forceCreateNew)}
+            data-testid="projectinfo_major_program"
           />
           <InfoField
             title="Contract Value"
@@ -434,6 +434,7 @@ const ProjectInfo = ({
             debounce
             readOnly
             disabled
+            data-testid="projectinfo_contract_value"
           />
           <InfoField
             title="Start Date"
@@ -443,6 +444,7 @@ const ProjectInfo = ({
             debounce
             readOnly
             disabled
+            data-testid="projectinfo_start_date"
           />
           <InfoField
             title="End Date"
@@ -452,27 +454,30 @@ const ProjectInfo = ({
             debounce
             readOnly
             disabled
+            data-testid="projectinfo_end_date"
           />
         </>
       </EqualColumns>
-      <Select
-        isClearable={false}
-        title="Project Type"
-        value={
-          projectType === PROJECT_TYPE.PROGRAM
-            ? { label: "Program", value: PROJECT_TYPE.PROGRAM }
-            : projectType === PROJECT_TYPE.IRAD
-            ? { label: "IR&D", value: PROJECT_TYPE.IRAD }
-            : { label: "Proposal", value: PROJECT_TYPE.PROPOSAL }
-        }
-        onChange={onChangeProjectType}
-        options={[
-          { label: "Program", value: PROJECT_TYPE.PROGRAM },
-          { label: "IR&D", value: PROJECT_TYPE.IRAD },
-          { label: "Proposal", value: PROJECT_TYPE.PROPOSAL },
-        ]}
-        isDisabled={!(project || forceCreateNew)}
-      />
+      <div data-testid="projectinfo_project_type">
+        <Select
+          isClearable={false}
+          title="Project Type"
+          value={
+            projectType === PROJECT_TYPE.PROGRAM
+              ? { label: "Program", value: PROJECT_TYPE.PROGRAM }
+              : projectType === PROJECT_TYPE.IRAD
+              ? { label: "IR&D", value: PROJECT_TYPE.IRAD }
+              : { label: "Proposal", value: PROJECT_TYPE.PROPOSAL }
+          }
+          onChange={onChangeProjectType}
+          options={[
+            { label: "Program", value: PROJECT_TYPE.PROGRAM },
+            { label: "IR&D", value: PROJECT_TYPE.IRAD },
+            { label: "Proposal", value: PROJECT_TYPE.PROPOSAL },
+          ]}
+          isDisabled={!(project || forceCreateNew)}
+        />
+      </div>
       <DeleteProjectModal
         projectName={projectName || ""}
         visible={deleteModalVisible}

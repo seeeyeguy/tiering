@@ -1,0 +1,175 @@
+version: "3.7"
+
+services:
+    redis:
+        image: "redis"
+        command: redis-server --appendonly yes
+        environment:
+            - REDIS_REPLICATION_MODE=master
+        volumes:
+            - /scratchnobackup/redis:/data
+
+    # MSSQL
+    database:
+        image: mcr.microsoft.com/mssql/server:2017-CU8-ubuntu
+        restart: unless-stopped
+        environment:
+            SA_PASSWORD: ${DB_PASSWORD}
+            ALLOW_IP_RANGE: 0.0.0.0/0
+            ACCEPT_EULA: Y
+        ports:
+            - ${PORT_DB}:1433
+
+    # Django API Development Server
+    api:
+        image: tiering/api-dev:${USER}
+        build:
+            context: ./api/
+            args:
+                USER: ${USER}
+                UID: ${UID}
+        restart: unless-stopped
+        command: python manage.py runserver 0.0.0.0:8080
+        depends_on:
+            - database
+        environment:
+            # Fixes SSL CA Certs inside the container
+            - REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-bundle.crt
+            - MODE=dev
+            - ENV=dev
+            - USE_SIGN_IN=false
+            - USE_HTTPS=false
+            - PORT_DB=${PORT_DB}
+            - DB_USER=${DB_USER}
+            - DB_NAME=${DB_NAME}
+            - DB_PASSWORD=${DB_PASSWORD}
+            - DB_HOST=${DB_HOST}
+            - SECRET_KEY=${SECRET_KEY}
+            - TIERING_OVERRIDE_PASSWORD=${TIERING_OVERRIDE_PASSWORD}
+            - GCS_DW_HOST=${GCS_DW_HOST}
+            - GCS_DW_USER=${GCS_DW_USER}
+            - GCS_DW_PASSWORD=${GCS_DW_PASSWORD}
+            - PMEOMDWH_DATABASE=${PMEOMDWH_DATABASE}
+            - PMEOMDWH_USER=${PMEOMDWH_USER}
+            - PMEOMDWH_PASSWORD=${PMEOMDWH_PASSWORD}
+            - PMEOMDWH_HOST=${PMEOMDWH_HOST}
+            - PMEOMDWH_PORT=${PMEOMDWH_PORT}
+            - OIDC_RP_CLIENT_ID=${OIDC_RP_CLIENT_ID}
+            - OIDC_RP_CLIENT_SECRET=${OIDC_RP_CLIENT_SECRET}
+            - OIDC_OP_AUTHORIZATION_ENDPOINT=${OIDC_OP_AUTHORIZATION_ENDPOINT}
+            - OIDC_OP_TOKEN_ENDPOINT=${OIDC_OP_TOKEN_ENDPOINT}
+            - OIDC_OP_USER_ENDPOINT=${OIDC_OP_USER_ENDPOINT}
+            - HOST_NAME=${HOST_NAME}
+            - PORT_WEB=${PORT_WEB}
+            - PORT_API=${PORT_API}
+            - RUN_SETUP_DJANGO=true
+            - GROUP_TIERING_USERS=${GROUP_TIERING_USERS}
+            - GROUP_TIERING_ADMINS=${GROUP_TIERING_ADMINS}
+            - FDW_DATABASE=${FDW_DATABASE}
+            - FDW_USER=${FDW_USER}
+            - FDW_PASSWORD=${FDW_PASSWORD}
+            - FDW_HOST=${FDW_HOST}
+            - FDW_PORT=${FDW_PORT}
+            - DEV_ENGINEERS=${DEV_ENGINEERS}
+            - RUN_CRM_INGEST=${RUN_CRM_INGEST}
+        ports:
+            - ${PORT_API}:8080
+        volumes:
+            - /scratchnobackup/ssl/tiering/:/etc/tiering/ssl/
+            # This volume is for fixing SSL CA Certs inside the container
+            - /etc/ssl/certs/ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt:ro
+
+    worker:
+        image: tiering/api-dev:${USER}
+        restart: unless-stopped
+        command: python manage.py rqworker default
+        depends_on:
+            - database
+        environment:
+            - REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-bundle.crt
+            - MODE=dev
+            - ENV=dev
+            - USE_SIGN_IN=false
+            - USE_HTTPS=false
+            - PORT_DB=${PORT_DB}
+            - DB_USER=${DB_USER}
+            - DB_NAME=${DB_NAME}
+            - DB_PASSWORD=${DB_PASSWORD}
+            - DB_HOST=${DB_HOST}
+            - SECRET_KEY=${SECRET_KEY}
+            - TIERING_OVERRIDE_PASSWORD=${TIERING_OVERRIDE_PASSWORD}
+            - GCS_DW_HOST=${GCS_DW_HOST}
+            - GCS_DW_USER=${GCS_DW_USER}
+            - GCS_DW_PASSWORD=${GCS_DW_PASSWORD}
+            - OIDC_RP_CLIENT_ID=${OIDC_RP_CLIENT_ID}
+            - OIDC_RP_CLIENT_SECRET=${OIDC_RP_CLIENT_SECRET}
+            - OIDC_OP_AUTHORIZATION_ENDPOINT=${OIDC_OP_AUTHORIZATION_ENDPOINT}
+            - OIDC_OP_TOKEN_ENDPOINT=${OIDC_OP_TOKEN_ENDPOINT}
+            - OIDC_OP_USER_ENDPOINT=${OIDC_OP_USER_ENDPOINT}
+            - HOST_NAME=${HOST_NAME}
+            - PORT_WEB=${PORT_WEB}
+            - PORT_API=${PORT_API}
+        volumes:
+            - /scratchnobackup/ssl/tiering/:/etc/tiering/ssl/
+            # This volume is for fixing SSL CA Certs inside the container
+            - /etc/ssl/certs/ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt:ro
+
+    scheduler:
+        image: tiering/api-dev:${USER}
+        restart: unless-stopped
+        command: rqscheduler --host redis
+        depends_on:
+            - database
+        environment:
+            - REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-bundle.crt
+            - MODE=dev
+            - ENV=dev
+            - USE_SIGN_IN=false
+            - USE_HTTPS=false
+            - PORT_DB=${PORT_DB}
+            - DB_USER=${DB_USER}
+            - DB_NAME=${DB_NAME}
+            - DB_PASSWORD=${DB_PASSWORD}
+            - DB_HOST=${DB_HOST}
+            - SECRET_KEY=${SECRET_KEY}
+            - TIERING_OVERRIDE_PASSWORD=${TIERING_OVERRIDE_PASSWORD}
+            - GCS_DW_HOST=${GCS_DW_HOST}
+            - GCS_DW_USER=${GCS_DW_USER}
+            - GCS_DW_PASSWORD=${GCS_DW_PASSWORD}
+            - OIDC_RP_CLIENT_ID=${OIDC_RP_CLIENT_ID}
+            - OIDC_RP_CLIENT_SECRET=${OIDC_RP_CLIENT_SECRET}
+            - OIDC_OP_AUTHORIZATION_ENDPOINT=${OIDC_OP_AUTHORIZATION_ENDPOINT}
+            - OIDC_OP_TOKEN_ENDPOINT=${OIDC_OP_TOKEN_ENDPOINT}
+            - OIDC_OP_USER_ENDPOINT=${OIDC_OP_USER_ENDPOINT}
+            - HOST_NAME=${HOST_NAME}
+            - PORT_WEB=${PORT_WEB}
+            - PORT_API=${PORT_API}
+        volumes:
+            - /scratchnobackup/ssl/tiering/:/etc/tiering/ssl/
+            # This volume is for fixing SSL CA Certs inside the container
+            - /etc/ssl/certs/ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt:ro
+
+    # Node-based React Webapp Development Server
+    web:
+        image: tiering/web-dev:${USER}
+        build:
+            context: ./web/
+            dockerfile: Dockerfile.test
+        restart: unless-stopped
+        command: npm --prefix /tiering/ test
+        depends_on:
+            - api
+            - database
+        environment:
+            # Fixes SSL CA Certs inside the container
+            - REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-bundle.crt
+            # CRA implements security to prevent unanticipated IPs from accessing
+            # the development server. Since our environment is network-secured,
+            # this should be acceptable.
+            - DANGEROUSLY_DISABLE_HOST_CHECK=true
+        ports:
+            - ${PORT_WEB}:3000
+        volumes:
+            - /scratchnobackup/ssl/tiering/:/etc/nginx/ssl/
+            # This volume is for fixing SSL CA Certs inside the container
+            - /etc/ssl/certs/ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt:ro

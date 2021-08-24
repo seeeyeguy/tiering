@@ -11,7 +11,7 @@ RUN curl https://packages.microsoft.com/config/debian/9/prod.list > /etc/apt/sou
 
 RUN buildDeps="gcc python-dev libssl-dev libsasl2-dev libldap2-dev" && \
     apt-get clean all && \
-    apt-get update && \
+    apt-get --allow-releaseinfo-change update && \
     apt-get dist-upgrade -y && \
     ACCEPT_EULA=Y apt-get install -y msodbcsql17 && \
     sed -i "s/\(CipherString *= *\).*/\1DEFAULT@SECLEVEL=1 /" "/etc/ssl/openssl.cnf" && \
@@ -33,9 +33,9 @@ RUN pip install --upgrade pip && \
 
 # Apply overwrite of /usr/local/lib/python3.6/site-packages/mozilla_django_oidc/auth.py
 # I know this isn't great practice, but the library does not offer this as a setting.
-ADD replacement_code/auth.py /usr/local/lib/python3.6/site-packages/mozilla_django_oidc/auth.py 
-ADD replacement_code/middleware.py /usr/local/lib/python3.6/site-packages/mozilla_django_oidc/middleware.py 
-ADD replacement_code/views.py /usr/local/lib/python3.6/site-packages/mozilla_django_oidc/views.py 
+ADD replacement_code/auth.py /usr/local/lib/python3.6/site-packages/mozilla_django_oidc/auth.py
+ADD replacement_code/middleware.py /usr/local/lib/python3.6/site-packages/mozilla_django_oidc/middleware.py
+ADD replacement_code/views.py /usr/local/lib/python3.6/site-packages/mozilla_django_oidc/views.py
 
 ADD pim_ingest.cron /etc/cron.d/pim_ingest.cron
 RUN chmod 0644 /etc/cron.d/pim_ingest.cron

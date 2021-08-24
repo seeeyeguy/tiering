@@ -8,7 +8,6 @@ import { first, last } from "utils/arrays";
 import Button, { BUTTON_STATE } from "../../../components/Button";
 import ProjectInfo from "./ProjectInfo";
 import CostField, { PROJECT_TYPE } from "./CostFields";
-import { ConnectionIndicators } from "./ConnectionIndicators";
 import Questionnaire from "./Questionnaire";
 import Overrides from "./Overrides";
 import ResultsSection from "./ResultsSection";
@@ -190,28 +189,34 @@ class Calculator extends Component {
             : event.value
           : event
         : null;
-    this.setState({ [stateVar]: eventValue });
-    let requiredKeys = ["annual_revenue_in_millions", "project_type"];
-    if (this.state.project_type === "Pgm") {
-      requiredKeys.push("annual_oi_annual_gross_margin_in_millions");
-    }
-    if (this.state.project_type === "IRAD") {
-      requiredKeys = ["irad_current_fy_cost"];
-    }
-    const requiredState = Object.keys(this.state)
-      .filter(key => requiredKeys.indexOf(key) > -1)
-      .reduce((a, x) => {
-        const value = !!(this.state[x] && eventValue);
-        return a && value;
-      }, true);
-    if (requiredState) {
-      API.calculateTiering({
-        ...this.state,
+    this.setState(
+      {
         [stateVar]: eventValue,
-      }).then(resp => {
-        if (resp) this.setState({ ...resp, calculated_tier: resp.tier });
-      });
-    }
+      },
+      () => {
+        let requiredKeys = ["annual_revenue_in_millions", "project_type"];
+        if (this.state.project_type === "Pgm") {
+          requiredKeys.push("annual_oi_annual_gross_margin_in_millions");
+        }
+        if (this.state.project_type === "IRAD") {
+          requiredKeys = ["irad_current_fy_cost"];
+        }
+        const requiredState = Object.keys(this.state)
+          .filter(key => requiredKeys.indexOf(key) > -1)
+          .reduce((a, x) => {
+            const value = !!(this.state[x] && eventValue);
+            return a && value;
+          }, true);
+        if (requiredState) {
+          API.calculateTiering({
+            ...this.state,
+            [stateVar]: eventValue,
+          }).then(resp => {
+            if (resp) this.setState({ ...resp, calculated_tier: resp.tier });
+          });
+        }
+      }
+    );
   };
 
   sleep = ms => {
@@ -468,11 +473,14 @@ class Calculator extends Component {
       mp,
       business_unit,
       contracts_manager,
+      // TODO: Manager emails unused. Leaving for compatibility but should be removed.
+      /* eslint-disable no-unused-vars */
       contracts_manager_email,
       finance_manager,
       finance_manager_email,
       program_manager,
       program_manager_email,
+      /* eslint-enable no-unused-vars */
       start_date,
       end_date,
       contract_value,
@@ -902,25 +910,13 @@ class Calculator extends Component {
               contractsManagerOnChange={opt => {
                 this.setState({ contractsManager: opt.value });
               }}
-              contractsManagerEmail={contracts_manager_email}
-              contractsManagerEmailOnChange={opt => {
-                this.setState({ contractsManagerEmail: opt.value });
-              }}
               financeManager={finance_manager}
               financeManagerOnChange={opt => {
                 this.setState({ financeManager: opt.value });
               }}
-              financeManagerEmail={finance_manager_email}
-              financeManagerEmailOnChange={opt => {
-                this.setState({ financeManagerEmail: opt.value });
-              }}
               programManager={program_manager}
               programManagerOnChange={opt => {
                 this.setState({ programManager: opt.value });
-              }}
-              programManagerEmail={program_manager_email}
-              programManagerEmailOnChange={opt => {
-                this.setState({ programManagerEmail: opt.value });
               }}
               contractValue={contract_value}
               contractValueOnChange={opt => {

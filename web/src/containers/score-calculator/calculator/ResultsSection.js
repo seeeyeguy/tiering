@@ -29,8 +29,9 @@ const ResultsSection = ({ impact, risk, tier, finalTier, project_type }) => {
                 value={risk != null ? parseFloat(risk).toFixed(1) : ""}
                 readOnly
                 disabled
+                data-testid="combined_score_proposal"
               />
-              <div> 
+              <div>
                 <div>
                   <Tippy
                     content={TIP.downloadFormulasToolTip}
@@ -48,7 +49,7 @@ const ResultsSection = ({ impact, risk, tier, finalTier, project_type }) => {
                       <FontAwesomeIcon
                         className="fas"
                         icon={faInfoCircle}
-                        style={{color: defaultIconColor}}
+                        style={{ color: defaultIconColor }}
                       />
                     </FloatRightAnchor>
                   </Tippy>
@@ -59,6 +60,7 @@ const ResultsSection = ({ impact, risk, tier, finalTier, project_type }) => {
                   value={tier || ""}
                   readOnly
                   disabled
+                  data-testid="calculated_tier_proposal"
                 />
               </div>
             </>
@@ -68,6 +70,7 @@ const ResultsSection = ({ impact, risk, tier, finalTier, project_type }) => {
               value={finalTier || ""}
               readOnly
               disabled
+              data-testid="final_tier_proposal"
             />
           </EqualColumns>
         </VibrantTitledBox>
@@ -81,8 +84,9 @@ const ResultsSection = ({ impact, risk, tier, finalTier, project_type }) => {
                 value={impact != null ? parseFloat(impact).toFixed(2) : ""}
                 readOnly
                 disabled
+                data-testid="calculated_impact_program_irad"
               />
-              <div> 
+              <div>
                 <div>
                   <Tippy
                     content={TIP.downloadFormulasToolTip}
@@ -100,7 +104,7 @@ const ResultsSection = ({ impact, risk, tier, finalTier, project_type }) => {
                       <FontAwesomeIcon
                         className="fas"
                         icon={faInfoCircle}
-                        style={{color: defaultIconColor}}
+                        style={{ color: defaultIconColor }}
                       />
                     </FloatRightAnchor>
                   </Tippy>
@@ -111,6 +115,7 @@ const ResultsSection = ({ impact, risk, tier, finalTier, project_type }) => {
                   value={tier || ""}
                   readOnly
                   disabled
+                  data-testid="calculated_tier_program_irad"
                 />
               </div>
             </>
@@ -121,6 +126,7 @@ const ResultsSection = ({ impact, risk, tier, finalTier, project_type }) => {
                 value={risk != null ? parseFloat(risk).toFixed(2) : ""}
                 readOnly
                 disabled
+                data-testid="calculated_risk_program_irad"
               />
               <InputField
                 title="Final Tier"
@@ -128,11 +134,12 @@ const ResultsSection = ({ impact, risk, tier, finalTier, project_type }) => {
                 value={finalTier || ""}
                 readOnly
                 disabled
+                data-testid="final_tier_program_irad"
               />
             </>
           </EqualColumns>
         </VibrantTitledBox>
-        )}
+      )}
     </div>
   );
 };

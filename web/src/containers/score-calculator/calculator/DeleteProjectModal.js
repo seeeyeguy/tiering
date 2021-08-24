@@ -3,7 +3,6 @@ import styled from "styled-components";
 import { EqualColumns } from "@pmo-common/react-components";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faExclamationTriangle } from "@fortawesome/free-solid-svg-icons";
-import { Select, InputField } from "../../../components/StyledComponents";
 
 const ModalHeader = styled.header`
   align-content: center;
@@ -52,6 +51,7 @@ const WarningModal = ({
               class="delete"
               aria-label="close"
               onClick={buttonCancelAction}
+              data-testid="delete_modal_close"
             />
           </ModalHeader>
           <section className="modal-card-body has-text-centered">
@@ -64,6 +64,7 @@ const WarningModal = ({
               <button
                 className={`button is-fullwidth is-${bulmaColor}`}
                 onClick={deleteProject}
+                data-testid="delete_modal_confirm"
               >
                 Delete {projectName}
               </button>

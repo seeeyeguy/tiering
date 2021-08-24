@@ -5,7 +5,7 @@
   "scripts": {
     "start": "react-scripts start",
     "build": "react-scripts build",
-    "test": "react-scripts test --transformIgnorePatterns \"node_modules/(?!(@pmo-common))/\"",
+    "test": "react-scripts test --watchAll=false --transformIgnorePatterns \"node_modules/(?!(@pmo-common))/\"",
     "eject": "react-scripts eject",
     "flow": "flow",
     "postinstall": "flow-typed install"
@@ -29,6 +29,7 @@
     "@fortawesome/free-solid-svg-icons": "^5.10.2",
     "@fortawesome/react-fontawesome": "^0.1.4",
     "@pmo-common/react-components": "git+ssh://git@lnsvr0329.gcsd.harris.com:7999/dsa/pmo-common.git",
+    "@reduxjs/toolkit": "^1.6.1",
     "@testing-library/jest-dom": "^5.14.1",
     "@testing-library/react": "^11.2.7",
     "@tippy.js/react": "^2.2.3",
@@ -46,6 +47,7 @@
     "react-debounce-input": "^3.2.2",
     "react-dom": "^16.9.0",
     "react-helmet": "^6.0.0",
+    "react-redux": "^7.2.4",
     "react-router-dom": "^5.0.1",
     "react-scripts": "^3.4.0",
     "react-select": "^3.0.4",

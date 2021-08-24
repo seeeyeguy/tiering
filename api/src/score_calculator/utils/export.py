@@ -7,7 +7,6 @@ import pandas as pd
 
 from score_calculator.models.ProjectTable import ProjectTable
 from tiering.utils.excel_utils import autofit_columns
-from tiering.utils.external_model_helpers import add_external_project_fields
 
 LOGGER = logging.getLogger(__name__)
 
@@ -24,9 +23,9 @@ def export_complete_project_table_plus_people():
     LOGGER.info("Getting project data for %d projects...", ProjectTable.objects.count())
 
     for project in all_projects:
+        project.update_external_fields(is_table_export=True)
         p_dict = model_to_dict(project)
         p_dict["last_edited_at"] = str(project.last_edited_at)
-        p_dict = add_external_project_fields(p_dict)
 
         all_projects_lod.append(p_dict)
 
@@ -49,9 +48,12 @@ def export_complete_project_table_plus_people():
         "final_tier",
         "calculated_tier",
         "contract_value",
-        "contract_manager",
+        "contracts_manager",
+        "contracts_manager_email",
         "program_manager",
+        "program_manager_email",
         "finance_manager",
+        "finance_manager_email",
         "is_active",
         "start_date",
         "end_date",
