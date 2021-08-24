@@ -527,6 +527,34 @@ def calculate_risk_proposal(project):
     return risk
 
 
+def get_tier_proposal(combined_score):
+    """Get associated tier based on combined score for Proposals."""
+    tier = 0
+    if combined_score < 2.5:
+        tier = 4
+    elif 2.5 <= combined_score < 5.5:
+        tier = 3
+    elif 5.5 <= combined_score < 8.5:
+        tier = 2
+    elif combined_score >= 8.5:
+        tier = 1
+    return tier
+
+
+def get_tier_program_or_irad(combined_score):
+    """Get associated tier based on combined score for Programs and IRADs."""
+    tier = 0
+    if combined_score < 3:
+        tier = 4
+    elif 3 <= combined_score < 5:
+        tier = 3
+    elif 5 <= combined_score < 8:
+        tier = 2
+    elif combined_score >= 8:
+        tier = 1
+    return tier
+
+
 def calculate_results(project, risk, impact, e_value):
     """Determine tiering calculation results fields."""
     combined_score = 0
@@ -536,26 +564,12 @@ def calculate_results(project, risk, impact, e_value):
         # risk for proposal is used for accumulated score
         combined_score = e_value + risk
         risk = combined_score
-        if combined_score < 2.5:
-            tier = 4
-        elif 2.5 <= combined_score < 5.5:
-            tier = 3
-        elif 5.5 <= combined_score < 8.5:
-            tier = 2
-        elif combined_score >= 8.5:
-            tier = 1
+        tier = get_tier_proposal(combined_score)
     elif (
         project.project_type.lower() == "pgm" or project.project_type.lower() == "irad"
     ):
         combined_score = round(impact * 0.5 + risk * 0.5)
-        if combined_score < 3:
-            tier = 4
-        elif 3 <= combined_score < 5:
-            tier = 3
-        elif 5 <= combined_score < 8:
-            tier = 2
-        elif combined_score >= 8:
-            tier = 1
+        tier = get_tier_program_or_irad(combined_score)
 
     project.risk = risk
     project.impact = impact
