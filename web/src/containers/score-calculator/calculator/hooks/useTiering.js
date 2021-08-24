@@ -1,0 +1,100 @@
+import { useCalculateTieringQuery } from "services/api";
+import { useAppSelector } from "appStore";
+import { PROJECT_TYPE } from "../CostFields";
+
+const calculateTieringKeys = {
+  [PROJECT_TYPE.IRAD]: ["irad_current_fy_cost"],
+  [PROJECT_TYPE.PROGRAM]: [
+    "annual_revenue_in_millions",
+    "annual_oi_annual_gross_margin_in_millions",
+    "project_type",
+  ],
+  [PROJECT_TYPE.PROPOSAL]: ["annual_revenue_in_millions", "project_type"],
+};
+
+/**
+ * Determine if state has necessary values to calculate tiering result.
+ */
+const shouldRecalculate = state => {
+  const requiredKeys = calculateTieringKeys[state.project_type];
+  if (requiredKeys === undefined) {
+    return false;
+  }
+  const hasRequiredState = requiredKeys.reduce(
+    (acc, curr) => acc && !!state[curr],
+    true
+  );
+  return hasRequiredState;
+};
+
+const selectFieldsOfInterest = state => {
+  const {
+    id,
+    annual_oi_annual_gross_margin_in_millions,
+    annual_revenue_in_millions,
+    contract_type,
+    customer,
+    dependency,
+    irad_current_fy_cost,
+    l3harris_role,
+    mr,
+    opportunity_id,
+    opportunity_type,
+    override_tier,
+    pa_number,
+    program_type,
+    project_type,
+    proposal_contract_type,
+    proposed_tier,
+    schedule,
+    sector,
+    segment,
+    sole_source,
+    solution_type,
+    strategic_beachhead,
+    strategic_importance,
+    strategic,
+    sub_k_sc,
+    technical,
+  } = state;
+  return {
+    id,
+    annual_oi_annual_gross_margin_in_millions,
+    annual_revenue_in_millions,
+    contract_type,
+    customer,
+    dependency,
+    irad_current_fy_cost,
+    l3harris_role,
+    mr,
+    opportunity_id,
+    opportunity_type,
+    override_tier,
+    pa_number,
+    program_type,
+    project_type,
+    proposal_contract_type,
+    proposed_tier,
+    schedule,
+    sector,
+    segment,
+    sole_source,
+    solution_type,
+    strategic_beachhead,
+    strategic_importance,
+    strategic,
+    sub_k_sc,
+    technical,
+  };
+};
+
+export function useTiering() {
+  const fieldsOfInterest = useAppSelector(state =>
+    selectFieldsOfInterest(state.calculator)
+  );
+  const { data } = useCalculateTieringQuery(fieldsOfInterest, {
+    skip: !shouldRecalculate(fieldsOfInterest),
+    refetchOnMountOrArgChange: 60,
+  });
+  return data;
+}

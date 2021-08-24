@@ -1,5 +1,4 @@
 module.exports = {
-  parser: "babel-eslint",
   env: {
     browser: true,
     jest: true,
@@ -21,6 +20,7 @@ module.exports = {
     "plugin:flowtype/recommended",
     "prettier",
   ],
+  parser: "babel-eslint",
   plugins: ["flowtype", "react-hooks"],
   rules: {
     camelcase: "off",
@@ -28,11 +28,13 @@ module.exports = {
     "react/prop-types": "off",
     "react/jsx-filename-extension": "off",
     "react/jsx-props-no-spreading": "off",
-    "no-unused-vars": [
+    "no-param-reassign": [
       "error",
-      { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
+      { props: true, ignorePropertyModificationsFor: ["slice"] },
     ],
+    "no-unused-vars": ["error", { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }],
     "flowtype/no-types-missing-file-annotation": "off",
+    "react/jsx-curly-newline": "off",
     "react-hooks/rules-of-hooks": "error",
     "react-hooks/exhaustive-deps": "warn",
     "import/prefer-default-export": "off",

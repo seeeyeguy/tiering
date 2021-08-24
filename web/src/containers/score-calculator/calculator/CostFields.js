@@ -36,6 +36,7 @@ const CostFields = ({
           onChange={iradCostOnChange}
           disabled={!(project || forceCreateNew)}
           data-testid="irad_cost_field"
+          debounce
         />
       ) : (
         <>
@@ -55,6 +56,7 @@ const CostFields = ({
                 onChange={programRevenueOnChange}
                 disabled={!(project || forceCreateNew)}
                 data-testid="program_revenue_field"
+                debounce
               />
               <InputField
                 title="Annual OI/Gross Margin (Millions of Dollars)"
@@ -69,6 +71,7 @@ const CostFields = ({
                 onChange={programOIOnChange}
                 disabled={!(project || forceCreateNew)}
                 data-testid="program_oi_field"
+                debounce
               />
             </>
           ) : (
@@ -85,6 +88,7 @@ const CostFields = ({
               onChange={programRevenueOnChange}
               disabled={!(project || forceCreateNew)}
               data-testid="proposal_value_field"
+              debounce
             />
           )}
         </>

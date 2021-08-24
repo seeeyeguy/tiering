@@ -3,18 +3,10 @@ import React from "react";
 import styled from "styled-components";
 import { TitledBox, EqualColumns } from "@pmo-common/react-components";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faSearch,
-  faPlus,
-  faTrashAlt,
-} from "@fortawesome/free-solid-svg-icons";
+import { faSearch, faPlus, faTrashAlt } from "@fortawesome/free-solid-svg-icons";
 import axios from "axios";
 import * as TIP from "./ToolTipText";
-import {
-  Select,
-  InputField,
-  InfoField,
-} from "../../../components/StyledComponents";
+import { Select, InputField, InfoField } from "../../../components/StyledComponents";
 import { PROJECT_TYPE } from "./CostFields";
 import { makeSelectOptions } from "../../../utils/fieldHelpers";
 import IsActiveToggle from "./IsActiveToggle";
@@ -199,7 +191,6 @@ const ProjectInfo = ({
         });
       }
     });
-    
   }, [paNumber]);
 
   React.useEffect(() => {
@@ -207,13 +198,11 @@ const ProjectInfo = ({
       .then(resp => {
         setWarningText("");
         // Auto populate available fields pulled from CRM
-        if (resp.OpportunityName)
-          projectNameOnChange(resp.OpportunityName, false);
+        if (resp.OpportunityName) projectNameOnChange(resp.OpportunityName, false);
         if (resp.ContractType) contractTypeOnChange(resp.ContractType);
         if (resp.Sector) sectorAutoOnChange(resp.Sector);
         if (resp.L3HarrisRole) l3HarrisRoleOnChange(resp.L3HarrisRole);
-        if (resp.EstimatedValue)
-          projectProposalValueOnChange(resp.EstimatedValue);
+        if (resp.EstimatedValue) projectProposalValueOnChange(resp.EstimatedValue);
         if (resp.CompetitionType) soleSourceOnChange(resp.CompetitionType);
         if (resp.BusinessType)
           internationalDomesticCommercialOnChange(resp.BusinessType);
@@ -314,20 +303,16 @@ const ProjectInfo = ({
         <>
           <InfoField
             className={
-              projectType === PROJECT_TYPE.PROPOSAL || paValid
-                ? ""
-                : "is-invalid"
+              projectType === PROJECT_TYPE.PROPOSAL || paValid ? "" : "is-invalid"
             }
             hoverText={TIP.paNumberToolTip}
             placeholder={
-              projectType === PROJECT_TYPE.PROPOSAL || paValid
-                ? ""
-                : "PA is required"
+              projectType === PROJECT_TYPE.PROPOSAL || paValid ? "" : "PA is required"
             }
             title="PA Number"
             value={paNumber || ""}
             onChange={paNumberOnChange}
-            style={{ "text-transform": "uppercase" }}
+            style={{ textTransform: "uppercase" }}
             debounce
             disabled={!(project || forceCreateNew)}
             data-testid="projectinfo_pa_number"
@@ -376,9 +361,7 @@ const ProjectInfo = ({
           />
           <InputField
             title={
-              projectType === PROJECT_TYPE.PROPOSAL
-                ? "BD Manager"
-                : "Program Manager"
+              projectType === PROJECT_TYPE.PROPOSAL ? "BD Manager" : "Program Manager"
             }
             value={ProgramManager || "Not Specified"}
             onChange={setProgramManager}

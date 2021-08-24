@@ -1,10 +1,6 @@
 import axios from "axios";
 
-export const axiosBaseQuery = ({ baseUrl = "" }) => async ({
-  url,
-  method,
-  data,
-}) => {
+export const axiosBaseQuery = ({ baseUrl = "" }) => async ({ url, method, data }) => {
   try {
     const result = await axios({ url: baseUrl + url, method, data });
     return { data: result.data };
