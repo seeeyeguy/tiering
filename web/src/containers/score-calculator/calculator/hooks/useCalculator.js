@@ -32,6 +32,7 @@ const shouldSkip = payload => {
  * state against cached data entry.
  */
 export const useCalculator = project_id => {
+  // Store the current query args
   const [payload, setPayload] = useState({ project_id });
   const dispatch = useAppDispatch();
   const { state } = useCalcSlice();

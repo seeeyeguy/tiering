@@ -1,6 +1,9 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { PROJECT_TYPE } from "containers/score-calculator/calculator/CostFields";
 
+/** @typedef {import("./types").CalculatorState} State */
+
+/** @type {State} */
 const defaultState = {
   id: null,
   project_id: null,
@@ -80,9 +83,20 @@ export const calculatorSlice = createSlice({
   name: "calcSlice",
   initialState: defaultState,
   reducers: {
+    /**
+     * Update a single state property.
+     * @param slice The current calculator state.
+     * @param action An action with paylaod specifying the state `key` to update and the
+     * `value` to assing.
+     */
     updateField: (slice, { payload: { key, value } }) => {
       slice[key] = value;
     },
+    /**
+     * Update a subset of or all state properties.
+     * @param slice The current calcualtor state.
+     * @param action An action with a payload carrying a partial state update.
+     */
     updateFields: (slice, { payload }) => ({
       ...slice,
       ...payload,

@@ -36,6 +36,10 @@ export const api = createApi({
     "ProjectDropdowns",
   ],
   endpoints: builder => ({
+    /**
+     * Fetch project data. Project may be searched by project ID, CRM ID, or a
+     * combination of PA number and name.
+     */
     getProject: builder.query({
       query: data => ({
         url: ApiEndpoints.SCORE_CALCULATOR.v1.FETCH_PROJECT_DATA,

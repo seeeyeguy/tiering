@@ -29,6 +29,10 @@ const defaultProposalDropdowns = {
 
 /**
  * Loads project & proposal dropdowns.
+ * @return {{
+ *  projectDropdowns: import("services/types").ProjectDropdowns,
+ *  proposalDropdowns: import("services/types").ProposalDropdowns
+ * }} Project & proposal dropdown options.
  */
 export const useDropdowns = () => {
   const {
@@ -37,5 +41,6 @@ export const useDropdowns = () => {
   const {
     data: proposalDropdowns = defaultProposalDropdowns,
   } = useLoadProposalDropdownsQuery(undefined);
+  console.log("dropdowns", projectDropdowns, proposalDropdowns);
   return { projectDropdowns, proposalDropdowns };
 };

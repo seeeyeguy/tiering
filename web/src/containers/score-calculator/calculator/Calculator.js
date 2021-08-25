@@ -53,6 +53,7 @@ const Calculator = ({ project_id }) => {
 
   // Update the URL when the project changes.
   useEffect(() => {
+    // ? Should this update the url or actually route to a child component?
     // eslint-disable-next-line no-restricted-globals
     history.pushState(
       { project_id: project ?? "" },
@@ -80,15 +81,19 @@ const Calculator = ({ project_id }) => {
     updateState(key, newValue);
   };
 
-  const isSaveDisabled = s => {
-    const { pa_number, project_type } = s;
+  /**
+   * Determine if save button should be disabled.
+   */
+  const isSaveDisabled = () => {
+    const { pa_number, project_type } = state;
 
-    if (!(s.id || forceCreateNew)) {
-      console.log(`Disabling Save neither project!`);
+    if (!(state.id || forceCreateNew)) {
+      console.log(`Disabling Save neither project nor forceCreateNew set!`);
       return true;
     }
 
-    let result = validateRequiredProperties(s);
+    // Check for all required fields
+    let result = validateRequiredProperties(state);
     if (!result.valid) {
       console.log(`Disabling Save: ${result.message}`);
       return true;
@@ -104,14 +109,16 @@ const Calculator = ({ project_id }) => {
       return true;
     }
 
-    const costRevenue = extractCostRevenue(s);
-    result = validateCostRevenue({ ...costRevenue, project_type: s.project_type });
+    // Validate cost revenue fields
+    const costRevenue = extractCostRevenue(state);
+    result = validateCostRevenue({ ...costRevenue, project_type: state.project_type });
     if (!result.valid) {
       console.log(`Disabling Save: ${result.message}`);
       return true;
     }
 
-    result = validateOverride(s);
+    // If override tier provided, ensure a justification is provided as well.
+    result = validateOverride(state);
     if (!result.valid) {
       console.log(`Disabling Save: ${result.message}`);
       return true;
@@ -119,6 +126,9 @@ const Calculator = ({ project_id }) => {
     return false;
   };
 
+  /**
+   * Create a new project
+   */
   const saveToDatabase = async (forceNewProject = false) => {
     setSaveBtnStatus(BUTTON_STATE.PROCESSING);
     if (forceNewProject) {
@@ -129,6 +139,7 @@ const Calculator = ({ project_id }) => {
       })
         .unwrap()
         .then(result => {
+          // Trigger project new project data fetch / add cache entry
           setPayload({ project_id: result.id });
         })
         .finally(() => {
@@ -143,9 +154,12 @@ const Calculator = ({ project_id }) => {
   };
 
   const onSaveClicked = () => {
+    // If a known project is loaded (i.e. ID is null) and the project name has changed,
+    // confirm rename/new project operation
     if (project !== null && oldName !== state.proj_description) {
       setSaveModalVisible(true);
     } else {
+      // If project is unknown create a new one
       saveToDatabase(project === null);
     }
   };
@@ -159,6 +173,7 @@ const Calculator = ({ project_id }) => {
             projectName={state.proj_description}
             forceCreateNew={forceCreateNew}
             initializeNewProject={(name, pa, type, crm) => {
+              // Clear state, set new values, and apply defaults
               const newState = createState({
                 proj_description: name,
                 pa_number: pa,
@@ -195,6 +210,7 @@ const Calculator = ({ project_id }) => {
               // If transitioning from active --> inactive, also trigger a save.
               setIsActiveBtnStatus(BUTTON_STATE.PROCESSING);
               if (state.is_active) {
+                // TODO: Clear state and trigger search or empty project screen
                 markInactive({ project: state.id, user })
                   .unwrap()
                   .then(() => {
@@ -247,20 +263,23 @@ const Calculator = ({ project_id }) => {
               setSearchModalVisible(open => !open);
             }}
           />
-          <CostField
-            project={state.id}
-            projectType={state.project_type}
-            iradCost={state.irad_current_fy_cost}
-            iradCostOnChange={onFieldChange("irad_current_fy_cost", true)}
-            programRevenue={state.annual_revenue_in_millions}
-            programRevenueOnChange={onFieldChange("annual_revenue_in_millions", true)}
-            programOI={state.annual_oi_annual_gross_margin_in_millions}
-            programOIOnChange={onFieldChange(
-              "annual_oi_annual_gross_margin_in_millions",
-              true
-            )}
-            forceCreateNew={forceCreateNew}
-          />
+          <form>
+            <CostField
+              project={state.id}
+              projectType={state.project_type}
+              // TODO: Fix error where cost field inputs skip onChange emissions when converting values to `string`
+              iradCost={state.irad_current_fy_cost?.toString()}
+              iradCostOnChange={onFieldChange("irad_current_fy_cost", true)}
+              programRevenue={state.annual_revenue_in_millions?.toString()}
+              programRevenueOnChange={onFieldChange("annual_revenue_in_millions", true)}
+              programOI={state.annual_oi_annual_gross_margin_in_millions?.toString()}
+              programOIOnChange={onFieldChange(
+                "annual_oi_annual_gross_margin_in_millions",
+                true
+              )}
+              forceCreateNew={forceCreateNew}
+            />
+          </form>
 
           <UserIdentification
             user={user}
@@ -373,7 +392,7 @@ const Calculator = ({ project_id }) => {
       </div>
       <Button
         style={{ fontSize: "1.3em" }}
-        disabled={isSaveDisabled(state)}
+        disabled={isSaveDisabled()}
         onClick={onSaveClicked}
         status={saveBtnStatus}
       >

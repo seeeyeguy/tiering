@@ -37,6 +37,9 @@ const requiredProposalKeys = [
   "opportunity_type",
 ];
 
+const isBlank = value => value === "";
+const isEmpty = value => isBlank(value) || !isNonNil(value);
+
 /**
  * Validate project has all required properties for it's project type.
  */
@@ -63,8 +66,7 @@ export const validateRevenue = state => {
     annual_oi_annual_gross_margin_in_millions: oi,
     annual_revenue_in_millions: rev,
   } = state;
-
-  if (!isNonNil(oi) || !isNonNil(rev)) {
+  if (isEmpty(oi) || isEmpty(rev)) {
     return { valid: false, message: "Missing revenue field(s)." };
   }
   const revIsNaN = Number.isNaN(rev);

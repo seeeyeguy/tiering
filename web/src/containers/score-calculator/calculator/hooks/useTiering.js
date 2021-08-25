@@ -27,6 +27,7 @@ const shouldRecalculate = state => {
   return hasRequiredState;
 };
 
+// Tiering should be recalculated when any of these fields change.
 const selectFieldsOfInterest = state => {
   const {
     id,
@@ -89,12 +90,13 @@ const selectFieldsOfInterest = state => {
 };
 
 export function useTiering() {
+  // Fields affecting tiering computation
   const fieldsOfInterest = useAppSelector(state =>
     selectFieldsOfInterest(state.calculator)
   );
   const { data } = useCalculateTieringQuery(fieldsOfInterest, {
-    skip: !shouldRecalculate(fieldsOfInterest),
+    skip: !shouldRecalculate(fieldsOfInterest), // TODO: Should clear tiering scores if skipped
     refetchOnMountOrArgChange: 60,
   });
-  return data;
+  return [data];
 }

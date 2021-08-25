@@ -1,16 +1,18 @@
 import axios from "axios";
+
 /** @typedef {{url: string; method: import("axios").Method; data?: any}} Args */
 /** @typedef {{data: unknown}} Result */
-/** @typedef {{status: number; data: any}} Error */
+
 /**
- * @param {{baseUrl?: string}} config
- * @returns {import("@reduxjs/toolkit/dist/query").BaseQueryFn<Args, import("axios").AxiosResponse<any>, import("axios").AxiosError<any>}
+ * @param {{baseUrl?: string}} config Request configuration object.
  */
 export const axiosBaseQuery = ({ baseUrl = "" }) => async ({ url, method, data }) => {
   try {
     const result = await axios({ url: baseUrl + url, method, data });
-    return result;
+    return { data: result.data };
   } catch (axiosError) {
-    return axiosError;
+    /** @type {import("axios").AxiosError<any>} */
+    const err = axiosError;
+    return { status: err.response?.status, data: err.response.config.data };
   }
 };
