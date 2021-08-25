@@ -52,6 +52,8 @@ def export_complete_project_table_plus_people():
         "contracts_manager_email",
         "program_manager",
         "program_manager_email",
+        "bd_manager",
+        "bd_manager_email",
         "finance_manager",
         "finance_manager_email",
         "is_active",
