@@ -182,6 +182,7 @@ const SelectProjectModal = ({
                 {results.map(row => (
                   <tr
                     key={row.id}
+                    role="row"
                     onClick={() => {
                       setProject(row.id);
                       buttonCancelAction();

@@ -30,7 +30,7 @@ const defaultState = {
   international_domestic_commercial: null,
   irad_current_fy_cost: null,
   irad_proposal: null,
-  is_active: false,
+  is_active: true,
   is_active_locked: false,
   l3harris_role: null,
   last_edited_at: Date.now().toLocaleString(),

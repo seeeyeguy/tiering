@@ -1,21 +1,43 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAppDispatch, useAppSelector } from "appStore";
 import { useGetProjectQuery } from "services/api";
+import { isNonNil } from "utils/fieldHelpers";
 import { updateField, updateFields } from "../calcSlice";
 import { useTiering } from "./useTiering";
 
+export const selectCalcState = state => state.calculator;
+export const useCalcSlice = () => {
+  const state = useAppSelector(selectCalcState);
+  return useMemo(() => ({ state }), [state]);
+};
+
+const shouldSkip = payload => {
+  if (isNonNil(payload?.project_id)) {
+    return false;
+  }
+  if (isNonNil(payload?.opportunity_id)) {
+    return false;
+  }
+  if (isNonNil(payload?.pa_number) && isNonNil(payload?.proj_description)) {
+    return false;
+  }
+  if (isNonNil(payload?.version_id)) {
+    return false;
+  }
+  return true;
+};
 /**
  * `useCalculator` provides access to the current Cowculator state, as well as methods
  * to refetch project data manually, update the current state, and evaluate the current
  * state against cached data entry.
  */
 export const useCalculator = project_id => {
+  const [payload, setPayload] = useState({ project_id });
   const dispatch = useAppDispatch();
-  const state = useAppSelector(s => s.calculator);
+  const { state } = useCalcSlice();
   const tiering = useTiering();
-  const [oldName, setOldName] = useState(null);
-  const { data, error, isLoading, refetch } = useGetProjectQuery(project_id, {
-    skip: !project_id,
+  const { data, error, isLoading } = useGetProjectQuery(payload, {
+    skip: shouldSkip(payload),
     refetchOnMountOrArgChange: 30,
   });
 
@@ -34,22 +56,20 @@ export const useCalculator = project_id => {
     },
     [dispatch]
   );
-
   // Whenever the current project's data is refetched, or a new project is loaded,
   // update the calculator slice with the new data.
   useEffect(() => {
-    // * `data` may be undefined so default to to empty object and use optional chaining
     dispatch(updateFields(data ?? {}));
-    setOldName(data?.proj_description ?? null);
   }, [data, dispatch]);
 
   return {
     state,
+    project: state?.id ?? null,
+    oldName: data?.proj_description ?? null,
     tiering,
-    oldName,
     isLoading,
     error,
-    refetch,
+    setPayload,
     updateState,
   };
 };

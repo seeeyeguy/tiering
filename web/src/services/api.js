@@ -12,16 +12,6 @@ const normPropOpts = dropdownNormalizer(proposalDropdownKeys);
 const filterCalcTierState = filterState(validApiKeys.calculateTiering);
 
 /**
- * Create a project query object.
- */
-function getProjectQuery(data) {
-  return {
-    url: ApiEndpoints.SCORE_CALCULATOR.v1.FETCH_PROJECT_DATA,
-    method: "POST",
-    data,
-  };
-}
-/**
  * Create a tiering query object.
  */
 function getTieringQuery(data) {
@@ -47,21 +37,12 @@ export const api = createApi({
   ],
   endpoints: builder => ({
     getProject: builder.query({
-      query: project => getProjectQuery({ project_id: project }),
+      query: data => ({
+        url: ApiEndpoints.SCORE_CALCULATOR.v1.FETCH_PROJECT_DATA,
+        method: "POST",
+        data,
+      }),
       providesTags: result => provideTags("Project", result?.project_id),
-    }),
-    getProjectByNameAndPA: builder.query({
-      query: ({ name, pa }) =>
-        getProjectQuery({ proj_description: name, pa_number: pa }),
-      providesTags: (result, error, { pa_number }) => provideTags("Project", pa_number),
-    }),
-    getProjectByCRM: builder.query({
-      query: crm => getProjectQuery({ opportunity_id: crm }),
-      providesTags: (result, error, crm) => provideTags("Project", crm),
-    }),
-    getProjectByVersion: builder.query({
-      query: version => getProjectQuery({ version_id: version }),
-      providesTags: (result, error, version) => provideTags("Project", version),
     }),
     getPMEOData: builder.query({
       query: data => ({
@@ -98,7 +79,12 @@ export const api = createApi({
           : [{ type: "Project", id: "LIST" }],
     }),
     markProjectInactive: builder.mutation({
-      query: ({ project, user }) => getProjectQuery({ project, user }),
+      query: ({ project, user }) => ({
+        url: ApiEndpoints.SCORE_CALCULATOR.v1.MARK_PROJECT_INACTIVE,
+        method: "POST",
+        data: { project, user },
+      }),
+
       invalidatesTags: (result, error, { project }) => [
         { type: "Project", id: project },
       ],
@@ -156,9 +142,6 @@ export const api = createApi({
 
 export const {
   useGetProjectQuery,
-  useGetProjectByVersionQuery,
-  useGetProjectByNameAndPAQuery,
-  useGetProjectByCRMQuery,
   useDeleteProjectMutation,
   useMarkProjectInactiveMutation,
   useSearchProjectsQuery,
@@ -168,7 +151,4 @@ export const {
   useLoadProjectDropdownsQuery,
   useLoadProposalDropdownsQuery,
   useLazyGetProjectQuery,
-  useLazyGetProjectByCRMQuery,
-  useLazyGetProjectByNameAndPAQuery,
-  useLazyGetProjectByVersionQuery,
 } = api;

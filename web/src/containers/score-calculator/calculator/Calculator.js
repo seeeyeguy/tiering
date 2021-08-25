@@ -21,7 +21,6 @@ import ResultsSection from "./ResultsSection";
 import UserIdentification from "./UserIdentification";
 import SelectSaveActionModal from "./SelectSaveActionModal";
 import Comment from "./Comment";
-import * as API from "./api";
 import { getDefaultProjectOptions, getDefaultProposalOptions } from "./dropdowns";
 import { useDropdowns } from "./hooks/useDropdowns";
 import { useCalculator } from "./hooks/useCalculator";
@@ -37,7 +36,9 @@ const sleep = (ms = 3000) => {
 };
 
 const Calculator = ({ project_id }) => {
-  const { state, tiering, oldName, updateState } = useCalculator(project_id);
+  const { state, project, oldName, tiering, setPayload, updateState } = useCalculator(
+    project_id
+  );
   const { projectDropdowns, proposalDropdowns } = useDropdowns();
   const user = useAppSelector(selectUser);
   const [markInactive] = useMarkProjectInactiveMutation();
@@ -49,6 +50,16 @@ const Calculator = ({ project_id }) => {
   const [saveBtnStatus, setSaveBtnStatus] = useState(BUTTON_STATE.STANDBY);
   const [isActiveBtnStatus, setIsActiveBtnStatus] = useState(BUTTON_STATE.STANDBY);
   const [forceCreateNew, setForceCreateNew] = useState(false);
+
+  // Update the URL when the project changes.
+  useEffect(() => {
+    // eslint-disable-next-line no-restricted-globals
+    history.pushState(
+      { project_id: project ?? "" },
+      "Tiering",
+      `/score-calculator/${project ?? ""}`
+    );
+  }, [project]);
 
   useEffect(() => {
     if (!project_id) {
@@ -67,15 +78,6 @@ const Calculator = ({ project_id }) => {
   const onFieldChange = (key, isInput = false, calledDirect = false) => event => {
     const newValue = extractEventValue(event, key, isInput, calledDirect);
     updateState(key, newValue);
-  };
-
-  const updateURL = projectID => {
-    // eslint-disable-next-line no-restricted-globals
-    history.pushState(
-      { project_id: projectID },
-      "Tiering",
-      `/score-calculator/${projectID}`
-    );
   };
 
   const isSaveDisabled = s => {
@@ -120,40 +122,31 @@ const Calculator = ({ project_id }) => {
   const saveToDatabase = async (forceNewProject = false) => {
     setSaveBtnStatus(BUTTON_STATE.PROCESSING);
     if (forceNewProject) {
-      console.info("Creating a new project.");
       await saveAsNewTiering({
         ...state,
+        project,
         last_edited_by: user,
-        project: state.project_id,
       })
         .unwrap()
-        .then(resp => {
-          updateURL(resp.id);
-          return resp.id;
+        .then(result => {
+          setPayload({ project_id: result.id });
         })
         .finally(() => {
+          setSaveBtnStatus(BUTTON_STATE.STANDBY);
           setSaveModalVisible(false);
         });
     } else {
-      console.info("Saving tiering project.");
-      await saveTiering({ ...state, last_edited_by: user, project: state.project_id })
-        .unwrap()
-        .then(resp => {
-          setForceCreateNew(false);
-          if (resp.id !== project_id) {
-            updateURL(resp.id);
-          }
-        });
+      await saveTiering({ ...state, project, last_edited_by: user });
       await sleep(1500);
       setSaveBtnStatus(BUTTON_STATE.STANDBY);
     }
   };
 
   const onSaveClicked = () => {
-    if (oldName !== state.proj_description) {
+    if (project !== null && oldName !== state.proj_description) {
       setSaveModalVisible(true);
     } else {
-      saveToDatabase(forceCreateNew);
+      saveToDatabase(project === null);
     }
   };
 
@@ -171,6 +164,7 @@ const Calculator = ({ project_id }) => {
                 pa_number: pa,
                 opportunity_id: crm,
                 project_type: type,
+                last_edited_by: user,
                 ...getDefaultProjectOptions(projectDropdowns),
                 ...getDefaultProposalOptions(proposalDropdowns),
               });
@@ -183,68 +177,14 @@ const Calculator = ({ project_id }) => {
             }}
             loadProjectByNameAndPAOrCrm={(name, pa, crm) => {
               if (state.project_type === PROJECT_TYPE.PROPOSAL) {
-                API.loadProjectDataByCrm(crm).then(resp => {
-                  updateState(resp);
-                  // Update project_id in URL bar if it has changed
-                  if (project_id !== resp.project_id) {
-                    updateURL(resp.project_id);
-                  }
-
-                  return resp;
-                });
+                setPayload({ opportunity_id: crm });
               } else {
-                API.loadProjectDataByNameAndPA(name, pa).then(resp => {
-                  updateState(resp);
-                  // Update project_id in URL bar if it has changed
-                  if (project_id !== resp.project_id) {
-                    updateURL(resp.project_id);
-                  }
-                  return resp;
-                });
+                setPayload({ proj_description: name, pa_number: pa });
               }
             }}
             projectLastEditedTime={state.last_edited_at}
             projectNameOnChange={newName => updateState("proj_description", newName)}
-            projectOnChange={opt => {
-              setForceCreateNew(false);
-              if (opt !== null) {
-                API.loadProjectData(opt)
-                  .then(resp => {
-                    updateState(resp);
-                    // Update project_id in URL bar if it has changed
-                    if (project_id !== resp.project_id) {
-                      updateURL(resp.project_id);
-                    }
-                    return resp;
-                  })
-                  .then(resp => {
-                    if (
-                      resp.constructor === Object &&
-                      Object.entries(resp).length === 0
-                    ) {
-                      const costRevenueFields = extractCostRevenue(state);
-                      // New project
-                      updateState({
-                        ...costRevenueFields,
-                        ...getDefaultProposalOptions(proposalDropdowns),
-                        ...getDefaultProjectOptions(projectDropdowns),
-                        // Set project description back to it's new value
-                        proj_description: opt.value,
-                        // (API will return null for this on new project)
-                        // Clear any other stale values
-                        proposed_tier: null,
-                        proposed_tier_justification: null,
-                        override_tier: null,
-                      });
-                    }
-                    return resp;
-                  });
-              } else {
-                updateState(createState());
-                // eslint-disable-next-line no-restricted-globals
-                history.pushState({ project_id: "" }, "Tiering", `/score-calculator/`);
-              }
-            }}
+            projectOnChange={opt => setPayload({ project_id: opt })}
             isActive={state.is_active}
             activityButtonLocked={state.is_active_locked}
             setActive={value => updateState({ is_active: value })}
