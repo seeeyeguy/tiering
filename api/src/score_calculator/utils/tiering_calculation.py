@@ -332,21 +332,21 @@ def calculate_proposal_estimated_program_value(project):
 
         if 1 < program_value <= 5:
             e_value = 0.25
-        elif program_value <= 25:
+        elif 5 < program_value <= 25:
             e_value = 0.5
-        elif program_value <= 50:
+        elif 25 < program_value <= 50:
             e_value = 1.5
-        elif program_value <= 100:
+        elif 50 < program_value <= 100:
             e_value = 3.0
-        elif program_value <= 125:
+        elif 100 < program_value <= 125:
             e_value = 5.0
-        elif program_value <= 150:
+        elif 125 < program_value <= 150:
             e_value = 7.0
-        elif program_value <= 200:
+        elif 150 < program_value <= 200:
             e_value = 9.0
-        elif program_value <= 300:
+        elif 200 < program_value <= 300:
             e_value = 11.0
-        elif program_value <= 500:
+        elif 300 < program_value <= 500:
             e_value = 13.0
         elif program_value > 500:
             e_value = 15.0
