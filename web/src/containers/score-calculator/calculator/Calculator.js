@@ -9,7 +9,8 @@ import Button, { BUTTON_STATE } from "../../../components/Button";
 import { extractCostRevenue, extractEventValue } from "./helpers/extract";
 import ProjectInfo from "./ProjectInfo";
 import CostField, { PROJECT_TYPE } from "./CostFields";
-import Questionnaire from "./Questionnaire";
+import ProjectStatus from "./ProjectStatus";
+import ProposalProjectStatus from "./ProposalProjectStatus";
 import Overrides from "./Overrides";
 import ResultsSection from "./ResultsSection";
 import UserIdentification from "./UserIdentification";
@@ -280,79 +281,86 @@ const Calculator = ({ project_id }) => {
           />
         </div>
         <div className="column" style={{ flexGrow: 10 }}>
-          <Questionnaire
-            project_type={state.project_type}
-            // Project Name - For purposes of validating dropdowns
-            project={state.id}
-            projectName={state.proj_description}
-            // Sector - For purposes of validating strategic importance field
-            sector={state.sector}
-            // Contract Type
-            proposalContractType={state.proposal_contract_type}
-            proposalContractTypeOnChange={onFieldChange("proposal_contract_type")}
-            proposalContractTypes={proposalDropdowns.proposal_contract_types}
-            // Strategic Importance
-            strategicImportance={state.strategic_importance}
-            strategicImportanceOnChange={onFieldChange("strategic_importance")}
-            strategicImportances={proposalDropdowns.strategic_importances}
-            // Program Type
-            programType={state.program_type}
-            programTypeOnChange={onFieldChange("program_type")}
-            programTypes={proposalDropdowns.program_types}
-            // Solution Type
-            solutionType={state.solution_type}
-            solutionTypeOnChange={onFieldChange("solution_type")}
-            solutionTypes={proposalDropdowns.solution_types}
-            // Sole Source
-            soleSource={state.sole_source}
-            soleSourceOnChange={onFieldChange("sole_source")}
-            soleSources={proposalDropdowns.sole_sources}
-            // L3Harris Role
-            l3HarrisRole={state.l3harris_role}
-            l3HarrisRoleOnChange={onFieldChange("l3harris_role")}
-            l3HarrisRoles={proposalDropdowns.l3harris_roles}
-            // Strategic Beachhead
-            strategicBeachhead={state.strategic_beachhead}
-            strategicBeachheads={proposalDropdowns.strategic_beachheads}
-            strategicBeachheadOnChange={onFieldChange("strategic_beachhead")}
-            // OpportunityType
-            opportunityType={state.opportunity_type}
-            opportunityTypes={proposalDropdowns.opportunity_types}
-            opportunityTypeOnChange={onFieldChange("opportunity_type")}
-            // Contract Type
-            contractType={state.contract_type}
-            contractTypes={projectDropdowns.contract_types}
-            contractTypeOnChange={onFieldChange("contract_type")}
-            // Customer
-            customer={state.customer}
-            customers={projectDropdowns.customers}
-            customerOnChange={onFieldChange("customer")}
-            // Dependency
-            dependency={state.dependency}
-            dependencies={projectDropdowns.dependencies}
-            dependencyOnChange={onFieldChange("dependency")}
-            // MR
-            mr={state.mr}
-            mrs={projectDropdowns.mrs}
-            mrOnChange={onFieldChange("mr")}
-            // Schedule
-            schedule={state.schedule}
-            schedules={projectDropdowns.schedules}
-            scheduleOnChange={onFieldChange("schedule")}
-            // Strategic
-            strategic={state.strategic}
-            strategics={projectDropdowns.strategics}
-            strategicOnChange={onFieldChange("strategic")}
-            // Sub K/SC
-            sub_k_sc={state.sub_k_sc}
-            sub_k_scs={projectDropdowns.subkscs}
-            sub_k_scOnChange={onFieldChange("sub_k_sc")}
-            // Technical
-            technical={state.technical}
-            technicals={projectDropdowns.technicals}
-            technicalOnChange={onFieldChange("technical")}
-            forceCreateNew={forceCreateNew}
-          />
+          {state.project_type === PROJECT_TYPE.PROPOSAL ? (
+            <ProposalProjectStatus
+              // Project Name - For purposes of validating dropdowns
+              project={state.id}
+              projectName={state.proj_description}
+              // Sector - For purposes of validating strategic importance field
+              sector={state.sector}
+              // Contract Type
+              proposalContractType={state.proposal_contract_type}
+              proposalContractTypes={proposalDropdowns.proposal_contract_types}
+              proposalContractTypeOnChange={onFieldChange("proposal_contract_type")}
+              // Stategic Importance
+              strategicImportance={state.strategic_importance}
+              strategicImportances={proposalDropdowns.strategic_importances}
+              strategicImportanceOnChange={onFieldChange("strategic_importance")}
+              // Program Type
+              programType={state.program_type}
+              programTypes={proposalDropdowns.program_types}
+              programTypeOnChange={onFieldChange("program_type")}
+              // Solution Type
+              solutionType={state.solution_type}
+              solutionTypes={proposalDropdowns.solution_types}
+              solutionTypeOnChange={onFieldChange("solution_type")}
+              forceCreateNew={forceCreateNew}
+              // Sole Source
+              soleSource={state.sole_source}
+              soleSources={proposalDropdowns.sole_sources}
+              soleSourceOnChange={onFieldChange("sole_source")}
+              // L3Harris Role
+              l3HarrisRole={state.l3harris_role}
+              l3HarrisRoles={proposalDropdowns.l3harris_roles}
+              l3HarrisRoleOnChange={onFieldChange("l3harris_role")}
+              // Strategic Beachhead
+              strategicBeachhead={state.strategic_beachhead}
+              strategicBeachheads={proposalDropdowns.strategic_beachheads}
+              strategicBeachheadOnChange={onFieldChange("strategic_beachhead")}
+              // Opportunity Type
+              opportunityType={state.opportunity_type}
+              opportunityTypes={proposalDropdowns.opportunity_types}
+              opportunityTypeOnChange={onFieldChange("opportunity_type")}
+            />
+          ) : (
+            <ProjectStatus
+              // Project Name - For purposes of validating dropdowns
+              project={state.id}
+              // Contract Type
+              contractType={state.contract_type}
+              contractTypes={projectDropdowns.contract_types}
+              contractTypeOnChange={onFieldChange("contract_type")}
+              // Customer
+              customer={state.customer}
+              customers={projectDropdowns.customers}
+              customerOnChange={onFieldChange("customer")}
+              // Dependency
+              dependency={state.dependency}
+              dependencies={projectDropdowns.dependencies}
+              dependencyOnChange={onFieldChange("dependency")}
+              // MR
+              mr={state.mr}
+              mrs={projectDropdowns.mrs}
+              mrOnChange={onFieldChange("mr")}
+              // Schedule
+              schedule={state.schedule}
+              schedules={projectDropdowns.schedules}
+              scheduleOnChange={onFieldChange("schedule")}
+              // Strategic
+              strategic={state.strategic}
+              strategics={projectDropdowns.strategics}
+              strategicOnChange={onFieldChange("strategic")}
+              // Sub K/SC
+              sub_k_sc={state.sub_k_sc}
+              sub_k_scs={projectDropdowns.subkscs}
+              sub_k_scOnChange={onFieldChange("sub_k_sc")}
+              // Technical
+              technical={state.technical}
+              technicals={projectDropdowns.technicals}
+              technicalOnChange={onFieldChange("sub_k_sc")}
+              forceCreateNew={forceCreateNew}
+            />
+          )}
           <ResultsSection
             project_type={state.project_type}
             impact={tiering?.impact}
