@@ -14,7 +14,7 @@ if [ "$RUN_SETUP_DJANGO" = "true" ]; then
 
     # Install Tiering Fixtures
     python manage.py loaddata score_calculator/models/fixtures/ProposalSummaryHelper.json
-
+    python manage.py loaddata score_calculator/models/fixtures/SummaryHelper.json
     # Fix org data division fields
     # - Electronic Defense Solutions -> Defensive Solutions
     # - Commercial Solutions -> Geospatial
