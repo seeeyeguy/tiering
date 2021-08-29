@@ -16,6 +16,7 @@ export function renderWithProvider(
         calculator: calculatorReducer,
         [api.reducerPath]: api.reducer,
       },
+      middleware: getDefaultMiddleware => getDefaultMiddleware().concat(api.middleware),
       preloadedState,
     }),
     ...renderOptions

@@ -50,7 +50,6 @@ const Calculator = ({ project_id }) => {
   const [saveBtnStatus, setSaveBtnStatus] = useState(BUTTON_STATE.STANDBY);
   const [isActiveBtnStatus, setIsActiveBtnStatus] = useState(BUTTON_STATE.STANDBY);
   const [forceCreateNew, setForceCreateNew] = useState(false);
-
   // Update the URL when the project changes.
   useEffect(() => {
     // ? Should this update the url or actually route to a child component?
@@ -374,9 +373,7 @@ const Calculator = ({ project_id }) => {
           />
           <Comment
             comments={state.comments}
-            CommentOnChange={event => {
-              updateState({ comments: event ? event.target.value : "" });
-            }}
+            CommentOnChange={onFieldChange("comments")}
           />
           <Overrides
             proposedTier={state.proposed_tier}

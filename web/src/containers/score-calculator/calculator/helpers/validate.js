@@ -42,6 +42,7 @@ const isEmpty = value => isBlank(value) || !isNonNil(value);
 
 /**
  * Validate project has all required properties for it's project type.
+ * @param state Calculator state object.
  */
 export const validateRequiredProperties = state => {
   const keys =
@@ -60,6 +61,8 @@ export const validateRequiredProperties = state => {
  *
  * @remarks
  * This function does not attempt to coerce fields to type `number`.
+ *
+ * @param state Calculator state object.
  */
 export const validateRevenue = state => {
   const {
@@ -83,6 +86,8 @@ export const validateRevenue = state => {
  *
  * @remarks
  * This function does not attempt to coerce fields to type `number`.
+ *
+ * @param state Calculator state object.
  */
 export const validateCost = state => {
   const { irad_current_fy_cost } = state;
@@ -103,6 +108,8 @@ export const validateCost = state => {
  *
  * @remarks
  * This function does not attempt to coerce fields to type `number`.
+ *
+ * @param state Calcualtor state object.
  */
 export const validateCostRevenue = state => {
   const { project_type } = state;
@@ -117,6 +124,8 @@ export const validateCostRevenue = state => {
 
 /**
  * Verify justification is provided for proposed tiers.
+ *
+ * @param state Calculator state object
  */
 export const validateOverride = state => {
   if (state?.proposed_tier && !state?.proposed_tier_justification) {

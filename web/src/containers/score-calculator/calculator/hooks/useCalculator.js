@@ -6,11 +6,22 @@ import { updateField, updateFields } from "../calcSlice";
 import { useTiering } from "./useTiering";
 
 export const selectCalcState = state => state.calculator;
+
+/**
+ * Calculator state selector.
+ */
 export const useCalcSlice = () => {
   const state = useAppSelector(selectCalcState);
   return useMemo(() => ({ state }), [state]);
 };
 
+/**
+ * Determines whether a fetch project call should be skipped or not based on the
+ * provided payload. Returns `false` if the paylaod contains the required fields, `true`
+ * otherwise.
+ * @param {object} payload Get project payload specifying either `project_id`,
+ * `opportunity_id`, `proj_description` and `pa_number`, or `version_id`.
+ */
 const shouldSkip = payload => {
   if (isNonNil(payload?.project_id)) {
     return false;
@@ -41,7 +52,6 @@ export const useCalculator = project_id => {
     skip: shouldSkip(payload),
     refetchOnMountOrArgChange: 30,
   });
-
   /**
    * Update current calculator state. Accepts either a partial state object or a
    * key/value payload, where `key` is a `CalculatorState` key and value is the new
@@ -57,6 +67,7 @@ export const useCalculator = project_id => {
     },
     [dispatch]
   );
+
   // Whenever the current project's data is refetched, or a new project is loaded,
   // update the calculator slice with the new data.
   useEffect(() => {

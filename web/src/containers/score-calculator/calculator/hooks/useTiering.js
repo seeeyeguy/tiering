@@ -98,5 +98,5 @@ export function useTiering() {
     skip: !shouldRecalculate(fieldsOfInterest), // TODO: Should clear tiering scores if skipped
     refetchOnMountOrArgChange: 60,
   });
-  return [data];
+  return data;
 }

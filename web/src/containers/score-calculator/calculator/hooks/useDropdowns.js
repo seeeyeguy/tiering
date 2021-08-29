@@ -3,6 +3,7 @@ import {
   useLoadProposalDropdownsQuery,
 } from "services/api";
 
+/** @type {import("services/types").ProjectDropdowns} */
 const defaultProjectDropdowns = {
   contract_types: [],
   customers: [],
@@ -14,6 +15,7 @@ const defaultProjectDropdowns = {
   technicals: [],
 };
 
+/** @type {import("services/types").ProposalDropdowns} */
 const defaultProposalDropdowns = {
   international_domestic_commercials: [],
   l3harris_roles: [],
@@ -35,12 +37,9 @@ const defaultProposalDropdowns = {
  * }} Project & proposal dropdown options.
  */
 export const useDropdowns = () => {
-  const {
-    data: projectDropdowns = defaultProjectDropdowns,
-  } = useLoadProjectDropdownsQuery(undefined);
-  const {
-    data: proposalDropdowns = defaultProposalDropdowns,
-  } = useLoadProposalDropdownsQuery(undefined);
-  console.log("dropdowns", projectDropdowns, proposalDropdowns);
+  const { data: projectDropdowns = defaultProjectDropdowns } =
+    useLoadProjectDropdownsQuery(undefined);
+  const { data: proposalDropdowns = defaultProposalDropdowns } =
+    useLoadProposalDropdownsQuery(undefined);
   return { projectDropdowns, proposalDropdowns };
 };
