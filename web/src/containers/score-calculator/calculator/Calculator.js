@@ -1,6 +1,6 @@
 /* eslint-disable camelcase */
 /* eslint-disable react/no-unused-state */
-import React, { useState, useEffect } from "react";
+import React, { useCallback, useState, useEffect } from "react";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.min.css";
 
@@ -291,36 +291,31 @@ const Calculator = ({ project_id }) => {
               // Contract Type
               proposalContractType={state.proposal_contract_type}
               proposalContractTypes={proposalDropdowns.proposal_contract_types}
-              proposalContractTypeOnChange={onFieldChange("proposal_contract_type")}
-              // Stategic Importance
+              // Strategic Importance
               strategicImportance={state.strategic_importance}
               strategicImportances={proposalDropdowns.strategic_importances}
               strategicImportanceOnChange={onFieldChange("strategic_importance")}
               // Program Type
               programType={state.program_type}
               programTypes={proposalDropdowns.program_types}
-              programTypeOnChange={onFieldChange("program_type")}
               // Solution Type
               solutionType={state.solution_type}
               solutionTypes={proposalDropdowns.solution_types}
-              solutionTypeOnChange={onFieldChange("solution_type")}
               forceCreateNew={forceCreateNew}
               // Sole Source
               soleSource={state.sole_source}
               soleSources={proposalDropdowns.sole_sources}
-              soleSourceOnChange={onFieldChange("sole_source")}
               // L3Harris Role
               l3HarrisRole={state.l3harris_role}
               l3HarrisRoles={proposalDropdowns.l3harris_roles}
-              l3HarrisRoleOnChange={onFieldChange("l3harris_role")}
               // Strategic Beachhead
               strategicBeachhead={state.strategic_beachhead}
               strategicBeachheads={proposalDropdowns.strategic_beachheads}
-              strategicBeachheadOnChange={onFieldChange("strategic_beachhead")}
               // Opportunity Type
               opportunityType={state.opportunity_type}
               opportunityTypes={proposalDropdowns.opportunity_types}
-              opportunityTypeOnChange={onFieldChange("opportunity_type")}
+              // onFieldChange used for onChange method for all previous props
+              onFieldChange={onFieldChange}
             />
           ) : (
             <ProjectStatus
@@ -329,36 +324,30 @@ const Calculator = ({ project_id }) => {
               // Contract Type
               contractType={state.contract_type}
               contractTypes={projectDropdowns.contract_types}
-              contractTypeOnChange={onFieldChange("contract_type")}
               // Customer
               customer={state.customer}
               customers={projectDropdowns.customers}
-              customerOnChange={onFieldChange("customer")}
               // Dependency
               dependency={state.dependency}
               dependencies={projectDropdowns.dependencies}
-              dependencyOnChange={onFieldChange("dependency")}
               // MR
               mr={state.mr}
               mrs={projectDropdowns.mrs}
-              mrOnChange={onFieldChange("mr")}
               // Schedule
               schedule={state.schedule}
               schedules={projectDropdowns.schedules}
-              scheduleOnChange={onFieldChange("schedule")}
               // Strategic
               strategic={state.strategic}
               strategics={projectDropdowns.strategics}
-              strategicOnChange={onFieldChange("strategic")}
               // Sub K/SC
               sub_k_sc={state.sub_k_sc}
               sub_k_scs={projectDropdowns.subkscs}
-              sub_k_scOnChange={onFieldChange("sub_k_sc")}
               // Technical
               technical={state.technical}
               technicals={projectDropdowns.technicals}
-              technicalOnChange={onFieldChange("sub_k_sc")}
               forceCreateNew={forceCreateNew}
+              // onFieldChange used for onChange method for all previous props
+              onFieldChange={onFieldChange}
             />
           )}
           <ResultsSection

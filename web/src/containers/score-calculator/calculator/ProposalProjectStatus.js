@@ -50,29 +50,22 @@ const ProposalProjectStatus = ({
   sector,
   proposalContractType,
   proposalContractTypes,
-  proposalContractTypeOnChange,
   strategicImportance,
   strategicImportances,
-  strategicImportanceOnChange,
   programType,
   programTypes,
-  programTypeOnChange,
   solutionType,
   solutionTypes,
-  solutionTypeOnChange,
   soleSource,
   soleSources,
-  soleSourceOnChange,
   l3HarrisRole,
   l3HarrisRoles,
-  l3HarrisRoleOnChange,
   forceCreateNew,
   strategicBeachhead,
   strategicBeachheads,
-  strategicBeachheadOnChange,
   opportunityType,
   opportunityTypes,
-  opportunityTypeOnChange,
+  onFieldChange,
 }) => {
   // Changes Strategic Importance to match the Pursuit Priority excel file
   React.useEffect(() => {
@@ -96,7 +89,7 @@ const ProposalProjectStatus = ({
           STRAT_IMPORTANCE_MAP[PRIORITY_MAP[resp.data.StrategicImportance]] >=
             STRAT_IMPORTANCE_MAP[strategicImportance]
         ) {
-          strategicImportanceOnChange({
+          onFieldChange("strategic_importance")({
             value: PRIORITY_MAP[resp.data.StrategicImportance],
           });
         }
@@ -114,7 +107,7 @@ const ProposalProjectStatus = ({
             value={proposalContractType}
             project={project}
             optionsArr={proposalContractTypes}
-            onChange={proposalContractTypeOnChange}
+            onChange={onFieldChange("proposal_contract_type")}
             isDisabled={!(project || forceCreateNew)}
           />
           <StatusSelect
@@ -123,7 +116,7 @@ const ProposalProjectStatus = ({
             value={strategicImportance}
             project={project}
             optionsArr={strategicImportances}
-            onChange={strategicImportanceOnChange}
+            onChange={onFieldChange("strategic_importance")}
             isDisabled={true}
           />
           <StatusSelect
@@ -132,7 +125,7 @@ const ProposalProjectStatus = ({
             value={programType}
             project={project}
             optionsArr={programTypes}
-            onChange={programTypeOnChange}
+            onChange={onFieldChange("program_type")}
             isDisabled={!(project || forceCreateNew)}
           />
           <StatusSelect
@@ -141,7 +134,7 @@ const ProposalProjectStatus = ({
             value={solutionType}
             project={project}
             optionsArr={solutionTypes}
-            onChange={solutionTypeOnChange}
+            onChange={onFieldChange("solution_type")}
             isDisabled={!(project || forceCreateNew)}
           />
         </>
@@ -152,7 +145,7 @@ const ProposalProjectStatus = ({
             value={soleSource}
             project={project}
             optionsArr={soleSources}
-            onChange={soleSourceOnChange}
+            onChange={onFieldChange("sole_source")}
             isDisabled={!(project || forceCreateNew)}
           />
           <StatusSelect
@@ -161,7 +154,7 @@ const ProposalProjectStatus = ({
             value={l3HarrisRole}
             project={project}
             optionsArr={l3HarrisRoles}
-            onChange={l3HarrisRoleOnChange}
+            onChange={onFieldChange("l3harris_role")}
             isDisabled={!(project || forceCreateNew)}
           />
           <StatusSelect
@@ -170,7 +163,7 @@ const ProposalProjectStatus = ({
             value={strategicBeachhead}
             project={project}
             optionsArr={strategicBeachheads}
-            onChange={strategicBeachheadOnChange}
+            onChange={onFieldChange("strategic_beachhead")}
             isDisabled={!(project || forceCreateNew)}
           />
           <StatusSelect
@@ -179,7 +172,7 @@ const ProposalProjectStatus = ({
             value={opportunityType}
             project={project}
             optionsArr={opportunityTypes}
-            onChange={opportunityTypeOnChange}
+            onChange={onFieldChange("opportunity_type")}
             isDisabled={!(project || forceCreateNew)}
           />
         </>

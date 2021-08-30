@@ -28,29 +28,22 @@ const ProjectStatus = ({
   project,
   contractType,
   contractTypes,
-  contractTypeOnChange,
   customer,
   customers,
-  customerOnChange,
   dependency,
   dependencies,
-  dependencyOnChange,
   mr,
   mrs,
-  mrOnChange,
   schedule,
   schedules,
-  scheduleOnChange,
   strategic,
   strategics,
-  strategicOnChange,
   sub_k_sc,
   sub_k_scs,
-  sub_k_scOnChange,
   technical,
   technicals,
-  technicalOnChange,
   forceCreateNew,
+  onFieldChange
 }) => {
   return (
     <TitledBox title="Project Status">
@@ -62,7 +55,7 @@ const ProjectStatus = ({
             value={contractType}
             project={project}
             optionsArr={contractTypes}
-            onChange={contractTypeOnChange}
+            onChange={onFieldChange("contract_type")}
             isdisabled={!(project || forceCreateNew)}
           />
           <StatusSelect
@@ -71,7 +64,7 @@ const ProjectStatus = ({
             value={customer}
             project={project}
             optionsArr={customers}
-            onChange={customerOnChange}
+            onChange={onFieldChange("customer")}
             isdisabled={!(project || forceCreateNew)}
           />
           <StatusSelect
@@ -80,7 +73,7 @@ const ProjectStatus = ({
             value={schedule}
             project={project}
             optionsArr={schedules}
-            onChange={scheduleOnChange}
+            onChange={onFieldChange("schedule")}
             isdisabled={!(project || forceCreateNew)}
           />
           <StatusSelect
@@ -89,7 +82,7 @@ const ProjectStatus = ({
             value={technical}
             project={project}
             optionsArr={technicals}
-            onChange={technicalOnChange}
+            onChange={onFieldChange("technical")}
             isdisabled={!(project || forceCreateNew)}
           />
         </>
@@ -100,7 +93,7 @@ const ProjectStatus = ({
             value={dependency}
             project={project}
             optionsArr={dependencies}
-            onChange={dependencyOnChange}
+            onChange={onFieldChange("dependency")}
             isdisabled={!(project || forceCreateNew)}
           />
 
@@ -110,7 +103,7 @@ const ProjectStatus = ({
             value={sub_k_sc}
             project={project}
             optionsArr={sub_k_scs}
-            onChange={sub_k_scOnChange}
+            onChange={onFieldChange("sub_k_sc")}
             isdisabled={!(project || forceCreateNew)}
           />
 
@@ -120,7 +113,7 @@ const ProjectStatus = ({
             value={mr}
             project={project}
             optionsArr={mrs}
-            onChange={mrOnChange}
+            onChange={onFieldChange("mr")}
             isdisabled={!(project || forceCreateNew)}
           />
 
@@ -131,7 +124,7 @@ const ProjectStatus = ({
             value={strategic}
             project={project}
             optionsArr={strategics}
-            onChange={strategicOnChange}
+            onChange={onFieldChange("strategic")}
             isdisabled={!(project || forceCreateNew)}
           />
         </>

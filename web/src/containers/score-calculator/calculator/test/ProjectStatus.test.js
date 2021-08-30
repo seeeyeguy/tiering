@@ -20,6 +20,7 @@ const props = {
   sub_k_scs: projectDropdowns.sub_k_scs,
   technical: "9 - Never Been Done Before",
   technicals: projectDropdowns.technicals,
+  onFieldChange: jest.fn(),
 };
 
 test("renders all program/irad status fields with the correct values", () => {
