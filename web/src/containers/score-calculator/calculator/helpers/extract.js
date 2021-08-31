@@ -39,7 +39,7 @@ export function extractEventValue(
     }
     return event.target.value;
   }
-  if (!called_direct && !isInput) {
+  if (!called_direct && !isInput && typeof event === "object") {
     return event.value;
   }
   return event;

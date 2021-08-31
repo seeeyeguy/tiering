@@ -1,17 +1,20 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAppDispatch, useAppSelector } from "appStore";
-import { useGetProjectQuery } from "services/api";
+import {
+  useGetProjectQuery,
+  useMarkProjectInactiveMutation,
+  useSaveAsNewTieringMutation,
+  useSaveTieringMutation,
+} from "services/api";
 import { isNonNil } from "utils/fieldHelpers";
 import { updateField, updateFields } from "../calcSlice";
 import { useTiering } from "./useTiering";
-
-export const selectCalcState = state => state.calculator;
 
 /**
  * Calculator state selector.
  */
 export const useCalcSlice = () => {
-  const state = useAppSelector(selectCalcState);
+  const state = useAppSelector(appState => appState.calculator);
   return useMemo(() => ({ state }), [state]);
 };
 
@@ -52,6 +55,10 @@ export const useCalculator = project_id => {
     skip: shouldSkip(payload),
     refetchOnMountOrArgChange: 30,
   });
+  const [markInactive] = useMarkProjectInactiveMutation();
+  const [saveTiering] = useSaveTieringMutation();
+  const [saveAsNewTiering] = useSaveAsNewTieringMutation();
+
   /**
    * Update current calculator state. Accepts either a partial state object or a
    * key/value payload, where `key` is a `CalculatorState` key and value is the new
@@ -68,6 +75,17 @@ export const useCalculator = project_id => {
     [dispatch]
   );
 
+  const mutations = useMemo(
+    () => ({
+      markInactive,
+      saveTiering,
+      saveAsNewTiering,
+      setPayload,
+      updateState,
+    }),
+    [markInactive, saveAsNewTiering, saveTiering, setPayload, updateState]
+  );
+
   // Whenever the current project's data is refetched, or a new project is loaded,
   // update the calculator slice with the new data.
   useEffect(() => {
@@ -81,7 +99,6 @@ export const useCalculator = project_id => {
     tiering,
     isLoading,
     error,
-    setPayload,
-    updateState,
+    mutations,
   };
 };

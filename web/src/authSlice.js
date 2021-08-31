@@ -1,7 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
 
-/** @typedef {import("appStore").AppRootState} RootState */
-
 export const authSlice = createSlice({
   name: "authSlice",
   initialState: { mode: "dev", user: "Developer", sign_in: false },
@@ -20,8 +18,5 @@ export const authSlice = createSlice({
 
 export const authActions = authSlice.actions;
 export const { setMode, setUser } = authSlice.actions;
-export const selectUser = (/** @type {RootState} */ state) => state.auth.user;
-export const selectMode = (/** @type {RootState} */ state) => state.auth.mode;
-export const selectSignIn = (/** @type {RootState} */ state) => state.auth.sign_in;
 
 export const authReducer = authSlice.reducer;

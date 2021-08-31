@@ -31,15 +31,13 @@ const defaultProposalDropdowns = {
 
 /**
  * Loads project & proposal dropdowns.
- * @return {{
- *  projectDropdowns: import("services/types").ProjectDropdowns,
- *  proposalDropdowns: import("services/types").ProposalDropdowns
- * }} Project & proposal dropdown options.
  */
 export const useDropdowns = () => {
-  const { data: projectDropdowns = defaultProjectDropdowns } =
-    useLoadProjectDropdownsQuery(undefined);
-  const { data: proposalDropdowns = defaultProposalDropdowns } =
-    useLoadProposalDropdownsQuery(undefined);
+  const {
+    data: projectDropdowns = defaultProjectDropdowns,
+  } = useLoadProjectDropdownsQuery(undefined);
+  const {
+    data: proposalDropdowns = defaultProposalDropdowns,
+  } = useLoadProposalDropdownsQuery(undefined);
   return { projectDropdowns, proposalDropdowns };
 };

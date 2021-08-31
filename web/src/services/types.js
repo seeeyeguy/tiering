@@ -1,4 +1,5 @@
 // @flow
+import type { QueryDefinition } from "@reduxjs/toolkit/query/react";
 
 export type Project = {
   id: string | number,
@@ -122,3 +123,41 @@ export type ProposalDropdowns = {
   strategic_importances: string[],
   teaming_contents: string[],
 };
+
+type TagTypes =
+  | "Project"
+  | "Tiering"
+  | "PMEOData"
+  | "CRMData"
+  | "ProposalDropdowns"
+  | "ProjectDropdowns";
+
+type RequestMethod =
+  | "GET"
+  | "DELETE"
+  | "HEAD"
+  | "OPTIONS"
+  | "POST"
+  | "PUT"
+  | "PATCH"
+  | "LINK"
+  | "UNLINK";
+
+export type ApiQueryDefinition<T> = QueryDefinition<
+  any,
+  (args: { url: string, method: RequestMethod, data: any }) => Promise<
+    | {
+        data: any,
+        error?: undefined,
+      }
+    | {
+        error: {
+          status: number | undefined,
+          data: any,
+        },
+        data?: undefined,
+      }>,
+  TagTypes,
+  T,
+  string
+>;

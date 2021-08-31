@@ -25,7 +25,10 @@ const appLogger = createLogger({
 });
 
 const middleware = [api.middleware];
-if (process.env.NODE_ENV === "development" && process.env.REACT_APP_REDUX_LOGGER) {
+if (
+  process.env.NODE_ENV === "development" &&
+  process.env.REACT_APP_REDUX_LOGGER === true
+) {
   middleware.push(appLogger);
 }
 
@@ -38,11 +41,11 @@ export const store = configureStore({
   middleware: getDefaultMiddleware => getDefaultMiddleware().concat(middleware),
 });
 
-/** @typedef {ReturnType<typeof store.getState>} AppRootState */
+/** @typedef {ReturnType<typeof store.getState>} AppState */
 /** @typedef {typeof store.dispatch} AppDispatch */
 
 /** @type {() => AppDispatch} */
 export const useAppDispatch = () => useDispatch();
 
-/** @type {import("react-redux").TypedUseSelectorHook<AppRootState>} */
+/** @type {import("react-redux").TypedUseSelectorHook<AppState>} */
 export const useAppSelector = useSelector;

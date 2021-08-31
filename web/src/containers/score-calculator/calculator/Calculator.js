@@ -5,12 +5,6 @@ import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.min.css";
 
 import { useAppSelector } from "appStore";
-import { selectUser } from "authSlice";
-import {
-  useMarkProjectInactiveMutation,
-  useSaveAsNewTieringMutation,
-  useSaveTieringMutation,
-} from "services/api";
 import Button, { BUTTON_STATE } from "../../../components/Button";
 import { extractCostRevenue, extractEventValue } from "./helpers/extract";
 import ProjectInfo from "./ProjectInfo";
@@ -36,20 +30,16 @@ const sleep = (ms = 3000) => {
 };
 
 const Calculator = ({ project_id }) => {
-  const { state, project, oldName, tiering, setPayload, updateState } = useCalculator(
-    project_id
-  );
+  const { state, project, oldName, tiering, mutations } = useCalculator(project_id);
   const { projectDropdowns, proposalDropdowns } = useDropdowns();
-  const user = useAppSelector(selectUser);
-  const [markInactive] = useMarkProjectInactiveMutation();
-  const [saveAsNewTiering] = useSaveAsNewTieringMutation();
-  const [saveTiering] = useSaveTieringMutation();
+  const user = useAppSelector(s => s.auth.user);
   const [searchModalVisible, setSearchModalVisible] = useState(false);
   const [saveModalVisible, setSaveModalVisible] = useState(false);
   const [newProjectModalVisible, setNewProjectModalVisible] = useState(false);
   const [saveBtnStatus, setSaveBtnStatus] = useState(BUTTON_STATE.STANDBY);
   const [isActiveBtnStatus, setIsActiveBtnStatus] = useState(BUTTON_STATE.STANDBY);
   const [forceCreateNew, setForceCreateNew] = useState(false);
+
   // Update the URL when the project changes.
   useEffect(() => {
     // ? Should this update the url or actually route to a child component?
@@ -67,7 +57,7 @@ const Calculator = ({ project_id }) => {
     } else {
       setForceCreateNew(false);
     }
-  }, [project_id, user, updateState]);
+  }, [project_id]);
 
   /**
    * Update a state property with the emitted value from an element change event.
@@ -77,7 +67,7 @@ const Calculator = ({ project_id }) => {
    */
   const onFieldChange = (key, isInput = false, calledDirect = false) => event => {
     const newValue = extractEventValue(event, key, isInput, calledDirect);
-    updateState(key, newValue);
+    mutations.updateState(key, newValue);
   };
 
   /**
@@ -131,22 +121,23 @@ const Calculator = ({ project_id }) => {
   const saveToDatabase = async (forceNewProject = false) => {
     setSaveBtnStatus(BUTTON_STATE.PROCESSING);
     if (forceNewProject) {
-      await saveAsNewTiering({
-        ...state,
-        project,
-        last_edited_by: user,
-      })
+      await mutations
+        .saveAsNewTiering({
+          ...state,
+          project,
+          last_edited_by: user,
+        })
         .unwrap()
         .then(result => {
           // Trigger project new project data fetch / add cache entry
-          setPayload({ project_id: result.id });
+          mutations.setPayload({ project_id: result.id });
         })
         .finally(() => {
           setSaveBtnStatus(BUTTON_STATE.STANDBY);
           setSaveModalVisible(false);
         });
     } else {
-      await saveTiering({ ...state, project, last_edited_by: user });
+      await mutations.saveTiering({ ...state, project, last_edited_by: user });
       await sleep(1500);
       setSaveBtnStatus(BUTTON_STATE.STANDBY);
     }
@@ -182,7 +173,7 @@ const Calculator = ({ project_id }) => {
                 ...getDefaultProjectOptions(projectDropdowns),
                 ...getDefaultProposalOptions(proposalDropdowns),
               });
-              updateState(newState);
+              mutations.updateState(newState);
               setForceCreateNew(true);
               setSaveModalVisible(false);
               setSearchModalVisible(false);
@@ -191,36 +182,38 @@ const Calculator = ({ project_id }) => {
             }}
             loadProjectByNameAndPAOrCrm={(name, pa, crm) => {
               if (state.project_type === PROJECT_TYPE.PROPOSAL) {
-                setPayload({ opportunity_id: crm });
+                mutations.setPayload({ opportunity_id: crm });
               } else {
-                setPayload({ proj_description: name, pa_number: pa });
+                mutations.setPayload({ proj_description: name, pa_number: pa });
               }
             }}
             projectLastEditedTime={state.last_edited_at}
-            projectNameOnChange={newName => updateState("proj_description", newName)}
-            projectOnChange={opt => setPayload({ project_id: opt })}
+            projectNameOnChange={onFieldChange("proj_description")}
+            projectOnChange={opt => mutations.setPayload({ project_id: opt })}
             isActive={state.is_active}
             activityButtonLocked={state.is_active_locked}
-            setActive={value => updateState({ is_active: value })}
-            setActivityButtonLocked={value => {
-              updateState({ is_active_locked: value });
-            }}
+            setActive={onFieldChange("is_active")}
+            setActivityButtonLocked={onFieldChange("is_active_locked")}
             toggleIsActive={() => {
               // If transitioning from active --> inactive, also trigger a save.
               setIsActiveBtnStatus(BUTTON_STATE.PROCESSING);
               if (state.is_active) {
-                // TODO: Clear state and trigger search or empty project screen
-                markInactive({ project: state.id, user })
+                mutations
+                  .markInactive({ project: state.id, user })
                   .unwrap()
                   .then(() => {
                     toast.success(
                       `${state.proj_description} (${state.pa_number}) has been marked Inactive`
                     );
                   })
-                  .finally(() => setIsActiveBtnStatus(BUTTON_STATE.STANDBY));
+                  .finally(() => {
+                    setIsActiveBtnStatus(BUTTON_STATE.STANDBY);
+                    createState();
+                    setSearchModalVisible(true);
+                  });
               } else {
                 // Just flip state, no save
-                updateState("is_active", !state.is_active);
+                mutations.updateState("is_active", !state.is_active);
                 setIsActiveBtnStatus(BUTTON_STATE.STANDBY);
               }
             }}
@@ -236,13 +229,11 @@ const Calculator = ({ project_id }) => {
             projectType={state.project_type}
             onChangeProjectType={onFieldChange("project_type")}
             division={state.division}
-            divisionOnChange={opt => updateState({ division: opt.value })}
+            divisionOnChange={onFieldChange("division")}
             majorProgram={state.mp}
-            majorProgramOnChange={e => updateState({ mp: e.target.value })}
+            majorProgramOnChange={onFieldChange("mp")}
             businessUnit={state.business_unit}
-            businessUnitOnChange={e => {
-              updateState({ business_unit: e.target.value });
-            }}
+            businessUnitOnChange={onFieldChange("business_unit")}
             internationalDomesticCommercialOnChange={() => {}}
             contractTypeOnChange={onFieldChange("proposal_contract_type", true, true)}
             projectProposalValueOnChange={onFieldChange(
@@ -282,9 +273,7 @@ const Calculator = ({ project_id }) => {
 
           <UserIdentification
             user={user}
-            userOnChange={event => {
-              updateState({ last_edited_by: event.target.value });
-            }}
+            userOnChange={onFieldChange("last_edited_by")}
             project={state.id}
             lastEditor={state.last_edited_by}
             lastEditedAt={state.last_edited_at}
@@ -380,7 +369,7 @@ const Calculator = ({ project_id }) => {
             proposedTierOnChange={onFieldChange("proposed_tier")}
             proposedTierJustification={state.proposed_tier_justification}
             proposedTierJustificationOnChange={opt =>
-              updateState("proposed_tier_justification", opt?.value || null)
+              mutations.updateState("proposed_tier_justification", opt?.value || null)
             }
             overrideTier={state.override_tier}
             overrideTierOnChange={onFieldChange("override_tier")}

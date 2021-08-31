@@ -36,10 +36,7 @@ export const api = createApi({
     "ProjectDropdowns",
   ],
   endpoints: builder => ({
-    /**
-     * Fetch project data. Project may be searched by project ID, CRM ID, or a
-     * combination of PA number and name.
-     */
+    /** @type {import("./types").ApiQueryDefinition<import("./types").Project>} */
     getProject: builder.query({
       query: data => ({
         url: ApiEndpoints.SCORE_CALCULATOR.v1.FETCH_PROJECT_DATA,
@@ -48,6 +45,7 @@ export const api = createApi({
       }),
       providesTags: result => provideTags("Project", result?.project_id),
     }),
+    /** @type {import("./types").ApiQueryDefinition<import("./types").PMEOData>} */
     getPMEOData: builder.query({
       query: data => ({
         url: ApiEndpoints.SCORE_CALCULATOR.v1.PMEO_DATA,
@@ -57,6 +55,7 @@ export const api = createApi({
       providesTags: (result, error, { pa_number }) =>
         provideTags("PMEOData", pa_number),
     }),
+    /** @type {import("./types").ApiQueryDefinition<import("./types").CRMData} */
     getCRMData: builder.query({
       query: ({ crmID, projectID }) => ({
         url: ApiEndpoints.SCORE_CALCULATOR.v1.CRM_DATA,
@@ -65,6 +64,7 @@ export const api = createApi({
       }),
       providesTags: (result, error, { crmID }) => provideTags("CRMData", crmID),
     }),
+    /** @type {import("./types").ApiQueryDefinition<{projects: import("./types").Project[], nResults: number}>} */
     searchProjects: builder.query({
       query: query => ({
         url: ApiEndpoints.SCORE_CALCULATOR.v1.SEARCH_PROJECTS,
@@ -101,14 +101,13 @@ export const api = createApi({
       }),
       invalidatesTags: (result, error, id) => [{ type: "Project", id }],
     }),
+    /** @type {import("./types").ApiQueryDefinition<import("./types").Tiering>} */
     calculateTiering: builder.query({
       query: state => getTieringQuery(filterCalcTierState(state)),
       providesTags: (result, error, { id }) => provideTags("Tiering", id),
     }),
     saveTiering: builder.mutation({
       query: state => getTieringQuery({ ...filterCalcTierState(state), save: true }),
-      invalidatesTags: (result, error, { id }) =>
-        id ? [{ type: "Tiering", id }] : ["Tiering"],
     }),
     saveAsNewTiering: builder.mutation({
       query: state =>
@@ -125,6 +124,7 @@ export const api = createApi({
             ]
           : [{ type: "Project", id: "LIST" }, "Project", "Tiering"],
     }),
+    /** @type {import("./types").ApiQueryDefinition<import("./types").ProjectDropdowns>} */
     loadProjectDropdowns: builder.query({
       query: () => ({
         url: ApiEndpoints.SCORE_CALCULATOR.v1.DROPDOWN_OPTIONS,
@@ -133,6 +133,7 @@ export const api = createApi({
       providesTags: () => ["ProjectDropdowns"],
       transformResponse: ({ projects: _, ...rest }) => rest,
     }),
+    /** @type {import("./types").ApiQueryDefinition<import("./types").ProposalDropdowns>} */
     loadProposalDropdowns: builder.query({
       query: () => ({
         url: ApiEndpoints.SCORE_CALCULATOR.v1.PROPOSAL_DROPDOWN_OPTIONS,
