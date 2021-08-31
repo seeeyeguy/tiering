@@ -1,5 +1,5 @@
 import React from "react";
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { setupServer } from "msw/node";
 import { renderWithProvider } from "test/utils";
 import Calculator from "../Calculator";
