@@ -7,14 +7,7 @@ import { Select, InfoField } from "../../../components/StyledComponents";
 import * as TIP from "./ToolTipText";
 import { makeSelectOptions } from "../../../utils/fieldHelpers";
 
-const StatusSelect = ({
-  title,
-  hoverText,
-  value,
-  project,
-  optionsArr,
-  ...rest
-}) => {
+const StatusSelect = ({ title, hoverText, value, project, optionsArr, ...rest }) => {
   const invalid = project != null && value == null;
 
   return (
@@ -133,6 +126,7 @@ const ProjectStatus = ({
 
           <StatusSelect
             title="Strategic"
+            inputId="strategic"
             hoverText={TIP.strategicToolTip}
             value={strategic}
             project={project}

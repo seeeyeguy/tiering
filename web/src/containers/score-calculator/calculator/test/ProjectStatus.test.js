@@ -1,7 +1,7 @@
 import React from "react";
 import { render, screen } from "@testing-library/react";
+import { projectDropdowns } from "test/mocks/calculator/fixtures";
 import ProjectStatus from "../ProjectStatus";
-import { projectDropdowns } from "./mocks/fixtures";
 
 const props = {
   contractType: "9 - Fixed Price (or IRAD)",

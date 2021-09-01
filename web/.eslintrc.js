@@ -5,6 +5,7 @@ module.exports = {
     es6: true,
   },
   settings: {
+    "testing-library/utils-module": "test-utils",
     flowtype: {
       onlyFilesWithFlowAnnotation: true,
     },
@@ -18,10 +19,10 @@ module.exports = {
     "airbnb",
     "plugin:react/recommended",
     "plugin:flowtype/recommended",
-    "prettier",
+    "plugin:prettier/recommended",
   ],
   parser: "babel-eslint",
-  plugins: ["flowtype", "react-hooks"],
+  plugins: ["import", "flowtype", "react-hooks", "testing-library"],
   rules: {
     camelcase: "off",
     "no-console": "off",
@@ -39,4 +40,10 @@ module.exports = {
     "react-hooks/exhaustive-deps": "warn",
     "import/prefer-default-export": "off",
   },
+  overrides: [
+    {
+      files: ["**/tests/**/*.[jt]s?(x)", "**/?(*.)+(spec|test).[jt]s?(x)"],
+      extends: ["plugin:testing-library/react"],
+    },
+  ],
 };
