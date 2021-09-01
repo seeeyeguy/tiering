@@ -43,7 +43,6 @@ const Calculator = ({ project_id }) => {
 
   // Update the URL when the project changes.
   useEffect(() => {
-    // ? Should this update the url or actually route to a child component?
     // eslint-disable-next-line no-restricted-globals
     history.pushState(
       { project_id: project ?? "" },
@@ -192,7 +191,6 @@ const Calculator = ({ project_id }) => {
               }
             }}
             projectLastEditedTime={state.last_edited_at}
-            projectNameOnChange={onFieldChange("proj_description")}
             projectOnChange={opt => mutations.setPayload({ project_id: opt })}
             isActive={state.is_active}
             activityButtonLocked={state.is_active_locked}
@@ -223,31 +221,14 @@ const Calculator = ({ project_id }) => {
             }}
             toggleState={isActiveBtnStatus}
             paNumber={state.pa_number}
-            paNumberOnChange={onFieldChange("pa_number", true)}
             opCrmID={state.opportunity_id}
-            opCrmIDOnChange={onFieldChange("opportunity_id", true)}
             sector={state.sector}
-            sectorOnChange={onFieldChange("sector")}
             segment={state.segment}
-            segmentOnChange={onFieldChange("segment")}
             projectType={state.project_type}
-            onChangeProjectType={onFieldChange("project_type")}
             division={state.division}
-            divisionOnChange={onFieldChange("division")}
             majorProgram={state.mp}
-            majorProgramOnChange={onFieldChange("mp")}
             businessUnit={state.business_unit}
-            businessUnitOnChange={onFieldChange("business_unit")}
             internationalDomesticCommercialOnChange={() => {}}
-            contractTypeOnChange={onFieldChange("proposal_contract_type", true, true)}
-            projectProposalValueOnChange={onFieldChange(
-              "annual_revenue_in_millions",
-              true,
-              true
-            )}
-            soleSourceOnChange={onFieldChange("sole_source", true, true)}
-            l3HarrisRoleOnChange={onFieldChange("l3harris_role", true, true)}
-            sectorAutoOnChange={onFieldChange("sector", true, true)}
             searchProjectsModalVisible={searchModalVisible}
             setSearchProjectsModalVisible={setSearchModalVisible}
             newProjectModalVisible={newProjectModalVisible}
@@ -256,6 +237,7 @@ const Calculator = ({ project_id }) => {
               setNewProjectModalVisible(open => !open);
               setSearchModalVisible(open => !open);
             }}
+            onFieldChange={onFieldChange}
           />
           <form>
             <CostField

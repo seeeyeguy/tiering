@@ -65,7 +65,6 @@ const ProjectInfo = ({
   projectName,
   forceCreateNew,
   projectLastEditedTime,
-  projectNameOnChange,
   projectOnChange,
   projectType,
   isActive,
@@ -75,26 +74,12 @@ const ProjectInfo = ({
   toggleIsActive,
   toggleState,
   paNumber,
-  paNumberOnChange,
   opCrmID,
-  opCrmIDOnChange,
-  onChangeProjectType,
   sector,
-  sectorOnChange,
   segment,
-  segmentOnChange,
   division,
-  divisionOnChange,
   majorProgram,
-  majorProgramOnChange,
   businessUnit,
-  businessUnitOnChange,
-  contractTypeOnChange,
-  l3HarrisRoleOnChange,
-  projectProposalValueOnChange,
-  soleSourceOnChange,
-  internationalDomesticCommercialOnChange,
-  sectorAutoOnChange,
   searchProjectsModalVisible,
   setSearchProjectsModalVisible,
   initializeNewProject,
@@ -102,6 +87,7 @@ const ProjectInfo = ({
   newProjectModalVisible,
   setNewProjectModalVisible,
   toggleVisibleModals,
+  onFieldChange,
 }) => {
   const paValid = !project || paNumber;
   const segments = Object.keys(SegmentSectorDivisionMapping).sort();
@@ -177,12 +163,10 @@ const ProjectInfo = ({
         callIfDefined(resp.data.StartDate, setStartDate);
         callIfDefined(resp.data.EndDate, setEndDate);
         callIfDefined(resp.data.ContractValue, setContractValue);
-        callIfDefined(resp.data.segment, value => segmentOnChange({ value }));
-        callIfDefined(resp.data.sector, value => sectorOnChange({ value }));
-        callIfDefined(resp.data.division, value => divisionOnChange({ value }));
-        callIfDefined(resp.data.BusinessUnit, value =>
-          businessUnitOnChange({ target: { value } })
-        );
+        callIfDefined(resp.data.segment, onFieldChange("segment"));
+        callIfDefined(resp.data.sector, onFieldChange("sector"));
+        callIfDefined(resp.data.division, onFieldChange("division"));
+        callIfDefined(resp.data.BusinessUnit, onFieldChange("business_unit"));
         setDisabledFields({
           segment: !!resp.data.segment,
           sector: !!resp.data.sector,
@@ -198,15 +182,15 @@ const ProjectInfo = ({
       .then(resp => {
         setWarningText("");
         // Auto populate available fields pulled from CRM
-        if (resp.OpportunityName) projectNameOnChange(resp.OpportunityName, false);
-        if (resp.ContractType) contractTypeOnChange(resp.ContractType);
-        if (resp.Sector) sectorAutoOnChange(resp.Sector);
-        if (resp.L3HarrisRole) l3HarrisRoleOnChange(resp.L3HarrisRole);
-        if (resp.EstimatedValue) projectProposalValueOnChange(resp.EstimatedValue);
-        if (resp.CompetitionType) soleSourceOnChange(resp.CompetitionType);
-        if (resp.BusinessType)
-          internationalDomesticCommercialOnChange(resp.BusinessType);
-        if (resp.ProgramManager) setProgramManager(resp.ProgramManager);
+        if (resp.OpportunityName) onFieldChange("proj_description");
+        if (resp.ContractType) onFieldChange("proposal_contract_type", true, true);
+        if (resp.Sector) onFieldChange("sector", true, true);
+        if (resp.L3HarrisRole) onFieldChange("l3harris_role", true, true);
+        if (resp.EstimatedValue)
+          onFieldChange("annual_revenue_in_millions", true, true);
+        if (resp.CompetitionType) onFieldChange("sole_source", true, true);
+        if (resp.OpportunityType) onFieldChange("opportunity_type");
+        if (resp.ProgramManager) onFieldChange("program_manager");
       })
       .catch(err => {
         setWarningText(`Error: ${err}`);
@@ -246,7 +230,7 @@ const ProjectInfo = ({
         loadProjectByNameAndPAOrCrm={loadProjectByNameAndPAOrCrm}
         switchToSearchAction={toggleVisibleModals}
         projectType={projectType}
-        onChangeProjectType={onChangeProjectType}
+        onChangeProjectType={onFieldChange("project_type")}
       />
       {/* Rest of page/original component */}
       <div className="columns is-mobile">
@@ -260,7 +244,7 @@ const ProjectInfo = ({
                 : ""
             }
             value={projectName || ""}
-            onChange={e => projectNameOnChange(e.target.value)}
+            onChange={onFieldChange("proj_description")}
             debounce
             disabled={!(project || forceCreateNew)}
             data-testid="projectinfo_project_name"
@@ -311,7 +295,7 @@ const ProjectInfo = ({
             }
             title="PA Number"
             value={paNumber || ""}
-            onChange={paNumberOnChange}
+            onChange={onFieldChange("pa_number", true)}
             style={{ textTransform: "uppercase" }}
             debounce
             disabled={!(project || forceCreateNew)}
@@ -325,7 +309,7 @@ const ProjectInfo = ({
               label: segment,
               value: segment,
             }}
-            onChange={segmentOnChange}
+            onChange={onFieldChange("segment")}
             isDisabled={disabledFields.segment}
             data-testid="projectinfo_segment"
           />
@@ -338,14 +322,14 @@ const ProjectInfo = ({
               label: division,
               value: division,
             }}
-            onChange={divisionOnChange}
+            onChange={onFieldChange("division")}
             isDisabled={disabledFields.division}
             data-testid="projectinfo_division"
           />
           <InputField
             title="Business Unit / Product Line"
             value={businessUnit || ""}
-            onChange={businessUnitOnChange}
+            onChange={onFieldChange("business_unit")}
             disabled={disabledFields.businessUnit}
             debounce
             data-testid="projectinfo_business_unit"
@@ -353,7 +337,7 @@ const ProjectInfo = ({
           <InputField
             title="Contracts Manager"
             value={ContractsManager || "Not Specified"}
-            onChange={setContractsManager}
+            onChange={onFieldChange("contracts_manager")}
             debounce
             readOnly
             disabled
@@ -364,7 +348,7 @@ const ProjectInfo = ({
               projectType === PROJECT_TYPE.PROPOSAL ? "BD Manager" : "Program Manager"
             }
             value={ProgramManager || "Not Specified"}
-            onChange={setProgramManager}
+            onChange={onFieldChange("program_manager")}
             debounce
             readOnly
             disabled
@@ -373,7 +357,7 @@ const ProjectInfo = ({
           <InputField
             title="Finance Manager"
             value={FinanceManager || "Not Specified"}
-            onChange={setFinanceManager}
+            onChange={onFieldChange("finance_manager")}
             debounce
             readOnly
             disabled
@@ -385,7 +369,7 @@ const ProjectInfo = ({
             title="Opportunity / CRM ID"
             hoverText={TIP.opportunityCRMToolTip}
             value={opCrmID || ""}
-            onChange={opCrmIDOnChange}
+            onChange={onFieldChange("opportunity_id", true)}
             disabled={!(project || forceCreateNew)}
             data-testid="projectinfo_crm_id"
           />
@@ -397,7 +381,7 @@ const ProjectInfo = ({
               label: sector,
               value: sector,
             }}
-            onChange={sectorOnChange}
+            onChange={onFieldChange("sector")}
             isDisabled={disabledFields.sector}
             data-testid="projectinfo_sector"
           />
@@ -405,7 +389,7 @@ const ProjectInfo = ({
             title="Major Program"
             hoverText={TIP.majorProgramToolTip}
             value={majorProgram || ""}
-            onChange={majorProgramOnChange}
+            onChange={onFieldChange("mp")}
             disabled={!(project || forceCreateNew)}
             data-testid="projectinfo_major_program"
           />
@@ -413,7 +397,7 @@ const ProjectInfo = ({
             title="Contract Value"
             hoverText={TIP.contractValueToolTip}
             value={ContractValue || "Not Specified"}
-            onChange={setContractValue}
+            onChange={onFieldChange("contract_value")}
             debounce
             readOnly
             disabled
@@ -423,7 +407,7 @@ const ProjectInfo = ({
             title="Start Date"
             hoverText={TIP.startDateToolTip}
             value={StartDate || "Not Specified"}
-            onChange={setStartDate}
+            onChange={onFieldChange("start_date")}
             debounce
             readOnly
             disabled
@@ -433,7 +417,7 @@ const ProjectInfo = ({
             title="End Date"
             hoverText={TIP.endDateToolTip}
             value={EndDate || "Not Specified"}
-            onChange={setEndDate}
+            onChange={onFieldChange("end_date")}
             debounce
             readOnly
             disabled
@@ -452,7 +436,7 @@ const ProjectInfo = ({
               ? { label: "IR&D", value: PROJECT_TYPE.IRAD }
               : { label: "Proposal", value: PROJECT_TYPE.PROPOSAL }
           }
-          onChange={onChangeProjectType}
+          onChange={onFieldChange("project_type")}
           options={[
             { label: "Program", value: PROJECT_TYPE.PROGRAM },
             { label: "IR&D", value: PROJECT_TYPE.IRAD },
