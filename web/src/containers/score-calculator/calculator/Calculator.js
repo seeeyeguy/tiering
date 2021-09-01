@@ -237,6 +237,12 @@ const Calculator = ({ project_id }) => {
               setNewProjectModalVisible(open => !open);
               setSearchModalVisible(open => !open);
             }}
+            programManager={state.program_manager}
+            contractsManager={state.contracts_manager}
+            financeManager={state.finance_manager}
+            startDate={state.start_date}
+            endDate={state.end_date}
+            contractValue={state.contract_value}
             onFieldChange={onFieldChange}
           />
           <form>

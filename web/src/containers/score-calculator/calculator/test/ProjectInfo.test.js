@@ -22,6 +22,7 @@ const props = {
   newProjectModalVisible: false,
   setNewProjectModalVisible: false,
   toggleVisibleModals: false,
+  onFieldChange: jest.fn()
 };
 
 test("render the fields in project info", () => {

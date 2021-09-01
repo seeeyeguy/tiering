@@ -87,6 +87,12 @@ const ProjectInfo = ({
   newProjectModalVisible,
   setNewProjectModalVisible,
   toggleVisibleModals,
+  programManager,
+  contractsManager,
+  financeManager,
+  startDate,
+  endDate,
+  contractValue,
   onFieldChange,
 }) => {
   const paValid = !project || paNumber;
@@ -101,12 +107,6 @@ const ProjectInfo = ({
 
   const [_mode, setMode] = React.useState(null);
   const [_warningText, setWarningText] = React.useState("");
-  const [ProgramManager, setProgramManager] = React.useState("");
-  const [ContractsManager, setContractsManager] = React.useState("");
-  const [FinanceManager, setFinanceManager] = React.useState("");
-  const [StartDate, setStartDate] = React.useState("");
-  const [EndDate, setEndDate] = React.useState("");
-  const [ContractValue, setContractValue] = React.useState("");
 
   const [disabledFields, setDisabledFields] = React.useState({
     segment: false,
@@ -157,12 +157,12 @@ const ProjectInfo = ({
         setWarningText(`Error: ${resp.error.message}`);
       } else {
         setWarningText("");
-        callIfDefined(resp.data.FinanceManager, setFinanceManager);
-        callIfDefined(resp.data.ProgramManager, setProgramManager);
-        callIfDefined(resp.data.ContractManager, setContractsManager);
-        callIfDefined(resp.data.StartDate, setStartDate);
-        callIfDefined(resp.data.EndDate, setEndDate);
-        callIfDefined(resp.data.ContractValue, setContractValue);
+        callIfDefined(resp.data.FinanceManager, onFieldChange("finance_manager"));
+        callIfDefined(resp.data.ProgramManager, onFieldChange("program_manager"));
+        callIfDefined(resp.data.ContractManager, onFieldChange("contracts_manager"));
+        callIfDefined(resp.data.StartDate, onFieldChange("start_date"));
+        callIfDefined(resp.data.EndDate, onFieldChange("end_date"));
+        callIfDefined(resp.data.ContractValue, onFieldChange("contract_value"));
         callIfDefined(resp.data.segment, onFieldChange("segment"));
         callIfDefined(resp.data.sector, onFieldChange("sector"));
         callIfDefined(resp.data.division, onFieldChange("division"));
@@ -244,7 +244,7 @@ const ProjectInfo = ({
                 : ""
             }
             value={projectName || ""}
-            onChange={onFieldChange("proj_description")}
+            onChange={onFieldChange("proj_description", true)}
             debounce
             disabled={!(project || forceCreateNew)}
             data-testid="projectinfo_project_name"
@@ -329,14 +329,14 @@ const ProjectInfo = ({
           <InputField
             title="Business Unit / Product Line"
             value={businessUnit || ""}
-            onChange={onFieldChange("business_unit")}
+            onChange={onFieldChange("business_unit", true)}
             disabled={disabledFields.businessUnit}
             debounce
             data-testid="projectinfo_business_unit"
           />
           <InputField
             title="Contracts Manager"
-            value={ContractsManager || "Not Specified"}
+            value={contractsManager || "Not Specified"}
             onChange={onFieldChange("contracts_manager")}
             debounce
             readOnly
@@ -347,7 +347,7 @@ const ProjectInfo = ({
             title={
               projectType === PROJECT_TYPE.PROPOSAL ? "BD Manager" : "Program Manager"
             }
-            value={ProgramManager || "Not Specified"}
+            value={programManager || "Not Specified"}
             onChange={onFieldChange("program_manager")}
             debounce
             readOnly
@@ -356,7 +356,7 @@ const ProjectInfo = ({
           />
           <InputField
             title="Finance Manager"
-            value={FinanceManager || "Not Specified"}
+            value={financeManager || "Not Specified"}
             onChange={onFieldChange("finance_manager")}
             debounce
             readOnly
@@ -389,14 +389,14 @@ const ProjectInfo = ({
             title="Major Program"
             hoverText={TIP.majorProgramToolTip}
             value={majorProgram || ""}
-            onChange={onFieldChange("mp")}
+            onChange={onFieldChange("mp", true)}
             disabled={!(project || forceCreateNew)}
             data-testid="projectinfo_major_program"
           />
           <InfoField
             title="Contract Value"
             hoverText={TIP.contractValueToolTip}
-            value={ContractValue || "Not Specified"}
+            value={contractValue || "Not Specified"}
             onChange={onFieldChange("contract_value")}
             debounce
             readOnly
@@ -406,7 +406,7 @@ const ProjectInfo = ({
           <InfoField
             title="Start Date"
             hoverText={TIP.startDateToolTip}
-            value={StartDate || "Not Specified"}
+            value={startDate || "Not Specified"}
             onChange={onFieldChange("start_date")}
             debounce
             readOnly
@@ -416,7 +416,7 @@ const ProjectInfo = ({
           <InfoField
             title="End Date"
             hoverText={TIP.endDateToolTip}
-            value={EndDate || "Not Specified"}
+            value={endDate || "Not Specified"}
             onChange={onFieldChange("end_date")}
             debounce
             readOnly
