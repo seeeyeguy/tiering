@@ -2,7 +2,7 @@ import React from "react";
 import { screen } from "@testing-library/react";
 import ResultsSection from "../ResultsSection";
 import { PROJECT_TYPE } from "../CostFields";
-import { renderWithProvider } from "test/utils";
+import { renderWithProvider } from "test/test-utils";
 import { useTiering } from "../hooks/useTiering";
 
 jest.mock("../hooks/useTiering");
