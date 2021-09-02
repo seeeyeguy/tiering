@@ -35,6 +35,7 @@ CONTRACT_TYPES = {
         "CPIF/AF",
         "CPIF-Cost Plus Incentive Fee",
         "CR-Cost Reimbursable",
+        "CS-Cost Sharing",
         "Purchase Order/Task Order",
     ],
     "9 - Fixed Price": [
@@ -51,10 +52,14 @@ CONTRACT_TYPES = {
 }
 COMPETITION_TYPES = {"Sole Source": "9 - Yes", "Competitive": "0 - No"}
 BUSINESS_ARRANGEMENTS = {
-    "1 - Supplier": ["Supplier"],
-    "3 - Subcontractor to L3H": ["Subcontractor", "Sub Contractor"],
+    "1 - Supplier": ["Supplier", "Commercial"],
+    "3 - Subcontractor to L3H": [
+        "Subcontractor",
+        "Sub Contractor",
+        "Subcontractor - L3Harris Intersegment"
+    ],
     "5 - Subcontract, Sub Prime": ["Subcontract", "Sub Contract", "Sub Prime"],
-    "9 - Prime, Partnership, JV": ["Prime", "Partnership", "JV"],
+    "9 - Prime, Partnership, JV": ["Prime", "Partnership", "Joint Venture"],
 }
 BUSINESS_TYPES = {
     "Domestic_Govt": "1 - Domestic Government",

@@ -35,7 +35,7 @@ def get_next_ingest_date_range():
         * None
 
         Returns:
-        * A Tuple contarining the start_date and the end_date for
+        * A Tuple containing the start_date and the end_date for
         the CRM ingest to be ran on.
     """
     try:
@@ -68,7 +68,7 @@ def crm_record_should_be_ingested(crm_record):
         * A boolean value that indicates if a CRM record should
         be ingested
     """
-    # There are several case we will check to determine
+    # There are several cases we will check to determine
     # if a CRM record should be rejected
 
     # Case #1: There is already an entry in Tiering with the same
@@ -77,12 +77,12 @@ def crm_record_should_be_ingested(crm_record):
         return False
 
     # Case #2: The proposal isn't being worked on.
-    if "In Progress" not in crm_record.opportunity_status:
+    if crm_record.opportunity_status not in "In Progress" and "Competitive Pricing":
         return False
 
     # Case #3: There is no stage information or the stage
     # is currently at Gate 0
-    if not crm_record.stage or crm_record.stage.find("Gate 0") > -1:
+    if not crm_record.stage or "0-Lead/Prospect" in crm_record.stage:
         return False
 
     # Case #4: Sector not found, so crm_record is not SAS.
