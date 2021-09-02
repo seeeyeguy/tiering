@@ -35,7 +35,7 @@ const handleCalculateTiering = rest.post(
     return res(
       ctx.json({
         id: null,
-        risk: 10 * Math.random(),
+        risk: 10,
         impact: 0.5,
         combined_score: 5,
         tier: 3,

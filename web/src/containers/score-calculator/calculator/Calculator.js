@@ -144,8 +144,8 @@ const Calculator = ({ project_id }) => {
   };
 
   const onSaveClicked = () => {
-    // If a known project is loaded (i.e. ID is null) and the project name has changed,
-    // confirm rename/new project operation
+    // If a known project is loaded (i.e. ID is not null) and the project name has
+    // changed, confirm rename/new project operation
     if (project !== null && oldName !== state.proj_description) {
       setSaveModalVisible(true);
     } else {
