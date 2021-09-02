@@ -354,13 +354,9 @@ const Calculator = ({ project_id }) => {
           />
           <Overrides
             proposedTier={state.proposed_tier}
-            proposedTierOnChange={onFieldChange("proposed_tier")}
             proposedTierJustification={state.proposed_tier_justification}
-            proposedTierJustificationOnChange={opt =>
-              mutations.updateState("proposed_tier_justification", opt?.value || null)
-            }
             overrideTier={state.override_tier}
-            overrideTierOnChange={onFieldChange("override_tier")}
+            onFieldChange={onFieldChange}
           />
         </div>
       </div>

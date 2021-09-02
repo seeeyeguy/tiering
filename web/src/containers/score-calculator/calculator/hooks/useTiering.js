@@ -89,14 +89,24 @@ const selectFieldsOfInterest = state => {
   };
 };
 
+const emptyTiering = {
+  id: null,
+  risk: null,
+  impact: null,
+  combined_sore: null,
+  tier: null,
+  final_tier: null,
+};
+
 export function useTiering() {
   // Fields affecting tiering computation
   const fieldsOfInterest = useAppSelector(state =>
     selectFieldsOfInterest(state.calculator)
   );
-  const { data } = useCalculateTieringQuery(fieldsOfInterest, {
-    skip: !shouldRecalculate(fieldsOfInterest), // TODO: Should clear tiering scores if skipped
+  const skip = !shouldRecalculate(fieldsOfInterest);
+  const { data = {} } = useCalculateTieringQuery(fieldsOfInterest, {
+    skip,
     refetchOnMountOrArgChange: 60,
   });
-  return data;
+  return skip ? emptyTiering : { ...data, project_type: fieldsOfInterest.project_type };
 }

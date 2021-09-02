@@ -8,7 +8,6 @@ import {
 } from "services/api";
 import { isNonNil } from "utils/fieldHelpers";
 import { updateField, updateFields } from "../calcSlice";
-import { useTiering } from "./useTiering";
 
 /**
  * Calculator state selector.
@@ -50,7 +49,6 @@ export const useCalculator = project_id => {
   const [payload, setPayload] = useState({ project_id });
   const dispatch = useAppDispatch();
   const { state } = useCalcSlice();
-  const tiering = useTiering();
   const { data, error, isLoading } = useGetProjectQuery(payload, {
     skip: shouldSkip(payload),
     refetchOnMountOrArgChange: 30,
@@ -96,7 +94,6 @@ export const useCalculator = project_id => {
     state,
     project: state?.id ?? null,
     oldName: data?.proj_description ?? null,
-    tiering,
     isLoading,
     error,
     mutations,

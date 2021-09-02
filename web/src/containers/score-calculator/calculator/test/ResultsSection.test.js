@@ -1,18 +1,19 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import ResultsSection from "../ResultsSection";
 import { PROJECT_TYPE } from "../CostFields";
+import { renderWithProvider } from "test/utils";
+import { useTiering } from "../hooks/useTiering";
 
-const props = {
-  impact: 8,
-  risk: 10,
-  tier: 1,
-  finalTier: 1,
-};
+jest.mock("../hooks/useTiering");
 
 describe("rendering of tiering calculation results fields for all project types", () => {
   test("renders the all the tiering calculation results fields for a proposal project type ", () => {
-    render(<ResultsSection project_type={PROJECT_TYPE.PROPOSAL} {...props} />);
+    useTiering.mockReturnValue({
+      project_type: PROJECT_TYPE.PROPOSAL,
+    });
+
+    renderWithProvider(<ResultsSection />);
 
     expect(screen.getAllByText("Combined Score")).toHaveLength(1);
     expect(screen.getAllByText("Calculated Tier")).toHaveLength(1);
@@ -20,7 +21,11 @@ describe("rendering of tiering calculation results fields for all project types"
   });
 
   test("renders the all the tiering calculation results fields for a program/irad project type ", () => {
-    render(<ResultsSection project_type={PROJECT_TYPE.PROGRAM} {...props} />);
+    useTiering.mockReturnValue({
+      project_type: PROJECT_TYPE.PROGRAM,
+    });
+
+    renderWithProvider(<ResultsSection />);
 
     expect(screen.getAllByText("Calculated Impact")).toHaveLength(1);
     expect(screen.getAllByText("Calculated Tier")).toHaveLength(1);
@@ -30,16 +35,20 @@ describe("rendering of tiering calculation results fields for all project types"
 
   test("renders the change in fields when the project type is changed", () => {
     //Start with proposal
-    const { rerender } = render(
-      <ResultsSection project_type={PROJECT_TYPE.PROPOSAL} />
-    );
+    useTiering.mockReturnValue({
+      project_type: PROJECT_TYPE.PROPOSAL,
+    });
+    const { rerender } = renderWithProvider(<ResultsSection />);
 
     expect(screen.getAllByText("Combined Score")).toHaveLength(1);
     expect(screen.getAllByText("Calculated Tier")).toHaveLength(1);
     expect(screen.getAllByText("Final Tier")).toHaveLength(1);
 
     //Switch to Program
-    rerender(<ResultsSection project_type={PROJECT_TYPE.PROGRAM} />);
+    useTiering.mockReturnValue({
+      project_type: PROJECT_TYPE.PROGRAM,
+    });
+    rerender(<ResultsSection />);
     expect(screen.getAllByText("Calculated Impact")).toHaveLength(1);
     expect(screen.getAllByText("Calculated Tier")).toHaveLength(1);
     expect(screen.getAllByText("Calculated Risk")).toHaveLength(1);
@@ -49,7 +58,15 @@ describe("rendering of tiering calculation results fields for all project types"
 
 describe("verifying the tiering calculation results fields for all project types have the correct values", () => {
   test("verify that tiering calculation results fields for a proposal project type have the correct values ", () => {
-    render(<ResultsSection project_type={PROJECT_TYPE.PROPOSAL} {...props} />);
+    useTiering.mockReturnValue({
+      project_type: PROJECT_TYPE.PROPOSAL,
+      impact: 8,
+      risk: 10,
+      tier: 1,
+      final_tier: 1,
+    });
+
+    renderWithProvider(<ResultsSection />);
 
     expect(screen.getByTestId("combined_score_proposal")).toHaveValue("10.0");
     expect(screen.getByTestId("calculated_tier_proposal")).toHaveValue("1");
@@ -57,15 +74,19 @@ describe("verifying the tiering calculation results fields for all project types
   });
 
   test("verify that tiering calculation results fields for a program/irad project type have the correct values ", () => {
-    render(<ResultsSection project_type={PROJECT_TYPE.PROGRAM} {...props} />);
+    useTiering.mockReturnValue({
+      project_type: PROJECT_TYPE.PROGRAM,
+      impact: 8,
+      risk: 10,
+      tier: 1,
+      final_tier: 1,
+    });
 
-    expect(screen.getByTestId("calculated_impact_program_irad")).toHaveValue(
-      "8.00"
-    );
+    renderWithProvider(<ResultsSection />);
+
+    expect(screen.getByTestId("calculated_impact_program_irad")).toHaveValue("8.00");
     expect(screen.getByTestId("calculated_tier_program_irad")).toHaveValue("1");
     expect(screen.getByTestId("final_tier_program_irad")).toHaveValue("1");
-    expect(screen.getByTestId("calculated_risk_program_irad")).toHaveValue(
-      "10.00"
-    );
+    expect(screen.getByTestId("calculated_risk_program_irad")).toHaveValue("10.00");
   });
 });
