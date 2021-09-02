@@ -66,10 +66,13 @@ const Calculator = ({ project_id }) => {
    * @param isInput Whether the triggering element is any HTML input element.
    * @param calledDirect
    */
-  const onFieldChange = (key, isInput = false, calledDirect = false) => event => {
-    const newValue = extractEventValue(event, key, isInput, calledDirect);
-    mutations.updateState(key, newValue);
-  };
+  const onFieldChange = useCallback(
+    (key, isInput = false, calledDirect = false) => event => {
+      const newValue = extractEventValue(event, key, isInput, calledDirect);
+      mutations.updateState(key, newValue);
+    },
+    [mutations.updateState]
+  );
 
   /**
    * Determine if save button should be disabled.
