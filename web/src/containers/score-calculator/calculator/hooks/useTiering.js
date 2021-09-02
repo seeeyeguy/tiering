@@ -93,7 +93,7 @@ const emptyTiering = {
   id: null,
   risk: null,
   impact: null,
-  combined_sore: null,
+  combined_score: null,
   tier: null,
   final_tier: null,
 };
@@ -108,5 +108,7 @@ export function useTiering() {
     skip,
     refetchOnMountOrArgChange: 60,
   });
-  return skip ? emptyTiering : { ...data, project_type: fieldsOfInterest.project_type };
+  return skip
+    ? { emptyTiering, project_type: fieldsOfInterest.project_type }
+    : { ...data, project_type: fieldsOfInterest.project_type };
 }
