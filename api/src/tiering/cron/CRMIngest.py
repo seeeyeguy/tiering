@@ -97,18 +97,18 @@ def get_allowed_org_lists():
     allowed_sectors, allowed_divisions = None, None
 
     if not CRM_SECTORS or not CRM_DIVISIONS:
-        LOGGER.error(error_message)
+        LOGGER.error("CRM_SECTORS and/or CRM_SECTORS undefined")
         raise ValueError("CRM_SECTORS and/or CRM_SECTORS undefined")
 
     allowed_sectors = json.loads(CRM_SECTORS)
     allowed_divisions = json.loads(CRM_DIVISIONS)
 
     if not isinstance(allowed_sectors, list):
-        LOGGER.error(error_message)
+        LOGGER.error("CRM_SECTORS improperly formatted")
         raise ValueError("CRM_SECTORS improperly formatted")
 
     if not isinstance(allowed_sectors, list):
-        LOGGER.error(error_message)
+        LOGGER.error("CRM_DIVISIONS improperly formatted")
         raise ValueError("CRM_DIVISIONS improperly formatted")
 
     LOGGER.info("Sectors to filter for: %s", allowed_sectors)
