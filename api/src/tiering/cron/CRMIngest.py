@@ -76,8 +76,6 @@ def get_next_ingest_date_range(force_start_date):
     LOGGER.info(
         "Date range for ingest: start_date=%s end_date=%s", start_date, end_date
     )
-    start_date = date(2021, 8, 30)
-    end_date = date(2021, 9, 1)
 
     return (start_date, end_date)
 

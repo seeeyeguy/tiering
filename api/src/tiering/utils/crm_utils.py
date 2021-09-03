@@ -91,48 +91,6 @@ SECTORS = {
     "Space": "Space Systems",
     "SSGeo": "Space Superiority & Geo Spatial",
 }
-DIVISIONS = {
-    "Mission Solutions (MS)": "Mission Solutions",
-    "Electronic Defensive Solutions (EDS)": "Defensive Solutions",
-    "Surveillance Solutions (SS)": "Surveillance Solutions",
-    "Strategic Missions - Apollo": "Strategic Missions",
-    "Tactical Missions - Tailored ISR": "Tactical Missions",
-    "ICI - ASA": "Intelligence and Cyber International",
-    "ICI - Trenchant": "Intelligence and Cyber International",
-    "Tactical Missions - Special Comms": "Tactical Missions",
-    "ICI - Micreo": "Intelligence and Cyber International",
-    "ICI - TRL": "Intelligence and Cyber International",
-    "ICI - APAC": "Intelligence and Cyber International",
-    "Tactical Missions - Ground EW": "Tactical Missions",
-    "Tactical Missions": "Tactical Missions",
-    "ICI - Robotics": "Intelligence and Cyber International",
-    "Tactical Missions - Cyber IO": "Tactical Missions",
-    "ICI - EMEA": "Intelligence and Cyber International",
-    "Strategic Missions - Genesis": "Strategic Missions",
-    "Strategic Missions - Maritime": "Strategic Missions",
-    "Strategic Missions - Nikey": "Strategic Missions",
-    "F-35": "F-35 Avionics",
-    "Military Displays": "Military Displays",
-    "Military Avionics": "Military Avionics",
-    " - Antenna Products": "Release Sys & Antenna Prod",
-    "SDA - Space Systems and Ranges": "Space Domain Awareness",
-    "SDA - Advanced Defense Solutions": "Space Domain Awareness",
-    "GEO - Commercial": "Geospatial",
-    "Space Control": "Space Control",
-    "GEO - IPSA": "Geospatial",
-    "GEO - GEOINT Systems": "Geospatial",
-    "ISR - Mission Solutions": "Mission Solutions",
-    "ISR - Antennas": "Space Antenna & Structs",
-    "Imaging - Government Systems": "Imaging Systems",
-    "Imaging - Civil and Commercial Imaging": "Imaging Systems",
-    "PNT": "PNT",
-    "Imaging - SSG": "Imaging Systems",
-    "ISR - Experimental Payloads": "Exp Payloads",
-    "Imaging Systems": "Imaging Systems",
-    "Spectral - Enterprise Ground": "Spectral Solutions",
-    "Spectral Solutions": "Spectral Solutions",
-    "Spectral - Environmental Sensors": "Spectral Solutions",
-}
 
 AWARD_TYPES = {
     "ECP": "9 - Follow On / ECP",
@@ -285,11 +243,6 @@ def get_crm_division(business_area: str):
     business area field.
     """
     if business_area:
-        # business_area_split = business_area.split("/")
-        # if len(business_area_split) == 3:
-        #     division = business_area_split[2]
-            # if division in list(DIVISIONS.keys()):
-            #     return DIVISIONS[division]
         crm_tier_mapping = CRMTieringMapping.objects.filter(
             crm_field="Division",
             crm_value=business_area,
