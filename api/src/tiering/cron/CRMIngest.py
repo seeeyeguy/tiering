@@ -77,7 +77,7 @@ def crm_record_should_be_ingested(crm_record):
         return False
 
     # Case #2: The proposal isn't being worked on.
-    if crm_record.opportunity_status not in "In Progress" and "Competitive Pricing":
+    if crm_record.opportunity_status not in ("In Progress", "Competitive Pricing"):
         return False
 
     # Case #3: There is no stage information or the stage

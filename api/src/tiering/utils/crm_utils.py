@@ -28,8 +28,10 @@ CONTRACT_TYPES = {
         "CP Other",
         "CP Other-Cost Plus Other",
         "CPAF",
+        "CPAFLOE",
         "CPAF-Cost Plus Award Fee",
         "CPFF",
+        "CPFFLOE",
         "CPFF-Cost Plus Fixed Fee",
         "CPIF",
         "CPIF/AF",
@@ -50,13 +52,26 @@ CONTRACT_TYPES = {
         "PO",
     ],
 }
-COMPETITION_TYPES = {"Sole Source": "9 - Yes", "Competitive": "0 - No"}
+COMPETITION_TYPES = {
+    "0 - No": [
+        "Competitive",
+        "To Be Determined",
+        "IDIQ - Competitive",
+        "Task/Delivery Order - Competitive",
+    ],
+    "9 - Yes": [
+        "Sole Source",
+        "IDIQ - Sole Source",
+        "Task/Delivery Order - Sole Source"],
+}
 BUSINESS_ARRANGEMENTS = {
     "1 - Supplier": ["Supplier", "Commercial"],
     "3 - Subcontractor to L3H": [
         "Subcontractor",
         "Sub Contractor",
-        "Subcontractor - L3Harris Intersegment"
+        "Subcontractor - L3Harris Intersegment",
+        "Sub Contractor - L3Harris Intersegment",
+        "Sub Contractor - Harris Intersegment",
     ],
     "5 - Subcontract, Sub Prime": ["Subcontract", "Sub Contract", "Sub Prime"],
     "9 - Prime, Partnership, JV": ["Prime", "Partnership", "Joint Venture"],
