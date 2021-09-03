@@ -91,8 +91,6 @@ SECTORS = {
     "Space": "Space Systems",
     "SSGeo": "Space Superiority & Geo Spatial",
 }
-# TODO: "ISR - TRF Systems" maps to "Telemetry & RF Products (San Diego)"
-# and "Telemetry & RF Products (Bristol PA)" (can only pick one). ASK RUSSELL!
 DIVISIONS = {
     "Mission Solutions (MS)": "Mission Solutions",
     "Electronic Defensive Solutions (EDS)": "Defensive Solutions",

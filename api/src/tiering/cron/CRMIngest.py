@@ -34,13 +34,11 @@ from score_calculator.utils.notification import send_email
 DATE_FORMAT_STR = "%Y-%m-%d"
 
 
-def get_next_ingest_date_range(default_ingest_date, force_start_date):
+def get_next_ingest_date_range(force_start_date):
     """ Return the next date range used for ingesting
         new crm records.
 
         Accepts:
-        * default_ingest_date: date from which to begin ingesting
-            crm records if no prior crm ingest has occurred
         * force_start_date: Boolean to indicate whether ingest
             should begin from default_ingest_date regardless of
             whether a prior crm ingest occurred
@@ -50,6 +48,9 @@ def get_next_ingest_date_range(default_ingest_date, force_start_date):
         the CRM ingest to be ran on.
     """
     try:
+        default_ingest_date = datetime.strptime(
+            CRM_START_DATE, DATE_FORMAT_STR
+        ).date()
 
         if force_start_date:
             start_date = default_ingest_date
@@ -68,7 +69,52 @@ def get_next_ingest_date_range(default_ingest_date, force_start_date):
 
     end_date = date.today()
 
+    if force_start_date:
+        LOGGER.info(
+            "Force ingest to use start date=%s", default_ingest_date
+        )
+    LOGGER.info(
+        "Date range for ingest: start_date=%s end_date=%s", start_date, end_date
+    )
+    start_date = date(2021, 8, 30)
+    end_date = date(2021, 9, 1)
+
     return (start_date, end_date)
+
+
+def get_allowed_org_lists():
+    """ Get list of Sectors and Divisions for which to ingest CRM records.
+        Reads values from .env and ensures correct format.
+
+    Accepts:
+    * None
+
+    Returns:
+    * allowed_sectors: list of Sector names
+    * allowed_divisions: list of Division names
+    """
+
+    allowed_sectors, allowed_divisions = None, None
+
+    if not CRM_SECTORS or not CRM_DIVISIONS:
+        LOGGER.error(error_message)
+        raise ValueError("CRM_SECTORS and/or CRM_SECTORS undefined")
+
+    allowed_sectors = json.loads(CRM_SECTORS)
+    allowed_divisions = json.loads(CRM_DIVISIONS)
+
+    if not isinstance(allowed_sectors, list):
+        LOGGER.error(error_message)
+        raise ValueError("CRM_SECTORS improperly formatted")
+
+    if not isinstance(allowed_sectors, list):
+        LOGGER.error(error_message)
+        raise ValueError("CRM_DIVISIONS improperly formatted")
+
+    LOGGER.info("Sectors to filter for: %s", allowed_sectors)
+    LOGGER.info("Divisions to filter for: %s", allowed_divisions)
+
+    return allowed_sectors, allowed_divisions
 
 
 def crm_record_should_be_ingested(crm_record, allowed_sectors, allowed_divisions):
@@ -84,11 +130,6 @@ def crm_record_should_be_ingested(crm_record, allowed_sectors, allowed_divisions
     """
     # There are several cases we will check to determine
     # if a CRM record should be rejected
-    crm_status = f"Check {crm_record.opportunity_id}: "
-    crm_status += f"{crm_record.opportunity_status}, "
-    crm_status += f"{crm_record.stage}, "
-    crm_status += f"{crm_record.business_area}"
-    LOGGER.info(crm_status)
 
     # Case #1: There is already an entry in Tiering with the same
     # opportunity id.
@@ -105,17 +146,16 @@ def crm_record_should_be_ingested(crm_record, allowed_sectors, allowed_divisions
         return False
 
     # Case #4a: Sector not found, so crm_record is not SAS.
-    sector = get_crm_sector(crm_record.business_area)
-    if sector is None:
-        return False
-
     # Case #4b: Sector is not in list of allowed Sector values.
-    if len(allowed_sectors) and sector not in allowed_sectors:
+    sector = get_crm_sector(crm_record.business_area)
+    if sector is None or (
+        len(allowed_sectors) > 0 and sector not in allowed_sectors
+    ):
         return False
 
     # Case #5: Division is not in list of allowed Division values.
     division = get_crm_division(crm_record.business_area)
-    if len(allowed_divisions) and (
+    if len(allowed_divisions) > 0 and (
         division is None or division not in allowed_divisions
     ):
         return False
@@ -137,7 +177,7 @@ def run(*args):
         Environment variables this script needs in .env:
         * RUN_CRM_INGEST (boolean): enables nightly crm ingest if True
         * CRM_START_DATE (string of format YYYY-MM-DD): initial date from which
-            fetch crm records 
+            fetch crm records
         * CRM_SECTORS (string of format: ["sector1", "sector2", ...]): sectors
             from which to fetch crm records. If list is empty, fetch from all sectors.
             (Should not be empty if CRM_DIVISIONS is not empty.)
@@ -155,20 +195,7 @@ def run(*args):
         # Get the start_date and end_date for the
         # CRM created date range query
         force_start_date = "force_start_date" in args
-        default_ingest_date = datetime.strptime(
-            CRM_START_DATE, DATE_FORMAT_STR
-        ).date()
-        start_date, end_date = get_next_ingest_date_range(
-            default_ingest_date, force_start_date
-        )
-
-        if force_start_date:
-            LOGGER.info(
-                "Force ingest to use start date=%s", default_ingest_date
-            )
-        LOGGER.info(
-            "Date range for ingest: start_date=%s end_date=%s", start_date, end_date
-        )
+        start_date, end_date = get_next_ingest_date_range(force_start_date)
 
         # Will store all ProjectTable objects that will be ingested
         # with CRM data.
@@ -199,28 +226,7 @@ def run(*args):
             LOGGER.info("Unique crm ids: %d", len(unique_crm_ids))
 
             # Get allowed sectors/divisions
-            if not CRM_SECTORS or not CRM_DIVISIONS:
-                error_message = """CRMIngest requires definitions for env variables
-                    CRM_SECTORS and CRM_SECTORS."""
-                LOGGER.error(error_message)
-                raise ValueError("CRM_SECTORS and/or CRM_SECTORS undefined")
-            allowed_sectors = json.loads(CRM_SECTORS)
-            allowed_divisions = json.loads(CRM_DIVISIONS)
-
-            if not isinstance(allowed_sectors, list):
-                error_message = """Sector filter list must be of form
-                    ["sector1", "sector2", ...]"""
-                LOGGER.error(error_message)
-                raise ValueError("CRM_SECTORS improperly formatted")
-
-            if not isinstance(allowed_sectors, list):
-                error_message = """Division filter list must be of form
-                    ["division1", "division2", ...]"""
-                LOGGER.error(error_message)
-                raise ValueError("CRM_DIVISIONS improperly formatted")
-
-            LOGGER.info(f"Sectors to filter for: {allowed_sectors}")
-            LOGGER.info(f"Divisions to filter for: {allowed_divisions}")
+            allowed_sectors, allowed_divisions = get_allowed_org_lists()
 
             for crm_id in unique_crm_ids:
 

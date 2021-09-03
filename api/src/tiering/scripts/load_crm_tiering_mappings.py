@@ -23,7 +23,7 @@ REQUIRED_INPUT_COLUMNS = [
 
 
 def run():
-    """ Read contents of Excel with CRM-to-Tiering mapping values. Populate 
+    """ Read contents of Excel with CRM-to-Tiering mapping values. Populate
         the CRMTieringMapping table with its contents. This will run on
         Tiering initialization. Devs expected to check for errors from this
         script during redeployment. """
@@ -71,7 +71,9 @@ def run():
                     num_created += 1
 
         LOGGER.info(
-            f"Loaded {num_loaded}, Created {num_created} CRM-to-Tiering mappings."
+            "Loaded %s, Created %s CRM-to-Tiering mappings.",
+            num_loaded,
+            num_created,
         )
 
     except (KeyError, Exception) as exc:
