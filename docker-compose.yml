@@ -82,6 +82,9 @@ services:
             - FDW_PORT=${FDW_PORT}
             - DEV_ENGINEERS=${DEV_ENGINEERS}
             - RUN_CRM_INGEST=${RUN_CRM_INGEST}
+            - CRM_START_DATE=${CRM_START_DATE}
+            - CRM_SECTORS=${CRM_SECTORS}
+            - CRM_DIVISIONS=${CRM_DIVISIONS}
         ports:
             - ${PORT_API}:8080
         volumes:

@@ -1,5 +1,6 @@
 import logging
 from tiering.models.crm import CRM
+from tiering.models.CRMTieringMapping import CRMTieringMapping
 
 LOGGER = logging.getLogger(__name__)
 
@@ -68,6 +69,50 @@ SECTORS = {
     "Avionics": "Mission Avionics",
     "Space": "Space Systems",
     "SSGeo": "Space Superiority & Geo Spatial",
+}
+# TODO: "ISR - TRF Systems" maps to "Telemetry & RF Products (San Diego)"
+# and "Telemetry & RF Products (Bristol PA)" (can only pick one). ASK RUSSELL!
+DIVISIONS = {
+    "Mission Solutions (MS)": "Mission Solutions",
+    "Electronic Defensive Solutions (EDS)": "Defensive Solutions",
+    "Surveillance Solutions (SS)": "Surveillance Solutions",
+    "Strategic Missions - Apollo": "Strategic Missions",
+    "Tactical Missions - Tailored ISR": "Tactical Missions",
+    "ICI - ASA": "Intelligence and Cyber International",
+    "ICI - Trenchant": "Intelligence and Cyber International",
+    "Tactical Missions - Special Comms": "Tactical Missions",
+    "ICI - Micreo": "Intelligence and Cyber International",
+    "ICI - TRL": "Intelligence and Cyber International",
+    "ICI - APAC": "Intelligence and Cyber International",
+    "Tactical Missions - Ground EW": "Tactical Missions",
+    "Tactical Missions": "Tactical Missions",
+    "ICI - Robotics": "Intelligence and Cyber International",
+    "Tactical Missions - Cyber IO": "Tactical Missions",
+    "ICI - EMEA": "Intelligence and Cyber International",
+    "Strategic Missions - Genesis": "Strategic Missions",
+    "Strategic Missions - Maritime": "Strategic Missions",
+    "Strategic Missions - Nikey": "Strategic Missions",
+    "F-35": "F-35 Avionics",
+    "Military Displays": "Military Displays",
+    "Military Avionics": "Military Avionics",
+    " - Antenna Products": "Release Sys & Antenna Prod",
+    "SDA - Space Systems and Ranges": "Space Domain Awareness",
+    "SDA - Advanced Defense Solutions": "Space Domain Awareness",
+    "GEO - Commercial": "Geospatial",
+    "Space Control": "Space Control",
+    "GEO - IPSA": "Geospatial",
+    "GEO - GEOINT Systems": "Geospatial",
+    "ISR - Mission Solutions": "Mission Solutions",
+    "ISR - Antennas": "Space Antenna & Structs",
+    "Imaging - Government Systems": "Imaging Systems",
+    "Imaging - Civil and Commercial Imaging": "Imaging Systems",
+    "PNT": "PNT",
+    "Imaging - SSG": "Imaging Systems",
+    "ISR - Experimental Payloads": "Exp Payloads",
+    "Imaging Systems": "Imaging Systems",
+    "Spectral - Enterprise Ground": "Spectral Solutions",
+    "Spectral Solutions": "Spectral Solutions",
+    "Spectral - Environmental Sensors": "Spectral Solutions",
 }
 
 AWARD_TYPES = {
@@ -197,7 +242,7 @@ def get_crm_sector(business_area: str):
     text.
 
     Return:
-    String containing the Tiering project sector sector found in the
+    String containing the Tiering project sector found in the
     crm business area field.
     """
     if business_area:
@@ -206,6 +251,37 @@ def get_crm_sector(business_area: str):
             sector = business_area_split[1]
             if sector in list(SECTORS.keys()):
                 return SECTORS[sector]
+    return None
+
+
+def get_crm_division(business_area: str):
+    """
+    Given a crm business area field, return Tiering project division
+    text. This only works if Division values are unique (i.e., two
+    different Sectors in CRM can't use the same Division value). If this
+    changes, please rewrite this function.
+
+    Return:
+    String containing the Tiering project division found in the crm
+    business area field.
+    """
+    if business_area:
+        # business_area_split = business_area.split("/")
+        # if len(business_area_split) == 3:
+        #     division = business_area_split[2]
+            # if division in list(DIVISIONS.keys()):
+            #     return DIVISIONS[division]
+        crm_tier_mapping = CRMTieringMapping.objects.filter(
+            crm_field="Division",
+            crm_value=business_area,
+        )
+        if crm_tier_mapping and len(crm_tier_mapping) == 1:
+            crm_tier_mapping = crm_tier_mapping[0]
+            if (
+                crm_tier_mapping.tiering_ui_value is not None \
+                and crm_tier_mapping.tiering_ui_value != ""
+            ):
+                return crm_tier_mapping.tiering_ui_value
     return None
 
 

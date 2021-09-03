@@ -85,6 +85,9 @@ FDW_HOST=USROC7ORASDB01P.cs.myharris.net
 FDW_PORT=1526
 DEV_ENGINEERS=[Comma-separated list of developers working on the project]
 RUN_CRM_INGEST=false
+CRM_START_DATE=<date to start ingest from, formatted YYYY-MM-DD>
+CRM_SECTORS=[Comma-separated list of sectors for which to ingest records]
+CRM_DIVISIONS=[Comma-separated list of divisions for which to ingest records]
 HOST_NAME=<Your machine's HOST_NAME where you are running containers from>
 
 ```
@@ -275,6 +278,12 @@ GO;
 **Note**: In the above `CREATE OR ALTER VIEW` statement, `1` is used as a value for `TRUE` and `0` as a value for `FALSE` in the columns `HAS_BEEN_TIERED` and `IS_ACTIVE`.
 
 **Note**: If your story involves working with the RQ scheduler or worker (i.e send_email in notfications.py), you will have to restart your container every time you make changes, so that you can see the effect of your new changes.
+
+### CRM to Tiering Mapping Table
+
+Certain field values in CRM translate to other values specific to Tiering. The mappings from CRM to Tiering value are stored in the `CRMTieringMapping` table and are loaded on start-up from `api/src/tiering/scripts/resources/crm_tiering_mapping.xlsx`.
+
+Each sheet in the Excel file is named after a Tiering field, and each sheet has "CRM Value" and "Tiering UI Value" columns. Each mapping must be unique and cannot include blanks/spaces. To change the mappings, just replace this file with an updated one.
 
 ## References
 
