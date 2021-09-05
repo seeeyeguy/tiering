@@ -104,11 +104,11 @@ export function useTiering() {
     selectFieldsOfInterest(state.calculator)
   );
   const skip = !shouldRecalculate(fieldsOfInterest);
-  const { data = {} } = useCalculateTieringQuery(fieldsOfInterest, {
+  const { data } = useCalculateTieringQuery(fieldsOfInterest, {
     skip,
     refetchOnMountOrArgChange: 60,
   });
   return skip
-    ? { emptyTiering, project_type: fieldsOfInterest.project_type }
-    : { ...data, project_type: fieldsOfInterest.project_type };
+    ? { ...emptyTiering, project_type: fieldsOfInterest.project_type }
+    : { ...(data ?? emptyTiering), project_type: fieldsOfInterest.project_type };
 }

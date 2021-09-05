@@ -9,9 +9,7 @@ const ModalHeader = styled.header`
   align-content: center;
   text-align: center;
   p {
-    label {
-      padding-left: 0.5em;
-    }
+    padding-left: 0.5em;
   }
 `;
 
@@ -34,14 +32,19 @@ const Link = styled.a`
   }
 `;
 
+const projectTypeOptionsMap = {
+  [PROJECT_TYPE.PROGRAM]: "Program",
+  [PROJECT_TYPE.IRAD]: "IR&D",
+  [PROJECT_TYPE.IRAD]: "Proposal",
+};
+
 const CreateNewProjectModal = ({
+  projectType: initialProjectType = PROJECT_TYPE.PROPOSAL,
   visible,
   buttonCancelAction,
   initializeNewProject,
   loadProjectByNameAndPAOrCrm,
   switchToSearchAction,
-  projectType,
-  onChangeProjectType,
 }) => {
   const [projectName, setProjectName] = React.useState("");
   const [paNumber, setPaNumber] = React.useState("");
@@ -49,6 +52,7 @@ const CreateNewProjectModal = ({
   const [createClickable, setCreateClickable] = React.useState(false);
   const [showRedirectButton, setShowRedirectButton] = React.useState(false);
   const [warningText, setWarningText] = React.useState("");
+  const [projectType, setProjectType] = React.useState(initialProjectType);
 
   // Escape key closes modal
   const escFunction = React.useCallback(event => {
@@ -62,12 +66,8 @@ const CreateNewProjectModal = ({
   function checkForEmptyFields() {
     let retVal = false;
     if (
-      (projectType === PROJECT_TYPE.PROGRAM ||
-        projectType === PROJECT_TYPE.IRAD) &&
-      (!paNumber ||
-        !projectName ||
-        paNumber.trim() === "" ||
-        projectName.trim() === "")
+      (projectType === PROJECT_TYPE.PROGRAM || projectType === PROJECT_TYPE.IRAD) &&
+      (!paNumber || !projectName || paNumber.trim() === "" || projectName.trim() === "")
     ) {
       setWarningText("Error: Neither name nor PA may be blank!");
       retVal = true;
@@ -143,11 +143,10 @@ const CreateNewProjectModal = ({
       <div className="modal-background" />
       <Modal className="modal-card">
         <ModalHeader className="modal-card-head">
-          <p className="modal-card-title">
-            <label>Create New Project</label>
-          </p>
+          <p className="modal-card-title">Create New Project</p>
 
           <button
+            type="button"
             className="delete"
             aria-label="close"
             onClick={buttonCancelAction}
@@ -156,22 +155,18 @@ const CreateNewProjectModal = ({
         </ModalHeader>
         <section className="modal-card-body">
           <Select
+            name="create_project_modal_project_type"
+            inputId="create_project_modal_project_type"
             isClearable={false}
             title="Project Type"
-            debounce={true}
-            value={
-              projectType === PROJECT_TYPE.PROGRAM
-                ? { label: "Program", value: PROJECT_TYPE.PROGRAM }
-                : projectType === PROJECT_TYPE.IRAD
-                ? { label: "IR&D", value: PROJECT_TYPE.IRAD }
-                : { label: "Proposal", value: PROJECT_TYPE.PROPOSAL }
-            }
-            onChange={onChangeProjectType}
+            value={{ label: projectTypeOptionsMap[projectType], value: projectType }}
+            onChange={({ value }) => setProjectType(value)}
             options={[
               { label: "Program", value: PROJECT_TYPE.PROGRAM },
               { label: "IR&D", value: PROJECT_TYPE.IRAD },
               { label: "Proposal", value: PROJECT_TYPE.PROPOSAL },
             ]}
+            debounce
           />
           {projectType === PROJECT_TYPE.PROPOSAL ? (
             <div
@@ -180,10 +175,10 @@ const CreateNewProjectModal = ({
             >
               <InputField
                 title="CRM ID"
-                debounce={true}
                 value={crmId}
                 onChange={e => setCrmId(e.target.value)}
                 data-testid="create_project_modal_crm_id"
+                debounce
               />
             </div>
           ) : (
@@ -193,17 +188,17 @@ const CreateNewProjectModal = ({
             >
               <InputField
                 title="Project Name"
-                debounce={true}
                 value={projectName}
                 onChange={e => setProjectName(e.target.value)}
                 data-testid="create_project_modal_project_name"
+                debounce
               />
               <InputField
                 title="PA Number"
-                debounce={true}
                 value={paNumber}
                 onChange={e => setPaNumber(e.target.value)}
                 data-testid="create_project_modal_pa_number"
+                debounce
               />
             </div>
           )}
@@ -250,12 +245,7 @@ const CreateNewProjectModal = ({
                 <button
                   className="button is-fullwidth is-info"
                   onClick={() => {
-                    initializeNewProject(
-                      projectName,
-                      paNumber,
-                      projectType,
-                      crmId
-                    );
+                    initializeNewProject(projectName, paNumber, projectType, crmId);
                     buttonCancelAction();
                     setProjectName("");
                     setPaNumber("");

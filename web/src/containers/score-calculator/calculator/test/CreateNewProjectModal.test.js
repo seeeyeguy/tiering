@@ -3,22 +3,17 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import CreateNewProjectModal from "../CreateNewProjectModal";
 import { PROJECT_TYPE } from "../CostFields";
 
-test("render correct input fields in create new project modal, depending on the project type", () => {
-  //Start with Proposal
-  const { rerender } = render(
-    <CreateNewProjectModal projectType={PROJECT_TYPE.PROPOSAL} />
-  );
+test("render correct input fields in create new project modal, depending on the project type", async () => {
+  // Start with Proposal
+  render(<CreateNewProjectModal projectType={PROJECT_TYPE.PROPOSAL} />);
 
   expect(screen.getAllByTestId("create_project_modal_crm_id")).toHaveLength(1);
+});
 
-  //Switch to Program
-  rerender(<CreateNewProjectModal projectType={PROJECT_TYPE.PROGRAM} />);
-  expect(
-    screen.getAllByTestId("create_project_modal_project_name")
-  ).toHaveLength(1);
-  expect(screen.getAllByTestId("create_project_modal_pa_number")).toHaveLength(
-    1
-  );
+test("renders correct input fields for program", () => {
+  render(<CreateNewProjectModal projectType={PROJECT_TYPE.PROGRAM} />);
+  expect(screen.getAllByTestId("create_project_modal_project_name")).toHaveLength(1);
+  expect(screen.getAllByTestId("create_project_modal_pa_number")).toHaveLength(1);
 });
 
 test("test button actions for the create new project modal", () => {

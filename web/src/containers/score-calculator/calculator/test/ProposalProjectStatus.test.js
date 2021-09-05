@@ -1,5 +1,6 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
+import { renderWithProvider } from "test/test-utils";
 import ProposalProjectStatus from "../ProposalProjectStatus";
 
 const props = {
@@ -13,12 +14,7 @@ const props = {
   strategicImportance: "9 - High",
   strategicImportances: ["1 - Very Low", "3 - Low", "5 - Medium", "9 - High"],
   programType: "9 - Development",
-  programTypes: [
-    "1 - Study",
-    "3 - O&M, Services",
-    "5 - Production",
-    "9 - Development",
-  ],
+  programTypes: ["1 - Study", "3 - O&M, Services", "5 - Production", "9 - Development"],
   solutionType: "9 - End-to-end",
   solutionTypes: [
     "1 - Component",
@@ -39,11 +35,11 @@ const props = {
   strategicBeachheads: ["0 - No", "9 - Yes"],
   opportunityType: "9 - Follow On / ECP",
   opportunityTypes: ["0 - New Work / Recompete ", "9 - Follow On / ECP"],
-  onFieldChange: jest.fn()
+  onFieldChange: jest.fn(),
 };
 
 test("renders all proposal status fields with correct values", () => {
-  render(<ProposalProjectStatus project={{ id: 1 }} {...props} />);
+  renderWithProvider(<ProposalProjectStatus project={{ id: 1 }} {...props} />);
 
   // Should have 8 nodes with a value of "9 - <text>"
   expect(screen.getAllByText(/9/)).toHaveLength(8);

@@ -1,9 +1,9 @@
 import { parseFloatField, isNonNil } from "utils/fieldHelpers";
 
 const getDefaultCostRevenueFields = () => ({
-  annual_oi_annual_gross_margin_in_millions: NaN,
-  annual_revenue_in_millions: NaN,
-  irad_current_fy_cost: NaN,
+  annual_oi_annual_gross_margin_in_millions: null,
+  annual_revenue_in_millions: null,
+  irad_current_fy_cost: null,
 });
 
 /**
@@ -23,24 +23,37 @@ export function extractCostRevenue(state) {
   };
 }
 
-export function extractEventValue(
-  event,
-  stateVar,
-  isInput = false,
-  called_direct = false
-) {
-  if (event === null) {
+export function extractEventValue(event, stateVar) {
+  // If is null or undefined, simply return null as we do not allow undefined.
+  if (event === null || event === undefined) {
     return null;
   }
 
-  if (!called_direct && isInput) {
+  if (
+    typeof event === "string" ||
+    typeof event === "number" ||
+    typeof event === "boolean"
+  ) {
+    return event;
+  }
+
+  if (typeof event === "object" && event.value) {
+    // Currently, some callbacks return objects that unlike Events have a first level
+    // property `value`. These callbacks have either been altered to return values in this
+    // format by either use or one of our 3rd party libraries. Check for these first.
+    return event.value;
+  }
+
+  // If the value is an Event type, return the value of the target. Note, for
+  // now we do not need to worry about the `currentTarget` property but it may become
+  // an issue in the future.
+  console.log(event?.target?.value);
+  if (typeof event === "object" && event?.target?.value !== undefined) {
     if (stateVar === "pa_number") {
-      return event.target.value.toUpperCase();
+      return event.target.value?.toUpperCase();
     }
     return event.target.value;
   }
-  if (!called_direct && !isInput && typeof event === "object") {
-    return event.value;
-  }
-  return event;
+
+  return null;
 }

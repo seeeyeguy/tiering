@@ -1,11 +1,11 @@
 /* eslint-disable camelcase */
 import React from "react";
 import { EqualColumns, TitledBox } from "@pmo-common/react-components";
-// TODO: Select unused. Leaving for compatibility but should be removed.
-// eslint-disable-next-line no-unused-vars
-import { Select, InfoField } from "../../../components/StyledComponents";
+import { useLoadProjectDropdownsQuery } from "services/api";
+import { InfoField } from "../../../components/StyledComponents";
 import * as TIP from "./ToolTipText";
 import { makeSelectOptions } from "../../../utils/fieldHelpers";
+import { defaultProjectDropdowns } from "./hooks/useDropdowns";
 
 const StatusSelect = ({ title, hoverText, value, project, optionsArr, ...rest }) => {
   const invalid = project != null && value == null;
@@ -27,24 +27,21 @@ const StatusSelect = ({ title, hoverText, value, project, optionsArr, ...rest })
 const ProjectStatus = ({
   project,
   contractType,
-  contractTypes,
   customer,
-  customers,
   dependency,
-  dependencies,
   mr,
-  mrs,
   schedule,
-  schedules,
   strategic,
-  strategics,
   sub_k_sc,
-  sub_k_scs,
   technical,
-  technicals,
   forceCreateNew,
-  onFieldChange
+  onFieldChange,
 }) => {
+  const { dropdowns } = useLoadProjectDropdownsQuery(undefined, {
+    selectFromResult: ({ data }) => ({
+      dropdowns: data ?? defaultProjectDropdowns,
+    }),
+  });
   return (
     <TitledBox title="Project Status">
       <EqualColumns>
@@ -54,7 +51,7 @@ const ProjectStatus = ({
             hoverText={TIP.contractTypeToolTip}
             value={contractType}
             project={project}
-            optionsArr={contractTypes}
+            optionsArr={dropdowns.contract_types}
             onChange={onFieldChange("contract_type")}
             isdisabled={!(project || forceCreateNew)}
           />
@@ -63,7 +60,7 @@ const ProjectStatus = ({
             hoverText={TIP.customerToolTip}
             value={customer}
             project={project}
-            optionsArr={customers}
+            optionsArr={dropdowns.customers}
             onChange={onFieldChange("customer")}
             isdisabled={!(project || forceCreateNew)}
           />
@@ -72,7 +69,7 @@ const ProjectStatus = ({
             hoverText={TIP.scheduleToolTip}
             value={schedule}
             project={project}
-            optionsArr={schedules}
+            optionsArr={dropdowns.schedules}
             onChange={onFieldChange("schedule")}
             isdisabled={!(project || forceCreateNew)}
           />
@@ -81,7 +78,7 @@ const ProjectStatus = ({
             hoverText={TIP.technicalToolTip}
             value={technical}
             project={project}
-            optionsArr={technicals}
+            optionsArr={dropdowns.technicals}
             onChange={onFieldChange("technical")}
             isdisabled={!(project || forceCreateNew)}
           />
@@ -92,7 +89,7 @@ const ProjectStatus = ({
             hoverText={TIP.dependencyToolTip}
             value={dependency}
             project={project}
-            optionsArr={dependencies}
+            optionsArr={dropdowns.dependencies}
             onChange={onFieldChange("dependency")}
             isdisabled={!(project || forceCreateNew)}
           />
@@ -102,7 +99,7 @@ const ProjectStatus = ({
             hoverText={TIP.subKSCToolTip}
             value={sub_k_sc}
             project={project}
-            optionsArr={sub_k_scs}
+            optionsArr={dropdowns.sub_k_scs}
             onChange={onFieldChange("sub_k_sc")}
             isdisabled={!(project || forceCreateNew)}
           />
@@ -112,7 +109,7 @@ const ProjectStatus = ({
             hoverText={TIP.mrToolTip}
             value={mr}
             project={project}
-            optionsArr={mrs}
+            optionsArr={dropdowns.mrs}
             onChange={onFieldChange("mr")}
             isdisabled={!(project || forceCreateNew)}
           />
@@ -123,7 +120,7 @@ const ProjectStatus = ({
             hoverText={TIP.strategicToolTip}
             value={strategic}
             project={project}
-            optionsArr={strategics}
+            optionsArr={dropdowns.strategics}
             onChange={onFieldChange("strategic")}
             isdisabled={!(project || forceCreateNew)}
           />

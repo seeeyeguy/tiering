@@ -6,7 +6,7 @@ import "react-toastify/dist/ReactToastify.min.css";
 
 import { useAppSelector } from "appStore";
 import Button, { BUTTON_STATE } from "../../../components/Button";
-import { extractCostRevenue, extractEventValue } from "./helpers/extract";
+import { extractEventValue } from "./helpers/extract";
 import ProjectInfo from "./ProjectInfo";
 import CostField, { PROJECT_TYPE } from "./CostFields";
 import ProjectStatus from "./ProjectStatus";
@@ -62,15 +62,13 @@ const Calculator = ({ project_id }) => {
   /**
    * Update a state property with the emitted value from an element change event.
    * @param key Calculator state key.
-   * @param isInput Whether the triggering element is any HTML input element.
-   * @param calledDirect
    */
   const onFieldChange = useCallback(
-    (key, isInput = false, calledDirect = false) => event => {
-      const newValue = extractEventValue(event, key, isInput, calledDirect);
+    key => event => {
+      const newValue = extractEventValue(event, key);
       mutations.updateState(key, newValue);
     },
-    [mutations.updateState]
+    [mutations]
   );
 
   /**
@@ -102,8 +100,7 @@ const Calculator = ({ project_id }) => {
     }
 
     // Validate cost revenue fields
-    const costRevenue = extractCostRevenue(state);
-    result = validateCostRevenue({ ...costRevenue, project_type: state.project_type });
+    result = validateCostRevenue(state);
     if (!result.valid) {
       console.log(`Disabling Save: ${result.message}`);
       return true;
@@ -118,9 +115,6 @@ const Calculator = ({ project_id }) => {
     return false;
   };
 
-  /**
-   * Create a new project
-   */
   const saveToDatabase = async (forceNewProject = false) => {
     setSaveBtnStatus(BUTTON_STATE.PROCESSING);
     if (forceNewProject) {
@@ -203,15 +197,17 @@ const Calculator = ({ project_id }) => {
                 mutations
                   .markInactive({ project: state.id, user })
                   .unwrap()
-                  .then(() => {
+                  .then(resp => {
                     toast.success(
                       `${state.proj_description} (${state.pa_number}) has been marked Inactive`
                     );
+                    mutations.updateState({
+                      is_active: resp.data.isActive,
+                      last_edited_at: resp.data.last_edited_at,
+                    });
                   })
                   .finally(() => {
                     setIsActiveBtnStatus(BUTTON_STATE.STANDBY);
-                    createState();
-                    setSearchModalVisible(true);
                   });
               } else {
                 // Just flip state, no save
@@ -249,15 +245,13 @@ const Calculator = ({ project_id }) => {
             <CostField
               project={state.id}
               projectType={state.project_type}
-              // TODO: Fix error where cost field inputs skip onChange emissions when converting values to `string`
               iradCost={state.irad_current_fy_cost?.toString()}
-              iradCostOnChange={onFieldChange("irad_current_fy_cost", true)}
+              iradCostOnChange={onFieldChange("irad_current_fy_cost")}
               programRevenue={state.annual_revenue_in_millions?.toString()}
-              programRevenueOnChange={onFieldChange("annual_revenue_in_millions", true)}
-              programOI={state.annual_oi_annual_gross_margin_in_millions?.toString()}
+              programRevenueOnChange={onFieldChange("annual_revenue_in_millions")}
+              programOI={state.annual_oi_annual_gross_margin_in_millions}
               programOIOnChange={onFieldChange(
-                "annual_oi_annual_gross_margin_in_millions",
-                true
+                "annual_oi_annual_gross_margin_in_millions"
               )}
               forceCreateNew={forceCreateNew}
             />
@@ -279,63 +273,30 @@ const Calculator = ({ project_id }) => {
               projectName={state.proj_description}
               // Sector - For purposes of validating strategic importance field
               sector={state.sector}
-              // Contract Type
               proposalContractType={state.proposal_contract_type}
-              proposalContractTypes={proposalDropdowns.proposal_contract_types}
-              // Strategic Importance
               strategicImportance={state.strategic_importance}
-              strategicImportances={proposalDropdowns.strategic_importances}
-              strategicImportanceOnChange={onFieldChange("strategic_importance")}
-              // Program Type
               programType={state.program_type}
-              programTypes={proposalDropdowns.program_types}
-              // Solution Type
               solutionType={state.solution_type}
-              solutionTypes={proposalDropdowns.solution_types}
-              forceCreateNew={forceCreateNew}
-              // Sole Source
               soleSource={state.sole_source}
-              soleSources={proposalDropdowns.sole_sources}
-              // L3Harris Role
               l3HarrisRole={state.l3harris_role}
-              l3HarrisRoles={proposalDropdowns.l3harris_roles}
-              // Strategic Beachhead
               strategicBeachhead={state.strategic_beachhead}
-              strategicBeachheads={proposalDropdowns.strategic_beachheads}
-              // Opportunity Type
               opportunityType={state.opportunity_type}
-              opportunityTypes={proposalDropdowns.opportunity_types}
               // onFieldChange used for onChange method for all previous props
               onFieldChange={onFieldChange}
+              forceCreateNew={forceCreateNew}
             />
           ) : (
             <ProjectStatus
               // Project Name - For purposes of validating dropdowns
               project={state.id}
-              // Contract Type
               contractType={state.contract_type}
-              contractTypes={projectDropdowns.contract_types}
-              // Customer
               customer={state.customer}
-              customers={projectDropdowns.customers}
-              // Dependency
               dependency={state.dependency}
-              dependencies={projectDropdowns.dependencies}
-              // MR
               mr={state.mr}
-              mrs={projectDropdowns.mrs}
-              // Schedule
               schedule={state.schedule}
-              schedules={projectDropdowns.schedules}
-              // Strategic
               strategic={state.strategic}
-              strategics={projectDropdowns.strategics}
-              // Sub K/SC
               sub_k_sc={state.sub_k_sc}
-              sub_k_scs={projectDropdowns.subkscs}
-              // Technical
               technical={state.technical}
-              technicals={projectDropdowns.technicals}
               forceCreateNew={forceCreateNew}
               // onFieldChange used for onChange method for all previous props
               onFieldChange={onFieldChange}

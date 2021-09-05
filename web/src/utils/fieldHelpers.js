@@ -18,41 +18,43 @@ export function isNonNil(value) {
 }
 
 /**
- * Attempt to parse `field` as a `float`. If parse fails it returns `defaultValue` which
- * defaults to `NaN`.
- * @template {number} T
+ * Attempt to parse `field` as a `float`. If parse fails it returns `null`.
+ *
+ * @remarks
+ * The initial intent was to format the revenue/cost fields to fixed floats with 2
+ * fraction digits, however, those fields are supposed to be in the order of millions
+ * of dollars. In that context, dropping fraction digits could lead to unexpected loss
+ * of accuracy should the user save.
+ *
  * @param {unknown} field
- * @param {T} [defaultValue=NaN]
  */
-export function parseFloatField(field, defaultValue = NaN) {
+export function parseFloatField(field) {
   if (field === null || field === undefined) {
-    return defaultValue;
+    return null;
   }
 
   if (typeof field === "string") {
     const parsed = Number.parseFloat(field);
-    return Number.isNaN(parsed) ? defaultValue : parsed;
+    return Number.isNaN(parsed) ? null : parsed;
   }
 
-  return typeof field === "number" ? field : defaultValue;
+  return !Number.isNaN(field) && typeof field === "number" ? field : null;
 }
 
 /**
- * Attempt to parse `field` as a `number`. If parse fails, it returns `defaultValue`
- * which default to `NaN`.
+ * Attempt to parse `field` as a `number`. If parse fails it returns null;
  *
  * @param field Value to be parsed.
- * @param defaultValue Value returned if unable to parse `field` to a `float`.
  */
-export function parseNumberField(field, defaultValue = NaN) {
+export function parseNumberField(field) {
   if (field === null || field === undefined) {
-    return defaultValue;
+    return null;
   }
 
   if (typeof field === "string") {
     const parsed = Number.parseInt(field, 10);
-    return Number.isNaN(parsed) ? defaultValue : parsed;
+    return Number.isNaN(parsed) ? null : parsed;
   }
 
-  return typeof field === "number" ? field : defaultValue;
+  return typeof field === "number" ? field : null;
 }

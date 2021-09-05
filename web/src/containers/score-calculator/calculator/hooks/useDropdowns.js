@@ -4,7 +4,7 @@ import {
 } from "services/api";
 
 /** @type {import("services/types").ProjectDropdowns} */
-const defaultProjectDropdowns = {
+export const defaultProjectDropdowns = {
   contract_types: [],
   customers: [],
   dependencies: [],
@@ -16,7 +16,7 @@ const defaultProjectDropdowns = {
 };
 
 /** @type {import("services/types").ProposalDropdowns} */
-const defaultProposalDropdowns = {
+export const defaultProposalDropdowns = {
   international_domestic_commercials: [],
   l3harris_roles: [],
   opportunity_types: [],

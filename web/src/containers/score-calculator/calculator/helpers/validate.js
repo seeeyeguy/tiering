@@ -1,5 +1,5 @@
 import { first } from "utils/arrays";
-import { isNonNil } from "utils/fieldHelpers";
+import { isNonNil, parseFloatField } from "utils/fieldHelpers";
 import { PROJECT_TYPE } from "../CostFields";
 
 const requiredIradPrgmKeys = [
@@ -59,9 +59,6 @@ export const validateRequiredProperties = state => {
 /**
  * Verify revenue field(s) are present and valid in `state`.
  *
- * @remarks
- * This function does not attempt to coerce fields to type `number`.
- *
  * @param state Calculator state object.
  */
 export const validateRevenue = state => {
@@ -69,35 +66,27 @@ export const validateRevenue = state => {
     annual_oi_annual_gross_margin_in_millions: oi,
     annual_revenue_in_millions: rev,
   } = state;
-  if (isEmpty(oi) || isEmpty(rev)) {
-    return { valid: false, message: "Missing revenue field(s)." };
-  }
-  const revIsNaN = Number.isNaN(rev);
-  const oiIsNaN = Number.isNaN(oi);
 
-  if (revIsNaN || oiIsNaN) {
+  if (parseFloatField(oi) === null && parseFloatField(rev) === null) {
     return { valid: false, message: "Invalid revenue value(s)." };
   }
+
   return { valid: true, message: "ok" };
 };
 
 /**
  * Verify cost field(s) are present and valid in `state`.
  *
- * @remarks
- * This function does not attempt to coerce fields to type `number`.
- *
  * @param state Calculator state object.
  */
 export const validateCost = state => {
   const { irad_current_fy_cost } = state;
 
-  if (!isNonNil(irad_current_fy_cost)) {
-    return { valid: false, message: "Missing cost field(s)." };
-  }
-
-  if (Number.isNaN(irad_current_fy_cost)) {
-    return { valid: false, message: "Invalid cost field(s)." };
+  if (parseFloatField(irad_current_fy_cost) === null) {
+    return {
+      valid: false,
+      message: `Invalid cost field(s).`,
+    };
   }
 
   return { valid: true, message: "ok" };

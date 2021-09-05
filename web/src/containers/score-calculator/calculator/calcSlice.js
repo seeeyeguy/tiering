@@ -1,5 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { PROJECT_TYPE } from "containers/score-calculator/calculator/CostFields";
+import { api } from "services/api";
+import { isNonNil } from "utils/fieldHelpers";
 
 /** @typedef {import("./types").CalculatorState} State */
 
@@ -87,7 +89,7 @@ export const calculatorSlice = createSlice({
      * Update a single state property.
      * @param slice The current calculator state.
      * @param action An action with paylaod specifying the state `key` to update and the
-     * `value` to assing.
+     * `value` to assign.
      */
     updateField: (slice, { payload: { key, value } }) => {
       slice[key] = value;
@@ -101,6 +103,40 @@ export const calculatorSlice = createSlice({
       ...slice,
       ...payload,
     }),
+  },
+  extraReducers: builder => {
+    // If a PMEO data request for the currently active program is fulfilled, update
+    // the calculator state with the response data.
+    builder.addMatcher(
+      api.endpoints.getPMEOData.matchFulfilled,
+      (slice, { payload, meta: { arg } }) => {
+        const paNumber = arg.originalArgs?.pa_number ?? null;
+        if (isNonNil(paNumber) && paNumber === slice.pa_number) {
+          Object.keys(payload).forEach(key => {
+            slice[key] = payload[key];
+          });
+        }
+      }
+    );
+    // If a CRM data request for the currently active program is fulfilled, update
+    // the calculator state with the response data.
+    builder.addMatcher(
+      api.endpoints.getCRMData.matchFulfilled,
+      (slice, { payload, meta: { arg } }) => {
+        const crm_id = arg.originalArgs?.crm_id ?? null;
+        const project_id = arg.originalArgs?.project_id ?? null;
+        if (
+          isNonNil(crm_id) &&
+          isNonNil(project_id) &&
+          crm_id === slice.opportunity_id &&
+          project_id === slice.id
+        ) {
+          Object.keys(payload).forEach(key => {
+            slice[key] = payload[key];
+          });
+        }
+      }
+    );
   },
 });
 

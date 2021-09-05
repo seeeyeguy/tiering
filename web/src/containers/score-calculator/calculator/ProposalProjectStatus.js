@@ -6,15 +6,10 @@ import { InfoField } from "../../../components/StyledComponents";
 import * as TIP from "./ToolTipText";
 import { makeSelectOptions } from "../../../utils/fieldHelpers";
 import API from "../../../utils/api";
+import { useLoadProposalDropdownsQuery } from "services/api";
+import { defaultProposalDropdowns } from "./hooks/useDropdowns";
 
-const StatusSelect = ({
-  title,
-  hoverText,
-  value,
-  project,
-  optionsArr,
-  ...rest
-}) => {
+const StatusSelect = ({ title, hoverText, value, project, optionsArr, ...rest }) => {
   const invalid = project != null && value == null;
   return (
     <InfoField
@@ -49,24 +44,21 @@ const ProposalProjectStatus = ({
   projectName,
   sector,
   proposalContractType,
-  proposalContractTypes,
   strategicImportance,
-  strategicImportances,
   programType,
-  programTypes,
   solutionType,
-  solutionTypes,
   soleSource,
-  soleSources,
   l3HarrisRole,
-  l3HarrisRoles,
   forceCreateNew,
   strategicBeachhead,
-  strategicBeachheads,
   opportunityType,
-  opportunityTypes,
   onFieldChange,
 }) => {
+  const { dropdowns } = useLoadProposalDropdownsQuery(undefined, {
+    selectFromResult: ({ data }) => ({
+      dropdowns: data ?? defaultProposalDropdowns,
+    }),
+  });
   // Changes Strategic Importance to match the Pursuit Priority excel file
   React.useEffect(() => {
     axios
@@ -106,7 +98,7 @@ const ProposalProjectStatus = ({
             hoverText={TIP.contractTypeToolTip}
             value={proposalContractType}
             project={project}
-            optionsArr={proposalContractTypes}
+            optionsArr={dropdowns.proposal_contract_types}
             onChange={onFieldChange("proposal_contract_type")}
             isDisabled={!(project || forceCreateNew)}
           />
@@ -115,7 +107,7 @@ const ProposalProjectStatus = ({
             hoverText={TIP.strategicToolTip}
             value={strategicImportance}
             project={project}
-            optionsArr={strategicImportances}
+            optionsArr={dropdowns.strategic_importances}
             onChange={onFieldChange("strategic_importance")}
             isDisabled={true}
           />
@@ -124,7 +116,7 @@ const ProposalProjectStatus = ({
             hoverText={TIP.programTypeToolTip}
             value={programType}
             project={project}
-            optionsArr={programTypes}
+            optionsArr={dropdowns.program_types}
             onChange={onFieldChange("program_type")}
             isDisabled={!(project || forceCreateNew)}
           />
@@ -133,7 +125,7 @@ const ProposalProjectStatus = ({
             hoverText={TIP.solutionTypeToolTip}
             value={solutionType}
             project={project}
-            optionsArr={solutionTypes}
+            optionsArr={dropdowns.solution_types}
             onChange={onFieldChange("solution_type")}
             isDisabled={!(project || forceCreateNew)}
           />
@@ -144,7 +136,7 @@ const ProposalProjectStatus = ({
             hoverText={TIP.soleSourceToolTip}
             value={soleSource}
             project={project}
-            optionsArr={soleSources}
+            optionsArr={dropdowns.sole_sources}
             onChange={onFieldChange("sole_source")}
             isDisabled={!(project || forceCreateNew)}
           />
@@ -153,7 +145,7 @@ const ProposalProjectStatus = ({
             hoverText={TIP.l3HarrisRoleToolTip}
             value={l3HarrisRole}
             project={project}
-            optionsArr={l3HarrisRoles}
+            optionsArr={dropdowns.l3harris_roles}
             onChange={onFieldChange("l3harris_role")}
             isDisabled={!(project || forceCreateNew)}
           />
@@ -162,7 +154,7 @@ const ProposalProjectStatus = ({
             hoverText={TIP.strategicBeachheadTooltip}
             value={strategicBeachhead}
             project={project}
-            optionsArr={strategicBeachheads}
+            optionsArr={dropdowns.strategic_beachheads}
             onChange={onFieldChange("strategic_beachhead")}
             isDisabled={!(project || forceCreateNew)}
           />
@@ -171,7 +163,7 @@ const ProposalProjectStatus = ({
             hoverText={TIP.opportunityTypeTooltip}
             value={opportunityType}
             project={project}
-            optionsArr={opportunityTypes}
+            optionsArr={dropdowns.opportunity_types}
             onChange={onFieldChange("opportunity_type")}
             isDisabled={!(project || forceCreateNew)}
           />

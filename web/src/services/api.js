@@ -7,6 +7,11 @@ import {
   proposalDropdownKeys,
 } from "containers/score-calculator/calculator/dropdowns";
 import { filterState, provideTags } from "./utilities";
+import {
+  crmDataTransform,
+  pmeoDataTransform,
+  projectDataTransform,
+} from "./transforms";
 
 const normPropOpts = dropdownNormalizer(proposalDropdownKeys);
 const filterCalcTierState = filterState(validApiKeys.calculateTiering);
@@ -36,7 +41,6 @@ export const api = createApi({
     "ProjectDropdowns",
   ],
   endpoints: builder => ({
-    /** @type {import("./types").ApiQueryDefinition<import("./types").Project>} */
     getProject: builder.query({
       query: data => ({
         url: ApiEndpoints.SCORE_CALCULATOR.v1.FETCH_PROJECT_DATA,
@@ -44,8 +48,8 @@ export const api = createApi({
         data,
       }),
       providesTags: result => provideTags("Project", result?.project_id),
+      transformResponse: projectDataTransform,
     }),
-    /** @type {import("./types").ApiQueryDefinition<import("./types").PMEOData>} */
     getPMEOData: builder.query({
       query: data => ({
         url: ApiEndpoints.SCORE_CALCULATOR.v1.PMEO_DATA,
@@ -54,15 +58,16 @@ export const api = createApi({
       }),
       providesTags: (result, error, { pa_number }) =>
         provideTags("PMEOData", pa_number),
+      transformResponse: pmeoDataTransform,
     }),
-    /** @type {import("./types").ApiQueryDefinition<import("./types").CRMData} */
     getCRMData: builder.query({
-      query: ({ crmID, projectID }) => ({
+      query: data => ({
         url: ApiEndpoints.SCORE_CALCULATOR.v1.CRM_DATA,
         method: "POST",
-        data: { crm_id: crmID, project_id: projectID },
+        data,
       }),
       providesTags: (result, error, { crmID }) => provideTags("CRMData", crmID),
+      transformResponse: crmDataTransform,
     }),
     /** @type {import("./types").ApiQueryDefinition<{projects: import("./types").Project[], nResults: number}>} */
     searchProjects: builder.query({
@@ -74,7 +79,7 @@ export const api = createApi({
       providesTags: result =>
         result
           ? [
-              ...Object.values(result).map(({ project_id }) => ({
+              ...result.projects.map(({ project_id }) => ({
                 type: "Project",
                 id: project_id,
               })),
@@ -146,14 +151,17 @@ export const api = createApi({
 });
 
 export const {
-  useGetProjectQuery,
-  useDeleteProjectMutation,
-  useMarkProjectInactiveMutation,
   useSearchProjectsQuery,
-  useCalculateTieringQuery,
-  useSaveAsNewTieringMutation,
   useSaveTieringMutation,
-  useLoadProjectDropdownsQuery,
+  useSaveAsNewTieringMutation,
+  useMarkProjectInactiveMutation,
   useLoadProposalDropdownsQuery,
+  useLoadProjectDropdownsQuery,
+  useLazyGetCRMDataQuery,
   useLazyGetProjectQuery,
+  useLazyGetPMEODataQuery,
+  useGetProjectQuery,
+  useGetPMEODataQuery,
+  useDeleteProjectMutation,
+  useCalculateTieringQuery,
 } = api;

@@ -1,8 +1,8 @@
 // @flow
 export type CalculatorState = {
   id: string | number | null,
-  annual_oi_annual_gross_margin_in_millions: number | null,
-  annual_revenue_in_millions: number | null,
+  annual_oi_annual_gross_margin_in_millions: string | number | null,
+  annual_revenue_in_millions: string | number | null,
   business_unit: string | null,
   calculated_tier: number | null,
   capital_proposal: number | null,
@@ -24,7 +24,7 @@ export type CalculatorState = {
   finance_manager: string | null,
   impact: number | null,
   international_domestic_commercial: string | null,
-  irad_current_fy_cost: number | null,
+  irad_current_fy_cost: string | number | null,
   irad_proposal: number | null,
   is_active_locked: boolean | null,
   is_active: boolean | null,
@@ -63,13 +63,4 @@ export type CalculatorState = {
   teaming_content: string | null,
   technical: string | null,
   version_id: string | number | null,
-};
-
-export type PageControls = {
-  buttonSave: number,
-  buttonIsActive: number,
-  newProjectModalVisible: boolean,
-  forceCreateNew: boolean,
-  searchProjectsModalVisible: boolean,
-  saveModalVisible: boolean,
 };

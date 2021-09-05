@@ -15,15 +15,11 @@ import { useTiering } from "./hooks/useTiering";
 const defaultIconColor = "var(--color-light-gray-darkest)";
 
 const ResultsSection = () => {
-  
   // Get tiering calculation results.
   const tiering = useTiering();
-  
+
   return (
-    <div
-      className="column"
-      style={{ paddingLeft: 0, paddingTop: 0, paddingRight: 0 }}
-    >
+    <div className="column" style={{ paddingLeft: 0, paddingTop: 0, paddingRight: 0 }}>
       {tiering?.project_type === PROJECT_TYPE.PROPOSAL ? (
         <VibrantTitledBox title="Tiering Calculation Results">
           <EqualColumns style={{ marginBottom: 0 }}>
@@ -86,7 +82,9 @@ const ResultsSection = () => {
               <InputField
                 title="Calculated Impact"
                 style={{ fontWeight: "bold" }}
-                value={tiering?.impact != null ? parseFloat(tiering?.impact).toFixed(2) : ""}
+                value={
+                  tiering?.impact != null ? parseFloat(tiering?.impact).toFixed(2) : ""
+                }
                 readOnly
                 disabled
                 data-testid="calculated_impact_program_irad"
@@ -128,7 +126,9 @@ const ResultsSection = () => {
               <InputField
                 title="Calculated Risk"
                 style={{ fontWeight: "bold" }}
-                value={tiering?.risk != null ? parseFloat(tiering?.risk).toFixed(2) : ""}
+                value={
+                  tiering?.risk != null ? parseFloat(tiering?.risk).toFixed(2) : ""
+                }
                 readOnly
                 disabled
                 data-testid="calculated_risk_program_irad"
