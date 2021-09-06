@@ -115,28 +115,40 @@ const Calculator = ({ project_id }) => {
     return false;
   };
 
+  const saveAsNewTiering = async () => {
+    try {
+      const result = mutations
+        .saveAsNewTiering({ ...state, project, last_edited_by: user })
+        .unwrap();
+      mutations.setPayload({ project_id: result.id });
+      setSaveBtnStatus(BUTTON_STATE.SAVED);
+    } catch (err) {
+      setSaveBtnStatus(BUTTON_STATE.PROCESS_FAILED);
+    } finally {
+      setSaveModalVisible(false);
+      await sleep(1500);
+      setSaveBtnStatus(BUTTON_STATE.STANDBY);
+    }
+  };
+
+  const saveTiering = async () => {
+    try {
+      await mutations.saveTiering({ ...state, project, last_edited_by: user });
+      setSaveBtnStatus(BUTTON_STATE.SAVED);
+    } catch {
+      setSaveBtnStatus(BUTTON_STATE.PROCESS_FAILED);
+    } finally {
+      await sleep(1500);
+      setSaveBtnStatus(BUTTON_STATE.STANDBY);
+    }
+  };
+
   const saveToDatabase = async (forceNewProject = false) => {
     setSaveBtnStatus(BUTTON_STATE.PROCESSING);
     if (forceNewProject) {
-      await mutations
-        .saveAsNewTiering({
-          ...state,
-          project,
-          last_edited_by: user,
-        })
-        .unwrap()
-        .then(result => {
-          // Trigger project new project data fetch / add cache entry
-          mutations.setPayload({ project_id: result.id });
-        })
-        .finally(() => {
-          setSaveBtnStatus(BUTTON_STATE.STANDBY);
-          setSaveModalVisible(false);
-        });
+      saveAsNewTiering();
     } else {
-      await mutations.saveTiering({ ...state, project, last_edited_by: user });
-      await sleep(1500);
-      setSaveBtnStatus(BUTTON_STATE.STANDBY);
+      saveTiering();
     }
   };
 
@@ -197,14 +209,10 @@ const Calculator = ({ project_id }) => {
                 mutations
                   .markInactive({ project: state.id, user })
                   .unwrap()
-                  .then(resp => {
+                  .then(() => {
                     toast.success(
-                      `${state.proj_description} (${state.pa_number}) has been marked Inactive`
+                      `${state.proj_description} (${state.pa_number}) has been marked inactive.`
                     );
-                    mutations.updateState({
-                      is_active: resp.data.isActive,
-                      last_edited_at: resp.data.last_edited_at,
-                    });
                   })
                   .finally(() => {
                     setIsActiveBtnStatus(BUTTON_STATE.STANDBY);
