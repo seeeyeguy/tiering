@@ -113,6 +113,8 @@ export const api = createApi({
     }),
     saveTiering: builder.mutation({
       query: state => getTieringQuery({ ...filterCalcTierState(state), save: true }),
+      invalidatesTags: (result, error, { project }) =>
+        project ? [{ type: "Project", id: project }] : ["Project"],
     }),
     saveAsNewTiering: builder.mutation({
       query: state =>

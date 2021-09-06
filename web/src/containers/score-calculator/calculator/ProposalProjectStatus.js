@@ -2,15 +2,15 @@
 import React from "react";
 import axios from "axios";
 import { EqualColumns, TitledBox } from "@pmo-common/react-components";
+import { useLoadProposalDropdownsQuery } from "services/api";
 import { InfoField } from "../../../components/StyledComponents";
 import * as TIP from "./ToolTipText";
 import { makeSelectOptions } from "../../../utils/fieldHelpers";
 import API from "../../../utils/api";
-import { useLoadProposalDropdownsQuery } from "services/api";
 import { defaultProposalDropdowns } from "./hooks/useDropdowns";
 
 const StatusSelect = ({ title, hoverText, value, project, optionsArr, ...rest }) => {
-  const invalid = project != null && value == null;
+  const invalid = project != null && (value == null || value?.length === 0);
   return (
     <InfoField
       title={title}
@@ -64,7 +64,7 @@ const ProposalProjectStatus = ({
     axios
       .post(API.SCORE_CALCULATOR.v1.FETCH_STRATEGIC_IMPORTANCE, {
         opportunity_name: projectName,
-        sector: sector,
+        sector,
       })
       .then(resp => {
         /*
@@ -109,7 +109,7 @@ const ProposalProjectStatus = ({
             project={project}
             optionsArr={dropdowns.strategic_importances}
             onChange={onFieldChange("strategic_importance")}
-            isDisabled={true}
+            isDisabled
           />
           <StatusSelect
             title="Program Type"
