@@ -47,7 +47,6 @@ export function extractEventValue(event, stateVar) {
   // If the value is an Event type, return the value of the target. Note, for
   // now we do not need to worry about the `currentTarget` property but it may become
   // an issue in the future.
-  console.log(event?.target?.value);
   if (typeof event === "object" && event?.target?.value !== undefined) {
     if (stateVar === "pa_number") {
       return event.target.value?.toUpperCase();

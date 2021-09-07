@@ -123,13 +123,6 @@ export const api = createApi({
           save: true,
           forceCreateNew: true,
         }),
-      invalidatesTags: (result, error, { id }) =>
-        id
-          ? [
-              { type: "Project", id },
-              { type: "Tiering", id },
-            ]
-          : [{ type: "Project", id: "LIST" }, "Project", "Tiering"],
     }),
     /** @type {import("./types").ApiQueryDefinition<import("./types").ProjectDropdowns>} */
     loadProjectDropdowns: builder.query({

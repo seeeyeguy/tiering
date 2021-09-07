@@ -117,7 +117,7 @@ const Calculator = ({ project_id }) => {
 
   const saveAsNewTiering = async () => {
     try {
-      const result = mutations
+      const result = await mutations
         .saveAsNewTiering({ ...state, project, last_edited_by: user })
         .unwrap();
       mutations.setPayload({ project_id: result.id });
