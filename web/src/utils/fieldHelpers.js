@@ -11,9 +11,6 @@ export const makeSelectOptions = options => {
  * @returns {value is T}
  */
 export function isNonNil(value) {
-  if (value !== null && value !== undefined) {
-    return true;
-  }
   return value !== null && value !== undefined;
 }
 
