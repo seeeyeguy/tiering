@@ -31,6 +31,7 @@ from score_calculator.utils.notification import send_email
 
 # The initial date used for ingesting records the first time
 # the script is ran.
+# The original initial start date for CRM ingest was Jan 1, 2021.
 DATE_FORMAT_STR = "%Y-%m-%d"
 
 
