@@ -9,7 +9,7 @@ IGNORED_CONTRACT_TYPES = [
     "Multiple",
     "Other Contract Type",
     "Rental Agreement",
-    "TBD,"
+    "TBD",
 ]
 
 CONTRACT_TYPES = {
