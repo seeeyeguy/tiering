@@ -35,7 +35,7 @@ const Link = styled.a`
 const projectTypeOptionsMap = {
   [PROJECT_TYPE.PROGRAM]: "Program",
   [PROJECT_TYPE.IRAD]: "IR&D",
-  [PROJECT_TYPE.IRAD]: "Proposal",
+  [PROJECT_TYPE.PROPOSAL]: "Proposal",
 };
 
 const CreateNewProjectModal = ({

@@ -1,12 +1,11 @@
 import { createApi } from "@reduxjs/toolkit/query/react";
 import ApiEndpoints from "utils/api";
-import validApiKeys from "containers/score-calculator/calculator/resources/validAPIStateKeys.json";
 import { axiosBaseQuery } from "utils/axiosBaseQuery";
 import {
   dropdownNormalizer,
   proposalDropdownKeys,
 } from "containers/score-calculator/calculator/dropdowns";
-import { filterState, provideTags } from "./utilities";
+import { getCalcTieringData, provideTags } from "./utilities";
 import {
   crmDataTransform,
   pmeoDataTransform,
@@ -14,7 +13,6 @@ import {
 } from "./transforms";
 
 const normPropOpts = dropdownNormalizer(proposalDropdownKeys);
-const filterCalcTierState = filterState(validApiKeys.calculateTiering);
 
 /**
  * Create a tiering query object.
@@ -108,18 +106,18 @@ export const api = createApi({
     }),
     /** @type {import("./types").ApiQueryDefinition<import("./types").Tiering>} */
     calculateTiering: builder.query({
-      query: state => getTieringQuery(filterCalcTierState(state)),
+      query: state => getTieringQuery(getCalcTieringData(state)),
       providesTags: (result, error, { id }) => provideTags("Tiering", id),
     }),
     saveTiering: builder.mutation({
-      query: state => getTieringQuery({ ...filterCalcTierState(state), save: true }),
+      query: state => getTieringQuery({ ...getCalcTieringData(state), save: true }),
       invalidatesTags: (result, error, { project }) =>
         project ? [{ type: "Project", id: project }] : ["Project"],
     }),
     saveAsNewTiering: builder.mutation({
       query: state =>
         getTieringQuery({
-          ...filterCalcTierState(state),
+          ...getCalcTieringData(state),
           save: true,
           forceCreateNew: true,
         }),

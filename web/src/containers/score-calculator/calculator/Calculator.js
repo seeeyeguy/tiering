@@ -256,7 +256,7 @@ const Calculator = ({ project_id }) => {
             iradCostOnChange={onFieldChange("irad_current_fy_cost")}
             programRevenue={state.annual_revenue_in_millions?.toString()}
             programRevenueOnChange={onFieldChange("annual_revenue_in_millions")}
-            programOI={state.annual_oi_annual_gross_margin_in_millions}
+            programOI={state.annual_oi_annual_gross_margin_in_millions?.toString()}
             programOIOnChange={onFieldChange(
               "annual_oi_annual_gross_margin_in_millions"
             )}

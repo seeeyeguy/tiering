@@ -280,7 +280,7 @@ const ProjectInfo = ({
             title="Business Unit / Product Line"
             value={businessUnit || ""}
             onChange={onFieldChange("business_unit")}
-            disabled={isNonNil(pmeoData?.businessUnit)}
+            disabled={isNonNil(pmeoData?.business_unit)}
             debounce
             data-testid="projectinfo_business_unit"
           />

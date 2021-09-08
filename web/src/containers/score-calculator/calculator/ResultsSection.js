@@ -3,6 +3,7 @@ import { EqualColumns } from "@pmo-common/react-components";
 import { faInfoCircle } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Tippy from "@tippy.js/react";
+import { isNonNil } from "utils/fieldHelpers";
 import * as TIP from "./ToolTipText";
 import { PROJECT_TYPE } from "./CostFields";
 import {
@@ -27,7 +28,9 @@ const ResultsSection = () => {
               <InputField
                 title="Combined Score"
                 style={{ fontWeight: "bold" }}
-                value={tiering?.risk ? parseFloat(tiering?.risk).toFixed(1) : ""}
+                value={
+                  isNonNil(tiering?.risk) ? parseFloat(tiering?.risk).toFixed(2) : ""
+                }
                 readOnly
                 disabled
                 data-testid="combined_score_proposal"

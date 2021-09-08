@@ -31,7 +31,10 @@ module.exports = {
     "react/jsx-props-no-spreading": "off",
     "no-param-reassign": [
       "error",
-      { props: true, ignorePropertyModificationsFor: ["slice"] },
+      {
+        props: true,
+        ignorePropertyModificationsFor: ["slice", "acc", "prev", "previous"],
+      },
     ],
     "no-unused-vars": ["error", { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }],
     "flowtype/no-types-missing-file-annotation": "off",

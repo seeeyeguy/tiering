@@ -1,5 +1,5 @@
 import { first } from "utils/arrays";
-import { isNonNil, parseFloatField } from "utils/fieldHelpers";
+import { parseFloatField } from "utils/fieldHelpers";
 import { PROJECT_TYPE } from "../CostFields";
 
 const requiredIradPrgmKeys = [
@@ -37,9 +37,6 @@ const requiredProposalKeys = [
   "opportunity_type",
 ];
 
-const isBlank = value => value === "";
-const isEmpty = value => isBlank(value) || !isNonNil(value);
-
 /**
  * Validate project has all required properties for it's project type.
  * @param state Calculator state object.
@@ -56,6 +53,16 @@ export const validateRequiredProperties = state => {
   return { valid: true, message: "ok" };
 };
 
+export const validateProposalValue = state => {
+  const { annual_revenue_in_millions: rev } = state;
+
+  if (parseFloatField(rev) === null) {
+    return { valid: false, message: "Invalid proposal value." };
+  }
+
+  return { valid: true, message: "ok" };
+};
+
 /**
  * Verify revenue field(s) are present and valid in `state`.
  *
@@ -67,7 +74,7 @@ export const validateRevenue = state => {
     annual_revenue_in_millions: rev,
   } = state;
 
-  if (parseFloatField(oi) === null && parseFloatField(rev) === null) {
+  if (parseFloatField(oi) === null || parseFloatField(rev) === null) {
     return { valid: false, message: "Invalid revenue value(s)." };
   }
 
@@ -103,7 +110,7 @@ export const validateCost = state => {
 export const validateCostRevenue = state => {
   const { project_type } = state;
   if (project_type === PROJECT_TYPE.PROPOSAL) {
-    return { valid: true, message: "ok" };
+    return validateProposalValue(state);
   }
   if (project_type === PROJECT_TYPE.PROGRAM) {
     return validateRevenue(state);

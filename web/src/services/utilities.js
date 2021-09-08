@@ -1,18 +1,21 @@
 import { parseFloatField } from "utils/fieldHelpers";
+import validApiKeys from "containers/score-calculator/calculator/resources/validAPIStateKeys.json";
+
+/** @type {Array<keyof import("containers/score-calculator/calculator/types").CalculatorState>} */
+const calculateTieringKeys = validApiKeys.calculateTiering;
 
 /**
- * Creates a function that filters object properties by the provided list of keys.
- * @param keyList List of properties to filter by.
+ * @param {import("containers/score-calculator/calculator/types").CalculatorState} state
+ * @returns {{[string]: any}}
  */
-export function filterState(keyList) {
-  return state =>
-    keyList.reduce((acc, key) => {
-      const value = state[key];
-      if (value !== undefined) {
-        return { ...acc, [key]: value };
-      }
-      return acc;
-    }, {});
+export function getCalcTieringData(state) {
+  return calculateTieringKeys.reduce((acc, stateKey) => {
+    const value = state[stateKey];
+    if (value !== undefined) {
+      acc[stateKey] = value;
+    }
+    return acc;
+  }, {});
 }
 
 export const provideTags = (tag, id) => {

@@ -5,11 +5,11 @@ import { useDispatch, useSelector } from "react-redux";
 import { api } from "services/api";
 
 const middleware = [api.middleware];
-if (process.env.NODE_ENV === "development") {
-  // eslint-disable-next-line global-require
-  const { logger } = require(`redux-logger`);
-  middleware.push(logger);
-}
+// if (process.env.NODE_ENV === "development") {
+//   // eslint-disable-next-line global-require
+//   const { logger } = require(`redux-logger`);
+//   middleware.push(logger);
+// }
 
 export const store = configureStore({
   reducer: {
