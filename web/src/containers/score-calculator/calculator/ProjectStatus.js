@@ -99,7 +99,7 @@ const ProjectStatus = ({
             hoverText={TIP.subKSCToolTip}
             value={sub_k_sc}
             project={project}
-            optionsArr={dropdowns.sub_k_scs}
+            optionsArr={dropdowns.subkscs}
             onChange={onFieldChange("sub_k_sc")}
             isdisabled={!(project || forceCreateNew)}
           />

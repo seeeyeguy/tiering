@@ -26,9 +26,7 @@ const CostFields = ({
         <InputField
           title="Current FY Cost (Millions of Dollars)"
           className={
-            project && (!iradCost || Number.isNaN(parseFloat(iradCost)))
-              ? "is-invalid"
-              : ""
+            !iradCost || Number.isNaN(parseFloat(iradCost)) ? "is-invalid" : ""
           }
           type="number"
           step="0.1"
@@ -45,8 +43,7 @@ const CostFields = ({
               <InputField
                 title="Annual Revenue (Millions of Dollars)"
                 className={
-                  project &&
-                  (!programRevenue || Number.isNaN(parseFloat(programRevenue)))
+                  !programRevenue || Number.isNaN(parseFloat(programRevenue))
                     ? "is-invalid"
                     : ""
                 }
@@ -61,9 +58,7 @@ const CostFields = ({
               <InputField
                 title="Annual OI/Gross Margin (Millions of Dollars)"
                 className={
-                  project && (!programOI || Number.isNaN(parseFloat(programOI)))
-                    ? "is-invalid"
-                    : ""
+                  !programOI || Number.isNaN(parseFloat(programOI)) ? "is-invalid" : ""
                 }
                 type="number"
                 step="0.1"
