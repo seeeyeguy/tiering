@@ -21,7 +21,6 @@ REQUIRED_INPUT_COLUMNS = [
     "Tiering UI Value",
 ]
 
-<<<<<<< HEAD
 """
 More documentation about the ingest of how CRM data affects data in Tiering
 (frontend and backend) is described on the page linked here:
@@ -36,8 +35,6 @@ https://confluenceopen01.gs.myharris.net/display/
     DSA/External+Data+Source+Mappings+for+Tiering+Application
 """
 
-=======
->>>>>>> 8411f4e999efff97716c5579722fb535b907a8b9
 
 def run():
     """ Read contents of Excel with CRM-to-Tiering mapping values. Populate
