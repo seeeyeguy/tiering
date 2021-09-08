@@ -87,7 +87,9 @@ const ProjectInfo = ({
   contractValue,
   onFieldChange,
 }) => {
-  const paValid = !project || paNumber;
+  const paValid =
+    (projectType === PROJECT_TYPE.PROGRAM || projectType === PROJECT_TYPE.IRAD) &&
+    paNumber?.length > 0;
   const [searchType, setSearchType] = React.useState("pa_number");
   const [searchTerm, setSearchTerm] = React.useState("");
   const [deleteModalVisible, setDeleteModalVisible] = React.useState(false);
