@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 import json
 
 from django.db import transaction, IntegrityError, DatabaseError
@@ -9,11 +9,18 @@ from tiering.models import CRM, CRMIngestLog
 from tiering.utils.crm_utils import (
     get_crm_opportunity_type,
     get_crm_sector,
+    get_crm_division,
     get_crm_business_arrangement,
     get_crm_competition_type,
     get_crm_contract_type,
 )
-from tiering.settings import DEV_ENGINEERS, RUN_CRM_INGEST
+from tiering.settings import (
+    DEV_ENGINEERS,
+    RUN_CRM_INGEST,
+    CRM_START_DATE,
+    CRM_SECTORS,
+    CRM_DIVISIONS,
+)
 from score_calculator.models.ProjectTable import (
     LOGGER,
     ProjectTable,
@@ -24,40 +31,92 @@ from score_calculator.utils.notification import send_email
 
 # The initial date used for ingesting records the first time
 # the script is ran.
-INITIAL_START_DATE = date(2021, 1, 1)
+# The original initial start date for CRM ingest was Jan 1, 2021.
+DATE_FORMAT_STR = "%Y-%m-%d"
 
 
-def get_next_ingest_date_range():
+def get_next_ingest_date_range(force_start_date):
     """ Return the next date range used for ingesting
         new crm records.
 
         Accepts:
-        * None
+        * force_start_date: Boolean to indicate whether ingest
+            should begin from default_ingest_date regardless of
+            whether a prior crm ingest occurred
 
         Returns:
         * A Tuple containing the start_date and the end_date for
         the CRM ingest to be ran on.
     """
     try:
+        default_ingest_date = datetime.strptime(
+            CRM_START_DATE, DATE_FORMAT_STR
+        ).date()
 
-        start_date = (
-            CRMIngestLog.objects.filter(ingest_failed=False)
-            .order_by("-date_job_run")
-            .first()
-            .date_job_run
-        )
+        if force_start_date:
+            start_date = default_ingest_date
+        else:
+            start_date = (
+                CRMIngestLog.objects.filter(ingest_failed=False)
+                .order_by("-date_job_run")
+                .first()
+                .date_job_run
+            )
 
     except (AttributeError, Exception):
         # Will occur the first time the script is
         # ran due to the table being empty
-        start_date = INITIAL_START_DATE
+        start_date = default_ingest_date
 
     end_date = date.today()
+
+    if force_start_date:
+        LOGGER.info(
+            "Force ingest to use start date=%s", default_ingest_date
+        )
+    LOGGER.info(
+        "Date range for ingest: start_date=%s end_date=%s", start_date, end_date
+    )
 
     return (start_date, end_date)
 
 
-def crm_record_should_be_ingested(crm_record):
+def get_allowed_org_lists():
+    """ Get list of Sectors and Divisions for which to ingest CRM records.
+        Reads values from .env and ensures correct format.
+
+    Accepts:
+    * None
+
+    Returns:
+    * allowed_sectors: list of Sector names
+    * allowed_divisions: list of Division names
+    """
+
+    allowed_sectors, allowed_divisions = None, None
+
+    if not CRM_SECTORS or not CRM_DIVISIONS:
+        LOGGER.error("CRM_SECTORS and/or CRM_SECTORS undefined")
+        raise ValueError("CRM_SECTORS and/or CRM_SECTORS undefined")
+
+    allowed_sectors = json.loads(CRM_SECTORS)
+    allowed_divisions = json.loads(CRM_DIVISIONS)
+
+    if not isinstance(allowed_sectors, list):
+        LOGGER.error("CRM_SECTORS improperly formatted")
+        raise ValueError("CRM_SECTORS improperly formatted")
+
+    if not isinstance(allowed_sectors, list):
+        LOGGER.error("CRM_DIVISIONS improperly formatted")
+        raise ValueError("CRM_DIVISIONS improperly formatted")
+
+    LOGGER.info("Sectors to filter for: %s", allowed_sectors)
+    LOGGER.info("Divisions to filter for: %s", allowed_divisions)
+
+    return allowed_sectors, allowed_divisions
+
+
+def crm_record_should_be_ingested(crm_record, allowed_sectors, allowed_divisions):
     """ Determines if a CRM record/entry is a suitable candidate
         for ingesting.
 
@@ -85,19 +144,48 @@ def crm_record_should_be_ingested(crm_record):
     if not crm_record.stage or "0-Lead/Prospect" in crm_record.stage:
         return False
 
-    # Case #4: Sector not found, so crm_record is not SAS.
-    if get_crm_sector(crm_record.business_area) is None:
+    # Case #4a: Sector not found, so crm_record is not SAS.
+    # Case #4b: Sector is not in list of allowed Sector values.
+    sector = get_crm_sector(crm_record.business_area)
+    if sector is None or (
+        len(allowed_sectors) > 0 and sector not in allowed_sectors
+    ):
+        return False
+
+    # Case #5: Division is not in list of allowed Division values.
+    division = get_crm_division(crm_record.business_area)
+    if len(allowed_divisions) > 0 and (
+        division is None or division not in allowed_divisions
+    ):
         return False
 
     return True
 
 
-def run():
+def run(*args):
     """ This script is responsible for ingesting CRM records
-        into Tiering
+        into Tiering. This script can be run manually with this command:
+
+        docker-compose exec api python manage.py tiering.cron.CRMIngest
+
+        Add "--script-args [space-separated options]" at end of command (without
+        quotes) to have effects from the following (optional) options:
+        * manual_ingest - allow script to run when RUN_CRM_INGEST is False
+        * force_start_date - force ingest to begin from CRM_START_DATE
+
+        Environment variables this script needs in .env:
+        * RUN_CRM_INGEST (boolean): enables nightly crm ingest if True
+        * CRM_START_DATE (string of format YYYY-MM-DD): initial date from which
+            fetch crm records
+        * CRM_SECTORS (string of format: ["sector1", "sector2", ...]): sectors
+            from which to fetch crm records. If list is empty, fetch from all sectors.
+            (Should not be empty if CRM_DIVISIONS is not empty.)
+        * CRM_DIVISIONS (string of format: ["division1", "division2", ...]): divisions
+            from which to fetch crm records. If list is empty, fetch from all
+            divisions.
     """
 
-    if RUN_CRM_INGEST:
+    if RUN_CRM_INGEST or "manual_ingest" in args:
 
         LOGGER.info("Running CRM Ingest Script")
 
@@ -105,11 +193,8 @@ def run():
         ingest_failed = False
         # Get the start_date and end_date for the
         # CRM created date range query
-        start_date, end_date = get_next_ingest_date_range()
-
-        LOGGER.info(
-            "Date range for ingest: start_date=%s end_date=%s", start_date, end_date
-        )
+        force_start_date = "force_start_date" in args
+        start_date, end_date = get_next_ingest_date_range(force_start_date)
 
         # Will store all ProjectTable objects that will be ingested
         # with CRM data.
@@ -139,12 +224,20 @@ def run():
 
             LOGGER.info("Unique crm ids: %d", len(unique_crm_ids))
 
+            # Get allowed sectors/divisions
+            allowed_sectors, allowed_divisions = get_allowed_org_lists()
+
             for crm_id in unique_crm_ids:
 
                 # Get the most recent CRM record for the crm_id being evaluated
-                crm_record = crm_records_in_range.filter(opportunity_id=crm_id).first()
-
-                if crm_record_should_be_ingested(crm_record):
+                crm_record = crm_records_in_range.filter(
+                    opportunity_id=crm_id
+                ).first()
+                if crm_record_should_be_ingested(
+                    crm_record,
+                    allowed_sectors,
+                    allowed_divisions,
+                ):
                     crm_records_to_ingest.append(crm_record)
 
             LOGGER.info(
@@ -161,6 +254,7 @@ def run():
                         project_type=PROJECT_TYPE_PROPOSAL,
                         segment="SAS",
                         sector=get_crm_sector(crm_record.business_area),
+                        division=get_crm_division(crm_record.business_area),
                         program_manager=crm_record.owner_name,
                         program_manager_email=crm_record.owner_email,
                         proposal_contract_type=get_crm_contract_type(
@@ -213,9 +307,9 @@ def run():
             except (IntegrityError, DatabaseError, Exception) as exc:
                 LOGGER.error("CRM Ingest failed due to the following error: %s", exc)
                 ingest_failed = True
-                error_message = f"{error_message} Error:{exc}"
+                error_message = f"{error_message} Error: {exc}"
 
-        except Exception as exc:
+        except (ValueError, Exception) as exc:
             LOGGER.error(
                 """
                 The following error: %s, ocurred when ingesting CRM records.
@@ -257,4 +351,9 @@ def run():
             ingest_end_date=end_date,
             ingested_row_count=len(projects),
             ingest_failed=ingest_failed,
+        )
+
+    else:
+        LOGGER.info(
+            "Not running CRMIngest. To run manually, use --script-args manual_ingest"
         )

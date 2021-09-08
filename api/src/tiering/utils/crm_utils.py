@@ -1,5 +1,6 @@
 import logging
 from tiering.models.crm import CRM
+from tiering.models.CRMTieringMapping import CRMTieringMapping
 
 LOGGER = logging.getLogger(__name__)
 
@@ -8,7 +9,7 @@ IGNORED_CONTRACT_TYPES = [
     "Multiple",
     "Other Contract Type",
     "Rental Agreement",
-    "TBD,"
+    "TBD",
 ]
 
 CONTRACT_TYPES = {
@@ -29,10 +30,8 @@ CONTRACT_TYPES = {
         "CP Other",
         "CP Other-Cost Plus Other",
         "CPAF",
-        "CPAFLOE",
         "CPAF-Cost Plus Award Fee",
         "CPFF",
-        "CPFFLOE",
         "CPFF-Cost Plus Fixed Fee",
         "CPIF",
         "CPIF/AF",
@@ -218,7 +217,7 @@ def get_crm_sector(business_area: str):
     text.
 
     Return:
-    String containing the Tiering project sector sector found in the
+    String containing the Tiering project sector found in the
     crm business area field.
     """
     if business_area:
@@ -227,6 +226,32 @@ def get_crm_sector(business_area: str):
             sector = business_area_split[1]
             if sector in list(SECTORS.keys()):
                 return SECTORS[sector]
+    return None
+
+
+def get_crm_division(business_area: str):
+    """
+    Given a crm business area field, return Tiering project division
+    text. This only works if Division values are unique (i.e., two
+    different Sectors in CRM can't use the same Division value). If this
+    changes, please rewrite this function.
+
+    Return:
+    String containing the Tiering project division found in the crm
+    business area field.
+    """
+    if business_area:
+        crm_tier_mapping = CRMTieringMapping.objects.filter(
+            crm_field="Division",
+            crm_value=business_area,
+        )
+        if crm_tier_mapping and len(crm_tier_mapping) == 1:
+            crm_tier_mapping = crm_tier_mapping[0]
+            if (
+                crm_tier_mapping.tiering_ui_value is not None \
+                and crm_tier_mapping.tiering_ui_value != ""
+            ):
+                return crm_tier_mapping.tiering_ui_value
     return None
 
 
