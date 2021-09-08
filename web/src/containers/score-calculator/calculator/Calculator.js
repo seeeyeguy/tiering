@@ -116,6 +116,7 @@ const Calculator = ({ project_id }) => {
   };
 
   const saveAsNewTiering = async () => {
+    setSaveBtnStatus(BUTTON_STATE.PROCESSING);
     try {
       const result = await mutations
         .saveAsNewTiering({ ...state, project, last_edited_by: user })
@@ -156,7 +157,7 @@ const Calculator = ({ project_id }) => {
   const onSaveClicked = () => {
     // If a known project is loaded (i.e. ID is not null) and the project name has
     // changed, confirm rename/new project operation
-    if (project !== null && oldName !== state.proj_description) {
+    if (project !== null && oldName?.length > 0 && oldName !== state.proj_description) {
       setSaveModalVisible(true);
     } else {
       // If project is unknown create a new one
