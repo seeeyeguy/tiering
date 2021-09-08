@@ -29,7 +29,7 @@ const ResultsSection = () => {
                 title="Combined Score"
                 style={{ fontWeight: "bold" }}
                 value={
-                  isNonNil(tiering?.risk) ? parseFloat(tiering?.risk).toFixed(2) : ""
+                  isNonNil(tiering?.risk) ? parseFloat(tiering?.risk).toFixed(1) : ""
                 }
                 readOnly
                 disabled
