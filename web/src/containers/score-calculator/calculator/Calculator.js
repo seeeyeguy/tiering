@@ -132,6 +132,7 @@ const Calculator = ({ project_id }) => {
   };
 
   const saveTiering = async () => {
+    setSaveBtnStatus(BUTTON_STATE.PROCESSING);
     try {
       await mutations.saveTiering({ ...state, project, last_edited_by: user });
       setSaveBtnStatus(BUTTON_STATE.SAVED);
@@ -144,7 +145,7 @@ const Calculator = ({ project_id }) => {
   };
 
   const saveToDatabase = async (forceNewProject = false) => {
-    setSaveBtnStatus(BUTTON_STATE.PROCESSING);
+    setSaveModalVisible(false);
     if (forceNewProject) {
       saveAsNewTiering();
     } else {
