@@ -166,7 +166,7 @@ def crm_record_should_be_ingested(crm_record, allowed_sectors, allowed_divisions
 def run_crm_ingest(
     allowed_sectors,
     allowed_divisions,
-    start_date_str
+    start_date_str,
     force_start_date=False,
 ):
     """ Runs CRM ingest within a date range according to user-specified parameters.
