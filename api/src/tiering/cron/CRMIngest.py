@@ -163,11 +163,10 @@ def crm_record_should_be_ingested(crm_record, allowed_sectors, allowed_divisions
     return True
 
 
-# 
 def run_crm_ingest(
-    allowed_sectors=[],
-    allowed_divisions=[],
-    start_date_str="",
+    allowed_sectors,
+    allowed_divisions,
+    start_date_str
     force_start_date=False,
 ):
     """ Runs CRM ingest within a date range according to user-specified parameters.
@@ -188,7 +187,7 @@ def run_crm_ingest(
 
     # Get the start_date and end_date for the
     # CRM created date range query
-    if start_date_str=="":
+    if start_date_str == "":
         start_date_str = CRM_START_DATE
     start_date, end_date = get_next_ingest_date_range(
         start_date_str, force_start_date
@@ -381,7 +380,12 @@ def run(*args):
     if RUN_CRM_INGEST or "manual_ingest" in args:
         LOGGER.info("Running CRM Ingest Script")
         force_start = "force_start_date" in args
-        run_crm_ingest(force_start_date=force_start)
+        run_crm_ingest(
+            allowed_sectors=[],
+            allowed_divisions=[],
+            start_date_str="",
+            force_start_date=force_start,
+        )
     else:
         LOGGER.info(
             "Not running CRMIngest. To run manually, use --script-args manual_ingest"
