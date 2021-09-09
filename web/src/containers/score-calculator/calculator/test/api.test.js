@@ -1,18 +1,5 @@
-import { server } from "test/mocks/server";
+import { proposalDropdowns } from "test/mocks/calculator/fixtures";
 import { loadProposalDropdownOptions } from "../api";
-import { proposalDropdowns } from "./mocks/fixtures";
-
-beforeAll(() => {
-  server.listen();
-});
-
-afterEach(() => {
-  server.resetHandlers();
-});
-
-afterAll(() => {
-  server.close();
-});
 
 describe("calculator api", () => {
   it("should remove blanks when loading proposal dropdowns", async () => {

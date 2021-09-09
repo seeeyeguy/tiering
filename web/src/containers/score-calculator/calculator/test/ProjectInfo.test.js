@@ -1,9 +1,8 @@
 import React from "react";
-import { server } from "test/mocks/server";
-import { render, screen, waitFor } from "@testing-library/react";
+import { screen } from "@testing-library/react";
+import { renderWithProvider } from "test/test-utils";
 import ProjectInfo from "../ProjectInfo";
 import { PROJECT_TYPE } from "../CostFields";
-import SelectProjectModal from "../SelectProjectModal";
 
 const props = {
   project: 1,
@@ -22,10 +21,11 @@ const props = {
   newProjectModalVisible: false,
   setNewProjectModalVisible: false,
   toggleVisibleModals: false,
+  onFieldChange: jest.fn(),
 };
 
 test("render the fields in project info", () => {
-  render(<ProjectInfo {...props} />);
+  renderWithProvider(<ProjectInfo {...props} />);
 
   expect(screen.getAllByTestId(/projectinfo/)).toHaveLength(13);
 
@@ -39,26 +39,16 @@ test("render the fields in project info", () => {
 });
 
 test("render the values of the fields in project info", () => {
-  render(<ProjectInfo {...props} />);
+  renderWithProvider(<ProjectInfo {...props} />);
 
-  expect(screen.getByTestId("projectinfo_project_name")).toHaveValue(
-    "Test Project"
-  );
+  expect(screen.getByTestId("projectinfo_project_name")).toHaveValue("Test Project");
   expect(screen.getByTestId("projectinfo_pa_number")).toHaveValue("PA Number");
-  expect(screen.getByTestId("projectinfo_project_name")).toHaveValue(
-    "Test Project"
-  );
+  expect(screen.getByTestId("projectinfo_project_name")).toHaveValue("Test Project");
   expect(screen.getByTestId("projectinfo_crm_id")).toHaveValue("CRM ID");
 
-  expect(screen.getByTestId("projectinfo_business_unit")).toHaveValue(
-    "Business Unit"
-  );
-  expect(screen.getByTestId("projectinfo_major_program")).toHaveValue(
-    "Major Program"
-  );
-  expect(screen.getByTestId("projectinfo_contract_value")).toHaveValue(
-    "Not Specified"
-  );
+  expect(screen.getByTestId("projectinfo_business_unit")).toHaveValue("Business Unit");
+  expect(screen.getByTestId("projectinfo_major_program")).toHaveValue("Major Program");
+  expect(screen.getByTestId("projectinfo_contract_value")).toHaveValue("Not Specified");
   expect(screen.getByTestId("projectinfo_contracts_manager")).toHaveValue(
     "Not Specified"
   );
@@ -68,10 +58,6 @@ test("render the values of the fields in project info", () => {
   expect(screen.getByTestId("projectinfo_finance_manager")).toHaveValue(
     "Not Specified"
   );
-  expect(screen.getByTestId("projectinfo_start_date")).toHaveValue(
-    "Not Specified"
-  );
-  expect(screen.getByTestId("projectinfo_end_date")).toHaveValue(
-    "Not Specified"
-  );
+  expect(screen.getByTestId("projectinfo_start_date")).toHaveValue("Not Specified");
+  expect(screen.getByTestId("projectinfo_end_date")).toHaveValue("Not Specified");
 });

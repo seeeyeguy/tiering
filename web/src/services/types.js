@@ -1,9 +1,10 @@
 // @flow
+import type { QueryDefinition } from "@reduxjs/toolkit/query/react";
 
 export type Project = {
   id: string | number,
-  annual_oi_annual_gross_margin_in_millions: number | null,
-  annual_revenue_in_millions: number | null,
+  annual_oi_annual_gross_margin_in_millions: string | number | null,
+  annual_revenue_in_millions: string | number | null,
   business_unit: string | null,
   calculated_tier: number | null,
   capital_proposal: number | null,
@@ -12,41 +13,44 @@ export type Project = {
   contract_number: string | number | null,
   contract_type: string | null,
   contract_value: number | null,
-  contracts_manager: string | null,
   contracts_manager_email: string[] | null,
+  contracts_manager: string | null,
+  cost_score: number | null,
   customer: string | null,
   dependency: string | null,
   direct_sales: string | null,
-  division: string | number,
+  division: string,
   end_date: string | null,
   final_tier: number | null,
-  finance_manager: string | null,
   finance_manager_email: string[] | null,
-  cost_score: number | null,
-  oi_score: number | null,
-  rev_score: number | null,
+  finance_manager: string | null,
   impact: number | null,
   international_domestic_commercial: string | null,
-  irad_current_fy_cost: number | null,
+  irad_current_fy_cost: number | string | null,
   irad_proposal: number | null,
-  is_active: boolean,
   is_active_locked: boolean,
+  is_active: boolean,
   l3harris_role: string | null,
+  last_edited_at: string,
   last_edited_by: string,
   mp: string | null,
   mr: string | null,
+  oi_score: number | null,
   opportunity_id: string | number | null,
+  opportunity_type: string | null,
   original_source: string | null,
   override_tier: number | null,
   pa_number: string | number | null,
-  program_manager: string | null,
   program_manager_email: string[] | null,
+  program_manager: string | null,
   program_type: string | null,
-  proj_description: string | null,
+  proj_description: string,
+  project_id: string | number,
   project_type: string,
   proposal_contract_type: string | null,
-  proposed_tier: number | null,
   proposed_tier_justification: string | null,
+  proposed_tier: number | null,
+  rev_score: number | null,
   risk: number | null,
   schedule: string | null,
   sector: string,
@@ -54,15 +58,13 @@ export type Project = {
   sole_source: string | null,
   solution_type: string | null,
   start_date: string | null,
-  strategic: string | null,
+  strategic_beachhead: string | null,
   strategic_importance: string | null,
+  strategic: string | null,
   sub_k_sc: string | null,
   teaming_content: string | null,
   technical: string | null,
-  strategic_beachhead: string | null,
-  opportunity_type: string | null,
-  last_edited_at: string,
-  project_id: string | number,
+  version_id: string | number,
 };
 
 export type Tiering = {
@@ -97,3 +99,65 @@ export type CRMData = {
   ProgramManager: string | null,
   OpportunityType: string | null,
 };
+
+export type ProjectDropdowns = {
+  contract_types: string[],
+  customers: string[],
+  dependencies: string[],
+  mrs: string[],
+  schedules: string[],
+  strategics: string[],
+  subkscs: string[],
+  technicals: string[],
+};
+
+export type ProposalDropdowns = {
+  international_domestic_commercials: string[],
+  l3harris_roles: string[],
+  opportunity_types: string[],
+  proposal_contract_types: string[],
+  program_types: string[],
+  sole_sources: string[],
+  solution_types: string[],
+  strategic_beachheads: string[],
+  strategic_importances: string[],
+  teaming_contents: string[],
+};
+
+type TagTypes =
+  | "Project"
+  | "Tiering"
+  | "PMEOData"
+  | "CRMData"
+  | "ProposalDropdowns"
+  | "ProjectDropdowns";
+
+type RequestMethod =
+  | "GET"
+  | "DELETE"
+  | "HEAD"
+  | "OPTIONS"
+  | "POST"
+  | "PUT"
+  | "PATCH"
+  | "LINK"
+  | "UNLINK";
+
+export type ApiQueryDefinition<T> = QueryDefinition<
+  any,
+  (args: { url: string, method: RequestMethod, data: any }) => Promise<
+    | {
+        data: any,
+        error?: undefined,
+      }
+    | {
+        error: {
+          status: number | undefined,
+          data: any,
+        },
+        data?: undefined,
+      }>,
+  TagTypes,
+  T,
+  string
+>;

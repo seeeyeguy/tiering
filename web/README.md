@@ -46,6 +46,12 @@ DANGEROUSLY_DISABLE_HOST_CHECK=true
 Where `<YOUR_PORT>` is the port of your API container. `DANGEROUSLY_DISABLE_HOST_CHECK` isn't so dangerous because we
 assume we're developing on a secure cluster.
 
+Additionally, a redux logger is available to facilitate debugging state operations and changes. To enable it you will need to define the `REACT_APP_REDUX_LOGGER` and set it to true. Note, it is only available in development and defaults to false.
+
+```sh
+REACT_APP_REDUX_LOGGER=true
+```
+
 ## Available Scripts
 
 In the project directory, you can run:
@@ -122,7 +128,8 @@ Inside a context is where you can add directives that will be applied within a c
         context {
         # child context of the main context
         . . .
-    }   
+    }
+
 There are various other ‘core’ contexts such as: events, http, server and location. For more information on these context you can go here: http://nginx.org/en/docs/beginners_guide.html.
 Each context level that is a child of another context inherits the directives of the parent context when applicable. Example:
 
@@ -132,21 +139,21 @@ Each context level that is a child of another context inherits the directives of
     events {
         # events context
         # an applicable directive is applied here
-        . . . 
+        . . .
     }
 
 A child context can override the directives of a parent context. With that general overview we can now look into adding the security directives specified in PMO-428.
-The directives specified in that story will need to be placed inside the ‘server’ context. 
+The directives specified in that story will need to be placed inside the ‘server’ context.
 Note: If a type of directive is used inside a child context, then the directive not be applied by inheritance and will need to be written inside the child context block. Example:
 
     http {
     # http context
-        . . . 
+        . . .
         server {
             # server context
             # Example of a header directive
             add_header Cache-Control private;
-            
+
                 location ~* .*(test).* {
                     # location context
                     # since no add_header directive is present this
@@ -162,7 +169,7 @@ Note: If a type of directive is used inside a child context, then the directive 
                     # written in this location context
                     add_header X-Frame-Options “SAMEORIGIN” always;
                     add_header Cache-Control private;
-                }		
+                }
         }
     }
 
@@ -178,7 +185,7 @@ With this information go to the nginx.conf file and add the following add_header
 
     \# https://www.nginx.com/blog/http-strict-transport-security-hsts-and-nginx/
 
-    add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload";  
+    add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload";
 
     \# This adds support for stopping pages from loading when a cross-site scripting (XSS) attack is detected.
 
@@ -190,4 +197,4 @@ With this information go to the nginx.conf file and add the following add_header
 
     \# https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Content-Type-Options
 
-    add_header X-Content-Type-Options "nosniff";    
+    add_header X-Content-Type-Options "nosniff";

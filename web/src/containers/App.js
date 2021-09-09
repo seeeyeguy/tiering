@@ -12,6 +12,8 @@ import "../styles/global.css";
 import "../styles/utils.css";
 import "../styles/colors.css";
 
+import { authActions } from "authSlice";
+import { useAppDispatch } from "appStore";
 import API from "../utils/api";
 import MainLayout from "../components/MainLayout";
 import LoginScreen from "../components/LoginScreen";
@@ -108,6 +110,7 @@ function App() {
   const [mode, setMode] = useState(null);
   const [apiServer, setApiServer] = useState("");
   const [user, setUser] = useState("");
+  const appDispatch = useAppDispatch();
 
   const [useSignIn, setUseSignIn] = useState(true);
 
@@ -118,11 +121,12 @@ function App() {
       .then(resp => {
         if (resp.is_authenticated) {
           setUser(resp.username);
+          appDispatch(authActions.setUser(resp.username));
         } else {
           setUser(!useSignIn ? "Developer" : "");
         }
       });
-  }, [mode, useSignIn]);
+  }, [mode, useSignIn, appDispatch]);
 
   useEffect(() => {
     axios
@@ -135,12 +139,15 @@ function App() {
       .then(resp => resp.data)
       .then(resp => {
         setMode(resp.mode);
-        if (!resp.sign_in) {
+        appDispatch(authActions.setMode(resp.mode));
+        appDispatch(authActions.setSignIn(!resp.sign_in));
+        if (resp.sign_in) {
           setUseSignIn(false);
           setUser("Developer");
+          appDispatch(authActions.setUser("Developer"));
         }
       });
-  }, []);
+  }, [appDispatch]);
 
   console.log(`SITE MODE: ${mode}`);
 

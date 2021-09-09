@@ -33,7 +33,7 @@ const WarningModal = ({
         <div className="modal-background"></div>
         <div className="modal-card">
           <ModalHeader className="modal-card-head">
-            <p class="modal-card-title">
+            <p className="modal-card-title">
               <FontAwesomeIcon
                 className={`has-text-${bulmaColor}`}
                 style={{ fontSize: "0.8em" }}
@@ -48,15 +48,15 @@ const WarningModal = ({
             </p>
 
             <button
-              class="delete"
+              className="delete"
               aria-label="close"
               onClick={buttonCancelAction}
               data-testid="delete_modal_close"
             />
           </ModalHeader>
           <section className="modal-card-body has-text-centered">
-            This action is <TextEmphasis>irreversible</TextEmphasis>. Do you
-            really want to delete {projectName}?
+            This action is <TextEmphasis>irreversible</TextEmphasis>. Do you really want
+            to delete {projectName}?
           </section>
 
           <footer className="modal-card-foot">
@@ -69,10 +69,7 @@ const WarningModal = ({
                 Delete {projectName}
               </button>
               {/* Cancel button, simply closes the modal without actually making any API calls */}
-              <button
-                className="button is-fullwidth"
-                onClick={buttonCancelAction}
-              >
+              <button className="button is-fullwidth" onClick={buttonCancelAction}>
                 Cancel
               </button>
             </EqualColumns>
