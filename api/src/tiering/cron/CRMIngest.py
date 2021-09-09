@@ -170,6 +170,8 @@ def run_crm_ingest(
     force_start_date=False,
 ):
     """ Runs CRM ingest within a date range according to user-specified parameters.
+        This function can be called by the run() function of this file or by the
+        Django command defined in filtered_crm_ingest.py with command-line params.
 
         Accepts:
         * allowed_sectors: list of Sector names
