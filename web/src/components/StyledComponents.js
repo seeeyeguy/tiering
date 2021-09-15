@@ -161,6 +161,13 @@ export const StyledSelect = styled(SelectField)`
   }
 `;
 
+/**
+ *
+ * @param {import("react").PropsWithChildren<{
+ *  onChange: (option: {label: string; value: string});
+ *  [x: string]: any;
+ * }>} props
+ */
 export const Select = ({ children, ...rest }) => {
   return (
     <StyledSelect menuPlacement="auto" {...rest}>

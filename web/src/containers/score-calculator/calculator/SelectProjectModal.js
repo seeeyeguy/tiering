@@ -2,11 +2,7 @@ import React from "react";
 import styled from "styled-components";
 import moment from "moment";
 import { EqualColumns } from "@pmo-common/react-components";
-import {
-  Select,
-  InputField,
-  StyledTable,
-} from "../../../components/StyledComponents";
+import { Select, InputField, StyledTable } from "../../../components/StyledComponents";
 import * as API from "./api";
 
 const DEFAULT_DISPLAY_COLS = [
@@ -185,6 +181,8 @@ const SelectProjectModal = ({
               <tbody>
                 {results.map(row => (
                   <tr
+                    key={row.id}
+                    role="row"
                     onClick={() => {
                       setProject(row.id);
                       buttonCancelAction();
@@ -201,9 +199,7 @@ const SelectProjectModal = ({
                     )}
                     <td>{row.final_tier}</td>
                     {row.last_edited_by.length >= 1 ? (
-                      <td>
-                        {row.last_edited_by.split("@")[0].replace(".", " ")}
-                      </td>
+                      <td>{row.last_edited_by.split("@")[0].replace(".", " ")}</td>
                     ) : (
                       <td>{row.last_edited_by}</td>
                     )}
@@ -232,9 +228,7 @@ const SelectProjectModal = ({
               : `${results.length} Results`}
           </label>
           <br />
-          <label className="subtitle is-5">
-            Click a row to open that project
-          </label>{" "}
+          <label className="subtitle is-5">Click a row to open that project</label>{" "}
           <br />
           <Link
             className="subtitle is-6"

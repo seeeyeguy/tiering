@@ -3,6 +3,7 @@ import { EqualColumns } from "@pmo-common/react-components";
 import { faInfoCircle } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Tippy from "@tippy.js/react";
+import { isNonNil } from "utils/fieldHelpers";
 import * as TIP from "./ToolTipText";
 import { PROJECT_TYPE } from "./CostFields";
 import {
@@ -10,23 +11,26 @@ import {
   InputField,
   FloatRightAnchor,
 } from "../../../components/StyledComponents";
+import { useTiering } from "./hooks/useTiering";
 
 const defaultIconColor = "var(--color-light-gray-darkest)";
 
-const ResultsSection = ({ impact, risk, tier, finalTier, project_type }) => {
+const ResultsSection = () => {
+  // Get tiering calculation results.
+  const tiering = useTiering();
+
   return (
-    <div
-      className="column"
-      style={{ paddingLeft: 0, paddingTop: 0, paddingRight: 0 }}
-    >
-      {project_type === PROJECT_TYPE.PROPOSAL ? (
+    <div className="column" style={{ paddingLeft: 0, paddingTop: 0, paddingRight: 0 }}>
+      {tiering?.project_type === PROJECT_TYPE.PROPOSAL ? (
         <VibrantTitledBox title="Tiering Calculation Results">
           <EqualColumns style={{ marginBottom: 0 }}>
             <>
               <InputField
                 title="Combined Score"
                 style={{ fontWeight: "bold" }}
-                value={risk != null ? parseFloat(risk).toFixed(1) : ""}
+                value={
+                  isNonNil(tiering?.risk) ? parseFloat(tiering?.risk).toFixed(1) : ""
+                }
                 readOnly
                 disabled
                 data-testid="combined_score_proposal"
@@ -57,7 +61,7 @@ const ResultsSection = ({ impact, risk, tier, finalTier, project_type }) => {
                 <InputField
                   title="Calculated Tier"
                   style={{ fontWeight: "bold" }}
-                  value={tier || ""}
+                  value={tiering?.tier || ""}
                   readOnly
                   disabled
                   data-testid="calculated_tier_proposal"
@@ -67,7 +71,7 @@ const ResultsSection = ({ impact, risk, tier, finalTier, project_type }) => {
             <InputField
               title="Final Tier"
               style={{ fontWeight: "bold" }}
-              value={finalTier || ""}
+              value={tiering?.final_tier || ""}
               readOnly
               disabled
               data-testid="final_tier_proposal"
@@ -81,7 +85,9 @@ const ResultsSection = ({ impact, risk, tier, finalTier, project_type }) => {
               <InputField
                 title="Calculated Impact"
                 style={{ fontWeight: "bold" }}
-                value={impact != null ? parseFloat(impact).toFixed(2) : ""}
+                value={
+                  tiering?.impact != null ? parseFloat(tiering?.impact).toFixed(2) : ""
+                }
                 readOnly
                 disabled
                 data-testid="calculated_impact_program_irad"
@@ -112,7 +118,7 @@ const ResultsSection = ({ impact, risk, tier, finalTier, project_type }) => {
                 <InputField
                   title="Calculated Tier"
                   style={{ fontWeight: "bold" }}
-                  value={tier || ""}
+                  value={tiering?.tier || ""}
                   readOnly
                   disabled
                   data-testid="calculated_tier_program_irad"
@@ -123,7 +129,9 @@ const ResultsSection = ({ impact, risk, tier, finalTier, project_type }) => {
               <InputField
                 title="Calculated Risk"
                 style={{ fontWeight: "bold" }}
-                value={risk != null ? parseFloat(risk).toFixed(2) : ""}
+                value={
+                  tiering?.risk != null ? parseFloat(tiering?.risk).toFixed(2) : ""
+                }
                 readOnly
                 disabled
                 data-testid="calculated_risk_program_irad"
@@ -131,7 +139,7 @@ const ResultsSection = ({ impact, risk, tier, finalTier, project_type }) => {
               <InputField
                 title="Final Tier"
                 style={{ fontWeight: "bold" }}
-                value={finalTier || ""}
+                value={tiering?.final_tier || ""}
                 readOnly
                 disabled
                 data-testid="final_tier_program_irad"

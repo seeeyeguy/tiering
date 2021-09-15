@@ -32,6 +32,9 @@ GROUP_TIERING_USERS = os.getenv("GROUP_TIERING_USERS", None)
 GROUP_TIERING_ADMINS = os.getenv("GROUP_TIERING_ADMINS", None)
 DEV_ENGINEERS = os.getenv("DEV_ENGINEERS", None)
 RUN_CRM_INGEST = os.getenv("RUN_CRM_INGEST", "false") in [True, "true"]
+CRM_START_DATE = os.getenv("CRM_START_DATE", None)  # Convert str to datetime later
+CRM_SECTORS = os.getenv("CRM_SECTORS", None)
+CRM_DIVISIONS = os.getenv("CRM_DIVISIONS", None)
 
 ALLOWED_HOSTS = [
     "web",

@@ -1,268 +1,92 @@
 /* eslint-disable camelcase */
 /* eslint-disable react/no-unused-state */
-import React, { Component } from "react";
+import React, { useCallback, useState, useEffect } from "react";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.min.css";
 
-import { first, last } from "utils/arrays";
+import { useAppSelector } from "appStore";
 import Button, { BUTTON_STATE } from "../../../components/Button";
+import { extractEventValue } from "./helpers/extract";
 import ProjectInfo from "./ProjectInfo";
 import CostField, { PROJECT_TYPE } from "./CostFields";
-import Questionnaire from "./Questionnaire";
+import ProjectStatus from "./ProjectStatus";
+import ProposalProjectStatus from "./ProposalProjectStatus";
 import Overrides from "./Overrides";
 import ResultsSection from "./ResultsSection";
 import UserIdentification from "./UserIdentification";
 import SelectSaveActionModal from "./SelectSaveActionModal";
 import Comment from "./Comment";
-import * as API from "./api";
-import { defaultDropdowns, defaultProposalDropdowns } from "./dropdowns";
+import { getDefaultProjectOptions, getDefaultProposalOptions } from "./dropdowns";
+import { useDropdowns } from "./hooks/useDropdowns";
+import { useCalculator } from "./hooks/useCalculator";
+import { createState } from "./calcSlice";
+import {
+  validateCostRevenue,
+  validateOverride,
+  validateRequiredProperties,
+} from "./helpers/validate";
 
-export const requiredIradPrgmKeys = [
-  "proj_description",
-  "sector",
-  "segment",
-  "project_type",
-  "division",
-  "contract_type",
-  "customer",
-  "dependency",
-  "mr",
-  "schedule",
-  "strategic",
-  "sub_k_sc",
-  "technical",
-  "last_edited_by",
-];
+const sleep = (ms = 3000) => {
+  return new Promise(resolve => setTimeout(resolve, ms));
+};
 
-export const requiredProposalKeys = [
-  "opportunity_id",
-  "sector",
-  "segment",
-  "project_type",
-  "division",
-  "proposal_contract_type",
-  "strategic_importance",
-  "program_type",
-  "solution_type",
-  "sole_source",
-  "l3harris_role",
-  "last_edited_by",
-  "annual_revenue_in_millions",
-  "strategic_beachhead",
-  "opportunity_type",
-];
+const Calculator = ({ project_id }) => {
+  const { state, project, oldName, tiering, mutations } = useCalculator(project_id);
+  const { projectDropdowns, proposalDropdowns } = useDropdowns();
+  const user = useAppSelector(s => s.auth.user);
+  const [searchModalVisible, setSearchModalVisible] = useState(false);
+  const [saveModalVisible, setSaveModalVisible] = useState(false);
+  const [newProjectModalVisible, setNewProjectModalVisible] = useState(false);
+  const [saveBtnStatus, setSaveBtnStatus] = useState(BUTTON_STATE.STANDBY);
+  const [isActiveBtnStatus, setIsActiveBtnStatus] = useState(BUTTON_STATE.STANDBY);
+  const [forceCreateNew, setForceCreateNew] = useState(false);
 
-class Calculator extends Component {
-  constructor(props) {
-    super(props);
-
-    this.state = {
-      comments: "",
-      proj_description: null,
-      oldName: null,
-      projectNameEdited: false,
-      saveModalVisible: false,
-      sector: "Electronic Warfare",
-      segment: "SAS",
-      project_type: PROJECT_TYPE.PROGRAM,
-      irad_current_fy_cost: null,
-      annual_revenue_in_millions: null,
-      annual_oi_annual_gross_margin_in_millions: null,
-      opportunity_id: null,
-      pa_number: null,
-      contracts_manager: "Not Specified",
-      contracts_manager_email: null,
-      finance_manager: "Not Specified",
-      finance_manager_email: null,
-      program_manager: "Not Specified",
-      program_manager_email: null,
-      contract_value: null,
-      start_date: null,
-      end_date: null,
-      division: "Mission Solutions",
-      mp: null,
-      business_unit: null,
-      contract_type: null,
-      customer: null,
-      dependency: null,
-      mr: null,
-      schedule: null,
-      strategic: null,
-      sub_k_sc: null,
-      technical: null,
-      proposal_contract_type: null,
-      strategic_importance: null,
-      program_type: null,
-      solution_type: null,
-      sole_source: null,
-      l3harris_role: null,
-      proposed_tier: null,
-      proposed_tier_justification: null,
-      override_tier: null,
-      impact: null,
-      risk: null,
-      calculated_tier: null,
-      final_tier: null,
-      last_edited_by: null,
-      last_edited_at: null,
-      is_active: false,
-      is_active_locked: false,
-      buttonSave: BUTTON_STATE.STANDBY,
-      buttonIsActive: BUTTON_STATE.STANDBY,
-      forceCreateNew: false,
-      newProjectModalVisible: false,
-      searchProjectsModalVisible: false,
-      user: null,
-      strategic_beachhead: "",
-      opportunity_type: "",
-    };
-  }
-
-  setDefaultDropdowns = state => ({
-    ...state,
-    ...defaultDropdowns(state),
-  });
-
-  setDefaultPropDropdowns = state => ({
-    ...state,
-    ...defaultProposalDropdowns(state),
-  });
-
-  componentDidMount = () => {
-    const { project_id } = this.props;
-
-    API.loadDropdownOptions().then(resp =>
-      this.setState({ ...this.setDefaultDropdowns(resp) })
+  // Update the URL when the project changes.
+  useEffect(() => {
+    // eslint-disable-next-line no-restricted-globals
+    history.pushState(
+      { project_id: project ?? "" },
+      "Tiering",
+      `/score-calculator/${project ?? ""}`
     );
-    API.loadProposalDropdownOptions().then(resp =>
-      this.setState({ ...this.setDefaultPropDropdowns(resp) })
-    );
-    if (project_id) {
-      console.log(` --- Load Project ${project_id} ---`);
-      API.loadProjectData(project_id)
-        .then(resp => {
-          this.setState({
-            ...resp,
-            project: resp.id,
-            last_edited_by: resp.last_edited_by,
-            oldName: resp.proj_description,
-            project_name_edited: false,
-            last_editor: resp.last_edited_by,
-            forceCreateNew: false,
-          });
-          return resp;
-        })
-        .then(() => {
-          console.log("Loaded Project!");
-          console.log(this.state);
-        });
+  }, [project]);
+
+  useEffect(() => {
+    if (!project_id) {
+      setSearchModalVisible(true);
     } else {
-      this.setState({
-        searchProjectsModalVisible: true,
-      });
+      setForceCreateNew(false);
     }
+  }, [project_id]);
 
-    API.getMode().then(resp => {
-      if (!resp.sign_in)
-        this.setState({ user: "Developer", last_edited_by: "Developer" });
-      else {
-        API.getUser().then(resp => {
-          this.setState({ user: resp.username, last_edited_by: resp.username });
-        });
-      }
-    });
-  };
+  /**
+   * Update a state property with the emitted value from an element change event.
+   * @param key Calculator state key.
+   */
+  const onFieldChange = useCallback(
+    key => event => {
+      const newValue = extractEventValue(event, key);
+      mutations.updateState(key, newValue);
+    },
+    [mutations]
+  );
 
-  handleRecalculate = (
-    event,
-    stateVar,
-    isInput = false,
-    called_direct = false
-  ) => {
-    const eventValue =
-      event != null
-        ? !called_direct
-          ? isInput
-            ? stateVar === "pa_number"
-              ? event.target.value.toUpperCase()
-              : event.target.value
-            : event.value
-          : event
-        : null;
-    this.setState(
-      {
-        [stateVar]: eventValue,
-      },
-      () => {
-        let requiredKeys = ["annual_revenue_in_millions", "project_type"];
-        if (this.state.project_type === "Pgm") {
-          requiredKeys.push("annual_oi_annual_gross_margin_in_millions");
-        }
-        if (this.state.project_type === "IRAD") {
-          requiredKeys = ["irad_current_fy_cost"];
-        }
-        const requiredState = Object.keys(this.state)
-          .filter(key => requiredKeys.indexOf(key) > -1)
-          .reduce((a, x) => {
-            const value = !!(this.state[x] && eventValue);
-            return a && value;
-          }, true);
-        if (requiredState) {
-          API.calculateTiering({
-            ...this.state,
-            [stateVar]: eventValue,
-          }).then(resp => {
-            if (resp) this.setState({ ...resp, calculated_tier: resp.tier });
-          });
-        }
-      }
-    );
-  };
+  /**
+   * Determine if save button should be disabled.
+   */
+  const isSaveDisabled = () => {
+    const { pa_number, project_type } = state;
 
-  sleep = ms => {
-    return new Promise(resolve => setTimeout(resolve, ms));
-  };
-
-  isSaveDisabled = state => {
-    const {
-      project,
-      forceCreateNew,
-      pa_number,
-      user,
-      project_type,
-      annual_oi_annual_gross_margin_in_millions,
-      annual_revenue_in_millions,
-      irad_current_fy_cost,
-      proposed_tier,
-      proposed_tier_justification,
-    } = this.state;
-
-    if (!(project || forceCreateNew)) {
+    if (!(state.id || forceCreateNew)) {
       console.log(`Disabling Save neither project nor forceCreateNew set!`);
       return true;
     }
 
-    if (
-      project_type === PROJECT_TYPE.IRAD ||
-      project_type === PROJECT_TYPE.PROGRAM
-    ) {
-      for (const el of requiredIradPrgmKeys) {
-        if (!state[el]) {
-          console.log(
-            `Disabling Save because non-nullable field [${el}] is null/falsey!`
-          );
-          return true;
-        }
-      }
-    } else {
-      for (const el of requiredProposalKeys) {
-        if (!state[el]) {
-          console.log(
-            `Disabling Save because non-nullable field [${el}] is null/falsey!`
-          );
-          return true;
-        }
-      }
+    // Check for all required fields
+    let result = validateRequiredProperties(state);
+    if (!result.valid) {
+      console.log(`Disabling Save: ${result.message}`);
+      return true;
     }
 
     if (!user) {
@@ -275,924 +99,257 @@ class Calculator extends Component {
       return true;
     }
 
-    if (
-      project_type === PROJECT_TYPE.IRAD &&
-      Number.isNaN(parseFloat(irad_current_fy_cost))
-    ) {
-      console.log(
-        `Disabling Save because IRAD Cost (${irad_current_fy_cost}) invalid!`
-      );
-
-      return true;
-    }
-    if (
-      project_type === PROJECT_TYPE.PROGRAM &&
-      (Number.isNaN(parseFloat(annual_oi_annual_gross_margin_in_millions)) ||
-        Number.isNaN(parseFloat(annual_revenue_in_millions)))
-    ) {
-      console.log(`Disabling Save because Program Cost/Revenue invalid!
-      - annual_oi_annual_gross_margin_in_millions: ${annual_oi_annual_gross_margin_in_millions}
-      - annual_revenue_in_millions: ${annual_revenue_in_millions}`);
+    // Validate cost revenue fields
+    result = validateCostRevenue(state);
+    if (!result.valid) {
+      console.log(`Disabling Save: ${result.message}`);
       return true;
     }
 
-    if (proposed_tier && !proposed_tier_justification) {
-      console.log(
-        `Disabling Save because Tier Proposed by no justification given!`
-      );
+    // If override tier provided, ensure a justification is provided as well.
+    result = validateOverride(state);
+    if (!result.valid) {
+      console.log(`Disabling Save: ${result.message}`);
       return true;
     }
-
-    console.log(`Save Button valid!`);
     return false;
   };
 
-  saveToDatabase = async (forceNewProject = false) => {
-    this.setState({
-      buttonSave: BUTTON_STATE.PROCESSING,
-    });
-    const { state } = this;
-    const { user } = this.state;
-    const { project_id } = this.props;
+  const saveAsNewTiering = async () => {
+    setSaveBtnStatus(BUTTON_STATE.PROCESSING);
+    try {
+      const result = await mutations
+        .saveAsNewTiering({ ...state, project, last_edited_by: user })
+        .unwrap();
+      mutations.setPayload({ project_id: result.id });
+      setSaveBtnStatus(BUTTON_STATE.SAVED);
+    } catch (err) {
+      setSaveBtnStatus(BUTTON_STATE.PROCESS_FAILED);
+    } finally {
+      setSaveModalVisible(false);
+      await sleep(1500);
+      setSaveBtnStatus(BUTTON_STATE.STANDBY);
+    }
+  };
+
+  const saveTiering = async () => {
+    setSaveBtnStatus(BUTTON_STATE.PROCESSING);
+    try {
+      await mutations.saveTiering({ ...state, project, last_edited_by: user });
+      setSaveBtnStatus(BUTTON_STATE.SAVED);
+    } catch {
+      setSaveBtnStatus(BUTTON_STATE.PROCESS_FAILED);
+    } finally {
+      await sleep(1500);
+      setSaveBtnStatus(BUTTON_STATE.STANDBY);
+    }
+  };
+
+  const saveToDatabase = async (forceNewProject = false) => {
+    setSaveModalVisible(false);
     if (forceNewProject) {
-      API.saveAsNewTiering({ ...state, last_edited_by: user })
-        .then(resp => {
-          console.log("!!! Save response: ");
-          console.log(resp);
-          this.setState({ project: resp.id });
-          // eslint-disable-next-line no-restricted-globals
-          history.pushState(
-            { project_id: resp.id },
-            "Tiering",
-            `/score-calculator/${resp.id}`
-          );
-
-          return resp.id;
-        })
-        .then(async new_id => {
-          await this.sleep(1000);
-          this.setState({
-            buttonSave: BUTTON_STATE.SAVED,
-          });
-
-          // Reload to render new values
-          await API.loadProjectData(new_id).then(resp => {
-            this.setState({
-              ...resp,
-              project: resp.project_id,
-              last_editor: resp.last_edited_by,
-              last_edited_by: resp.last_edited_by,
-            });
-
-            // Update project_id in URL bar if it has changed
-            if (resp.project_id && project_id !== resp.project_id) {
-              // eslint-disable-next-line no-restricted-globals
-              history.pushState(
-                { project_id: resp.project_id },
-                "Tiering",
-                `/score-calculator/${resp.project_id}`
-              );
-            }
-
-            return resp;
-          });
-
-          await this.sleep(1500);
-          this.setState({
-            buttonSave: BUTTON_STATE.STANDBY,
-          });
-        });
+      saveAsNewTiering();
     } else {
-      await API.saveTiering({ ...state, last_edited_by: user }).then(
-        async resp => {
-          this.setState({ project: resp.id, forceCreateNew: false });
-
-          await this.sleep(1000);
-          this.setState({
-            buttonSave: BUTTON_STATE.SAVED,
-          });
-
-          // Reload to render new values
-          API.loadProjectData(resp.id).then(projData => {
-            this.setState({
-              ...projData,
-              project: projData.id,
-              last_editor: projData.last_edited_by,
-              last_edited_by: projData.last_edited_by,
-              forceCreateNew: false,
-            });
-
-            // Update project_id in URL bar if it has changed
-            if (project_id !== projData.project_id) {
-              // eslint-disable-next-line no-restricted-globals
-              history.pushState(
-                { project_id: projData.project_id },
-                "Tiering",
-                `/score-calculator/${projData.project_id}`
-              );
-            }
-
-            return projData;
-          });
-        }
-      );
-
-      await this.sleep(1500);
-      this.setState({
-        buttonSave: BUTTON_STATE.STANDBY,
-      });
+      saveTiering();
     }
   };
 
-  onSaveClicked = () => {
-    const { projectNameEdited } = this.state;
-
-    if (projectNameEdited) {
-      this.setState({ saveModalVisible: true });
+  const onSaveClicked = () => {
+    // If a known project is loaded (i.e. ID is not null) and the project name has
+    // changed, confirm rename/new project operation
+    if (project !== null && oldName?.length > 0 && oldName !== state.proj_description) {
+      setSaveModalVisible(true);
     } else {
-      this.saveToDatabase().then(() => {
-        const { proj_description } = this.state;
-        this.setState({ oldName: proj_description });
-      });
+      // If project is unknown create a new one
+      saveToDatabase(project === null);
     }
   };
 
-  /* Sets the default values for each option, if they're null */
-  proposalDropdownHelper = vars => {
-    //! FIXME: This function knowingly mutates function parameters.
-    if (
-      vars.proposal_contract_types !== undefined &&
-      vars.proposal_contract_type === null
-    ) {
-      vars.proposal_contract_type = last(vars.proposal_contract_types);
-    }
-    if (
-      vars.strategic_importances !== undefined &&
-      vars.strategic_importance === null
-    ) {
-      vars.strategic_importance = first(vars.strategic_importances);
-    }
-    if (vars.program_types !== undefined && vars.program_type === null) {
-      vars.program_type = last(vars.program_types);
-    }
-    if (vars.solution_types !== undefined && vars.solution_type === null) {
-      vars.solution_type = last(vars.solution_types);
-    }
-    if (vars.sole_sources !== undefined && vars.sole_source === null) {
-      vars.sole_source = last(vars.sole_sources);
-    }
-    if (vars.l3harris_roles !== undefined && vars.l3harris_role === null) {
-      vars.l3harris_role = last(vars.l3harris_roles);
-    }
-    if (
-      vars.strategic_beachheads !== undefined &&
-      vars.strategic_beachhead === ""
-    ) {
-      vars.strategic_beachhead = last(vars.strategic_beachheads);
-    }
-    if (vars.opportunity_types !== undefined && vars.opportunity_type === "") {
-      vars.opportunity_type = first(vars.opportunity_types);
-    }
-  };
-
-  render() {
-    const {
-      project,
-      projects,
-      proj_description,
-      saveModalVisible,
-      oldName,
-      pa_number,
-      sector,
-      segment,
-      project_type,
-      contract_type,
-      contract_types,
-      opportunity_id,
-      division,
-      mp,
-      business_unit,
-      contracts_manager,
-      // TODO: Manager emails unused. Leaving for compatibility but should be removed.
-      /* eslint-disable no-unused-vars */
-      contracts_manager_email,
-      finance_manager,
-      finance_manager_email,
-      program_manager,
-      program_manager_email,
-      /* eslint-enable no-unused-vars */
-      start_date,
-      end_date,
-      contract_value,
-      customer,
-      customers,
-      dependency,
-      dependencies,
-      mr,
-      mrs,
-      schedule,
-      schedules,
-      strategic,
-      strategics,
-      sub_k_sc,
-      subkscs,
-      technical,
-      technicals,
-      proposal_contract_type,
-      proposal_contract_types,
-      strategic_importance,
-      strategic_importances,
-      program_type,
-      program_types,
-      solution_type,
-      solution_types,
-      sole_source,
-      sole_sources,
-      l3harris_role,
-      l3harris_roles,
-      irad_current_fy_cost,
-      annual_revenue_in_millions,
-      annual_oi_annual_gross_margin_in_millions,
-      proposed_tier,
-      proposed_tier_justification,
-      override_tier,
-      impact,
-      risk,
-      calculated_tier,
-      final_tier,
-      user,
-      last_editor,
-      last_edited_at,
-      is_active,
-      is_active_locked,
-      buttonSave,
-      buttonIsActive,
-      searchProjectsModalVisible,
-      forceCreateNew,
-      newProjectModalVisible,
-      comments,
-      strategic_beachhead,
-      strategic_beachheads,
-      opportunity_type,
-      opportunity_types,
-    } = this.state;
-
-    const { project_id } = this.props;
-
-    //! FIXME: use of `proposalDropdownHelper` method below directly mutates the component state object.
-    this.proposalDropdownHelper(this.state);
-
-    return (
-      <>
-        <div className="columns is-desktop">
-          <div className="column">
-            <ProjectInfo
-              project={project}
-              projects={projects}
-              projectName={proj_description}
-              forceCreateNew={forceCreateNew}
-              initializeNewProject={(name, pa, type, crm) => {
-                this.setState({
-                  proj_description: name,
-                  pa_number: pa,
-                  forceCreateNew: true,
-                  is_active: true,
-                  is_active_locked: false,
-                  // Set all dropdowns to highest value
-                  contract_type: contract_types.slice(-1)[0],
-                  customer: customers.slice(-1)[0],
-                  dependency: dependencies.slice(-1)[0],
-                  mr: mrs.slice(-1)[0],
-                  schedule: schedules.slice(-1)[0],
-                  strategic: strategics.slice(-1)[0],
-                  sub_k_sc: subkscs.slice(-1)[0],
-                  technical: technicals.slice(-1)[0],
-                  proposal_contract_type: proposal_contract_types.slice(-1)[0],
-                  strategic_importance: first(strategic_importances),
-                  program_type: program_types.slice(-1)[0],
-                  solution_type: solution_types.slice(-1)[0],
-                  sole_source: sole_sources.slice(-1)[0],
-                  strategic_beachhead: last(strategic_beachheads),
-                  opportunity_type: first(opportunity_types),
-                  l3harris_role: l3harris_roles.slice(-1)[0],
-                  // Set results & other fields no null/defaults
-                  segment: "SAS",
-                  sector: "Electronic Warfare",
-                  division: "Mission Solutions",
-                  // Manager Fields
-                  contracts_manager: "Not Specified",
-                  contracts_manager_email: null,
-                  finance_manager: "Not Specified",
-                  finance_manager_email: null,
-                  program_manager: "Not Specified",
-                  program_manager_email: null,
-                  // Start and End Date fields
-                  start_date: null,
-                  end_date: null,
-                  // Contract Value field
-                  contract_value: null,
-                  project_type: type,
-                  proposed_tier: null,
-                  proposed_tier_justification: null,
-                  override_tier: null,
-                  impact: null,
-                  risk: null,
-                  calculated_tier: null,
-                  final_tier: null,
-                  last_edited_at: null,
-                  irad_current_fy_cost: null,
-                  annual_revenue_in_millions: null,
-                  annual_oi_annual_gross_margin_in_millions: null,
-                  opportunity_id: crm,
-                  mp: null,
-                  business_unit: null,
-                  // Set other page controls to defaults
-                  oldName: null,
-                  projectNameEdited: false,
-                  saveModalVisible: false,
-                  searchProjectsModalVisible: false,
-                  buttonSave: BUTTON_STATE.STANDBY,
-                  buttonIsActive: BUTTON_STATE.STANDBY,
-                  comments: "",
-                });
-              }}
-              loadProjectByNameAndPAOrCrm={(name, pa, crm) => {
-                if (project_type === PROJECT_TYPE.PROPOSAL) {
-                  API.loadProjectDataByCrm(crm).then(resp => {
-                    this.setState({
-                      ...resp,
-                      project: resp.id,
-                      last_editor: resp.last_edited_by,
-                      last_edited_by: resp.last_edited_by,
-                      forceCreateNew: false,
-                    });
-
-                    // Update project_id in URL bar if it has changed
-                    if (project_id !== resp.project_id) {
-                      // eslint-disable-next-line no-restricted-globals
-                      history.pushState(
-                        { project_id: resp.project_id },
-                        "Tiering",
-                        `/score-calculator/${resp.project_id}`
-                      );
-                    }
-
-                    return resp;
+  return (
+    <>
+      <div className="columns is-desktop">
+        <div className="column">
+          <ProjectInfo
+            project={state.id}
+            projectName={state.proj_description}
+            forceCreateNew={forceCreateNew}
+            initializeNewProject={(name, pa, type, crm) => {
+              // Clear state, set new values, and apply defaults
+              const newState = createState({
+                proj_description: name,
+                pa_number: pa,
+                opportunity_id: crm,
+                project_type: type,
+                last_edited_by: user,
+                ...getDefaultProjectOptions(projectDropdowns),
+                ...getDefaultProposalOptions(proposalDropdowns),
+              });
+              mutations.updateState(newState);
+              setForceCreateNew(true);
+              setSaveModalVisible(false);
+              setSearchModalVisible(false);
+              setIsActiveBtnStatus(BUTTON_STATE.STANDBY);
+              setSaveBtnStatus(BUTTON_STATE.STANDBY);
+            }}
+            loadProjectByNameAndPAOrCrm={(name, pa, crm) => {
+              if (state.project_type === PROJECT_TYPE.PROPOSAL) {
+                mutations.setPayload({ opportunity_id: crm });
+              } else {
+                mutations.setPayload({ proj_description: name, pa_number: pa });
+              }
+            }}
+            projectLastEditedTime={state.last_edited_at}
+            projectOnChange={opt => mutations.setPayload({ project_id: opt })}
+            isActive={state.is_active}
+            activityButtonLocked={state.is_active_locked}
+            setActive={onFieldChange("is_active")}
+            setActivityButtonLocked={onFieldChange("is_active_locked")}
+            toggleIsActive={() => {
+              // If transitioning from active --> inactive, also trigger a save.
+              setIsActiveBtnStatus(BUTTON_STATE.PROCESSING);
+              if (state.is_active) {
+                mutations
+                  .markInactive({ project: state.id, user })
+                  .unwrap()
+                  .then(() => {
+                    toast.success(
+                      `${state.proj_description} (${state.pa_number}) has been marked inactive.`
+                    );
+                  })
+                  .finally(() => {
+                    setIsActiveBtnStatus(BUTTON_STATE.STANDBY);
                   });
-                } else {
-                  API.loadProjectDataByNameAndPA(name, pa).then(resp => {
-                    this.setState({
-                      ...resp,
-                      project: resp.id,
-                      last_editor: resp.last_edited_by,
-                      last_edited_by: resp.last_edited_by,
-                      forceCreateNew: false,
-                    });
-
-                    // Update project_id in URL bar if it has changed
-                    if (project_id !== resp.project_id) {
-                      // eslint-disable-next-line no-restricted-globals
-                      history.pushState(
-                        { project_id: resp.project_id },
-                        "Tiering",
-                        `/score-calculator/${resp.project_id}`
-                      );
-                    }
-
-                    return resp;
-                  });
-                }
-              }}
-              projectLastEditedTime={last_edited_at}
-              projectNameOnChange={(newName, checkIfNameChanged = true) => {
-                if (
-                  checkIfNameChanged &&
-                  proj_description &&
-                  newName &&
-                  oldName &&
-                  newName !== oldName
-                ) {
-                  this.setState({
-                    projectNameEdited: true,
-                    proj_description: newName,
-                  });
-                } else {
-                  this.setState({
-                    proj_description: newName,
-                    projectNameEdited: false,
-                  });
-                }
-              }}
-              projectOnChange={opt => {
-                if (opt !== null) {
-                  this.setState({ project: opt });
-                  API.loadProjectData(opt)
-                    .then(resp => {
-                      this.setState({
-                        proj_description: null,
-                        project_name_edited: false,
-                        sector: "Electronic Warfare",
-                        segment: "SAS",
-                        project_type: PROJECT_TYPE.PROGRAM,
-                        irad_current_fy_cost: null,
-                        annual_revenue_in_millions: null,
-                        annual_oi_annual_gross_margin_in_millions: null,
-                        opportunity_id: null,
-                        pa_number: null,
-                        division: "Mission Solutions",
-                        mp: null,
-                        business_unit: null,
-                        contracts_manager: "Not Specified",
-                        contracts_manager_email: null,
-                        finance_manager: "Not Specified",
-                        finance_manager_email: null,
-                        program_manager: "Not Specified",
-                        program_manager_email: null,
-                        contract_value: null,
-                        start_date: null,
-                        end_date: null,
-                        proposed_tier: null,
-                        proposed_tier_justification: null,
-                        override_tier: null,
-                        impact: null,
-                        risk: null,
-                        calculated_tier: null,
-                        final_tier: null,
-                        ...resp,
-                        oldName: resp.proj_description,
-                        project: resp.id,
-                        last_editor: resp.last_edited_by,
-                        last_edited_by: resp.last_edited_by,
-                        forceCreateNew: false,
-                      });
-
-                      // Update project_id in URL bar if it has changed
-                      if (project_id !== resp.project_id) {
-                        // eslint-disable-next-line no-restricted-globals
-                        history.pushState(
-                          { project_id: resp.project_id },
-                          "Tiering",
-                          `/score-calculator/${resp.id}` // The URL will have the original version ID
-                        );
-                      }
-
-                      return resp;
-                    })
-                    .then(resp => {
-                      if (
-                        resp.constructor === Object &&
-                        Object.entries(resp).length === 0
-                      ) {
-                        // New project
-                        this.setState(this.setDefaultDropdowns);
-                        this.setState(this.setDefaultPropDropdowns);
-                        this.setState({
-                          // Set project description back to it's new value
-                          // (API will return null for this on new project)
-                          proj_description: opt.value,
-                          // Clear any other stale values
-                          proposed_tier: null,
-                          proposed_tier_justification: null,
-                          override_tier: null,
-                        });
-                      }
-                      return resp;
-                    })
-                    .then(() => {
-                      const {
-                        irad_current_fy_cost,
-                        annual_revenue_in_millions,
-                        annual_oi_annual_gross_margin_in_millions,
-                      } = this.state;
-
-                      this.setState({
-                        irad_current_fy_cost: parseFloat(
-                          irad_current_fy_cost
-                        ).toFixed(2),
-                        annual_revenue_in_millions: parseFloat(
-                          annual_revenue_in_millions
-                        ).toFixed(2),
-                        annual_oi_annual_gross_margin_in_millions: parseFloat(
-                          annual_oi_annual_gross_margin_in_millions
-                        ).toFixed(2),
-                      });
-                    });
-                } else {
-                  this.setState({ project: null });
-                  this.setState({
-                    proj_description: null,
-                    sector: "Electronic Warfare",
-                    segment: "SAS",
-                    project_type: PROJECT_TYPE.PROGRAM,
-                    irad_current_fy_cost: null,
-                    annual_revenue_in_millions: null,
-                    annual_oi_annual_gross_margin_in_millions: null,
-                    opportunity_id: null,
-                    pa_number: null,
-                    division: "Mission Solutions",
-                    mp: null,
-                    business_unit: null,
-                    contracts_manager: "Not Specified",
-                    contracts_manager_email: null,
-                    finance_manager: "Not Specified",
-                    finance_manager_email: null,
-                    program_manager: "Not Specified",
-                    program_manager_email: null,
-                    contract_value: null,
-                    start_date: null,
-                    end_date: null,
-                    proposed_tier: null,
-                    proposed_tier_justification: null,
-                    override_tier: null,
-                    impact: null,
-                    risk: null,
-                    calculated_tier: null,
-                    final_tier: null,
-                    forceCreateNew: false,
-                  });
-                  API.loadDropdownOptions().then(resp =>
-                    this.setState({
-                      contract_type: resp.contract_types.slice(-1)[0],
-                      customer: resp.customers.slice(-1)[0],
-                      dependency: resp.dependencies.slice(-1)[0],
-                      mr: resp.mrs.slice(-1)[0],
-                      schedule: resp.schedules.slice(-1)[0],
-                      strategic: resp.strategics.slice(-1)[0],
-                      sub_k_sc: resp.subkscs.slice(-1)[0],
-                      technical: resp.technicals.slice(-1)[0],
-                    })
-                  );
-                  API.loadProposalDropdownOptions().then(resp =>
-                    this.setState({
-                      proposal_contract_type: resp.proposal_contract_types.slice(
-                        -1
-                      )[0],
-                      strategic_importance: first(strategic_importances),
-                      program_type: resp.program_types.slice(-1)[0],
-                      solution_type: resp.solution_types.slice(-1)[0],
-                      sole_source: resp.sole_sources.slice(-1)[0],
-                      l3harris_role: resp.l3harris_roles.slice(-1)[0],
-                      strategic_beachhead: last(resp.strategic_beachheads),
-                      opportunity_type: first(resp.strategic_beachheads),
-                    })
-                  );
-
-                  // eslint-disable-next-line no-restricted-globals
-                  history.pushState(
-                    { project_id: "" },
-                    "Tiering",
-                    `/score-calculator/`
-                  );
-                }
-              }}
-              isActive={is_active}
-              activityButtonLocked={is_active_locked}
-              setActive={value => this.setState({ is_active: value })}
-              setActivityButtonLocked={value => {
-                this.setState({ is_active_locked: value });
-              }}
-              toggleIsActive={async () => {
-                // If transitioning from active --> inactive, also trigger a save.
-                await this.setState({
-                  buttonIsActive: BUTTON_STATE.PROCESSING,
-                });
-
-                if (is_active) {
-                  API.markProjectInactive(project, user)
-                    .then(() => this.setState({ is_active: false }))
-                    .then(() => {
-                      this.setState({ buttonIsActive: BUTTON_STATE.STANDBY });
-                      toast.success(
-                        `${proj_description} (${pa_number}) has been marked Inactive`
-                      );
-                    })
-                    .then(() => {
-                      API.loadProjectData(project).then(resp => {
-                        this.setState({
-                          ...resp,
-                          last_editor: resp.last_edited_by,
-                        });
-                      });
-                    });
-                }
+              } else {
                 // Just flip state, no save
-                else {
-                  await this.setState({ is_active: !is_active });
-                  this.setState({ buttonIsActive: BUTTON_STATE.STANDBY });
-                }
-              }}
-              toggleState={buttonIsActive}
-              paNumber={pa_number}
-              paNumberOnChange={event => {
-                this.handleRecalculate(event, "pa_number", true);
-              }}
-              opCrmID={opportunity_id}
-              opCrmIDOnChange={event => {
-                this.handleRecalculate(event, "opportunity_id", true);
-              }}
-              sector={sector}
-              sectorOnChange={event => {
-                this.handleRecalculate(event, "sector");
-              }}
-              segment={segment}
-              segmentOnChange={event => {
-                this.handleRecalculate(event, "segment");
-              }}
-              projectType={project_type}
-              onChangeProjectType={opt => {
-                this.handleRecalculate(opt, "project_type");
-              }}
-              division={division}
-              divisionOnChange={opt => this.setState({ division: opt.value })}
-              majorProgram={mp}
-              majorProgramOnChange={e => this.setState({ mp: e.target.value })}
-              contractsManager={contracts_manager}
-              contractsManagerOnChange={opt => {
-                this.setState({ contractsManager: opt.value });
-              }}
-              financeManager={finance_manager}
-              financeManagerOnChange={opt => {
-                this.setState({ financeManager: opt.value });
-              }}
-              programManager={program_manager}
-              programManagerOnChange={opt => {
-                this.setState({ programManager: opt.value });
-              }}
-              contractValue={contract_value}
-              contractValueOnChange={opt => {
-                this.setState({ contractValue: opt.value });
-              }}
-              startDate={start_date}
-              startDateOnChange={opt => this.setState({ startDate: opt.value })}
-              endDate={end_date}
-              endDateOnChange={opt => this.setState({ endDate: opt.value })}
-              businessUnit={business_unit}
-              businessUnitOnChange={e => {
-                this.setState({ business_unit: e.target.value });
-              }}
-              contractType={proposal_contract_type}
-              contractTypeOnChange={e => {
-                this.setState({ proposal_contract_type: e });
-                this.handleRecalculate(e, "proposal_contract_type", true, true);
-              }}
-              projectProposalValueOnChange={e => {
-                this.setState({ annual_revenue_in_millions: e });
-                this.handleRecalculate(
-                  e,
-                  "annual_revenue_in_millions",
-                  true,
-                  true
-                );
-              }}
-              soleSourceOnChange={e => {
-                this.setState({ sole_source: e });
-                this.handleRecalculate(e, "sole_source", true, true);
-              }}
-              l3HarrisRoleOnChange={e => {
-                this.setState({ l3harris_role: e });
-                this.handleRecalculate(e, "l3arris_role", true, true);
-              }}
-              sectorAutoOnChange={e => {
-                this.setState({ sector: e });
-                this.handleRecalculate(e, "sector", true, true);
-              }}
-              searchProjectsModalVisible={searchProjectsModalVisible}
-              setSearchProjectsModalVisible={x => {
-                this.setState({ searchProjectsModalVisible: x });
-              }}
-              newProjectModalVisible={newProjectModalVisible}
-              setNewProjectModalVisible={x => {
-                this.setState({ newProjectModalVisible: x });
-              }}
-              toggleVisibleModals={() => {
-                this.setState({
-                  newProjectModalVisible: !newProjectModalVisible,
-                  searchProjectsModalVisible: !searchProjectsModalVisible,
-                });
-              }}
-            />
-            <CostField
-              project={project}
-              projectType={project_type}
-              iradCost={irad_current_fy_cost}
-              iradCostOnChange={event => {
-                this.handleRecalculate(event, "irad_current_fy_cost", true);
-              }}
-              programRevenue={annual_revenue_in_millions}
-              programRevenueOnChange={event => {
-                this.handleRecalculate(
-                  event,
-                  "annual_revenue_in_millions",
-                  true
-                );
-              }}
-              programOI={annual_oi_annual_gross_margin_in_millions}
-              programOIOnChange={event => {
-                this.handleRecalculate(
-                  event,
-                  "annual_oi_annual_gross_margin_in_millions",
-                  true
-                );
-              }}
-              forceCreateNew={forceCreateNew}
-            />
+                mutations.updateState("is_active", !state.is_active);
+                setIsActiveBtnStatus(BUTTON_STATE.STANDBY);
+              }
+            }}
+            toggleState={isActiveBtnStatus}
+            paNumber={state.pa_number}
+            opCrmID={state.opportunity_id}
+            sector={state.sector}
+            segment={state.segment}
+            projectType={state.project_type}
+            division={state.division}
+            majorProgram={state.mp}
+            businessUnit={state.business_unit}
+            internationalDomesticCommercialOnChange={() => {}}
+            searchProjectsModalVisible={searchModalVisible}
+            setSearchProjectsModalVisible={setSearchModalVisible}
+            newProjectModalVisible={newProjectModalVisible}
+            setNewProjectModalVisible={setNewProjectModalVisible}
+            toggleVisibleModals={() => {
+              setNewProjectModalVisible(open => !open);
+              setSearchModalVisible(open => !open);
+            }}
+            programManager={state.program_manager}
+            contractsManager={state.contracts_manager}
+            financeManager={state.finance_manager}
+            startDate={state.start_date}
+            endDate={state.end_date}
+            contractValue={state.contract_value}
+            onFieldChange={onFieldChange}
+          />
+          <CostField
+            project={state.id}
+            projectType={state.project_type}
+            iradCost={state.irad_current_fy_cost?.toString()}
+            iradCostOnChange={onFieldChange("irad_current_fy_cost")}
+            programRevenue={state.annual_revenue_in_millions?.toString()}
+            programRevenueOnChange={onFieldChange("annual_revenue_in_millions")}
+            programOI={state.annual_oi_annual_gross_margin_in_millions?.toString()}
+            programOIOnChange={onFieldChange(
+              "annual_oi_annual_gross_margin_in_millions"
+            )}
+            forceCreateNew={forceCreateNew}
+          />
 
-            <UserIdentification
-              user={user}
-              userOnChange={event => {
-                this.setState({ last_edited_by: event.target.value });
-              }}
-              project={project}
-              lastEditor={last_editor}
-              lastEditedAt={last_edited_at}
-              forceCreateNew={forceCreateNew}
-            />
-          </div>
-          <div className="column" style={{ flexGrow: 10 }}>
-            <Questionnaire
-              project_type={project_type}
-              // Project Name - For purposes of validating dropdowns
-              project={project}
-              projectName={proj_description}
-              // Sector - For purposes of validating strategic importance field
-              sector={sector}
-              // Contract Type
-              proposalContractType={proposal_contract_type}
-              proposalContractTypeOnChange={e => {
-                this.handleRecalculate(e, "proposal_contract_type");
-              }}
-              proposalContractTypes={proposal_contract_types}
-              // Strategic Importance
-              strategicImportance={strategic_importance}
-              strategicImportanceOnChange={e => {
-                this.handleRecalculate(e, "strategic_importance");
-              }}
-              strategicImportances={strategic_importances}
-              // Program Type
-              programType={program_type}
-              programTypeOnChange={e => {
-                this.handleRecalculate(e, "program_type");
-              }}
-              programTypes={program_types}
-              // Solution Type
-              solutionType={solution_type}
-              solutionTypeOnChange={e => {
-                this.handleRecalculate(e, "solution_type");
-              }}
-              solutionTypes={solution_types}
-              // Sole Source
-              soleSource={sole_source}
-              soleSourceOnChange={e => {
-                this.handleRecalculate(e, "sole_source");
-              }}
-              soleSources={sole_sources}
-              // L3Harris Role
-              l3HarrisRole={l3harris_role}
-              l3HarrisRoleOnChange={e => {
-                this.handleRecalculate(e, "l3harris_role");
-              }}
-              l3HarrisRoles={l3harris_roles}
-              // Strategic Beachhead
-              strategicBeachhead={strategic_beachhead}
-              strategicBeachheads={strategic_beachheads}
-              strategicBeachheadOnChange={event => {
-                this.handleRecalculate(event, "strategic_beachhead");
-              }}
-              // OpportunityType
-              opportunityType={opportunity_type}
-              opportunityTypes={opportunity_types}
-              opportunityTypeOnChange={event => {
-                this.handleRecalculate(event, "opportunity_type");
-              }}
-              // Contract Type
-              contractType={contract_type}
-              contractTypes={contract_types}
-              contractTypeOnChange={e => {
-                this.handleRecalculate(e, "contract_type");
-              }}
-              // Customer
-              customer={customer}
-              customers={customers}
-              customerOnChange={e => {
-                this.handleRecalculate(e, "customer");
-              }}
-              // Dependency
-              dependency={dependency}
-              dependencies={dependencies}
-              dependencyOnChange={e => {
-                this.handleRecalculate(e, "dependency");
-              }}
-              // MR
-              mr={mr}
-              mrs={mrs}
-              mrOnChange={e => {
-                this.handleRecalculate(e, "mr");
-              }}
-              // Schedule
-              schedule={schedule}
-              schedules={schedules}
-              scheduleOnChange={e => {
-                this.handleRecalculate(e, "schedule");
-              }}
-              // Strategic
-              strategic={strategic}
-              strategics={strategics}
-              strategicOnChange={e => {
-                this.handleRecalculate(e, "strategic");
-              }}
-              // Sub K/SC
-              sub_k_sc={sub_k_sc}
-              sub_k_scs={subkscs}
-              sub_k_scOnChange={e => {
-                this.handleRecalculate(e, "sub_k_sc");
-              }}
-              // Technical
-              technical={technical}
-              technicals={technicals}
-              technicalOnChange={e => {
-                this.handleRecalculate(e, "technical");
-              }}
-              forceCreateNew={forceCreateNew}
-            />
-            <ResultsSection
-              project_type={project_type}
-              impact={impact}
-              risk={risk}
-              tier={calculated_tier}
-              finalTier={final_tier}
-            />
-            <Comment
-              comments={comments}
-              CommentOnChange={event => {
-                this.setState({ comments: event ? event.target.value : "" });
-              }}
-            />
-            <Overrides
-              proposedTier={proposed_tier}
-              proposedTierOnChange={opt => {
-                this.setState({
-                  proposed_tier: opt ? opt.value : null,
-                });
-                this.handleRecalculate(opt, "proposed_tier");
-              }}
-              proposedTierJustification={proposed_tier_justification}
-              proposedTierJustificationOnChange={opt => {
-                this.setState({
-                  proposed_tier_justification: opt ? opt.value : null,
-                });
-              }}
-              overrideTier={override_tier}
-              overrideTierOnChange={opt => {
-                console.log("OVERRIDE UPDATED!");
-                this.setState({
-                  override_tier: opt ? opt.value : null,
-                });
-
-                this.handleRecalculate(opt, "override_tier");
-              }}
-            />
-          </div>
+          <UserIdentification
+            user={user}
+            userOnChange={onFieldChange("last_edited_by")}
+            project={state.id}
+            lastEditor={state.last_edited_by}
+            lastEditedAt={state.last_edited_at}
+          />
         </div>
-        <Button
-          style={{ fontSize: "1.3em" }}
-          disabled={this.isSaveDisabled(this.state)}
-          onClick={this.onSaveClicked}
-          status={buttonSave}
-        >
-          Save to Database
-        </Button>
-        <ToastContainer />
-        {/* Passing `true` to saveToDatabase forces API to create a
+        <div className="column" style={{ flexGrow: 10 }}>
+          {state.project_type === PROJECT_TYPE.PROPOSAL ? (
+            <ProposalProjectStatus
+              // Project Name - For purposes of validating dropdowns
+              project={state.id}
+              projectName={state.proj_description}
+              // Sector - For purposes of validating strategic importance field
+              sector={state.sector}
+              proposalContractType={state.proposal_contract_type}
+              strategicImportance={state.strategic_importance}
+              programType={state.program_type}
+              solutionType={state.solution_type}
+              soleSource={state.sole_source}
+              l3HarrisRole={state.l3harris_role}
+              strategicBeachhead={state.strategic_beachhead}
+              opportunityType={state.opportunity_type}
+              // onFieldChange used for onChange method for all previous props
+              onFieldChange={onFieldChange}
+              forceCreateNew={forceCreateNew}
+            />
+          ) : (
+            <ProjectStatus
+              // Project Name - For purposes of validating dropdowns
+              project={state.id}
+              contractType={state.contract_type}
+              customer={state.customer}
+              dependency={state.dependency}
+              mr={state.mr}
+              schedule={state.schedule}
+              strategic={state.strategic}
+              sub_k_sc={state.sub_k_sc}
+              technical={state.technical}
+              forceCreateNew={forceCreateNew}
+              // onFieldChange used for onChange method for all previous props
+              onFieldChange={onFieldChange}
+            />
+          )}
+          <ResultsSection
+            project_type={state.project_type}
+            impact={tiering?.impact}
+            risk={tiering?.risk}
+            tier={tiering?.tier}
+            finalTier={tiering?.final_tier}
+          />
+          <Comment
+            comments={state.comments}
+            CommentOnChange={onFieldChange("comments")}
+          />
+          <Overrides
+            proposedTier={state.proposed_tier}
+            proposedTierJustification={state.proposed_tier_justification}
+            overrideTier={state.override_tier}
+            onFieldChange={onFieldChange}
+          />
+        </div>
+      </div>
+      <Button
+        style={{ fontSize: "1.3em" }}
+        disabled={isSaveDisabled()}
+        onClick={onSaveClicked}
+        status={saveBtnStatus}
+      >
+        Save to Database
+      </Button>
+      <ToastContainer />
+      {/* Passing `true` to saveToDatabase forces API to create a
             new row rather than editing the existing one.      */}
-        <SelectSaveActionModal
-          visible={saveModalVisible}
-          newName={proj_description}
-          oldName={oldName}
-          buttonCancelAction={() => this.setState({ saveModalVisible: false })}
-          buttonSaveAction={() => {
-            const { proj_description } = this.state;
-            this.saveToDatabase().then(() => {
-              this.setState({
-                saveModalVisible: false,
-                oldName: proj_description,
-                projectNameEdited: false,
-              });
-            });
-          }}
-          buttonCreateAction={() => {
-            const { proj_description } = this.state;
-            this.saveToDatabase(true).then(() => {
-              this.setState({
-                saveModalVisible: false,
-                oldName: proj_description,
-                projectNameEdited: false,
-              });
-            });
-          }}
-        />
-      </>
-    );
-  }
-}
+      <SelectSaveActionModal
+        visible={saveModalVisible}
+        newName={state.proj_description}
+        oldName={oldName || state.proj_description}
+        buttonCancelAction={() => setSaveModalVisible(false)}
+        buttonSaveAction={() => saveToDatabase()}
+        buttonCreateAction={() => saveToDatabase(true)}
+      />
+    </>
+  );
+};
 
 export default Calculator;

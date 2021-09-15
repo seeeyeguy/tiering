@@ -49,6 +49,9 @@ if [ "$RUN_SETUP_DJANGO" = "true" ]; then
     # - IPSA -> Geospatial
     python manage.py runscript score_calculator.scripts.fix_org_data
 
+    # Load CRM-to-Tiering value mappings
+    python manage.py runscript tiering.scripts.load_crm_tiering_mappings
+
     # If not running as root user then execute the command below
     if ! [ $(id -u) = 0 ]; then
         env | sudo tee -a /etc/environment > /dev/null

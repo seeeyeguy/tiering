@@ -1,5 +1,6 @@
 import logging
 from tiering.models.crm import CRM
+from tiering.models.CRMTieringMapping import CRMTieringMapping
 
 LOGGER = logging.getLogger(__name__)
 
@@ -8,6 +9,7 @@ IGNORED_CONTRACT_TYPES = [
     "Multiple",
     "Other Contract Type",
     "Rental Agreement",
+    "TBD",
 ]
 
 CONTRACT_TYPES = {
@@ -18,28 +20,29 @@ CONTRACT_TYPES = {
         "Grant",
         "IDIQ",
         "T&M",
-        "T&M- Time and Materials",
+        "T&M-Time and Materials",
     ],
     "3 - CPLOE": ["CPAFLOE", "CPFFLOE"],
     "5 - Cost Plus": [
         "Cost No Fee",
-        "Cost Plus Fixed Fee(CPFF)",
+        "Cost Plus Fixed Fee (CPFF)",
         "CP",
         "CP Other",
         "CP Other-Cost Plus Other",
         "CPAF",
-        "CPAF-Cost Plust Award Fee",
+        "CPAF-Cost Plus Award Fee",
         "CPFF",
-        "CPFF-Cost Plust Fixed Fee",
+        "CPFF-Cost Plus Fixed Fee",
         "CPIF",
         "CPIF/AF",
         "CPIF-Cost Plus Incentive Fee",
         "CR-Cost Reimbursable",
-        "Purchase Order/Task Oder",
+        "CS-Cost Sharing",
+        "Purchase Order/Task Order",
     ],
     "9 - Fixed Price": [
         "FFP",
-        "FFP-Firm Firxed Price",
+        "FFP-Firm Fixed Price",
         "FP (Other)",
         "FPAF",
         "FPAF-Fixed Price Award Fee",
@@ -49,12 +52,29 @@ CONTRACT_TYPES = {
         "PO",
     ],
 }
-COMPETITION_TYPES = {"Sole Source": "9 - Yes", "Competitive": "0 - No"}
+COMPETITION_TYPES = {
+    "0 - No": [
+        "Competitive",
+        "To Be Determined",
+        "IDIQ - Competitive",
+        "Task/Delivery Order - Competitive",
+    ],
+    "9 - Yes": [
+        "Sole Source",
+        "IDIQ - Sole Source",
+        "Task/Delivery Order - Sole Source"],
+}
 BUSINESS_ARRANGEMENTS = {
-    "1 - Supplier": ["Supplier"],
-    "3 - Subcontractor to L3H": ["Subcontractor", "Sub Contractor"],
+    "1 - Supplier": ["Supplier", "Commercial"],
+    "3 - Subcontractor to L3H": [
+        "Subcontractor",
+        "Sub Contractor",
+        "Subcontractor - L3Harris Intersegment",
+        "Sub Contractor - L3Harris Intersegment",
+        "Sub Contractor - Harris Intersegment",
+    ],
     "5 - Subcontract, Sub Prime": ["Subcontract", "Sub Contract", "Sub Prime"],
-    "9 - Prime, Partnership, JV": ["Prime", "Partnership", "JV"],
+    "9 - Prime, Partnership, JV": ["Prime", "Partnership", "Joint Venture"],
 }
 BUSINESS_TYPES = {
     "Domestic_Govt": "1 - Domestic Government",
@@ -197,7 +217,7 @@ def get_crm_sector(business_area: str):
     text.
 
     Return:
-    String containing the Tiering project sector sector found in the
+    String containing the Tiering project sector found in the
     crm business area field.
     """
     if business_area:
@@ -206,6 +226,32 @@ def get_crm_sector(business_area: str):
             sector = business_area_split[1]
             if sector in list(SECTORS.keys()):
                 return SECTORS[sector]
+    return None
+
+
+def get_crm_division(business_area: str):
+    """
+    Given a crm business area field, return Tiering project division
+    text. This only works if Division values are unique (i.e., two
+    different Sectors in CRM can't use the same Division value). If this
+    changes, please rewrite this function.
+
+    Return:
+    String containing the Tiering project division found in the crm
+    business area field.
+    """
+    if business_area:
+        crm_tier_mapping = CRMTieringMapping.objects.filter(
+            crm_field="Division",
+            crm_value=business_area,
+        )
+        if crm_tier_mapping and len(crm_tier_mapping) == 1:
+            crm_tier_mapping = crm_tier_mapping[0]
+            if (
+                crm_tier_mapping.tiering_ui_value is not None \
+                and crm_tier_mapping.tiering_ui_value != ""
+            ):
+                return crm_tier_mapping.tiering_ui_value
     return None
 
 
