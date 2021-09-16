@@ -1,5 +1,5 @@
 /* eslint-disable import/no-extraneous-dependencies */
 import { setupWorker } from "msw";
-import { handlers } from "./handlers";
+import { calculatorHandlers } from "./calculator/handlers";
 
-export const worker = setupWorker(...handlers);
+export const worker = setupWorker(...calculatorHandlers);

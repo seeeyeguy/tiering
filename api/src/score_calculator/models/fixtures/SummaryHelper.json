@@ -51,7 +51,7 @@
         "model": "score_calculator.summaryhelper",
         "pk": 7,
         "fields": {
-            "weight": 7.002000000000001,
+            "weight": 7.0,
             "score": 6,
             "contract_type_hidden": "CPIF/CPAF",
             "contract_type": "6 - CPIF/CPAF",

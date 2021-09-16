@@ -27,11 +27,9 @@ const addIfNotIncluded = (options, newOption) => {
 
 const Overrides = ({
   proposedTier,
-  proposedTierOnChange,
   proposedTierJustification,
-  proposedTierJustificationOnChange,
   overrideTier,
-  overrideTierOnChange,
+  onFieldChange,
 }) => {
   const [userIsAdmin, setUserIsAdmin] = useState(false);
 
@@ -59,10 +57,8 @@ const Overrides = ({
         <Select
           title="Proposed Tier"
           options={makeSelectOptions(DropdownOptions.tiers)}
-          value={
-            proposedTier ? { label: proposedTier, value: proposedTier } : null
-          }
-          onChange={proposedTierOnChange}
+          value={proposedTier ? { label: proposedTier, value: proposedTier } : null}
+          onChange={onFieldChange("proposed_tier")}
         />
       </div>
 
@@ -74,7 +70,7 @@ const Overrides = ({
             proposedTier && !proposedTierJustification ? "is-invalid" : null
           }`}
           value={proposedTierJustification ? justificationOpt : null}
-          onChange={proposedTierJustificationOnChange}
+          onChange={onFieldChange("proposed_tier_justification")}
           options={justificationOptions}
           isDisabled={!proposedTier}
           placeholder={
@@ -94,10 +90,8 @@ const Overrides = ({
               ? "Authorized, Select Override..."
               : "You are not authorized to Override"
           }
-          value={
-            overrideTier ? { label: overrideTier, value: overrideTier } : null
-          }
-          onChange={overrideTierOnChange}
+          value={overrideTier ? { label: overrideTier, value: overrideTier } : null}
+          onChange={onFieldChange("override_tier")}
           disabled={!userIsAdmin}
         />
       ) : (

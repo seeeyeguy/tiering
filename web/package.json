@@ -2,13 +2,18 @@
   "name": "@tiering/web",
   "version": "0.1.0",
   "private": true,
+  "jest": {
+    "transformIgnorePatterns": [
+      "node_modules/(?!(@pmo-common))/"
+    ]
+  },
   "scripts": {
     "start": "react-scripts start",
     "build": "react-scripts build",
-    "test": "react-scripts test --watchAll=false --transformIgnorePatterns \"node_modules/(?!(@pmo-common))/\"",
+    "test": "react-scripts test --env=jest-environment-jsdom-sixteen --watchAll=false",
+    "test:watch": "react-scripts test --env=jest-environment-jsdom-sixteen",
     "eject": "react-scripts eject",
-    "flow": "flow",
-    "postinstall": "flow-typed install"
+    "lint": "eslint 'src/**/*.js'"
   },
   "browserslist": {
     "production": [
@@ -55,6 +60,7 @@
     "react-spinners": "^0.8.1",
     "react-toastify": "^5.5.0",
     "react-virtualized": "^9.21.2",
+    "redux-logger": "^3.0.6",
     "styled-components": "^4.3.2"
   },
   "devDependencies": {
@@ -69,8 +75,10 @@
     "eslint-plugin-prettier": "^3.1.0",
     "eslint-plugin-react": "^7.14.3",
     "eslint-plugin-react-hooks": "^1.7.0",
+    "eslint-plugin-testing-library": "^4.12.0",
     "flow-bin": "^0.108.0",
     "flow-typed": "^3.3.1",
+    "jest-environment-jsdom-sixteen": "^2.0.0",
     "msw": "^0.29.0",
     "prettier": "^1.18.2",
     "typescript": "^3.6.3"

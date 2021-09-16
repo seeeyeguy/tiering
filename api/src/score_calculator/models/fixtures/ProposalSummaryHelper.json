@@ -32,7 +32,7 @@
     "pk": 2,
     "fields": {
       "weight": 0.5,
-      "score": 0.5,
+      "score": 1,
       "proposal_contract_type_hidden": "1 - FPLOE, T&M",
       "proposal_contract_type": "1 - FPLOE, T&M",
       "strategic_importance_hidden": "1 - Very Low",
@@ -60,7 +60,7 @@
     "pk": 3,
     "fields": {
       "weight": 1.0,
-      "score": 1,
+      "score": 3,
       "proposal_contract_type_hidden": "3 - CPLOE",
       "proposal_contract_type": "3 - CPLOE",
       "strategic_importance_hidden": "3 - Low",

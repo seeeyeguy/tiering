@@ -6,6 +6,7 @@ const props = {
   proposedTier: 1,
   proposedTierJustification:
     "Team makeup is of sufficient maturity to mitigate the risks",
+  onFieldChange: jest.fn(),
 };
 
 test("test rendering of override fields", () => {
@@ -26,7 +27,5 @@ test("test rendering of override fields values", () => {
     within(justificationWrapper).getByText(
       "Team makeup is of sufficient maturity to mitigate the risks"
     )
-  ).toHaveTextContent(
-    "Team makeup is of sufficient maturity to mitigate the risks"
-  );
+  ).toHaveTextContent("Team makeup is of sufficient maturity to mitigate the risks");
 });

@@ -57,6 +57,9 @@ class CRM(CRMModel):
     end_customer_name = models.TextField(
         db_column="ELOGIC_END_CUSTOMER_NAME", blank=True, null=True
     )
+    corporate_campaignidname = models.TextField(
+        db_column="L3T_CORPORATE_CAMPAIGNIDNAME", blank=True, null=True
+    )
 
     class Meta(CRMModel.Meta):
         managed = False  # Read-Only connection to FDW.

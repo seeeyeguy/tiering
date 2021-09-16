@@ -15,7 +15,8 @@ if [ "$RUN_SETUP_DJANGO" = "true" ]; then
 
     # Install Tiering Fixtures
     python manage.py loaddata score_calculator/models/fixtures/ProposalSummaryHelper.json
-
+    python manage.py loaddata score_calculator/models/fixtures/SummaryHelper.json
+    
     # Fix org data division fields
     # - Electronic Defense Solutions -> Defensive Solutions
     # - Commercial Solutions -> Geospatial
@@ -24,6 +25,9 @@ if [ "$RUN_SETUP_DJANGO" = "true" ]; then
     python manage.py runscript score_calculator.scripts.recalculate_all
     python manage.py runscript score_calculator.cron.recalculate_complete_export &
     python manage.py runscript score_calculator.scripts.remove_duplicate_ingests
+
+    # Load CRM-to-Tiering value mappings
+    python manage.py runscript tiering.scripts.load_crm_tiering_mappings
 
     # Create/Update the Tableau Tiering database view
     python manage.py runscript score_calculator.sql.tableau_view_sql_script

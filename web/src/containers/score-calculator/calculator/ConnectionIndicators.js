@@ -7,10 +7,7 @@ import { FloatRightAnchor } from "../../../components/StyledComponents";
 
 import { getConnStatus } from "./api";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faNetworkWired,
-  faInfoCircle,
-} from "@fortawesome/free-solid-svg-icons";
+import { faNetworkWired, faInfoCircle } from "@fortawesome/free-solid-svg-icons";
 
 const defaultIconColor = "var(--color-light-gray-darkest)";
 
@@ -35,11 +32,7 @@ function connStatus(isConnected) {
   }
 
   return (
-    <FontAwesomeIcon
-      icon={faNetworkWired}
-      title="Loading"
-      style={{ color: "gray" }}
-    />
+    <FontAwesomeIcon icon={faNetworkWired} title="Loading" style={{ color: "gray" }} />
   );
 }
 
@@ -77,8 +70,8 @@ const ConnectionIndicators = () => {
         if (resp.crmIndicator) setCrmIndicator(resp.crmIndicator);
         if (resp.pmeomdIndicator) setPmeomdIndicator(resp.pmeomdIndicator);
       }
-    }, []);
-  });
+    });
+  }, []);
 
   return (
     <TitledBox title="External Connection Indicators">

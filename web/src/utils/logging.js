@@ -26,12 +26,7 @@
  */
 export const tagValue = tag => value => {
   if (process.env.NODE_ENV === "development") {
-    console.log(
-      `%c${tag}`,
-      // TODO: Maybe make style configurable? Preconfigured styles, maybe?
-      "background: #3273dc; color: #fff;",
-      value
-    );
+    console.log(`%c${tag}`, "background: #3273dc; color: #fff;", value);
   }
   return value;
 };
