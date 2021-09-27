@@ -3,8 +3,8 @@ import os
 
 
 class AsCostRange(models.Model):
-    weight = models.FloatField()
-    score = models.IntegerField()
+    points = models.FloatField()
+    value = models.IntegerField()
     low = models.FloatField(blank=True, null=True)
     high = models.FloatField(blank=True, null=True)
     cost_range = models.CharField(max_length=50, db_column="range")
