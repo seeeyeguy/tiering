@@ -3,8 +3,8 @@
         "model": "score_calculator.imsoirange",
         "pk": 1,
         "fields": {
-            "weight": 0,
-            "score": 0,
+            "points": 0,
+            "value": 0,
             "low": 0.0,
             "high": 0.0,
             "oi_range": "0"
@@ -14,8 +14,8 @@
         "model": "score_calculator.imsoirange",
         "pk": 2,
         "fields": {
-            "weight": 0,
-            "score": 1,
+            "points": 0,
+            "value": 1,
             "low": 0.0,
             "high": 0.0,
             "oi_range": "0"
@@ -25,8 +25,8 @@
         "model": "score_calculator.imsoirange",
         "pk": 3,
         "fields": {
-            "weight": 0.5,
-            "score": 2,
+            "points": 0.5,
+            "value": 2,
             "low": 0.0,
             "high": 0.25,
             "oi_range": "<0 - 250K"
@@ -36,8 +36,8 @@
         "model": "score_calculator.imsoirange",
         "pk": 4,
         "fields": {
-            "weight": 1.5,
-            "score": 3,
+            "points": 1.5,
+            "value": 3,
             "low": 0.25,
             "high": 0.5,
             "oi_range": ">250K-500K"
@@ -47,8 +47,8 @@
         "model": "score_calculator.imsoirange",
         "pk": 5,
         "fields": {
-            "weight": 3,
-            "score": 4,
+            "points": 3,
+            "value": 4,
             "low": 0.5,
             "high": 1.0,
             "oi_range": ">500K - 1M"
@@ -58,8 +58,8 @@
         "model": "score_calculator.imsoirange",
         "pk": 6,
         "fields": {
-            "weight": 5,
-            "score": 5,
+            "points": 5,
+            "value": 5,
             "low": 1.0,
             "high": 2.0,
             "oi_range": ">1M - 2M"
@@ -69,8 +69,8 @@
         "model": "score_calculator.imsoirange",
         "pk": 7,
         "fields": {
-            "weight": 7,
-            "score": 6,
+            "points": 7,
+            "value": 6,
             "low": 2.0,
             "high": 3.0,
             "oi_range": ">2M - 3M"
@@ -80,8 +80,8 @@
         "model": "score_calculator.imsoirange",
         "pk": 8,
         "fields": {
-            "weight": 9,
-            "score": 7,
+            "points": 9,
+            "value": 7,
             "low": 3.0,
             "high": 5.0,
             "oi_range": ">3M - 5M"
@@ -91,8 +91,8 @@
         "model": "score_calculator.imsoirange",
         "pk": 9,
         "fields": {
-            "weight": 12,
-            "score": 8,
+            "points": 12,
+            "value": 8,
             "low": -999999999,
             "high": 0.0,
             "oi_range": "<0k (neg. OI)"
@@ -102,8 +102,8 @@
         "model": "score_calculator.imsoirange",
         "pk": 10,
         "fields": {
-            "weight": 13.5,
-            "score": 9,
+            "points": 13.5,
+            "value": 9,
             "low": 5.0,
             "high": 10.0,
             "oi_range": ">5M - 10M"
@@ -113,8 +113,8 @@
         "model": "score_calculator.imsoirange",
         "pk": 11,
         "fields": {
-            "weight": 15,
-            "score": 10,
+            "points": 15,
+            "value": 10,
             "low": 10.0,
             "high": 999999999,
             "oi_range": ">10M"

@@ -17,131 +17,133 @@ from score_calculator.models.SasRevenueRange import SasRevenueRange
 LOGGER = logging.getLogger(__name__)
 
 
-def get_weight_contract_type(project):
-    """Returns the weight of contract_type."""
-    weight_contract_type = SummaryHelper.objects.get(
+def get_score_contract_type(project):
+    """Returns the score of contract_type."""
+    score_contract_type = SummaryHelper.objects.get(
         contract_type=project.contract_type
-    ).weight
+    ).score
 
-    return weight_contract_type
-
-
-def get_weight_customer(project):
-    """Returns the weight of customer."""
-    weight_customer = SummaryHelper.objects.get(customer=project.customer).weight
-
-    return weight_customer
+    return score_contract_type
 
 
-def get_weight_schedule(project):
-    """Returns the weight of schedule."""
-    weight_schedule = SummaryHelper.objects.get(schedule=project.schedule).weight
+def get_score_customer(project):
+    """Returns the score of customer."""
+    score_customer = SummaryHelper.objects.get(customer=project.customer).score
 
-    return weight_schedule
-
-
-def get_weight_technical(project):
-    """Returns the weight of technical."""
-    weight_technical = SummaryHelper.objects.get(technical=project.technical).weight
-
-    return weight_technical
+    return score_customer
 
 
-def get_weight_dependency(project):
-    """Returns the weight of dependency."""
-    weight_dependency = SummaryHelper.objects.get(dependency=project.dependency).weight
+def get_score_schedule(project):
+    """Returns the score of schedule."""
+    score_schedule = SummaryHelper.objects.get(schedule=project.schedule).score
 
-    return weight_dependency
+    return score_schedule
 
 
-def get_weight_sub_k_sc(project):
-    """Returns the weight of sub_k_sc."""
-    weight_sub_k_sc = SummaryHelper.objects.get(
+def get_score_technical(project):
+    """Returns the score of technical."""
+    score_technical = SummaryHelper.objects.get(technical=project.technical).score
+
+    return score_technical
+
+
+def get_score_dependency(project):
+    """Returns the score of dependency."""
+    score_dependency = SummaryHelper.objects.get(dependency=project.dependency).score
+
+    return score_dependency
+
+
+def get_score_sub_k_sc(project):
+    """Returns the score of sub_k_sc."""
+    score_sub_k_sc = SummaryHelper.objects.get(
         sub_k_suppply_chain=project.sub_k_sc
-    ).weight
+    ).score
 
-    return weight_sub_k_sc
-
-
-def get_weight_mr(project):
-    """Returns the weight of mr."""
-    weight_mr = SummaryHelper.objects.get(management_reserve=project.mr).weight
-
-    return weight_mr
+    return score_sub_k_sc
 
 
-def get_weight_strategic(project):
-    """Returns the weight of strategic."""
-    weight_strategic = SummaryHelper.objects.get(strategic=project.strategic).weight
+def get_score_mr(project):
+    """Returns the score of mr."""
+    score_mr = SummaryHelper.objects.get(management_reserve=project.mr).score
 
-    return weight_strategic
+    return score_mr
 
 
-def get_weight_proposal_contract_type(project):
-    """Returns the weight of proposal_contract_type."""
-    weight_proposal_contract_type = ProposalSummaryHelper.objects.get(
+def get_score_strategic(project):
+    """Returns the score of strategic."""
+    score_strategic = SummaryHelper.objects.get(strategic=project.strategic).score
+
+    return score_strategic
+
+
+def get_score_proposal_contract_type(project):
+    """Returns the score of proposal_contract_type."""
+    score_proposal_contract_type = ProposalSummaryHelper.objects.get(
         proposal_contract_type=project.proposal_contract_type
-    ).weight
+    ).score
 
-    return weight_proposal_contract_type
+    return score_proposal_contract_type
 
 
-def get_weight_strategic_importance(project):
-    """Returns the weight of strategic_importance."""
-    weight_strategic_importance = ProposalSummaryHelper.objects.get(
+def get_score_strategic_importance(project):
+    """Returns the score of strategic_importance."""
+    score_strategic_importance = ProposalSummaryHelper.objects.get(
         strategic_importance=project.strategic_importance
-    ).weight
+    ).score
 
-    return weight_strategic_importance
+    return score_strategic_importance
 
 
-def get_weight_program_type(project):
-    """Returns the weight of program_type."""
-    weight_program_type = ProposalSummaryHelper.objects.get(
+def get_score_program_type(project):
+    """Returns the score of program_type."""
+    score_program_type = ProposalSummaryHelper.objects.get(
         program_type=project.program_type
-    ).weight
+    ).score
 
-    return weight_program_type
+    return score_program_type
 
 
-def get_weight_solution_type(project):
-    """Returns the weight of solution_type."""
-    weight_solution_type = ProposalSummaryHelper.objects.get(
+def get_score_solution_type(project):
+    """Returns the score of solution_type."""
+    score_solution_type = ProposalSummaryHelper.objects.get(
         solution_type=project.solution_type
-    ).weight
+    ).score
 
-    return weight_solution_type
+    return score_solution_type
 
 
-def get_weight_teaming_content(project):
-    """Returns the weight of teaming_content."""
-    weight_teaming_content = ProposalSummaryHelper.objects.get(
+def get_score_teaming_content(project):
+    """Returns the score of teaming_content."""
+    score_teaming_content = ProposalSummaryHelper.objects.get(
         teaming_content=project.teaming_content
-    ).weight
+    ).score
 
-    return weight_teaming_content
+    return score_teaming_content
 
 
-def get_weight_international_domestic_comm(project):
-    """Returns the weight of international_domestic_commercial."""
-    weight_international_domestic_commercial = ProposalSummaryHelper.objects.get(
+def get_score_international_domestic_comm(project):
+    """Returns the score of international_domestic_commercial."""
+    score_international_domestic_commercial = ProposalSummaryHelper.objects.get(
         international_domestic_commercial=project.international_domestic_commercial
-    ).weight
+    ).score
 
-    return weight_international_domestic_commercial
+    return score_international_domestic_commercial
 
 
-def get_weight_l3harris_role(project):
-    """Returns the weight of l3harris_role."""
-    weight_l3harris_role = ProposalSummaryHelper.objects.get(
+def get_score_l3harris_role(project):
+    """Returns the score of l3harris_role."""
+    score_l3harris_role = ProposalSummaryHelper.objects.get(
         l3harris_role=project.l3harris_role
-    ).weight
+    ).score
 
-    return weight_l3harris_role
+    return score_l3harris_role
 
 
-def get_weight_investment(project):
-    """Returns the weight of the proposal investment."""
+# Do we need this function? It isn't being called anywhere
+# in the Tiering code base.
+def get_score_investment(project):
+    """Returns the score of the proposal investment."""
 
     direct_sales = project.direct_sales
     direct_sales = float(direct_sales)
@@ -182,7 +184,7 @@ def get_weight_investment(project):
         elif capital_proposal > 2000000:
             capital_proposal_score = 7
 
-        investment_weight = (
+        investment_score = (
             direct_sales_score * 0.25
             + irad_proposal_score * 0.25
             + capital_proposal_score * 0.5
@@ -190,7 +192,7 @@ def get_weight_investment(project):
     except Exception as e:
         raise e
 
-    return investment_weight
+    return investment_score
 
 
 def round_if_not_null(project_field, ndigits):
@@ -207,8 +209,8 @@ def empty_string_to_null(project_field):
     return project_field
 
 
-def calculate_irad_cost_score(project):
-    """Returns the irad cost score."""
+def calculate_irad_impact_score(project):
+    """Returns the irad impact score."""
     cost = project.irad_current_fy_cost
 
     cost = float(cost) if float(cost) < 999999 else 999998
@@ -216,37 +218,37 @@ def calculate_irad_cost_score(project):
 
     try:
         if project.segment.lower() == "sas":
-            score = float(
+            annual_cost_points = float(
                 SasCostRange.objects.filter(low__lt=cost)
                 .filter(high__gte=cost)[0]
-                .weight
+                .points
             )
         elif project.segment.lower() == "cs":
-            score = float(
+            annual_cost_points = float(
                 CsCostRange.objects.filter(low__lt=cost)
                 .filter(high__gte=cost)[0]
-                .weight
+                .points
             )
         elif project.segment.lower() == "ims":
-            score = float(
+            annual_cost_points = float(
                 ImsCostRange.objects.filter(low__lt=cost)
                 .filter(high__gte=cost)[0]
-                .weight
+                .points
             )
         elif project.segment.lower() == "as":
-            score = float(
+            annual_cost_points = float(
                 AsCostRange.objects.filter(low__lt=cost)
                 .filter(high__gte=cost)[0]
-                .weight
+                .points
             )
     except Exception as e:
         raise e
 
-    return score
+    return annual_cost_points
 
 
-def calculate_program_cost_score(project):
-    """Returns the program cost score."""
+def calculate_program_impact_score(project):
+    """Returns the program impact score."""
     revenue = project.annual_revenue_in_millions
     oi = project.annual_oi_annual_gross_margin_in_millions
 
@@ -258,62 +260,62 @@ def calculate_program_cost_score(project):
 
     try:
         if project.segment.lower() == "sas":
-            revenue_score = float(
+            revenue_points = float(
                 SasRevenueRange.objects.filter(low__lt=revenue)
                 .filter(high__gte=revenue)[0]
-                .weight
+                .points
             )
 
             if oi == 0:
-                oi_score = float(SasOiRange.objects.filter(low=oi)[0].weight)
+                oi_points = float(SasOiRange.objects.filter(low=oi)[0].points)
             else:
-                oi_score = float(
-                    SasOiRange.objects.filter(low__lt=oi).filter(high__gte=oi)[0].weight
+                oi_points = float(
+                    SasOiRange.objects.filter(low__lt=oi).filter(high__gte=oi)[0].points
                 )
 
         elif project.segment.lower() == "cs":
-            revenue_score = float(
+            revenue_points = float(
                 SasRevenueRange.objects.filter(low__lt=revenue)
                 .filter(high__gte=revenue)[0]
-                .weight
+                .points
             )
 
-            oi_score = float(
-                SasOiRange.objects.filter(low__lt=oi).filter(high__gte=oi)[0].weight
+            oi_points = float(
+                SasOiRange.objects.filter(low__lt=oi).filter(high__gte=oi)[0].points
             )
         elif project.segment.lower() == "ims":
-            revenue_score = float(
+            revenue_points = float(
                 SasRevenueRange.objects.filter(low__lt=revenue)
                 .filter(high__gte=revenue)[0]
-                .weight
+                .points
             )
 
-            oi_score = float(
-                SasOiRange.objects.filter(low__lt=oi).filter(high__gte=oi)[0].weight
+            oi_points = float(
+                SasOiRange.objects.filter(low__lt=oi).filter(high__gte=oi)[0].points
             )
         elif project.segment.lower() == "as":
-            revenue_score = float(
+            revenue_points = float(
                 SasRevenueRange.objects.filter(low__lt=revenue)
                 .filter(high__gte=revenue)[0]
-                .weight
+                .points
             )
 
-            oi_score = float(
-                SasOiRange.objects.filter(low__lt=oi).filter(high__gte=oi)[0].weight
+            oi_points = float(
+                SasOiRange.objects.filter(low__lt=oi).filter(high__gte=oi)[0].points
             )
     except Exception as e:
         raise e
 
-    return (0.6 * revenue_score) + (0.4 * oi_score)
+    return (0.6 * revenue_points) + (0.4 * oi_points)
 
 
 def calculate_impact(project):
     """"Determines impact based on project type."""
     impact = 0
     if project.project_type.lower() == "irad":
-        impact = calculate_irad_cost_score(project)
+        impact = calculate_irad_impact_score(project)
     elif project.project_type.lower() == "pgm":
-        impact = calculate_program_cost_score(project)
+        impact = calculate_program_impact_score(project)
     return impact
 
 
@@ -476,43 +478,43 @@ def project_type_info_valid(project):
 
 def calculate_risk_program_irad(project):
     """Calculate risk for programs and irad project types."""
-    weight_contract_type = get_weight_contract_type(project)
-    weight_customer = get_weight_customer(project)
-    weight_schedule = get_weight_schedule(project)
-    weight_technical = get_weight_technical(project)
-    weight_dependency = get_weight_dependency(project)
-    weight_sub_k_sc = get_weight_sub_k_sc(project)
-    weight_mr = get_weight_mr(project)
-    weight_strategic = get_weight_strategic(project)
+    score_contract_type = get_score_contract_type(project)
+    score_customer = get_score_customer(project)
+    score_schedule = get_score_schedule(project)
+    score_technical = get_score_technical(project)
+    score_dependency = get_score_dependency(project)
+    score_sub_k_sc = get_score_sub_k_sc(project)
+    score_mr = get_score_mr(project)
+    score_strategic = get_score_strategic(project)
 
     risk = (
-        (weight_contract_type * 0.25)
-        + (weight_customer * 0.03)
-        + (weight_schedule * 0.05)
-        + (weight_technical * 0.28)
-        + (weight_dependency * 0.05)
-        + (weight_sub_k_sc * 0.07)
-        + (weight_mr * 0.2)
-        + (weight_strategic * 0.07)
+        (score_contract_type * 0.25)
+        + (score_customer * 0.03)
+        + (score_schedule * 0.05)
+        + (score_technical * 0.28)
+        + (score_dependency * 0.05)
+        + (score_sub_k_sc * 0.07)
+        + (score_mr * 0.2)
+        + (score_strategic * 0.07)
     )
     return risk
 
 
 def calculate_risk_proposal(project):
     """Calculate risk for proposal project type."""
-    weight_proposal_contract_type = get_weight_proposal_contract_type(project)
-    weight_strategic_importance = get_weight_strategic_importance(project)
-    weight_program_type = get_weight_program_type(project)
-    weight_solution_type = get_weight_solution_type(project)
-    weight_l3harris_role = get_weight_l3harris_role(project)
+    score_proposal_contract_type = get_score_proposal_contract_type(project)
+    score_strategic_importance = get_score_strategic_importance(project)
+    score_program_type = get_score_program_type(project)
+    score_solution_type = get_score_solution_type(project)
+    score_l3harris_role = get_score_l3harris_role(project)
 
     # risk will be the combined score for Proposal
     risk = (
-        (weight_proposal_contract_type * 0.15)
-        + (weight_strategic_importance * 0.3)
-        + (weight_program_type * 0.1)
-        + (weight_solution_type * 0.15)
-        + (weight_l3harris_role * 0.35)
+        (score_proposal_contract_type * 0.15)
+        + (score_strategic_importance * 0.3)
+        + (score_program_type * 0.1)
+        + (score_solution_type * 0.15)
+        + (score_l3harris_role * 0.35)
     )
     # These are adjustments required for sole source and l3harris role fields
     if project.sole_source == "9 - Yes":

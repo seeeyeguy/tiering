@@ -3,8 +3,8 @@ from django.db import models
 
 
 class SummaryHelper(models.Model):
-    weight = models.FloatField()
-    score = models.IntegerField()
+    score = models.FloatField()
+    value = models.IntegerField()
     contract_type_hidden = models.CharField(max_length=50)
     contract_type = models.CharField(max_length=50)
     customer_hidden = models.TextField()

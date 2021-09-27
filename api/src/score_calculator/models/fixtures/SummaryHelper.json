@@ -3,8 +3,8 @@
         "model": "score_calculator.summaryhelper",
         "pk": 2,
         "fields": {
-            "weight": 0.25,
-            "score": 1,
+            "score": 0.25,
+            "value": 1,
             "contract_type_hidden": "T&M",
             "contract_type": "1 - T&M",
             "customer_hidden": "Very Reasonable",
@@ -27,8 +27,8 @@
         "model": "score_calculator.summaryhelper",
         "pk": 5,
         "fields": {
-            "weight": 3.0,
-            "score": 4,
+            "score": 3.0,
+            "value": 4,
             "contract_type_hidden": "CPFF",
             "contract_type": "4 - CPFF",
             "customer_hidden": "Fairly Reasonable",
@@ -51,8 +51,8 @@
         "model": "score_calculator.summaryhelper",
         "pk": 7,
         "fields": {
-            "weight": 7.0,
-            "score": 6,
+            "score": 7.0,
+            "value": 6,
             "contract_type_hidden": "CPIF/CPAF",
             "contract_type": "6 - CPIF/CPAF",
             "customer_hidden": "Difficult",
@@ -75,8 +75,8 @@
         "model": "score_calculator.summaryhelper",
         "pk": 10,
         "fields": {
-            "weight": 13.5,
-            "score": 9,
+            "score": 13.5,
+            "value": 9,
             "contract_type_hidden": "Fixed Price (or IRAD)",
             "contract_type": "9 - Fixed Price (or IRAD)",
             "customer_hidden": "Very Difficult",
