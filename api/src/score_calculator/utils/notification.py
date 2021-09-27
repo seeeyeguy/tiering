@@ -206,6 +206,7 @@ def send_email(
         "connection_failure",
         "connection_restored",
         "priority_failure",
+        "unmapped_crm_values",
     ):
         TIME = project.last_edited_at.strftime("%m/%d/%Y at %I:%M:%S %p")
         NAME = project.proj_description or "(Unnamed)"
@@ -312,6 +313,18 @@ Tiering has restored the connection to all the external sources.
 Thank you
         """
 
+    elif use_case == "unmapped_crm_values":
+        message["Subject"] = "Unmapped CRM values detected"
+
+        # Plain text email template
+        text = f"""\
+Hello,
+
+New values from CRM need to be mapped in Tiering: {message_details}
+
+Thank you
+        """
+
     else:
         print("use_case not valid")
         raise ValueError
@@ -336,6 +349,7 @@ Thank you
         "connection_failure",
         "connection_restored",
         "priority_failure",
+        "unmapped_crm_values",
     ):
         EmailLog.objects.create(
             recipients=str(";".join(TO)),
