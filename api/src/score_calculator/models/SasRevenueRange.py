@@ -3,6 +3,8 @@ from django.db import models
 
 
 class SasRevenueRange(models.Model):
+    """Model for the SAS Range of Annual Revenue"""
+
     points = models.FloatField()
     value = models.IntegerField()
     low = models.FloatField(blank=True, null=True)
@@ -14,4 +16,3 @@ class SasRevenueRange(models.Model):
         managed = bool(os.getenv("MODE") == "dev")
         app_label = "score_calculator"
         db_table = "tiering_sas_revenue_range"
-

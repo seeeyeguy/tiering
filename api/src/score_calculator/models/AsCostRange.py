@@ -1,8 +1,10 @@
-from django.db import models
 import os
+from django.db import models
 
 
 class AsCostRange(models.Model):
+    """Model for the AS Range of Current FY Cost"""
+
     points = models.FloatField()
     value = models.IntegerField()
     low = models.FloatField(blank=True, null=True)
@@ -14,4 +16,3 @@ class AsCostRange(models.Model):
         managed = bool(os.getenv("MODE") == "dev")
         app_label = "score_calculator"
         db_table = "tiering_as_cost_range"
-
