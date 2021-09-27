@@ -3,6 +3,8 @@ from django.db import models
 
 
 class CsRevenueRange(models.Model):
+    """Model for the CS Range of Annual Revenue"""
+
     points = models.FloatField()
     value = models.IntegerField()
     low = models.FloatField(blank=True, null=True)
@@ -14,4 +16,3 @@ class CsRevenueRange(models.Model):
         managed = bool(os.getenv("MODE") == "dev")
         app_label = "score_calculator"
         db_table = "tiering_cs_revenue_range"
-

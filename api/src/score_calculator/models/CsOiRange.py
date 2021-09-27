@@ -3,6 +3,8 @@ from django.db import models
 
 
 class CsOiRange(models.Model):
+    """Model for the CS Range of Annual OI / Gross Margin"""
+
     points = models.FloatField()
     value = models.IntegerField()
     low = models.FloatField(blank=True, null=True)

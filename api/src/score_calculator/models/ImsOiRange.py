@@ -3,6 +3,8 @@ from django.db import models
 
 
 class ImsOiRange(models.Model):
+    """Model for the IMS Range of Annual OI / Gross Margin"""
+
     points = models.FloatField()
     value = models.IntegerField()
     low = models.FloatField(blank=True, null=True)
@@ -14,4 +16,3 @@ class ImsOiRange(models.Model):
         managed = bool(os.getenv("MODE") == "dev")
         app_label = "score_calculator"
         db_table = "tiering_ims_oi_range"
-
