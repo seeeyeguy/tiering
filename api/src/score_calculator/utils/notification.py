@@ -113,6 +113,56 @@ def send_email(
         )
         return False
 
+    # If the manager name and the manager email don't match, don't send an email for the cases below.
+    if use_case in ("ingest", "crm_ingest", "update", "request_update"):
+
+        last_name_from_name = ""
+        last_name_from_email = ""
+
+        # Check whether it is a project or proposal.
+        if project.project_type in ["IRAD", "Pgm"]:
+            LOGGER.info("PM: %s", project.program_manager)
+            LOGGER.info("PM Email: %s", project.program_manager_email)
+            # Get the last name form name.
+            last_name_from_name = project.program_manager.split(",")[0]
+
+            # Get last name from email.
+            email = project.program_manager_email
+            start = email[:-4].rfind(".") + 1
+            end = email.find("@")
+            last_name_from_email = email[start:end]
+        else:
+            LOGGER.info("BD: %s", project.bd_manager)
+            LOGGER.info("BD Email: %s", project.bd_manager_email)
+            # Get the last name form name.
+            last_name_from_name = project.bd_manager.split(",")[0]
+
+            # Get last name from email.
+            email = project.bd_manager_email
+            start = email[:-4].rfind(".") + 1
+            end = email.find("@")
+            last_name_from_email = email[start:end]
+
+        # Convert last names to lower case letters before comparing.
+        last_name_from_name = last_name_from_name.lower()
+        last_name_from_email = last_name_from_email.lower()
+
+        LOGGER.info("Last name from name: %s", last_name_from_name)
+        LOGGER.info("Last name from email: %s", last_name_from_email)
+
+        # Create an Email Log entry if last name's don't match.
+        if last_name_from_name != last_name_from_email:
+            EmailLog.objects.create(
+                recipients=str(";".join(TO)),
+                email_succeeded=False,
+                case=use_case,
+                project=project,
+                pa_number=project.pa_number,
+                mismatch=True,
+            )
+
+            return False
+
     CC = (
         ["SAS_Offer_Mgmt@l3harris.com"]
         if MODE == "prod" and not force_send_email

@@ -252,6 +252,7 @@ def get_email_log_export(request):
             "email_succeeded",
             "date_sent",
             "id",
+            "mismatch",
         ]
     ].rename(
         {
@@ -260,6 +261,7 @@ def get_email_log_export(request):
             "recipients": "Recipients",
             "case": "Type of Email",
             "email_succeeded": "Email was Sent?",
+            "mismatch": "Was there a mismatch?",
             "date_sent": "Email Attempt Date",
         },
         axis=1,
@@ -349,12 +351,7 @@ def get_pursuit_priorities_export(request):
 
     # Convert to pandas df
     priorities_pdf = pd.DataFrame(priorities)[
-        [
-            "sector",
-            "opportunity_name",
-            "priority_level",
-            "num_projects_updated",
-        ]
+        ["sector", "opportunity_name", "priority_level", "num_projects_updated"]
     ].rename(
         {
             "sector": "Sector",
