@@ -58,9 +58,6 @@ def last_names_match(name, email):
         digits = r"[0-9]"
         last_name_from_email = re.sub(digits, "", last_name_from_email)
 
-        LOGGER.info("Last name from name: %s", last_name_from_name)
-        LOGGER.info("Last name from email: %s", last_name_from_email)
-
         return last_name_from_name == last_name_from_email
 
     return True
@@ -170,14 +167,10 @@ def send_email(
 
         # Check whether it is a project or proposal.
         if project.project_type in ["IRAD", "Pgm"]:
-            LOGGER.info("PM: %s", project.program_manager)
-            LOGGER.info("PM Email: %s", project.program_manager_email)
             name = project.program_manager
             email = project.program_manager_email
 
         else:
-            LOGGER.info("BD: %s", project.bd_manager)
-            LOGGER.info("BD Email: %s", project.bd_manager_email)
             name = project.bd_manager
             email = project.bd_manager_email
 

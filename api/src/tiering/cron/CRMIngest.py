@@ -5,7 +5,7 @@ from django.db import transaction, IntegrityError, DatabaseError
 
 import reversion
 
-from tiering.models import CRM, CRMIngestLog
+from tiering.models import CRMIngestLog
 from tiering.utils.crm_utils import (
     get_crm_opportunity_type,
     get_crm_sector,
@@ -13,6 +13,7 @@ from tiering.utils.crm_utils import (
     get_crm_business_arrangement,
     get_crm_competition_type,
     get_crm_contract_type,
+    get_crm_records_in_range,
 )
 from tiering.settings import (
     DEV_ENGINEERS,
@@ -49,6 +50,8 @@ def get_next_ingest_date_range(init_start_date_str, force_start_date=False):
         * A Tuple containing the start_date and the end_date for
         the CRM ingest to be ran on.
     """
+
+    default_ingest_date = ""
     try:
         default_ingest_date = datetime.strptime(
             init_start_date_str, DATE_FORMAT_STR
@@ -192,24 +195,12 @@ def run_crm_ingest(
     try:
 
         # Get all CRM records in the date range
-        crm_records_in_range = (
-            CRM.objects.exclude(created_date__isnull=True)
-            .filter(created_date__range=[start_date, end_date])
-            .order_by("-created_date")
-        )
+        crm_records = get_crm_records_in_range(start_date, end_date)
 
-        LOGGER.info("CRM records in range: %s", len(crm_records_in_range))
-
-        # CRM has many entries for the same opportunity id, so we have
-        # to do some de-duplication
-        unique_crm_ids = crm_records_in_range.values_list(
-            "opportunity_id", flat=True
-        ).distinct()
+        LOGGER.info("CRM records in range: %s", len(crm_records))
 
         # List of CRM records that Tiering will ingest
         crm_records_to_ingest = []
-
-        LOGGER.info("Unique crm ids: %d", len(unique_crm_ids))
 
         # Get allowed sectors/divisions.
         # Either command-line args must specify both, or .env variables must
@@ -219,10 +210,7 @@ def run_crm_ingest(
         LOGGER.info("Filtering for sectors: %s", allowed_sectors)
         LOGGER.info("Filtering for divisions: %s", allowed_divisions)
 
-        for crm_id in unique_crm_ids:
-
-            # Get the most recent CRM record for the crm_id being evaluated
-            crm_record = crm_records_in_range.filter(opportunity_id=crm_id).first()
+        for crm_record in crm_records:
             if crm_record_should_be_ingested(
                 crm_record, allowed_sectors, allowed_divisions
             ):
@@ -339,7 +327,7 @@ def run(*args):
     """ This script is responsible for ingesting CRM records
         into Tiering. This script can be run manually with this command:
 
-        docker-compose exec api python manage.py tiering.cron.CRMIngest
+        docker-compose exec api python manage.py runscript tiering.cron.CRMIngest
 
         Add "--script-args [space-separated options]" at end of command (without
         quotes) to have effects from the following (optional) options:

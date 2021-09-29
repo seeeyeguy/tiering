@@ -43,7 +43,7 @@ def get_date_range(args):
     Returns:
     * Start and end dates for the range to collect CRM records
     """
-    start_date = (datetime.today() - timedelta(days=1)).strftime('%Y-%m-%d')
+    start_date = (datetime.today() - timedelta(days=7)).strftime('%Y-%m-%d')
     end_date = datetime.today().strftime('%Y-%m-%d')
 
     # Due to the way --script-args works, there is no way to ensure arguments
@@ -76,7 +76,7 @@ def run(*args):
 
     Parameters:
     * Optional - start_date: Specifies start date to begin searhing CRM records
-      (Default: day before current day)
+      (Default: week before current day)
     * Optional - end_date: Specifies end date to finish searching CRM records
       (Default: current day)
 
@@ -84,17 +84,15 @@ def run(*args):
     * N/A
     """
 
-    # Will store CRM values that are not mapped
-    unmapped_crm_values = []
-
     try:
+
+        # Will store CRM values that are not mapped
+        unmapped_crm_values = []
 
         # Get the start_date and end_date for the CRM date range query
         start_date, end_date = get_date_range(args)
 
-        LOGGER.info(
-            "Date range for ingest: %s to %s", start_date, end_date
-        )
+        LOGGER.info("Date range for ingest: %s to %s", start_date, end_date)
 
         # Will store most recent crm records
         crm_records = get_crm_records_in_range(start_date, end_date)
