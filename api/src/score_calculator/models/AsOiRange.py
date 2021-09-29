@@ -5,8 +5,8 @@ from django.db import models
 class AsOiRange(models.Model):
     """Model for the AS Range of Annual OI / Gross Margin"""
 
-    points = models.FloatField()
-    value = models.IntegerField()
+    score = models.FloatField()
+    input_value = models.IntegerField()
     low = models.FloatField(blank=True, null=True)
     high = models.FloatField(blank=True, null=True)
     oi_range = models.CharField(max_length=50, db_column="range")

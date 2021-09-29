@@ -140,8 +140,7 @@ def get_score_l3harris_role(project):
     return score_l3harris_role
 
 
-# Do we need this function? It isn't being called anywhere
-# in the Tiering code base.
+# This code is deprecated and will be removed in PMO-808
 def get_score_investment(project):
     """Returns the score of the proposal investment."""
 
@@ -218,33 +217,29 @@ def calculate_irad_impact_score(project):
 
     try:
         if project.segment.lower() == "sas":
-            annual_cost_points = float(
+            annual_cost_score = float(
                 SasCostRange.objects.filter(low__lt=cost)
                 .filter(high__gte=cost)[0]
-                .points
+                .score
             )
         elif project.segment.lower() == "cs":
-            annual_cost_points = float(
-                CsCostRange.objects.filter(low__lt=cost)
-                .filter(high__gte=cost)[0]
-                .points
+            annual_cost_score = float(
+                CsCostRange.objects.filter(low__lt=cost).filter(high__gte=cost)[0].score
             )
         elif project.segment.lower() == "ims":
-            annual_cost_points = float(
+            annual_cost_score = float(
                 ImsCostRange.objects.filter(low__lt=cost)
                 .filter(high__gte=cost)[0]
-                .points
+                .score
             )
         elif project.segment.lower() == "as":
-            annual_cost_points = float(
-                AsCostRange.objects.filter(low__lt=cost)
-                .filter(high__gte=cost)[0]
-                .points
+            annual_cost_score = float(
+                AsCostRange.objects.filter(low__lt=cost).filter(high__gte=cost)[0].score
             )
     except Exception as e:
         raise e
 
-    return annual_cost_points
+    return annual_cost_score
 
 
 def calculate_program_impact_score(project):
@@ -260,53 +255,53 @@ def calculate_program_impact_score(project):
 
     try:
         if project.segment.lower() == "sas":
-            revenue_points = float(
+            revenue_score = float(
                 SasRevenueRange.objects.filter(low__lt=revenue)
                 .filter(high__gte=revenue)[0]
-                .points
+                .score
             )
 
             if oi == 0:
-                oi_points = float(SasOiRange.objects.filter(low=oi)[0].points)
+                oi_score = float(SasOiRange.objects.filter(low=oi)[0].score)
             else:
-                oi_points = float(
-                    SasOiRange.objects.filter(low__lt=oi).filter(high__gte=oi)[0].points
+                oi_score = float(
+                    SasOiRange.objects.filter(low__lt=oi).filter(high__gte=oi)[0].score
                 )
 
         elif project.segment.lower() == "cs":
-            revenue_points = float(
+            revenue_score = float(
                 SasRevenueRange.objects.filter(low__lt=revenue)
                 .filter(high__gte=revenue)[0]
-                .points
+                .score
             )
 
-            oi_points = float(
-                SasOiRange.objects.filter(low__lt=oi).filter(high__gte=oi)[0].points
+            oi_score = float(
+                SasOiRange.objects.filter(low__lt=oi).filter(high__gte=oi)[0].score
             )
         elif project.segment.lower() == "ims":
-            revenue_points = float(
+            revenue_score = float(
                 SasRevenueRange.objects.filter(low__lt=revenue)
                 .filter(high__gte=revenue)[0]
-                .points
+                .score
             )
 
-            oi_points = float(
-                SasOiRange.objects.filter(low__lt=oi).filter(high__gte=oi)[0].points
+            oi_score = float(
+                SasOiRange.objects.filter(low__lt=oi).filter(high__gte=oi)[0].score
             )
         elif project.segment.lower() == "as":
-            revenue_points = float(
+            revenue_score = float(
                 SasRevenueRange.objects.filter(low__lt=revenue)
                 .filter(high__gte=revenue)[0]
-                .points
+                .score
             )
 
-            oi_points = float(
-                SasOiRange.objects.filter(low__lt=oi).filter(high__gte=oi)[0].points
+            oi_score = float(
+                SasOiRange.objects.filter(low__lt=oi).filter(high__gte=oi)[0].score
             )
     except Exception as e:
         raise e
 
-    return (0.6 * revenue_points) + (0.4 * oi_points)
+    return (0.6 * revenue_score) + (0.4 * oi_score)
 
 
 def calculate_impact(project):

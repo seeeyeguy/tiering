@@ -3,8 +3,8 @@
         "model": "score_calculator.asoirange",
         "pk": 1,
         "fields": {
-            "points": 0,
-            "value": 0,
+            "score": 0,
+            "input_value": 0,
             "low": 0.0,
             "high": 0.0,
             "oi_range": "0"
@@ -14,8 +14,8 @@
         "model": "score_calculator.asoirange",
         "pk": 2,
         "fields": {
-            "points": 0.25,
-            "value": 1,
+            "score": 0.25,
+            "input_value": 1,
             "low": 0.0,
             "high": 0.0,
             "oi_range": "0"
@@ -25,8 +25,8 @@
         "model": "score_calculator.asoirange",
         "pk": 3,
         "fields": {
-            "points": 0.5,
-            "value": 2,
+            "score": 0.5,
+            "input_value": 2,
             "low": 0.0,
             "high": 0.25,
             "oi_range": "<0 - 250K"
@@ -36,8 +36,8 @@
         "model": "score_calculator.asoirange",
         "pk": 4,
         "fields": {
-            "points": 1.5,
-            "value": 3,
+            "score": 1.5,
+            "input_value": 3,
             "low": 0.25,
             "high": 0.5,
             "oi_range": ">250K-500K"
@@ -47,8 +47,8 @@
         "model": "score_calculator.asoirange",
         "pk": 5,
         "fields": {
-            "points": 3,
-            "value": 4,
+            "score": 3,
+            "input_value": 4,
             "low": 0.5,
             "high": 1.0,
             "oi_range": ">500K - 1M"
@@ -58,8 +58,8 @@
         "model": "score_calculator.asoirange",
         "pk": 6,
         "fields": {
-            "points": 5,
-            "value": 5,
+            "score": 5,
+            "input_value": 5,
             "low": 1.0,
             "high": 1.5,
             "oi_range": ">1M - 1.5M"
@@ -69,8 +69,8 @@
         "model": "score_calculator.asoirange",
         "pk": 7,
         "fields": {
-            "points": 7,
-            "value": 6,
+            "score": 7,
+            "input_value": 6,
             "low": 1.5,
             "high": 2.0,
             "oi_range": ">1.5M - 2M"
@@ -80,8 +80,8 @@
         "model": "score_calculator.asoirange",
         "pk": 8,
         "fields": {
-            "points": 9,
-            "value": 7,
+            "score": 9,
+            "input_value": 7,
             "low": 2.0,
             "high": 2.5,
             "oi_range": ">2M - 2.5M"
@@ -91,8 +91,8 @@
         "model": "score_calculator.asoirange",
         "pk": 9,
         "fields": {
-            "points": 12,
-            "value": 8,
+            "score": 12,
+            "input_value": 8,
             "low": -999999999,
             "high": 0.0,
             "oi_range": "<0k (neg. OI)"
@@ -102,8 +102,8 @@
         "model": "score_calculator.asoirange",
         "pk": 10,
         "fields": {
-            "points": 13.5,
-            "value": 9,
+            "score": 13.5,
+            "input_value": 9,
             "low": 2.5,
             "high": 7.0,
             "oi_range": ">2.5M - 7M"
@@ -113,8 +113,8 @@
         "model": "score_calculator.asoirange",
         "pk": 11,
         "fields": {
-            "points": 15,
-            "value": 10,
+            "score": 15,
+            "input_value": 10,
             "low": 7.0,
             "high": 999999999,
             "oi_range": ">7M"

@@ -4,7 +4,7 @@
     "pk": 1,
     "fields": {
       "score": 0.01,
-      "value": 0,
+      "input_value": 0,
       "proposal_contract_type_hidden": "",
       "proposal_contract_type": "",
       "strategic_importance_hidden": "",
@@ -32,7 +32,7 @@
     "pk": 2,
     "fields": {
       "score": 0.5,
-      "value": 1,
+      "input_value": 1,
       "proposal_contract_type_hidden": "1 - FPLOE, T&M",
       "proposal_contract_type": "1 - FPLOE, T&M",
       "strategic_importance_hidden": "1 - Very Low",
@@ -60,7 +60,7 @@
     "pk": 3,
     "fields": {
       "score": 1.0,
-      "value": 3,
+      "input_value": 3,
       "proposal_contract_type_hidden": "3 - CPLOE",
       "proposal_contract_type": "3 - CPLOE",
       "strategic_importance_hidden": "3 - Low",
@@ -88,7 +88,7 @@
     "pk": 4,
     "fields": {
       "score": 5.0,
-      "value": 5,
+      "input_value": 5,
       "proposal_contract_type_hidden": "5 - Cost Plus",
       "proposal_contract_type": "5 - Cost Plus",
       "strategic_importance_hidden": "5 - Medium",
@@ -116,7 +116,7 @@
     "pk": 5,
     "fields": {
       "score": 7.0,
-      "value": 9,
+      "input_value": 9,
       "proposal_contract_type_hidden": "9 - Fixed Price",
       "proposal_contract_type": "9 - Fixed Price",
       "strategic_importance_hidden": "9 - High",

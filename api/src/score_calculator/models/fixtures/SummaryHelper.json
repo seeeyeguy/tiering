@@ -4,7 +4,7 @@
         "pk": 2,
         "fields": {
             "score": 0.25,
-            "value": 1,
+            "input_value": 1,
             "contract_type_hidden": "T&M",
             "contract_type": "1 - T&M",
             "customer_hidden": "Very Reasonable",
@@ -28,7 +28,7 @@
         "pk": 5,
         "fields": {
             "score": 3.0,
-            "value": 4,
+            "input_value": 4,
             "contract_type_hidden": "CPFF",
             "contract_type": "4 - CPFF",
             "customer_hidden": "Fairly Reasonable",
@@ -52,7 +52,7 @@
         "pk": 7,
         "fields": {
             "score": 7.0,
-            "value": 6,
+            "input_value": 6,
             "contract_type_hidden": "CPIF/CPAF",
             "contract_type": "6 - CPIF/CPAF",
             "customer_hidden": "Difficult",
@@ -76,7 +76,7 @@
         "pk": 10,
         "fields": {
             "score": 13.5,
-            "value": 9,
+            "input_value": 9,
             "contract_type_hidden": "Fixed Price (or IRAD)",
             "contract_type": "9 - Fixed Price (or IRAD)",
             "customer_hidden": "Very Difficult",
