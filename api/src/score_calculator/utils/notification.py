@@ -315,6 +315,9 @@ Hello,
 
 New values from CRM need to be mapped in Tiering: {message_details}
 
+Please update the Confluence 'CRM Data Used' table and 'CRM Field Mapping' table(s) when the mapping has been completed:
+https://confluenceopen01.gs.myharris.net/display/DSA/External+Data+Source+Mappings+for+Tiering+Application
+
 Thank you
         """
 
