@@ -5,8 +5,8 @@ from django.db import models
 class CsRevenueRange(models.Model):
     """Model for the CS Range of Annual Revenue"""
 
-    points = models.FloatField()
-    value = models.IntegerField()
+    score = models.FloatField()
+    input_value = models.IntegerField()
     low = models.FloatField(blank=True, null=True)
     high = models.FloatField(blank=True, null=True)
     revenue_range = models.CharField(max_length=50, db_column="range")

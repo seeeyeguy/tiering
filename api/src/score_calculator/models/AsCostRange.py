@@ -5,8 +5,8 @@ from django.db import models
 class AsCostRange(models.Model):
     """Model for the AS Range of Current FY Cost"""
 
-    points = models.FloatField()
-    value = models.IntegerField()
+    score = models.FloatField()
+    input_value = models.IntegerField()
     low = models.FloatField(blank=True, null=True)
     high = models.FloatField(blank=True, null=True)
     cost_range = models.CharField(max_length=50, db_column="range")
