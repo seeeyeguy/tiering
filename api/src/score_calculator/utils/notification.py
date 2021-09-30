@@ -6,9 +6,9 @@ from os import getenv
 import logging
 import smtplib
 from datetime import date
+import re
 from tiering.settings import SERVER, FROM, PORT
 from tiering.models.EmailLog import EmailLog
-import re
 
 from tiering.utils.pmeo_utils import get_start_date, get_end_date, get_contract_value
 from tiering.utils.pmo_exception import PMOException
@@ -19,6 +19,10 @@ LOGGER = logging.getLogger(__name__)
 
 def last_names_match(name, email):
     """ Check if last names of name and email match. """
+
+    # If there no name or email they don't match.
+    if name is None or email is None:
+        return False
 
     # Make every letter lowercase for easy comparison.
     name = name.lower()

@@ -5,6 +5,8 @@ CASE_EDIT = "User-Edited"
 
 
 class EmailLog(models.Model):
+    """ Keeps history and metadata about emails that were sent. """
+
     date_sent = models.DateTimeField(auto_now_add=True)
     recipients = models.TextField()
     email_succeeded = models.BooleanField()
