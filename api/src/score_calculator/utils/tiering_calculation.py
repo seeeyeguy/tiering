@@ -8,8 +8,14 @@ from score_calculator.models.SummaryHelper import SummaryHelper
 from score_calculator.models.ProposalSummaryHelper import ProposalSummaryHelper
 
 from score_calculator.models.AsCostRange import AsCostRange
+from score_calculator.models.AsOiRange import AsOiRange
+from score_calculator.models.AsRevenueRange import AsRevenueRange
 from score_calculator.models.CsCostRange import CsCostRange
+from score_calculator.models.CsOiRange import CsOiRange
+from score_calculator.models.CsRevenueRange import CsRevenueRange
 from score_calculator.models.ImsCostRange import ImsCostRange
+from score_calculator.models.ImsOiRange import ImsOiRange
+from score_calculator.models.ImsRevenueRange import ImsRevenueRange
 from score_calculator.models.SasCostRange import SasCostRange
 from score_calculator.models.SasOiRange import SasOiRange
 from score_calculator.models.SasRevenueRange import SasRevenueRange
@@ -270,33 +276,33 @@ def calculate_program_impact_score(project):
 
         elif project.segment.lower() == "cs":
             revenue_score = float(
-                SasRevenueRange.objects.filter(low__lt=revenue)
+                CsRevenueRange.objects.filter(low__lt=revenue)
                 .filter(high__gte=revenue)[0]
                 .score
             )
 
             oi_score = float(
-                SasOiRange.objects.filter(low__lt=oi).filter(high__gte=oi)[0].score
+                CsOiRange.objects.filter(low__lt=oi).filter(high__gte=oi)[0].score
             )
         elif project.segment.lower() == "ims":
             revenue_score = float(
-                SasRevenueRange.objects.filter(low__lt=revenue)
+                ImsRevenueRange.objects.filter(low__lt=revenue)
                 .filter(high__gte=revenue)[0]
                 .score
             )
 
             oi_score = float(
-                SasOiRange.objects.filter(low__lt=oi).filter(high__gte=oi)[0].score
+                ImsOiRange.objects.filter(low__lt=oi).filter(high__gte=oi)[0].score
             )
         elif project.segment.lower() == "as":
             revenue_score = float(
-                SasRevenueRange.objects.filter(low__lt=revenue)
+                AsRevenueRange.objects.filter(low__lt=revenue)
                 .filter(high__gte=revenue)[0]
                 .score
             )
 
             oi_score = float(
-                SasOiRange.objects.filter(low__lt=oi).filter(high__gte=oi)[0].score
+                AsOiRange.objects.filter(low__lt=oi).filter(high__gte=oi)[0].score
             )
     except Exception as e:
         raise e
