@@ -53,5 +53,3 @@ class TestLastNamesMatch(TestCase):
         self.assertEqual(
             True, last_names_match("Raymond, Brian", "braymo03@harris.com")
         )
-
-
