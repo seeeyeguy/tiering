@@ -3,8 +3,10 @@ from django.db import models
 
 
 class SummaryHelper(models.Model):
-    weight = models.FloatField()
-    score = models.IntegerField()
+    """Model for the Summary Helper to map input values to scores"""
+
+    score = models.FloatField()
+    input_value = models.IntegerField()
     contract_type_hidden = models.CharField(max_length=50)
     contract_type = models.CharField(max_length=50)
     customer_hidden = models.TextField()
@@ -27,4 +29,3 @@ class SummaryHelper(models.Model):
         managed = bool(os.getenv("MODE") == "dev")
         app_label = "score_calculator"
         db_table = "tiering_summary_helper"
-
