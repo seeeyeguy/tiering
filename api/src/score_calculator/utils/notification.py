@@ -58,9 +58,6 @@ def last_names_match(name, email):
         digits = r"[0-9]"
         last_name_from_email = re.sub(digits, "", last_name_from_email)
 
-        LOGGER.info("Last name from name: %s", last_name_from_name)
-        LOGGER.info("Last name from email: %s", last_name_from_email)
-
         return last_name_from_name == last_name_from_email
 
     return True
@@ -170,14 +167,10 @@ def send_email(
 
         # Check whether it is a project or proposal.
         if project.project_type in ["IRAD", "Pgm"]:
-            LOGGER.info("PM: %s", project.program_manager)
-            LOGGER.info("PM Email: %s", project.program_manager_email)
             name = project.program_manager
             email = project.program_manager_email
 
         else:
-            LOGGER.info("BD: %s", project.bd_manager)
-            LOGGER.info("BD Email: %s", project.bd_manager_email)
             name = project.bd_manager
             email = project.bd_manager_email
 
@@ -206,6 +199,7 @@ def send_email(
         "connection_failure",
         "connection_restored",
         "priority_failure",
+        "unmapped_crm_values",
     ):
         TIME = project.last_edited_at.strftime("%m/%d/%Y at %I:%M:%S %p")
         NAME = project.proj_description or "(Unnamed)"
@@ -312,6 +306,21 @@ Tiering has restored the connection to all the external sources.
 Thank you
         """
 
+    elif use_case == "unmapped_crm_values":
+        message["Subject"] = "Unmapped CRM values detected"
+
+        # Plain text email template
+        text = f"""\
+Hello,
+
+New values from CRM need to be mapped in Tiering: {message_details}
+
+Please update the Confluence 'CRM Data Used' table and 'CRM Field Mapping' table(s) when the mapping has been completed:
+https://confluenceopen01.gs.myharris.net/display/DSA/External+Data+Source+Mappings+for+Tiering+Application
+
+Thank you
+        """
+
     else:
         print("use_case not valid")
         raise ValueError
@@ -336,6 +345,7 @@ Thank you
         "connection_failure",
         "connection_restored",
         "priority_failure",
+        "unmapped_crm_values",
     ):
         EmailLog.objects.create(
             recipients=str(";".join(TO)),
