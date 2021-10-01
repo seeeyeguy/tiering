@@ -3,8 +3,10 @@ from django.db import models
 
 
 class AsOiRange(models.Model):
-    weight = models.FloatField()
-    score = models.IntegerField()
+    """Model for the AS Range of Annual OI / Gross Margin"""
+
+    score = models.FloatField()
+    input_value = models.IntegerField()
     low = models.FloatField(blank=True, null=True)
     high = models.FloatField(blank=True, null=True)
     oi_range = models.CharField(max_length=50, db_column="range")
@@ -14,4 +16,3 @@ class AsOiRange(models.Model):
         managed = bool(os.getenv("MODE") == "dev")
         app_label = "score_calculator"
         db_table = "tiering_as_oi_range"
-
