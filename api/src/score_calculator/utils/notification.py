@@ -6,6 +6,7 @@ from os import getenv
 import logging
 import smtplib
 from datetime import date
+import re
 from tiering.settings import SERVER, FROM, PORT
 from tiering.models.EmailLog import EmailLog
 
@@ -14,6 +15,55 @@ from tiering.utils.pmo_exception import PMOException
 
 
 LOGGER = logging.getLogger(__name__)
+
+
+def last_names_match(name, email):
+    """ Check if last names of name and email match. """
+
+    # If there no name or email they don't match.
+    if name is None or email is None:
+        return False
+
+    # Make every letter lowercase for easy comparison.
+    name = name.lower()
+    email = email.lower()
+
+    # If the domain is l3harris.com, check.
+    # Else, assume is valid.
+    if "l3harris.com" in email:
+        # Get the last name from name.
+        last_name_from_name = name.split(",")[0]
+
+        # Remove spaces and apostrophe's in name.
+        last_name_from_name = last_name_from_name.replace("'", "")
+        last_name_from_name = last_name_from_name.replace(" ", "")
+
+        # Get last name from email by removing .com
+        # And search for the next dot from right to left.
+        start = email[:-4].rfind(".") + 1
+        end = email.find("@")
+        last_name_from_email = email[start:end]
+
+        # Check if last_name_from_email is trl.
+        # If it is get last name again.
+        if last_name_from_email == "trl":
+            # Get new start index removing ".trl@l3harris.com" from the email.
+            start = email[:-17].rfind(".") + 1
+
+            # Set end to length of email after removing ".trl@l3harris.com".
+            end = len(email[:-17])
+            last_name_from_email = email[start:end]
+
+        # Remove numbers from email
+        digits = r"[0-9]"
+        last_name_from_email = re.sub(digits, "", last_name_from_email)
+
+        LOGGER.info("Last name from name: %s", last_name_from_name)
+        LOGGER.info("Last name from email: %s", last_name_from_email)
+
+        return last_name_from_name == last_name_from_email
+
+    return True
 
 
 def get_email_recipients(project) -> list:
@@ -112,6 +162,38 @@ def send_email(
             pa_number=project.pa_number,
         )
         return False
+
+    # If the manager name and the manager email don't match, don't send.
+    if use_case in ("ingest", "crm_ingest", "update", "request_update"):
+        name = ""
+        email = ""
+
+        # Check whether it is a project or proposal.
+        if project.project_type in ["IRAD", "Pgm"]:
+            LOGGER.info("PM: %s", project.program_manager)
+            LOGGER.info("PM Email: %s", project.program_manager_email)
+            name = project.program_manager
+            email = project.program_manager_email
+
+        else:
+            LOGGER.info("BD: %s", project.bd_manager)
+            LOGGER.info("BD Email: %s", project.bd_manager_email)
+            name = project.bd_manager
+            email = project.bd_manager_email
+
+        # Create an Email Log entry if last name's don't match.
+        if not last_names_match(name, email):
+            EmailLog.objects.create(
+                recipients=str(";".join(TO)),
+                email_succeeded=False,
+                case=use_case,
+                project=project,
+                pa_number=project.pa_number,
+                mismatch=True,
+            )
+
+            # Return false to not send email.
+            return False
 
     CC = (
         ["SAS_Offer_Mgmt@l3harris.com"]

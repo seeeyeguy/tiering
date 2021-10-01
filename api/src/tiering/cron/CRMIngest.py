@@ -35,10 +35,7 @@ from score_calculator.utils.notification import send_email
 DATE_FORMAT_STR = "%Y-%m-%d"
 
 
-def get_next_ingest_date_range(
-    init_start_date_str,
-    force_start_date=False,
-):
+def get_next_ingest_date_range(init_start_date_str, force_start_date=False):
     """ Return the next date range used for ingesting
         new crm records.
 
@@ -75,9 +72,7 @@ def get_next_ingest_date_range(
     end_date = date.today()
 
     if force_start_date:
-        LOGGER.info(
-            "Force ingest to use start date=%s", default_ingest_date
-        )
+        LOGGER.info("Force ingest to use start date=%s", default_ingest_date)
     LOGGER.info(
         "Date range for ingest: start_date=%s end_date=%s", start_date, end_date
     )
@@ -148,9 +143,7 @@ def crm_record_should_be_ingested(crm_record, allowed_sectors, allowed_divisions
     # Case #4a: Sector not found, so crm_record is not SAS.
     # Case #4b: Sector is not in list of allowed Sector values.
     sector = get_crm_sector(crm_record.business_area)
-    if sector is None or (
-        len(allowed_sectors) > 0 and sector not in allowed_sectors
-    ):
+    if sector is None or (len(allowed_sectors) > 0 and sector not in allowed_sectors):
         return False
 
     # Case #5: Division is not in list of allowed Division values.
@@ -164,10 +157,7 @@ def crm_record_should_be_ingested(crm_record, allowed_sectors, allowed_divisions
 
 
 def run_crm_ingest(
-    allowed_sectors,
-    allowed_divisions,
-    start_date_str,
-    force_start_date=False,
+    allowed_sectors, allowed_divisions, start_date_str, force_start_date=False
 ):
     """ Runs CRM ingest within a date range according to user-specified parameters.
         This function can be called by the run() function of this file or by the
@@ -191,9 +181,7 @@ def run_crm_ingest(
     # CRM created date range query
     if start_date_str == "":
         start_date_str = CRM_START_DATE
-    start_date, end_date = get_next_ingest_date_range(
-        start_date_str, force_start_date
-    )
+    start_date, end_date = get_next_ingest_date_range(start_date_str, force_start_date)
 
     # Will store all ProjectTable objects that will be ingested
     # with CRM data.
@@ -234,19 +222,13 @@ def run_crm_ingest(
         for crm_id in unique_crm_ids:
 
             # Get the most recent CRM record for the crm_id being evaluated
-            crm_record = crm_records_in_range.filter(
-                opportunity_id=crm_id
-            ).first()
+            crm_record = crm_records_in_range.filter(opportunity_id=crm_id).first()
             if crm_record_should_be_ingested(
-                crm_record,
-                allowed_sectors,
-                allowed_divisions,
+                crm_record, allowed_sectors, allowed_divisions
             ):
                 crm_records_to_ingest.append(crm_record)
 
-        LOGGER.info(
-            "Number of CRM records to ingest: %d", len(crm_records_to_ingest)
-        )
+        LOGGER.info("Number of CRM records to ingest: %d", len(crm_records_to_ingest))
 
         # Create ProjectTable objects for each of the crm records to ingest
         for crm_record in crm_records_to_ingest:
@@ -259,8 +241,8 @@ def run_crm_ingest(
                     segment="SAS",
                     sector=get_crm_sector(crm_record.business_area),
                     division=get_crm_division(crm_record.business_area),
-                    program_manager=crm_record.owner_name,
-                    program_manager_email=crm_record.owner_email,
+                    bd_manager=crm_record.owner_name,
+                    bd_manager_email=crm_record.owner_email,
                     proposal_contract_type=get_crm_contract_type(
                         crm_record.contract_type
                     ),
@@ -271,9 +253,7 @@ def run_crm_ingest(
                     if crm_record.estimated_value
                     else None,
                     last_edited_by="Tiering Automated Ingest",
-                    sole_source=get_crm_competition_type(
-                        crm_record.competition_type
-                    ),
+                    sole_source=get_crm_competition_type(crm_record.competition_type),
                     opportunity_type=get_crm_opportunity_type(
                         crm_record.opportunity_type
                     ),
@@ -292,15 +272,12 @@ def run_crm_ingest(
                     with reversion.create_revision():
                         project.save()
                         reversion.set_comment(
-                            "%s (%s)"
-                            % (project.last_edited_at, project.last_edited_by)
+                            "%s (%s)" % (project.last_edited_at, project.last_edited_by)
                         )
                         try:
 
                             send_email(
-                                project,
-                                "crm_ingest",
-                                TO=[project.program_manager_email],
+                                project, "crm_ingest", TO=[project.bd_manager_email]
                             )
                         except (IndexError, TypeError, Exception):
                             LOGGER.error(
@@ -356,6 +333,7 @@ def run_crm_ingest(
         ingested_row_count=len(projects),
         ingest_failed=ingest_failed,
     )
+
 
 def run(*args):
     """ This script is responsible for ingesting CRM records

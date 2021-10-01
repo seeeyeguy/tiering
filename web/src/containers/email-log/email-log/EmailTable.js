@@ -18,6 +18,7 @@ const makeTableRows = emails => {
   if (emails && "emails" in emails) {
     const tableRows = emails["emails"].map(email => {
       const sent = email.email_succeeded ? "Yes" : "No";
+      const mismatch = email.mismatch ? "Yes" : "No";
       const email_type = {
         ingest: "New from PIM",
         crm_ingest: "New from CRM",
@@ -38,6 +39,7 @@ const makeTableRows = emails => {
           <td>{email_type}</td>
           <td>{sent}</td>
           <td>{moment(email.date_sent).calendar()}</td>
+          <td>{mismatch}</td>
         </tr>
       );
     });
@@ -59,6 +61,7 @@ const ResultsTable = ({ emails, loading }) => {
             <th>Type of Email</th>
             <th>Email Was Sent</th>
             <th>Email Attempt Date</th>
+            <th>Was There A Mismatch</th>
           </tr>
         </thead>
         <tbody>
