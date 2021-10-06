@@ -247,6 +247,7 @@ def get_email_log_export(request):
         [
             "project",
             "pa_number",
+            "opportunity_id",
             "recipients",
             "case",
             "email_succeeded",
@@ -258,6 +259,7 @@ def get_email_log_export(request):
         {
             "project": "Project Name",
             "pa_number": "PA Number",
+            "opportunity_id": "CRM ID",
             "recipients": "Recipients",
             "case": "Type of Email",
             "email_succeeded": "Email was Sent?",

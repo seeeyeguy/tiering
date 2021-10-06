@@ -15,6 +15,7 @@ class EmailLog(models.Model):
         "score_calculator.ProjectTable", on_delete=models.SET_NULL, null=True
     )
     pa_number = models.TextField(null=True, blank=True)
+    opportunity_id = models.TextField(null=True, blank=True)
     mismatch = models.BooleanField(default=False)
 
     class Meta:

@@ -157,6 +157,7 @@ def send_email(
             case=use_case,
             project=project,
             pa_number=project.pa_number,
+            opportunity_id=project.opportunity_id,
         )
         return False
 
@@ -182,6 +183,7 @@ def send_email(
                 case=use_case,
                 project=project,
                 pa_number=project.pa_number,
+                opportunity_id=project.opportunity_id,
                 mismatch=True,
             )
 
@@ -353,6 +355,7 @@ Thank you
             case=use_case,
             project=None,
             pa_number=None,
+            opportunity_id=None,
         )
     else:
         EmailLog.objects.create(
@@ -361,6 +364,7 @@ Thank you
             case=use_case,
             project=project,
             pa_number=project.pa_number,
+            opportunity_id=project.opportunity_id,
         )
 
     # Signal success
@@ -498,4 +502,5 @@ def send_new_projects_email(new_projects, force_send_email=False):
             case=use_case,
             project=project_added,
             pa_number=project_added.pa_number,
+            opportunity_id=project_added.opportunity_id,
         )
