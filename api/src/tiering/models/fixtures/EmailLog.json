@@ -8,7 +8,8 @@
             "email_succeeded": true,
             "case": "request_update",
             "project": 1,
-            "pa_number": "90TR"
+            "pa_number": "90TR",
+            "opportunity_id": null
         }
     },
     {
@@ -20,7 +21,8 @@
             "email_succeeded": true,
             "case": "update",
             "project": 2,
-            "pa_number": "CR41"
+            "pa_number": "CR41",
+            "opportunity_id": null
         }
     },
     {
@@ -32,7 +34,8 @@
             "email_succeeded": true,
             "case": "request_update",
             "project": 3,
-            "pa_number": "70AE"
+            "pa_number": "70AE",
+            "opportunity_id": null
         }
     },
     {
@@ -44,7 +47,8 @@
             "email_succeeded": true,
             "case": "ingest",
             "project": 4,
-            "pa_number": "1234"
+            "pa_number": "1234",
+            "opportunity_id": null
         }
     },
     {
@@ -56,7 +60,8 @@
             "email_succeeded": true,
             "case": "ingest",
             "project": 1,
-            "pa_number": "90TR"
+            "pa_number": "90TR",
+            "opportunity_id": null
         }
     },
     {
@@ -68,7 +73,8 @@
             "email_succeeded": true,
             "case": "update",
             "project": 2,
-            "pa_number": "CR41"
+            "pa_number": "CR41",
+            "opportunity_id": null
         }
     },
     {
@@ -80,7 +86,8 @@
             "email_succeeded": false,
             "case": "update",
             "project": 3,
-            "pa_number": "70AE"
+            "pa_number": "70AE",
+            "opportunity_id": null
         }
     },
     {
@@ -92,7 +99,8 @@
             "email_succeeded": true,
             "case": "ingest",
             "project": 4,
-            "pa_number": "1234"
+            "pa_number": "1234",
+            "opportunity_id": null
         }
     },
     {
@@ -104,7 +112,8 @@
             "email_succeeded": true,
             "case": "request_update",
             "project": 1,
-            "pa_number": "90TR"
+            "pa_number": "90TR",
+            "opportunity_id": null
         }
     },
     {
@@ -116,7 +125,8 @@
             "email_succeeded": true,
             "case": "ingest",
             "project": 2,
-            "pa_number": "CR41"
+            "pa_number": "CR41",
+            "opportunity_id": null
         }
     },
     {
@@ -128,7 +138,8 @@
             "email_succeeded": false,
             "case": "update",
             "project": 3,
-            "pa_number": "70AE"
+            "pa_number": "70AE",
+            "opportunity_id": null
         }
     },
     {
@@ -140,7 +151,8 @@
             "email_succeeded": false,
             "case": "update",
             "project": 4,
-            "pa_number": "1234"
+            "pa_number": "1234",
+            "opportunity_id": null
         }
     },
     {
@@ -152,7 +164,8 @@
             "email_succeeded": false,
             "case": "ingest",
             "project": 1,
-            "pa_number": "90TR"
+            "pa_number": "90TR",
+            "opportunity_id": null
         }
     },
     {
@@ -164,7 +177,8 @@
             "email_succeeded": false,
             "case": "ingest",
             "project": 2,
-            "pa_number": "CR41"
+            "pa_number": "CR41",
+            "opportunity_id": null
         }
     },
     {
@@ -176,7 +190,8 @@
             "email_succeeded": true,
             "case": "update",
             "project": 3,
-            "pa_number": "70AE"
+            "pa_number": "70AE",
+            "opportunity_id": null
         }
     },
     {
@@ -188,7 +203,8 @@
             "email_succeeded": true,
             "case": "update",
             "project": 4,
-            "pa_number": "1234"
+            "pa_number": "1234",
+            "opportunity_id": null
         }
     },
     {
@@ -200,7 +216,8 @@
             "email_succeeded": false,
             "case": "request_update",
             "project": 1,
-            "pa_number": "90TR"
+            "pa_number": "90TR",
+            "opportunity_id": null
         }
     },
     {
@@ -212,7 +229,8 @@
             "email_succeeded": false,
             "case": "update",
             "project": 2,
-            "pa_number": "CR41"
+            "pa_number": "CR41",
+            "opportunity_id": null
         }
     },
     {
@@ -224,7 +242,8 @@
             "email_succeeded": false,
             "case": "update",
             "project": 3,
-            "pa_number": "70AE"
+            "pa_number": "70AE",
+            "opportunity_id": null
         }
     },
     {
@@ -236,7 +255,8 @@
             "email_succeeded": false,
             "case": "ingest",
             "project": 4,
-            "pa_number": "1234"
+            "pa_number": "1234",
+            "opportunity_id": null
         }
     }
 ]
