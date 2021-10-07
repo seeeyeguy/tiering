@@ -33,6 +33,7 @@ const makeTableRows = emails => {
         <tr>
           <td>{email.project}</td>
           <td style={{ width: "126px" }}>{email.pa_number}</td>
+          <td style={{ width: "126px" }}>{email.opportunity_id}</td>
           <td style={{ width: "266px" }}>
             {recipients ? recipients : "No recipients found"}
           </td>
@@ -57,6 +58,7 @@ const ResultsTable = ({ emails, loading }) => {
           <tr>
             <th>Project Name</th>
             <th style={{ width: "126px" }}>PA Number</th>
+            <th style={{ width: "126px" }}>CRM ID</th>
             <th style={{ width: "266px" }}>Recipients</th>
             <th>Type of Email</th>
             <th>Email Was Sent</th>
