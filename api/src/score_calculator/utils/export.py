@@ -23,7 +23,7 @@ def export_complete_project_table_plus_people():
     LOGGER.info("Getting project data for %d projects...", ProjectTable.objects.count())
 
     for project in all_projects:
-        project.update_external_fields(is_table_export=True)
+        project.update_external_fields(is_table_export=True, save=False)
         p_dict = model_to_dict(project)
         p_dict["last_edited_at"] = str(project.last_edited_at)
 
