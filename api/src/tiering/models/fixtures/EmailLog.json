@@ -5,10 +5,12 @@
         "fields": {
             "date_sent": "2020-09-16T19:56:14.574Z",
             "recipients": "Kevin.Davis@L3Harris.com",
-            "email_succeeded": true,
+            "email_succeeded": false,
             "case": "request_update",
             "project": 1,
-            "pa_number": "90TR"
+            "pa_number": "90TR",
+            "opportunity_id": null,
+            "mismatch": true
         }
     },
     {
@@ -20,7 +22,9 @@
             "email_succeeded": true,
             "case": "update",
             "project": 2,
-            "pa_number": "CR41"
+            "pa_number": "CR41",
+            "opportunity_id": null,
+            "mismatch": false
         }
     },
     {
@@ -32,7 +36,9 @@
             "email_succeeded": true,
             "case": "request_update",
             "project": 3,
-            "pa_number": "70AE"
+            "pa_number": "70AE",
+            "opportunity_id": null,
+            "mismatch": false
         }
     },
     {
@@ -41,10 +47,12 @@
         "fields": {
             "date_sent": "2020-09-16T19:56:14.601Z",
             "recipients": "Chhewang.Sherpa@L3Harris.com",
-            "email_succeeded": true,
+            "email_succeeded": false,
             "case": "ingest",
             "project": 4,
-            "pa_number": "1234"
+            "pa_number": "1234",
+            "opportunity_id": null,
+            "mismatch": true
         }
     },
     {
@@ -53,10 +61,12 @@
         "fields": {
             "date_sent": "2020-09-16T19:56:23.783Z",
             "recipients": "Chhewang.Sherpa@L3Harris.com",
-            "email_succeeded": true,
+            "email_succeeded": false,
             "case": "ingest",
             "project": 1,
-            "pa_number": "90TR"
+            "pa_number": "90TR",
+            "opportunity_id": null,
+            "mismatch": true
         }
     },
     {
@@ -68,7 +78,9 @@
             "email_succeeded": true,
             "case": "update",
             "project": 2,
-            "pa_number": "CR41"
+            "pa_number": "CR41",
+            "opportunity_id": null,
+            "mismatch": false
         }
     },
     {
@@ -80,7 +92,9 @@
             "email_succeeded": false,
             "case": "update",
             "project": 3,
-            "pa_number": "70AE"
+            "pa_number": "70AE",
+            "opportunity_id": null,
+            "mismatch": false
         }
     },
     {
@@ -89,10 +103,12 @@
         "fields": {
             "date_sent": "2020-09-16T19:56:23.803Z",
             "recipients": "Sabrina.Dion@L3Harris.com",
-            "email_succeeded": true,
+            "email_succeeded": false,
             "case": "ingest",
             "project": 4,
-            "pa_number": "1234"
+            "pa_number": "1234",
+            "opportunity_id": null,
+            "mismatch": true
         }
     },
     {
@@ -101,10 +117,12 @@
         "fields": {
             "date_sent": "2020-09-16T19:56:31.178Z",
             "recipients": "Josiah.Wong@L3Harris.com",
-            "email_succeeded": true,
+            "email_succeeded": false,
             "case": "request_update",
             "project": 1,
-            "pa_number": "90TR"
+            "pa_number": "90TR",
+            "opportunity_id": null,
+            "mismatch": true
         }
     },
     {
@@ -116,7 +134,9 @@
             "email_succeeded": true,
             "case": "ingest",
             "project": 2,
-            "pa_number": "CR41"
+            "pa_number": "CR41",
+            "opportunity_id": null,
+            "mismatch": false
         }
     },
     {
@@ -128,7 +148,9 @@
             "email_succeeded": false,
             "case": "update",
             "project": 3,
-            "pa_number": "70AE"
+            "pa_number": "70AE",
+            "opportunity_id": null,
+            "mismatch": false
         }
     },
     {
@@ -140,7 +162,9 @@
             "email_succeeded": false,
             "case": "update",
             "project": 4,
-            "pa_number": "1234"
+            "pa_number": "1234",
+            "opportunity_id": null,
+            "mismatch": true
         }
     },
     {
@@ -152,7 +176,9 @@
             "email_succeeded": false,
             "case": "ingest",
             "project": 1,
-            "pa_number": "90TR"
+            "pa_number": "90TR",
+            "opportunity_id": null,
+            "mismatch": true
         }
     },
     {
@@ -164,7 +190,9 @@
             "email_succeeded": false,
             "case": "ingest",
             "project": 2,
-            "pa_number": "CR41"
+            "pa_number": "CR41",
+            "opportunity_id": null,
+            "mismatch": false
         }
     },
     {
@@ -176,7 +204,9 @@
             "email_succeeded": true,
             "case": "update",
             "project": 3,
-            "pa_number": "70AE"
+            "pa_number": "70AE",
+            "opportunity_id": null,
+            "mismatch": false
         }
     },
     {
@@ -185,10 +215,12 @@
         "fields": {
             "date_sent": "2020-09-16T19:56:39.887Z",
             "recipients": "Michael.C.Mullings@L3Harris.com",
-            "email_succeeded": true,
+            "email_succeeded": false,
             "case": "update",
             "project": 4,
-            "pa_number": "1234"
+            "pa_number": "1234",
+            "opportunity_id": null,
+            "mismatch": true
         }
     },
     {
@@ -200,7 +232,9 @@
             "email_succeeded": false,
             "case": "request_update",
             "project": 1,
-            "pa_number": "90TR"
+            "pa_number": "90TR",
+            "opportunity_id": null,
+            "mismatch": true
         }
     },
     {
@@ -212,7 +246,9 @@
             "email_succeeded": false,
             "case": "update",
             "project": 2,
-            "pa_number": "CR41"
+            "pa_number": "CR41",
+            "opportunity_id": null,
+            "mismatch": false
         }
     },
     {
@@ -224,7 +260,9 @@
             "email_succeeded": false,
             "case": "update",
             "project": 3,
-            "pa_number": "70AE"
+            "pa_number": "70AE",
+            "opportunity_id": null,
+            "mismatch": false
         }
     },
     {
@@ -236,7 +274,9 @@
             "email_succeeded": false,
             "case": "ingest",
             "project": 4,
-            "pa_number": "1234"
+            "pa_number": "1234",
+            "opportunity_id": null,
+            "mismatch": true
         }
     }
 ]

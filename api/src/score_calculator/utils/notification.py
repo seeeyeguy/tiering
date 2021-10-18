@@ -6,6 +6,7 @@ from os import getenv
 import logging
 import smtplib
 from datetime import date
+import re
 from tiering.settings import SERVER, FROM, PORT
 from tiering.models.EmailLog import EmailLog
 
@@ -14,6 +15,52 @@ from tiering.utils.pmo_exception import PMOException
 
 
 LOGGER = logging.getLogger(__name__)
+
+
+def last_names_match(name, email):
+    """ Check if last names of name and email match. """
+
+    # If there no name or email they don't match.
+    if name is None or email is None:
+        return False
+
+    # Make every letter lowercase for easy comparison.
+    name = name.lower()
+    email = email.lower()
+
+    # If the domain is l3harris.com, check.
+    # Else, assume is valid.
+    if "l3harris.com" in email:
+        # Get the last name from name.
+        last_name_from_name = name.split(",")[0]
+
+        # Remove spaces and apostrophe's in name.
+        last_name_from_name = last_name_from_name.replace("'", "")
+        last_name_from_name = last_name_from_name.replace(" ", "")
+
+        # Get last name from email by removing .com
+        # And search for the next dot from right to left.
+        start = email[:-4].rfind(".") + 1
+        end = email.find("@")
+        last_name_from_email = email[start:end]
+
+        # Check if last_name_from_email is trl.
+        # If it is get last name again.
+        if last_name_from_email == "trl":
+            # Get new start index removing ".trl@l3harris.com" from the email.
+            start = email[:-17].rfind(".") + 1
+
+            # Set end to length of email after removing ".trl@l3harris.com".
+            end = len(email[:-17])
+            last_name_from_email = email[start:end]
+
+        # Remove numbers from email
+        digits = r"[0-9]"
+        last_name_from_email = re.sub(digits, "", last_name_from_email)
+
+        return last_name_from_name == last_name_from_email
+
+    return True
 
 
 def get_email_recipients(project) -> list:
@@ -110,8 +157,38 @@ def send_email(
             case=use_case,
             project=project,
             pa_number=project.pa_number,
+            opportunity_id=project.opportunity_id,
         )
         return False
+
+    # If the manager name and the manager email don't match, don't send.
+    if use_case in ("ingest", "crm_ingest", "update", "request_update"):
+        name = ""
+        email = ""
+
+        # Check whether it is a project or proposal.
+        if project.project_type in ["IRAD", "Pgm"]:
+            name = project.program_manager
+            email = project.program_manager_email
+
+        else:
+            name = project.bd_manager
+            email = project.bd_manager_email
+
+        # Create an Email Log entry if last name's don't match.
+        if not last_names_match(name, email):
+            EmailLog.objects.create(
+                recipients=str(";".join(TO)),
+                email_succeeded=False,
+                case=use_case,
+                project=project,
+                pa_number=project.pa_number,
+                opportunity_id=project.opportunity_id,
+                mismatch=True,
+            )
+
+            # Return false to not send email.
+            return False
 
     CC = (
         ["SAS_Offer_Mgmt@l3harris.com"]
@@ -124,6 +201,7 @@ def send_email(
         "connection_failure",
         "connection_restored",
         "priority_failure",
+        "unmapped_crm_values",
     ):
         TIME = project.last_edited_at.strftime("%m/%d/%Y at %I:%M:%S %p")
         NAME = project.proj_description or "(Unnamed)"
@@ -230,6 +308,21 @@ Tiering has restored the connection to all the external sources.
 Thank you
         """
 
+    elif use_case == "unmapped_crm_values":
+        message["Subject"] = "Unmapped CRM values detected"
+
+        # Plain text email template
+        text = f"""\
+Hello,
+
+New values from CRM need to be mapped in Tiering: {message_details}
+
+Please update the Confluence 'CRM Data Used' table and 'CRM Field Mapping' table(s) when the mapping has been completed:
+https://confluenceopen01.gs.myharris.net/display/DSA/External+Data+Source+Mappings+for+Tiering+Application
+
+Thank you
+        """
+
     else:
         print("use_case not valid")
         raise ValueError
@@ -254,6 +347,7 @@ Thank you
         "connection_failure",
         "connection_restored",
         "priority_failure",
+        "unmapped_crm_values",
     ):
         EmailLog.objects.create(
             recipients=str(";".join(TO)),
@@ -261,6 +355,7 @@ Thank you
             case=use_case,
             project=None,
             pa_number=None,
+            opportunity_id=None,
         )
     else:
         EmailLog.objects.create(
@@ -269,6 +364,7 @@ Thank you
             case=use_case,
             project=project,
             pa_number=project.pa_number,
+            opportunity_id=project.opportunity_id,
         )
 
     # Signal success
@@ -406,4 +502,5 @@ def send_new_projects_email(new_projects, force_send_email=False):
             case=use_case,
             project=project_added,
             pa_number=project_added.pa_number,
+            opportunity_id=project_added.opportunity_id,
         )
