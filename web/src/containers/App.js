@@ -7,6 +7,7 @@ import { faExclamationCircle } from "@fortawesome/free-solid-svg-icons";
 
 import "bulma/css/bulma.min.css";
 import "bulmaswatch/yeti/bulmaswatch.min.css";
+import "semantic-ui-css/semantic.min.css";
 
 import "../styles/global.css";
 import "../styles/utils.css";
@@ -19,7 +20,7 @@ import MainLayout from "../components/MainLayout";
 import LoginScreen from "../components/LoginScreen";
 import ScoreCalculator from "./score-calculator";
 import ChangeTracking from "./change-tracking";
-import EmailLog from "./email-log";
+import EmailLog from "./admin";
 import { ConnectionBanner } from "./score-calculator/calculator/ConnectionIndicators";
 
 // Based on preliminary research, it seems like we need to use <BrowserRouter>
@@ -158,11 +159,7 @@ function App() {
         mode,
         useSignIn,
         <Switch>
-          <Route
-            exact
-            path="/"
-            component={() => <Redirect to="/score-calculator" />}
-          />
+          <Route exact path="/" component={() => <Redirect to="/score-calculator" />} />
           <Route
             exact
             path="/oidc/authenticate/"
@@ -263,7 +260,7 @@ function App() {
             }}
           />
           <Route
-            path="/email-log"
+            path="/admin"
             render={() => {
               return (
                 <MainLayout

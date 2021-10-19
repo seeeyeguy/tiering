@@ -10,7 +10,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faUser } from "@fortawesome/free-solid-svg-icons";
 import API from "../utils/api";
 import { GetIsAdmin } from "../containers/api";
-import versionInfo from "../utils/version"
+import versionInfo from "../utils/version";
 
 const NavBarBurger = ({ navMenu, navBarBurgerRef, children }) => {
   const [isActive, setActive] = useState(false);
@@ -29,9 +29,7 @@ const NavBarBurger = ({ navMenu, navBarBurgerRef, children }) => {
   return (
     // eslint-disable-next-line jsx-a11y/anchor-is-valid
     <NavBurgerLink
-      className={
-        isActive ? `${navBarBurgerClass} is-active` : navBarBurgerClass
-      }
+      className={isActive ? `${navBarBurgerClass} is-active` : navBarBurgerClass}
       role="button"
       tabIndex={0}
       onClick={toggleNavClass}
@@ -213,7 +211,12 @@ const Navbar = ({ user, linkLogout }) => {
 
         <span className="navbar-item" key="Common Activity Codes">
           <Styled.H2>Tiering</Styled.H2>
-          <Styled.H1>v{mode === "dev" ? versionInfo.dev_version_string : versionInfo.version_string}</Styled.H1>
+          <Styled.H1>
+            v
+            {mode === "dev"
+              ? versionInfo.dev_version_string
+              : versionInfo.version_string}
+          </Styled.H1>
         </span>
         <NavBarBurger navMenu={navBar.menu} navBarBurgerRef={navBar.hamburger}>
           <span aria-hidden="true" />
@@ -239,16 +242,12 @@ const Navbar = ({ user, linkLogout }) => {
           </NavBarItem>
 
           {userIsAdmin ? (
-            <NavBarItem
-              navBarBurger={navBar.hamburger}
-              url="/email-log"
-              key="EmailLog"
-            >
-              <Styled.NavLink>Email Log</Styled.NavLink>
+            <NavBarItem navBarBurger={navBar.hamburger} url="/admin" key="Admin">
+              <Styled.NavLink>Admin</Styled.NavLink>
             </NavBarItem>
           ) : (
-              <></>
-            )}
+            <></>
+          )}
           {/* User at the end */}
         </div>
         <Styled.UserInfo>
@@ -259,8 +258,8 @@ const Navbar = ({ user, linkLogout }) => {
                 window.location.reload();
               });
             }}
-          // Does not seem to work
-          // href={linkLogout}
+            // Does not seem to work
+            // href={linkLogout}
           >
             Sign Out
           </a>
