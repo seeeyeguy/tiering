@@ -1,0 +1,66 @@
+import React from "react";
+import styled from "styled-components";
+import { Accordion, Icon } from "semantic-ui-react";
+import { PageBackground } from "@pmo-common/react-components";
+
+import EmailLogViewer from "./email-log/EmailLogViewer";
+import PursuitPriority from "./pursuit-priority/PursuitPriority";
+import TieringExports from "containers/admin/tiering-exports/TieringExports";
+
+const StyledPageBackground = styled(PageBackground)`
+  background-color: var(--color-light-grey-light) !important;
+  padding: 1.25rem !important;
+`;
+
+export default function TieringLayout({ ...props }) {
+  const [activeIndex, setActiveIndex] = React.useState(0);
+
+  const setActiveTab = (_, titleProps) => {
+    const { index } = titleProps;
+    setActiveIndex(ai => (ai === index ? -1 : index));
+  };
+
+  return (
+    <>
+      <div>
+        <StyledPageBackground className="box no-box-shadow">
+          <Accordion fluid styled>
+            <Accordion.Title
+              active={activeIndex === 0}
+              index={0}
+              onClick={setActiveTab}
+            >
+              <Icon name="dropdown" />
+              Tiering Exports
+            </Accordion.Title>
+            <Accordion.Content active={activeIndex === 0}>
+              <TieringExports />
+            </Accordion.Content>
+            <Accordion.Title
+              active={activeIndex === 1}
+              index={1}
+              onClick={setActiveTab}
+            >
+              <Icon name="dropdown" />
+              Email Log
+            </Accordion.Title>
+            <Accordion.Content active={activeIndex === 1}>
+              <EmailLogViewer />
+            </Accordion.Content>
+            <Accordion.Title
+              active={activeIndex === 2}
+              index={2}
+              onClick={setActiveTab}
+            >
+              <Icon name="dropdown" />
+              Pursuit Priority
+            </Accordion.Title>
+            <Accordion.Content active={activeIndex === 2}>
+              <PursuitPriority />
+            </Accordion.Content>
+          </Accordion>
+        </StyledPageBackground>
+      </div>
+    </>
+  );
+}
