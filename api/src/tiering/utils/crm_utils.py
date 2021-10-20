@@ -91,12 +91,16 @@ SECTORS = {
 }
 
 AWARD_TYPES = {
-    "ECP": "9 - Follow On / ECP",
-    "ECP (Solicited)": "9 - Follow On / ECP",
-    "ECP (Unsolicited)": "9 - Follow On / ECP",
-    "Follow-On": "9 - Follow On / ECP",
-    "New": "0 - New Work / Recompete",
-    "Recompete": "0 - New Work / Recompete",
+    "0 - New Work / Recompete": [
+        "New",
+        "Recompete",
+    ],
+    "9 - Follow On / ECP": [
+        "ECP",
+        "ECP (Solicited)",
+        "ECP (Unsolicited)",
+        "Follow-On",
+    ]
 }
 
 
@@ -143,9 +147,8 @@ def get_crm_contract_type(contract_type: str):
     if contract_type:
 
         # Verify if the contract type should be ignored
-        for ignored_contract_type in IGNORED_CONTRACT_TYPES:
-            if contract_type == ignored_contract_type:
-                return None
+        if contract_type in IGNORED_CONTRACT_TYPES:
+            return None
         for k, v in CONTRACT_TYPES.items():
             for reserved_contract_type in v:
                 if contract_type == reserved_contract_type:
@@ -164,8 +167,10 @@ def get_crm_competition_type(competition_type: str):
     type field.
     """
     if competition_type:
-        if competition_type in list(COMPETITION_TYPES.keys()):
-            return COMPETITION_TYPES[competition_type]
+        for k, v in COMPETITION_TYPES.items():
+            for crm_value in v:
+                if competition_type == crm_value:
+                    return k
     return None
 
 
@@ -263,10 +268,12 @@ def get_crm_opportunity_type(award_type_name: str):
     String corresponding to the Tiering opportunity type for the
     provided award type.
     """
-    if award_type_name in AWARD_TYPES:
-        return AWARD_TYPES[award_type_name]
+    if award_type_name:
+        for k, v in AWARD_TYPES.items():
+            for crm_value in v:
+                if award_type_name == crm_value:
+                    return k
     return None
-
 
 def get_crm_data(crm_id: str):
     """
@@ -336,3 +343,34 @@ def get_crm_data(crm_id: str):
     LOGGER.info("Result %s", str(result))
 
     return result
+
+def get_crm_records_in_range(start_date, end_date):
+    """
+    Given a start date and end date, return the most recent CRM
+    records in that date range.
+
+    Return:
+    List of CRM objects within the desired date range.
+    """
+    # Get all CRM records in the date range
+    crm_records_in_range = (
+        CRM.objects.exclude(created_date__isnull=True)
+        .filter(created_date__range=[start_date, end_date])
+        .order_by("-created_date")
+    )
+
+    # CRM has many entries for the same opportunity id, so we have
+    # to do some de-duplication
+    unique_crm_ids = crm_records_in_range.values_list(
+        "opportunity_id", flat=True
+    ).distinct()
+
+    crm_records = []
+    for crm_id in unique_crm_ids:
+        # Get the most recent CRM record for the crm_id being evaluated
+        crm_record = crm_records_in_range.filter(
+            opportunity_id=crm_id
+        ).first()
+        crm_records.append(crm_record)
+
+    return crm_records

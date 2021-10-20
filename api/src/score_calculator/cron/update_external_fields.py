@@ -6,4 +6,4 @@ def run():
     on project type) for all Projects in Tiering """
 
     for project in ProjectTable.objects.all():
-        project.update_external_fields()
+        project.update_external_fields(save=True)
