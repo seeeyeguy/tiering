@@ -305,23 +305,23 @@ def run():
             result["project_name"] = project_name["ProjectName"]["project_name"]
 
         if ProjectTable.objects.filter(pa_number=result["project_id"]).count() == 0:
-            projects.append(
-                ProjectTable(
-                    proj_description=result["project_name"],
-                    pa_number=result["project_id"],
-                    project_type=(
-                        "IRAD" if result["contract_type"] == "IRAD" else "Pgm"
-                    ),
-                    mp=result["major_project"],
-                    segment=result["segment"],
-                    sector=result["sector"],
-                    division=result["division"],
-                    last_edited_by="PIM Automated Ingest",
-                    is_active=True,
-                    is_active_locked=False,
-                    original_source=SOURCE_PIMT,
-                )
+            new_project = ProjectTable(
+                proj_description=result["project_name"],
+                pa_number=result["project_id"],
+                project_type=(
+                    "IRAD" if result["contract_type"] == "IRAD" else "Pgm"
+                ),
+                mp=result["major_project"],
+                segment=result["segment"],
+                sector=result["sector"],
+                division=result["division"],
+                last_edited_by="PIM Automated Ingest",
+                is_active=True,
+                is_active_locked=False,
+                original_source=SOURCE_PIMT,
             )
+            new_project.update_external_fields(save=False)
+            projects.append(new_project)
 
     # Insert new data in Atomic Transaction block-
     # If ingest partially fails we'd rather log it than have a
