@@ -340,7 +340,7 @@ def pmeo_data(request):
 @use_authentication
 @tiering_users_only
 def crm_data(request):
-    """ Get the fields from PMEOMDWH for a specific project """
+    """ Get the fields from CRM for a specific project """
     data = json.load(request)
     crm_id = data["crm_id"]
     result = get_crm_data(crm_id)
@@ -367,7 +367,9 @@ def crm_data(request):
         {
             "OpportunityName": result["opportunity_name"],
             "EstimatedValue": result["estimated_value"],
+            "Segment": result["segment"],
             "Sector": result["sector"],
+            "Division": result["division"],
             "ContractType": result["contract_type"],
             "CompetitionType": result["competition_type"],
             "L3HarrisRole": result["l3harris_role"],

@@ -149,6 +149,23 @@ def get_crm_business_type(place_of_performance: str, commercial_govt: str):
     return None
 
 
+def get_crm_segment(business_area: str):
+    """
+    Given a crm business area field, return Tiering project segment
+    text.
+
+    Return:
+    String containing the Tiering project segment found in the
+    crm business area field.
+    """
+    if business_area:
+        business_area_split = business_area.split("/")
+        if len(business_area_split) == 3:
+            segment = business_area_split[0]
+            return segment
+    return None
+
+
 def get_crm_sector(business_area: str):
     """
     Given a crm business area field, return Tiering project sector
@@ -186,9 +203,22 @@ def get_crm_division(business_area: str):
     business area field.
     """
     if business_area:
-        crm_tier_mapping = CRMTieringMapping.objects.filter(
-            crm_field="Division", crm_value=business_area
-        )
+        crm_tier_mapping = ""
+        hyphon_position = business_area.find("-") - 1
+        
+        if hyphon_position > 0 and "ISR" not in business_area:
+            # Get the business_area string up to the hyphon_position
+            business_area_without_unit = business_area[:hyphon_position]
+
+            crm_tier_mapping = CRMTieringMapping.objects.filter(
+                crm_field="Division",
+                crm_value=business_area_without_unit,
+            )
+        else:
+            crm_tier_mapping = CRMTieringMapping.objects.filter(
+                crm_field="Division",
+                crm_value=business_area,
+            )
         # Verify mapping exists and that there is only one mapping
         if crm_tier_mapping and len(crm_tier_mapping) == ONE_MAPPING:
             crm_tier_mapping = crm_tier_mapping[0]
@@ -234,7 +264,9 @@ def get_crm_data(crm_id: str):
     competition_type = None
     contract_type = None
     business_arrangement = None
+    segment = None
     sector = None
+    division = None
     crm_entry = None
     opportunity_name = None
     opportunity_type = None
@@ -256,7 +288,9 @@ def get_crm_data(crm_id: str):
             business_arrangement = get_crm_business_arrangement(
                 crm_entry.business_arrange
             )
+            segment = get_crm_segment(crm_entry.business_area)
             sector = get_crm_sector(crm_entry.business_area)
+            division = get_crm_division(crm_entry.business_area)
             opportunity_name = crm_entry.opportunity_name
             opportunity_type = get_crm_opportunity_type(crm_entry.opportunity_type)
             if crm_entry.estimated_value:
@@ -277,7 +311,9 @@ def get_crm_data(crm_id: str):
     result["competition_type"] = competition_type
     result["contract_type"] = contract_type
     result["l3harris_role"] = business_arrangement
+    result["segment"] = segment
     result["sector"] = sector
+    result["division"] = division
     result["opportunity_name"] = opportunity_name
     result["opportunity_type"] = opportunity_type
     result["owner_name"] = owner_name

@@ -50,12 +50,12 @@ export const getDefaultProjectOptions = state => ({
  * Creates a map of default proposal dropdown options.
  */
 export const getDefaultProposalOptions = state => ({
-  proposal_contract_type: last(state?.proposal_contract_types) ?? "",
+  proposal_contract_type: "",
   strategic_importance: first(state?.strategic_importances) ?? "",
   program_type: last(state?.program_types) ?? "",
   solution_type: last(state?.solution_types) ?? "",
-  sole_source: last(state?.sole_sources) ?? "",
-  l3harris_role: last(state?.l3harris_roles) ?? "",
+  sole_source: "",
+  l3harris_role: "",
   strategic_beachhead: last(state?.strategic_beachheads) ?? "",
-  opportunity_type: first(state?.opportunity_types) ?? "",
+  opportunity_type: "",
 });
