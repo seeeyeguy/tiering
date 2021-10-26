@@ -205,7 +205,7 @@ def get_crm_division(business_area: str):
     if business_area:
         crm_tier_mapping = ""
         hyphon_position = business_area.find("-") - 1
-        
+
         if hyphon_position > 0 and "ISR" not in business_area:
             # Get the business_area string up to the hyphon_position
             business_area_without_unit = business_area[:hyphon_position]
