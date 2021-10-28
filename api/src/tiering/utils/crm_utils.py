@@ -204,17 +204,18 @@ def get_crm_division(business_area: str):
     """
     if business_area:
         crm_tier_mapping = ""
-        hyphon_position = business_area.find("-") - 1
+        hyphon_position = business_area.find(" - ")
 
-        if hyphon_position > 0 and "ISR" not in business_area:
+        if hyphon_position > 0:
             # Get the business_area string up to the hyphon_position
+            # e.g. Segment/Sector/Division - Business Unit -> Segment/Sector/Division
             business_area_without_unit = business_area[:hyphon_position]
 
             crm_tier_mapping = CRMTieringMapping.objects.filter(
                 crm_field="Division",
                 crm_value=business_area_without_unit,
             )
-        else:
+        if not crm_tier_mapping:
             crm_tier_mapping = CRMTieringMapping.objects.filter(
                 crm_field="Division",
                 crm_value=business_area,
