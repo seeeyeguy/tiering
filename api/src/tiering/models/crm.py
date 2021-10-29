@@ -13,7 +13,7 @@ class CRM(CRMModel):
         db_column="ELOGIC_BUSINESS_ARRANGE_NAME", max_length=200
     )
     competition_type = models.CharField(
-        db_column="ELOGIC_COMPETITION_TYPE_NAME", max_length=200
+        db_column="L3T_SOLE_SOURCE_NAME", max_length=200
     )
     contract_type = models.CharField(
         db_column="ELOGIC_CONTRACT_TYPE_NAME", max_length=200
