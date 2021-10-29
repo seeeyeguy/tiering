@@ -11,37 +11,10 @@ from tiering.utils.excel_utils import autofit_columns
 LOGGER = logging.getLogger(__name__)
 
 
-def export_complete_project_table_plus_people():
-    """ Generate data dump of Tiering table + Contract/Program/Finance Managers """
+def build_sheet(project_group, sheet_name, writer):
+    """ Build a sheet from a group of programs, irad or proposal. """
 
-    FILE_NAME = "tiering_complete_export.xlsx"
-    TMP_FILE_NAME = f"/tmp/{FILE_NAME}"
-
-    all_projects = ProjectTable.objects.all()
-    all_projects_lod = []
-
-    LOGGER.info("Getting project data for %d projects...", ProjectTable.objects.count())
-
-    for project in all_projects:
-        project.update_external_fields(is_table_export=True, save=False)
-        p_dict = model_to_dict(project)
-        p_dict["last_edited_at"] = str(project.last_edited_at)
-
-        all_projects_lod.append(p_dict)
-
-        if len(all_projects_lod) % 10 == 0:
-            LOGGER.info(
-                "\t%6d / %d projects processed...",
-                len(all_projects_lod),
-                ProjectTable.objects.count(),
-            )
-
-    LOGGER.info("All project data obtained. Forming dataframe.")
-
-    df = pd.DataFrame(all_projects_lod)
-
-    cols = list(df.columns)
-
+    # Use this array to rearrage columns.
     first_columns = [
         "proj_description",
         "pa_number",
@@ -64,20 +37,87 @@ def export_complete_project_table_plus_people():
         "division",
     ]
 
-    cols.remove("id")
+    # Form dataframe.
+    project_group_df = pd.DataFrame(project_group)
+
+    # Add ProjectTable columns if group is empty.
+    if not project_group:
+        for f in ProjectTable._meta.get_fields():
+            project_group_df[f.name] = ""
+
+    # Reorder columns.
+    project_group_cols = list(project_group_df.columns)
+    project_group_cols.remove("id")
     for column in first_columns:
-        cols.remove(column)
+        if column in project_group_cols:
+            project_group_cols.remove(column)
 
-    cols = first_columns + cols
+    cols = first_columns + project_group_cols
+    project_group_df = project_group_df[cols]
 
-    # Reorder columns
-    df = df[cols]
+    # Sort values.
+    if "Program" in sheet_name:
+        project_group_df = project_group_df.sort_values(by=["pa_number", "final_tier"])
+    else:
+        project_group_df = project_group_df.sort_values(by=["opportunity_id"])
 
-    LOGGER.info("Dataframe formed & columns reordered, sorting...")
+    # Create sheet.
+    project_group_df.to_excel(writer, sheet_name=sheet_name, index=False)
 
-    df = df.sort_values(by=["pa_number", "final_tier"])
+    # Auto fit columns.
+    workbook = writer.book
+    worksheet = writer.sheets[sheet_name]
+    autofit_columns(project_group_df, worksheet, workbook)
 
-    LOGGER.info("Dataframe Sorted. Creating Excel file...")
+
+def export_complete_project_table_plus_people():
+    """ Generate data dump of Tiering table + Contract/Program/Finance Managers """
+
+    FILE_NAME = "tiering_complete_export.xlsx"
+    TMP_FILE_NAME = f"/tmp/{FILE_NAME}"
+
+    all_projects = ProjectTable.objects.all()
+
+    # Group projects for sheets.
+    program_irad_active = []
+    program_irad_inactive = []
+    proposal_active = []
+    proposal_inactive = []
+
+    LOGGER.info("Getting project data for %d projects...", ProjectTable.objects.count())
+
+    project_count = 1
+    for project in all_projects:
+        project.update_external_fields(is_table_export=True, save=False)
+        p_dict = model_to_dict(project)
+        p_dict["last_edited_at"] = str(project.last_edited_at)
+
+        LOGGER.info(
+            "Project: %s, Project type: %s.",
+            project.proj_description,
+            project.project_type,
+        )
+
+        # Append the project to the correct group.
+        if project.project_type in ["IRAD", "Pgm"] and project.is_active:
+            program_irad_active.append(p_dict)
+        elif project.project_type in ["IRAD", "Pgm"] and not project.is_active:
+            program_irad_inactive.append(p_dict)
+        elif project.project_type in ["Proposal"] and project.is_active:
+            proposal_active.append(p_dict)
+        else:
+            proposal_inactive.append(p_dict)
+
+        if project_count % 10 == 0:
+            LOGGER.info(
+                "\t%6d / %d projects processed...",
+                project_count,
+                ProjectTable.objects.count(),
+            )
+
+        project_count = project_count + 1
+
+    LOGGER.info("All project data obtained. Forming dataframe.")
 
     # pylint: disable=abstract-class-instantiated
     writer = pd.ExcelWriter(
@@ -86,14 +126,17 @@ def export_complete_project_table_plus_people():
         options={"remove_timezone": True, "nan_inf_to_errors": True},
     )
 
-    SHEET_NAME = (
-        datetime.now().astimezone(timezone("EST")).strftime("%m-%d-%Y %I %M%p %Z")
-    )
-
-    df.to_excel(writer, sheet_name=SHEET_NAME, index=False)
-
-    workbook = writer.book
-    worksheet = writer.sheets[SHEET_NAME]
-    worksheet = autofit_columns(df, worksheet, workbook)
+    # Form a sheet for each group.
+    build_sheet(program_irad_active, "Program IRAD Active", writer)
+    build_sheet(program_irad_inactive, "Program IRAD Inactive", writer)
+    build_sheet(proposal_active, "Proposal Active", writer)
+    build_sheet(proposal_inactive, "Proposal Inactive", writer)
 
     writer.save()
+
+    LOGGER.info("Dataframe formed, columns reordered, sorted & excel was created.")
+
+    LOGGER.info(
+        "Export complete tiering table script ran at %s.",
+        datetime.now().astimezone(timezone("EST")).strftime("%m-%d-%Y %I %M%p %Z"),
+    )
