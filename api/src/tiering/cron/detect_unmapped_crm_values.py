@@ -16,6 +16,7 @@ from tiering.utils.crm_utils import (
 
 TWO_PARAMETERS = 2
 
+
 def append_value(value_to_append, unmapped_crm_values):
     """
     Determines if a new CRM value is already in the list of
@@ -33,6 +34,7 @@ def append_value(value_to_append, unmapped_crm_values):
 
     return unmapped_crm_values
 
+
 def get_date_range(args):
     """
     Determines date range to collect CRM records.
@@ -43,8 +45,8 @@ def get_date_range(args):
     Returns:
     * Start and end dates for the range to collect CRM records
     """
-    start_date = (datetime.today() - timedelta(days=7)).strftime('%Y-%m-%d')
-    end_date = datetime.today().strftime('%Y-%m-%d')
+    start_date = (datetime.today() - timedelta(days=7)).strftime("%Y-%m-%d")
+    end_date = datetime.today().strftime("%Y-%m-%d")
 
     # Due to the way --script-args works, there is no way to ensure arguments
     # are entered in any order, so we assume the first arg is the start_date,
@@ -57,6 +59,7 @@ def get_date_range(args):
             end_date = args[1]
 
     return (start_date, end_date)
+
 
 def run(*args):
     """
@@ -112,7 +115,8 @@ def run(*args):
                 crm_record.opportunity_type
             )
 
-            if (crm_record.contract_type
+            if (
+                crm_record.contract_type
                 and crm_record.contract_type not in IGNORED_CONTRACT_TYPES
                 and mapped_contract_type is None
             ):
@@ -128,9 +132,7 @@ def run(*args):
                 append_value(value_to_append, unmapped_crm_values)
 
             if crm_record.competition_type and mapped_competition_type is None:
-                value_to_append = (
-                    f"ELOGIC_COMPETITION_TYPE_NAME: {crm_record.competition_type}"
-                )
+                value_to_append = f"L3T_SOLE_SOURCE_NAME: {crm_record.competition_type}"
                 append_value(value_to_append, unmapped_crm_values)
 
             if crm_record.opportunity_type and mapped_opportunity_type is None:
@@ -155,7 +157,7 @@ def run(*args):
                     use_case="unmapped_crm_values",
                     TO=email_list,
                     message_details=email_details,
-                    force_send_email=False
+                    force_send_email=False,
                 )
             except (IndexError, TypeError, Exception) as exc:
                 LOGGER.error(
