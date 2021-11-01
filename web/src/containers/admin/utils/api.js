@@ -1,8 +1,8 @@
 import axios from "axios";
 import { saveAs } from "file-saver";
 
-import API from "../../../utils/api";
-import { conditionallyRedirect } from "../../../utils/errorPageRedirect";
+import API from "utils/api";
+import { conditionallyRedirect } from "utils/errorPageRedirect";
 
 export const searchEmailLog = (
   startDate,
@@ -135,7 +135,7 @@ export const getCompleteExport = () => {
 
 export const getPursuitPrioritesExport = () => {
   console.log("--- GET PURSUIT PRIORITIES EXPORT ---");
-  
+
   return axios
     .post(
       API.SCORE_CALCULATOR.v1.EXPORT_PURSUIT_PRIORITES,
@@ -153,7 +153,7 @@ export const getPursuitPrioritesExport = () => {
         type: "application/vnd.ms-excel;charset=utf-8",
       });
       saveAs(blob, filename);
-    })
+    });
 };
 
 export const updateStrategicImportance = () => {
@@ -174,27 +174,22 @@ export const updateStrategicImportance = () => {
 
 export const validateStrategicImportance = () => {
   return axios
-    .post(
-      API.SCORE_CALCULATOR.v1.VALIDATE_STRATEGIC_IMPORTANCE,
-      {
-        responseType: "blob",
-      }
-    )
+    .post(API.SCORE_CALCULATOR.v1.VALIDATE_STRATEGIC_IMPORTANCE, {
+      responseType: "blob",
+    })
     .then(resp => {
       return resp;
     });
 };
 
 export const fetchStrategicImportance = () => {
-  return axios
-    .post(
-      API.SCORE_CALCULATOR.v1.FETCH_STRATEGIC_IMPORTANCE,
-      {
-        filepath:
-          "/app/score_calculator/cron/resources/Pursuit Priority.xlsx",
-      },
-      {
-        responseType: "blob",
-      }
-    )
+  return axios.post(
+    API.SCORE_CALCULATOR.v1.FETCH_STRATEGIC_IMPORTANCE,
+    {
+      filepath: "/app/score_calculator/cron/resources/Pursuit Priority.xlsx",
+    },
+    {
+      responseType: "blob",
+    }
+  );
 };
