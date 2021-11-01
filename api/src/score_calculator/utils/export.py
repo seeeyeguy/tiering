@@ -103,7 +103,7 @@ def export_complete_project_table_plus_people():
             program_irad_active.append(p_dict)
         elif project.project_type in ["IRAD", "Pgm"] and not project.is_active:
             program_irad_inactive.append(p_dict)
-        elif project.project_type in ["Proposal"] and project.is_active:
+        elif project.project_type == "Proposal" and project.is_active:
             proposal_active.append(p_dict)
         else:
             proposal_inactive.append(p_dict)
