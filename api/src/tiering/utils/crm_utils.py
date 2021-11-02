@@ -4,6 +4,8 @@ from tiering.models.CRMTieringMapping import CRMTieringMapping
 
 LOGGER = logging.getLogger(__name__)
 
+ONE_MAPPING = 1
+
 IGNORED_CONTRACT_TYPES = [
     "Letter",
     "Multiple",
@@ -12,6 +14,7 @@ IGNORED_CONTRACT_TYPES = [
     "TBD",
 ]
 
+<<<<<<< 5938b87362547dddfbca2641729e7aa3782f204a
 CONTRACT_TYPES = {
     "1 - FPLOE, T&M": [
         "CRADA",
@@ -65,12 +68,16 @@ BUSINESS_ARRANGEMENTS = {
     "5 - Subcontract, Sub Prime": ["Subcontract", "Sub Contract", "Sub Prime"],
     "9 - Prime, Partnership, JV": ["Prime", "Partnership", "Joint Venture"],
 }
+=======
+# No longer used, to be removed
+>>>>>>> Added current CRM fields to excel file and changed getters to use the excel file.
 BUSINESS_TYPES = {
     "Domestic_Govt": "1 - Domestic Government",
     "Commercial": "3 - Domestic Commercial",
     "International": "5 - International Commercial",
     "International_Govt": "9 - International Government",
 }
+<<<<<<< 5938b87362547dddfbca2641729e7aa3782f204a
 SECTORS = {
     "IC": "Intel & Cyber",
     "EW": "Electronic Warfare",
@@ -84,6 +91,8 @@ AWARD_TYPES = {
     "9 - Follow On / ECP": ["ECP", "ECP (Solicited)", "ECP (Unsolicited)", "Follow-On"],
 }
 
+=======
+>>>>>>> Added current CRM fields to excel file and changed getters to use the excel file.
 
 def get_email_from_name(name: str):
     """ Sometimes CRM will have hundreds to thousands of
@@ -117,7 +126,7 @@ def get_email_from_name(name: str):
 
 def get_crm_contract_type(contract_type: str):
     """
-    Given a crm competition contract type, return
+    Given a crm contract type, return
     the Tiering project contract type text.
 
     Return:
@@ -130,10 +139,15 @@ def get_crm_contract_type(contract_type: str):
         # Verify if the contract type should be ignored
         if contract_type in IGNORED_CONTRACT_TYPES:
             return None
-        for k, v in CONTRACT_TYPES.items():
-            for reserved_contract_type in v:
-                if contract_type == reserved_contract_type:
-                    return k
+        crm_tier_mapping = CRMTieringMapping.objects.filter(
+            crm_field="Contract Type",
+            crm_value=contract_type,
+        )
+        # Verify mapping exists and that there is only one mapping
+        if crm_tier_mapping and len(crm_tier_mapping) == ONE_MAPPING:
+            crm_tier_mapping = crm_tier_mapping[0]
+            if crm_tier_mapping.tiering_ui_value:
+                return crm_tier_mapping.tiering_ui_value
     return None
 
 
@@ -148,13 +162,25 @@ def get_crm_competition_type(competition_type: str):
     type field.
     """
     if competition_type:
+<<<<<<< 5938b87362547dddfbca2641729e7aa3782f204a
         for k, v in COMPETITION_TYPES.items():
             if competition_type == v:
                 return k
+=======
+        crm_tier_mapping = CRMTieringMapping.objects.filter(
+            crm_field="Competition Type",
+            crm_value=competition_type,
+        )
+        # Verify mapping exists and that there is only one mapping
+        if crm_tier_mapping and len(crm_tier_mapping) == ONE_MAPPING:
+            crm_tier_mapping = crm_tier_mapping[0]
+            if crm_tier_mapping.tiering_ui_value:
+                return crm_tier_mapping.tiering_ui_value
+>>>>>>> Added current CRM fields to excel file and changed getters to use the excel file.
     return None
 
 
-def get_crm_business_arrangement(busineess_arrangement: str):
+def get_crm_business_arrangement(business_arrangement: str):
     """
     Given a crm business arrangement field, return
     Tiering project l3harris role field text.
@@ -163,14 +189,19 @@ def get_crm_business_arrangement(busineess_arrangement: str):
     String containing Tiering l3harris role text,
     determined by the contents of the crm business arrangement field.
     """
-    if busineess_arrangement:
-        for k, v in BUSINESS_ARRANGEMENTS.items():
-            for l3harris_role in v:
-                if busineess_arrangement == l3harris_role:
-                    return k
+    if business_arrangement:
+        crm_tier_mapping = CRMTieringMapping.objects.filter(
+            crm_field="Business Arrangement",
+            crm_value=business_arrangement,
+        )
+        # Verify mapping exists and that there is only one mapping
+        if crm_tier_mapping and len(crm_tier_mapping) == ONE_MAPPING:
+            crm_tier_mapping = crm_tier_mapping[0]
+            if crm_tier_mapping.tiering_ui_value:
+                return crm_tier_mapping.tiering_ui_value
     return None
 
-
+# No longer used, to be removed
 def get_crm_business_type(place_of_performance: str, commercial_govt: str):
     """
     Given a crm place of performance and commercial govt
@@ -209,8 +240,15 @@ def get_crm_sector(business_area: str):
         business_area_split = business_area.split("/")
         if len(business_area_split) == 3:
             sector = business_area_split[1]
-            if sector in list(SECTORS.keys()):
-                return SECTORS[sector]
+            crm_tier_mapping = CRMTieringMapping.objects.filter(
+                crm_field="Sector",
+                crm_value=sector,
+            )
+            # Verify mapping exists and that there is only one mapping
+            if crm_tier_mapping and len(crm_tier_mapping) == ONE_MAPPING:
+                crm_tier_mapping = crm_tier_mapping[0]
+                if crm_tier_mapping.tiering_ui_value:
+                    return crm_tier_mapping.tiering_ui_value
     return None
 
 
@@ -229,12 +267,17 @@ def get_crm_division(business_area: str):
         crm_tier_mapping = CRMTieringMapping.objects.filter(
             crm_field="Division", crm_value=business_area
         )
-        if crm_tier_mapping and len(crm_tier_mapping) == 1:
+        # Verify mapping exists and that there is only one mapping
+        if crm_tier_mapping and len(crm_tier_mapping) == ONE_MAPPING:
             crm_tier_mapping = crm_tier_mapping[0]
+<<<<<<< 5938b87362547dddfbca2641729e7aa3782f204a
             if (
                 crm_tier_mapping.tiering_ui_value is not None
                 and crm_tier_mapping.tiering_ui_value != ""
             ):
+=======
+            if crm_tier_mapping.tiering_ui_value:
+>>>>>>> Added current CRM fields to excel file and changed getters to use the excel file.
                 return crm_tier_mapping.tiering_ui_value
     return None
 
@@ -248,10 +291,15 @@ def get_crm_opportunity_type(award_type_name: str):
     provided award type.
     """
     if award_type_name:
-        for k, v in AWARD_TYPES.items():
-            for crm_value in v:
-                if award_type_name == crm_value:
-                    return k
+        crm_tier_mapping = CRMTieringMapping.objects.filter(
+            crm_field="Award Type",
+            crm_value=award_type_name,
+        )
+        # Verify mapping exists and that there is only one mapping
+        if crm_tier_mapping and len(crm_tier_mapping) == ONE_MAPPING:
+            crm_tier_mapping = crm_tier_mapping[0]
+            if crm_tier_mapping.tiering_ui_value:
+                return crm_tier_mapping.tiering_ui_value
     return None
 
 
