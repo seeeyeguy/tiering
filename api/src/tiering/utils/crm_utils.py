@@ -5,6 +5,7 @@ from tiering.models.CRMTieringMapping import CRMTieringMapping
 LOGGER = logging.getLogger(__name__)
 
 ONE_MAPPING = 1
+NUM_SECTIONS = 3
 
 IGNORED_CONTRACT_TYPES = [
     "Letter",
@@ -160,7 +161,8 @@ def get_crm_segment(business_area: str):
     """
     if business_area:
         business_area_split = business_area.split("/")
-        if len(business_area_split) == 3:
+        # Check for correct format Segment/Sector/Division
+        if len(business_area_split) == NUM_SECTIONS:
             segment = business_area_split[0]
             return segment
     return None
@@ -177,7 +179,8 @@ def get_crm_sector(business_area: str):
     """
     if business_area:
         business_area_split = business_area.split("/")
-        if len(business_area_split) == 3:
+        # Check for correct format Segment/Sector/Division
+        if len(business_area_split) == NUM_SECTIONS:
             sector = business_area_split[1]
             crm_tier_mapping = CRMTieringMapping.objects.filter(
                 crm_field="Sector",
@@ -204,12 +207,12 @@ def get_crm_division(business_area: str):
     """
     if business_area:
         crm_tier_mapping = ""
-        hyphon_position = business_area.find(" - ")
+        hyphen_position = business_area.find(" - ")
 
-        if hyphon_position > 0:
-            # Get the business_area string up to the hyphon_position
+        if hyphen_position > 0:
+            # Get the business_area string up to the hyphen_position
             # e.g. Segment/Sector/Division - Business Unit -> Segment/Sector/Division
-            business_area_without_unit = business_area[:hyphon_position]
+            business_area_without_unit = business_area[:hyphen_position]
 
             crm_tier_mapping = CRMTieringMapping.objects.filter(
                 crm_field="Division",
