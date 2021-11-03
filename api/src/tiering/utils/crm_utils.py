@@ -91,7 +91,7 @@ def get_crm_competition_type(competition_type: str):
     """
     if competition_type:
         crm_tier_mapping = CRMTieringMapping.objects.filter(
-            crm_field="Competition Type",
+            crm_field="Sole Source",
             crm_value=competition_type,
         )
         # Verify mapping exists and that there is only one mapping
