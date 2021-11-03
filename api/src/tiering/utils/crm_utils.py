@@ -52,18 +52,7 @@ CONTRACT_TYPES = {
         "PO",
     ],
 }
-COMPETITION_TYPES = {
-    "0 - No": [
-        "Competitive",
-        "To Be Determined",
-        "IDIQ - Competitive",
-        "Task/Delivery Order - Competitive",
-    ],
-    "9 - Yes": [
-        "Sole Source",
-        "IDIQ - Sole Source",
-        "Task/Delivery Order - Sole Source"],
-}
+COMPETITION_TYPES = {"0 - No": "N", "9 - Yes": "Y"}
 BUSINESS_ARRANGEMENTS = {
     "1 - Supplier": ["Supplier", "Commercial"],
     "3 - Subcontractor to L3H": [
@@ -91,16 +80,8 @@ SECTORS = {
 }
 
 AWARD_TYPES = {
-    "0 - New Work / Recompete": [
-        "New",
-        "Recompete",
-    ],
-    "9 - Follow On / ECP": [
-        "ECP",
-        "ECP (Solicited)",
-        "ECP (Unsolicited)",
-        "Follow-On",
-    ]
+    "0 - New Work / Recompete": ["New", "Recompete"],
+    "9 - Follow On / ECP": ["ECP", "ECP (Solicited)", "ECP (Unsolicited)", "Follow-On"],
 }
 
 
@@ -168,9 +149,8 @@ def get_crm_competition_type(competition_type: str):
     """
     if competition_type:
         for k, v in COMPETITION_TYPES.items():
-            for crm_value in v:
-                if competition_type == crm_value:
-                    return k
+            if competition_type == v:
+                return k
     return None
 
 
@@ -247,13 +227,12 @@ def get_crm_division(business_area: str):
     """
     if business_area:
         crm_tier_mapping = CRMTieringMapping.objects.filter(
-            crm_field="Division",
-            crm_value=business_area,
+            crm_field="Division", crm_value=business_area
         )
         if crm_tier_mapping and len(crm_tier_mapping) == 1:
             crm_tier_mapping = crm_tier_mapping[0]
             if (
-                crm_tier_mapping.tiering_ui_value is not None \
+                crm_tier_mapping.tiering_ui_value is not None
                 and crm_tier_mapping.tiering_ui_value != ""
             ):
                 return crm_tier_mapping.tiering_ui_value
@@ -274,6 +253,7 @@ def get_crm_opportunity_type(award_type_name: str):
                 if award_type_name == crm_value:
                     return k
     return None
+
 
 def get_crm_data(crm_id: str):
     """
@@ -344,6 +324,7 @@ def get_crm_data(crm_id: str):
 
     return result
 
+
 def get_crm_records_in_range(start_date, end_date):
     """
     Given a start date and end date, return the most recent CRM
@@ -368,9 +349,7 @@ def get_crm_records_in_range(start_date, end_date):
     crm_records = []
     for crm_id in unique_crm_ids:
         # Get the most recent CRM record for the crm_id being evaluated
-        crm_record = crm_records_in_range.filter(
-            opportunity_id=crm_id
-        ).first()
+        crm_record = crm_records_in_range.filter(opportunity_id=crm_id).first()
         crm_records.append(crm_record)
 
     return crm_records
