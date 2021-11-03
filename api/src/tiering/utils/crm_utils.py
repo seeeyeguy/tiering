@@ -14,85 +14,13 @@ IGNORED_CONTRACT_TYPES = [
     "TBD",
 ]
 
-<<<<<<< 5938b87362547dddfbca2641729e7aa3782f204a
-CONTRACT_TYPES = {
-    "1 - FPLOE, T&M": [
-        "CRADA",
-        "FPLOE",
-        "FPLOE-Fixed Price Level of Effort",
-        "Grant",
-        "IDIQ",
-        "T&M",
-        "T&M-Time and Materials",
-    ],
-    "3 - CPLOE": ["CPAFLOE", "CPFFLOE"],
-    "5 - Cost Plus": [
-        "Cost No Fee",
-        "Cost Plus Fixed Fee (CPFF)",
-        "CP",
-        "CP Other",
-        "CP Other-Cost Plus Other",
-        "CPAF",
-        "CPAF-Cost Plus Award Fee",
-        "CPFF",
-        "CPFF-Cost Plus Fixed Fee",
-        "CPIF",
-        "CPIF/AF",
-        "CPIF-Cost Plus Incentive Fee",
-        "CR-Cost Reimbursable",
-        "CS-Cost Sharing",
-        "Purchase Order/Task Order",
-    ],
-    "9 - Fixed Price": [
-        "FFP",
-        "FFP-Firm Fixed Price",
-        "FP (Other)",
-        "FPAF",
-        "FPAF-Fixed Price Award Fee",
-        "FP-DEV",
-        "FPIF",
-        "FPIF-Fixed Price Incentive Fee",
-        "PO",
-    ],
-}
-COMPETITION_TYPES = {"0 - No": "N", "9 - Yes": "Y"}
-BUSINESS_ARRANGEMENTS = {
-    "1 - Supplier": ["Supplier", "Commercial"],
-    "3 - Subcontractor to L3H": [
-        "Subcontractor",
-        "Sub Contractor",
-        "Subcontractor - L3Harris Intersegment",
-        "Sub Contractor - L3Harris Intersegment",
-        "Sub Contractor - Harris Intersegment",
-    ],
-    "5 - Subcontract, Sub Prime": ["Subcontract", "Sub Contract", "Sub Prime"],
-    "9 - Prime, Partnership, JV": ["Prime", "Partnership", "Joint Venture"],
-}
-=======
 # No longer used, to be removed
->>>>>>> Added current CRM fields to excel file and changed getters to use the excel file.
 BUSINESS_TYPES = {
     "Domestic_Govt": "1 - Domestic Government",
     "Commercial": "3 - Domestic Commercial",
     "International": "5 - International Commercial",
     "International_Govt": "9 - International Government",
 }
-<<<<<<< 5938b87362547dddfbca2641729e7aa3782f204a
-SECTORS = {
-    "IC": "Intel & Cyber",
-    "EW": "Electronic Warfare",
-    "Avionics": "Mission Avionics",
-    "Space": "Space Systems",
-    "SSGeo": "Space Superiority & Geo Spatial",
-}
-
-AWARD_TYPES = {
-    "0 - New Work / Recompete": ["New", "Recompete"],
-    "9 - Follow On / ECP": ["ECP", "ECP (Solicited)", "ECP (Unsolicited)", "Follow-On"],
-}
-
-=======
->>>>>>> Added current CRM fields to excel file and changed getters to use the excel file.
 
 def get_email_from_name(name: str):
     """ Sometimes CRM will have hundreds to thousands of
@@ -162,11 +90,6 @@ def get_crm_competition_type(competition_type: str):
     type field.
     """
     if competition_type:
-<<<<<<< 5938b87362547dddfbca2641729e7aa3782f204a
-        for k, v in COMPETITION_TYPES.items():
-            if competition_type == v:
-                return k
-=======
         crm_tier_mapping = CRMTieringMapping.objects.filter(
             crm_field="Competition Type",
             crm_value=competition_type,
@@ -176,7 +99,6 @@ def get_crm_competition_type(competition_type: str):
             crm_tier_mapping = crm_tier_mapping[0]
             if crm_tier_mapping.tiering_ui_value:
                 return crm_tier_mapping.tiering_ui_value
->>>>>>> Added current CRM fields to excel file and changed getters to use the excel file.
     return None
 
 
@@ -270,14 +192,7 @@ def get_crm_division(business_area: str):
         # Verify mapping exists and that there is only one mapping
         if crm_tier_mapping and len(crm_tier_mapping) == ONE_MAPPING:
             crm_tier_mapping = crm_tier_mapping[0]
-<<<<<<< 5938b87362547dddfbca2641729e7aa3782f204a
-            if (
-                crm_tier_mapping.tiering_ui_value is not None
-                and crm_tier_mapping.tiering_ui_value != ""
-            ):
-=======
             if crm_tier_mapping.tiering_ui_value:
->>>>>>> Added current CRM fields to excel file and changed getters to use the excel file.
                 return crm_tier_mapping.tiering_ui_value
     return None
 
