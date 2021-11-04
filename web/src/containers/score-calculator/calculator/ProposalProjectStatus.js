@@ -93,6 +93,7 @@ const ProposalProjectStatus = ({
       <EqualColumns>
         <>
           <StatusSelect
+            className={proposalContractType ? "" : "is-invalid"}
             inputId="contract-type-select"
             title="Contract Type"
             hoverText={TIP.contractTypeToolTip}
@@ -132,6 +133,7 @@ const ProposalProjectStatus = ({
         </>
         <>
           <StatusSelect
+            className={soleSource ? "" : "is-invalid"}
             title="Sole Source"
             hoverText={TIP.soleSourceToolTip}
             value={soleSource}
@@ -141,6 +143,7 @@ const ProposalProjectStatus = ({
             isDisabled={!(project || forceCreateNew)}
           />
           <StatusSelect
+            className={l3HarrisRole ? "" : "is-invalid"}
             title="L3Harris Role"
             hoverText={TIP.l3HarrisRoleToolTip}
             value={l3HarrisRole}
@@ -159,6 +162,7 @@ const ProposalProjectStatus = ({
             isDisabled={!(project || forceCreateNew)}
           />
           <StatusSelect
+            className={opportunityType ? "" : "is-invalid"}
             title="Opportunity Type"
             hoverText={TIP.opportunityTypeTooltip}
             value={opportunityType}
