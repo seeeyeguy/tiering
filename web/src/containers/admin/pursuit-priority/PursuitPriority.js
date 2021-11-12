@@ -1,5 +1,5 @@
 import React from "react";
-import { TitledBox, EqualColumns } from "@pmo-common/react-components";
+import { TitledBox, EqualColumns, Column } from "@pmo-common/react-components";
 
 import { BUTTON_STATE } from "components/Button";
 import DownloadButton from "containers/admin/utils/components/DownloadButton";
@@ -49,7 +49,7 @@ const PursuitPriority = () => {
   return (
     <>
       <TitledBox title="Upload Pursuit Priority">
-        <div className="content">
+        <Column>
           <span>
             <b>General Rules: </b>
             <ul>
@@ -78,7 +78,7 @@ const PursuitPriority = () => {
             <b>Validate Strategic Importance: </b>
             Verify that current strategic importance file is correct.
           </p>
-        </div>
+        </Column>
       </TitledBox>
       <FileUploader setUploading={setIsFileUploading} />
 
