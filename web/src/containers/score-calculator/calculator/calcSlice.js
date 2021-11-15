@@ -26,7 +26,7 @@ const defaultState = {
   customer: null,
   dependency: null,
   direct_sales: null,
-  division: "Mission Solutions",
+  division: null,
   end_date: null,
   final_tier: null,
   finance_manager: "Not Specified",
@@ -59,8 +59,8 @@ const defaultState = {
   rev_score: null,
   risk: null,
   schedule: null,
-  sector: "Electronic Warfare",
-  segment: "SAS",
+  sector: null,
+  segment: null,
   sole_source: null,
   solution_type: null,
   start_date: null,
@@ -124,13 +124,7 @@ export const calculatorSlice = createSlice({
       api.endpoints.getCRMData.matchFulfilled,
       (slice, { payload, meta: { arg } }) => {
         const crm_id = arg.originalArgs?.crm_id ?? null;
-        const project_id = arg.originalArgs?.project_id ?? null;
-        if (
-          isNonNil(crm_id) &&
-          isNonNil(project_id) &&
-          crm_id === slice.opportunity_id &&
-          project_id === slice.id
-        ) {
+        if (isNonNil(crm_id) && crm_id === slice.opportunity_id) {
           Object.keys(payload).forEach(key => {
             slice[key] = payload[key];
           });

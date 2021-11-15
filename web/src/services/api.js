@@ -155,6 +155,7 @@ export const {
   useLazyGetPMEODataQuery,
   useGetProjectQuery,
   useGetPMEODataQuery,
+  useGetCRMDataQuery,
   useDeleteProjectMutation,
   useCalculateTieringQuery,
 } = api;
