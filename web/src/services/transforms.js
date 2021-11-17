@@ -16,7 +16,9 @@ const PMEOKeyMap = {
 const CRMKeyMap = {
   OpportunityName: "proj_description",
   ContractType: "proposal_contract_type",
+  Segment: "segment",
   Sector: "sector",
+  Division: "division",
   L3HarrisRole: "l3harris_role",
   EstimatedValue: "annual_revenue_in_millions",
   CompetitionType: "sole_source",

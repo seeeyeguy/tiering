@@ -12,8 +12,12 @@ CRM_TIERING_MAPPING_EXCEL = os.path.join(
 )
 
 REQUIRED_SHEETS = [
+    "Award Type",
+    "Business Arrangement",
+    "Contract Type",
     "Division",
     "Sector",
+    "Sole Source",
 ]
 
 REQUIRED_INPUT_COLUMNS = [

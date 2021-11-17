@@ -5,7 +5,7 @@ import { TitledBox, EqualColumns } from "@pmo-common/react-components";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faSearch, faPlus, faTrashAlt } from "@fortawesome/free-solid-svg-icons";
 import axios from "axios";
-import { useGetPMEODataQuery, useLazyGetCRMDataQuery } from "services/api";
+import { useGetPMEODataQuery, useGetCRMDataQuery } from "services/api";
 import API from "utils/api";
 import * as TIP from "./ToolTipText";
 import { Select, InputField, InfoField } from "../../../components/StyledComponents";
@@ -101,7 +101,10 @@ const ProjectInfo = ({
       refetchOnMountOrArgChange: 30,
     }
   );
-  const [queryCRMData] = useLazyGetCRMDataQuery();
+  const { data: crmData } = useGetCRMDataQuery(
+    { crm_id: opCrmID },
+    { skip: !isNonNil(opCrmID), refetchOnMountOrArgChange: 30 }
+  );
   const [sectors, setSectors] = React.useState(/** @type {string[]} */ ([]));
   const [divisions, setDivisions] = React.useState([]);
 
@@ -123,7 +126,7 @@ const ProjectInfo = ({
       }
     }
     // eslint-disable-next-line
-  }, [sector]);
+  }, [sector, segment]);
 
   React.useEffect(() => {
     axios.get(API.TIERING.v1.GET_MODE).then(resp => {
@@ -142,12 +145,6 @@ const ProjectInfo = ({
       }
     });
   }, [paNumber, segment]);
-
-  React.useEffect(() => {
-    if (isNonNil(opCrmID) && isNonNil(project)) {
-      queryCRMData({ crm_id: opCrmID, project_id: project });
-    }
-  }, [opCrmID, project, queryCRMData]);
 
   return (
     <TitledBox title="Project Identification" style={{ position: "relative" }}>
@@ -254,6 +251,7 @@ const ProjectInfo = ({
             data-testid="projectinfo_pa_number"
           />
           <Select
+            className={segment ? "" : "is-invalid"}
             isClearable={false}
             title="Segment"
             options={segmentOptions}
@@ -262,10 +260,11 @@ const ProjectInfo = ({
               value: segment,
             }}
             onChange={onFieldChange("segment")}
-            isDisabled={isNonNil(pmeoData?.segment)}
+            isDisabled={isNonNil(pmeoData?.segment) || isNonNil(crmData?.segment)}
             data-testid="projectinfo_segment"
           />
           <Select
+            className={division ? "" : "is-invalid"}
             isClearable={false}
             title="Division"
             options={makeSelectOptions(divisions)}
@@ -275,7 +274,7 @@ const ProjectInfo = ({
               value: division,
             }}
             onChange={onFieldChange("division")}
-            isDisabled={isNonNil(pmeoData?.division)}
+            isDisabled={isNonNil(pmeoData?.division) || isNonNil(crmData?.division)}
             data-testid="projectinfo_division"
           />
           <InputField
@@ -301,7 +300,6 @@ const ProjectInfo = ({
             }
             value={programManager || "Not Specified"}
             onChange={onFieldChange("program_manager")}
-            debounce
             readOnly
             disabled
             data-testid="projectinfo_program_manager"
@@ -310,7 +308,6 @@ const ProjectInfo = ({
             title="Finance Manager"
             value={financeManager || "Not Specified"}
             onChange={onFieldChange("finance_manager")}
-            debounce
             readOnly
             disabled
             data-testid="projectinfo_finance_manager"
@@ -318,14 +315,20 @@ const ProjectInfo = ({
         </>
         <>
           <InfoField
+            className={
+              projectType !== PROJECT_TYPE.PROPOSAL || opCrmID ? "" : "is-invalid"
+            }
             title="Opportunity / CRM ID"
             hoverText={TIP.opportunityCRMToolTip}
             value={opCrmID || ""}
             onChange={onFieldChange("opportunity_id")}
+            debounce
+            debounceTimeout={1500}
             disabled={!(project || forceCreateNew)}
             data-testid="projectinfo_crm_id"
           />
           <Select
+            className={sector ? "" : "is-invalid"}
             isClearable={false}
             title="Sector"
             options={makeSelectOptions(sectors)}
@@ -334,7 +337,7 @@ const ProjectInfo = ({
               value: sector,
             }}
             onChange={onFieldChange("sector")}
-            isDisabled={isNonNil(pmeoData?.sector)}
+            isDisabled={isNonNil(pmeoData?.sector) || isNonNil(crmData?.sector)}
             data-testid="projectinfo_sector"
           />
           <InfoField
@@ -360,7 +363,6 @@ const ProjectInfo = ({
             hoverText={TIP.startDateToolTip}
             value={startDate || "Not Specified"}
             onChange={onFieldChange("start_date")}
-            debounce
             readOnly
             disabled
             data-testid="projectinfo_start_date"
@@ -370,7 +372,6 @@ const ProjectInfo = ({
             hoverText={TIP.endDateToolTip}
             value={endDate || "Not Specified"}
             onChange={onFieldChange("end_date")}
-            debounce
             readOnly
             disabled
             data-testid="projectinfo_end_date"

@@ -13,8 +13,10 @@ from tiering.utils.crm_utils import (
     get_crm_contract_type,
     get_crm_business_arrangement,
     get_crm_business_type,
+    get_crm_division,
     get_crm_opportunity_type,
     get_crm_sector,
+    get_crm_segment,
     get_email_from_name,
 )
 
@@ -243,8 +245,12 @@ class ProjectTable(models.Model):
                     self.international_domestic_commercial = get_crm_business_type(
                         crm_object.place_of_performance, crm_object.commercial_govt
                     )
+                    crm_segment = get_crm_segment(crm_object.business_area)
+                    self.segment = crm_segment if crm_segment else self.segment
                     crm_sector = get_crm_sector(crm_object.business_area)
                     self.sector = crm_sector if crm_sector else self.sector
+                    crm_division = get_crm_division(crm_object.business_area)
+                    self.division = crm_division if crm_division else self.division
                     self.proj_description = crm_object.opportunity_name
 
                     # Dividing by 1 million because this will be in a field
