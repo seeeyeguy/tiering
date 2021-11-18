@@ -23,6 +23,7 @@ BUSINESS_TYPES = {
     "International_Govt": "9 - International Government",
 }
 
+
 def get_email_from_name(name: str):
     """ Sometimes CRM will have hundreds to thousands of
         records with the same owner, and some but not all
@@ -69,8 +70,7 @@ def get_crm_contract_type(contract_type: str):
         if contract_type in IGNORED_CONTRACT_TYPES:
             return None
         crm_tier_mapping = CRMTieringMapping.objects.filter(
-            crm_field="Contract Type",
-            crm_value=contract_type,
+            crm_field="Contract Type", crm_value=contract_type
         )
         # Verify mapping exists and that there is only one mapping
         if crm_tier_mapping and len(crm_tier_mapping) == ONE_MAPPING:
@@ -92,8 +92,7 @@ def get_crm_competition_type(competition_type: str):
     """
     if competition_type:
         crm_tier_mapping = CRMTieringMapping.objects.filter(
-            crm_field="Sole Source",
-            crm_value=competition_type,
+            crm_field="Sole Source", crm_value=competition_type
         )
         # Verify mapping exists and that there is only one mapping
         if crm_tier_mapping and len(crm_tier_mapping) == ONE_MAPPING:
@@ -114,8 +113,7 @@ def get_crm_business_arrangement(business_arrangement: str):
     """
     if business_arrangement:
         crm_tier_mapping = CRMTieringMapping.objects.filter(
-            crm_field="Business Arrangement",
-            crm_value=business_arrangement,
+            crm_field="Business Arrangement", crm_value=business_arrangement
         )
         # Verify mapping exists and that there is only one mapping
         if crm_tier_mapping and len(crm_tier_mapping) == ONE_MAPPING:
@@ -123,6 +121,7 @@ def get_crm_business_arrangement(business_arrangement: str):
             if crm_tier_mapping.tiering_ui_value:
                 return crm_tier_mapping.tiering_ui_value
     return None
+
 
 # No longer used, to be removed
 def get_crm_business_type(place_of_performance: str, commercial_govt: str):
@@ -183,8 +182,7 @@ def get_crm_sector(business_area: str):
         if len(business_area_split) == NUM_SECTIONS:
             sector = business_area_split[1]
             crm_tier_mapping = CRMTieringMapping.objects.filter(
-                crm_field="Sector",
-                crm_value=sector,
+                crm_field="Sector", crm_value=sector
             )
             # Verify mapping exists and that there is only one mapping
             if crm_tier_mapping and len(crm_tier_mapping) == ONE_MAPPING:
@@ -215,13 +213,11 @@ def get_crm_division(business_area: str):
             business_area_without_unit = business_area[:hyphen_position]
 
             crm_tier_mapping = CRMTieringMapping.objects.filter(
-                crm_field="Division",
-                crm_value=business_area_without_unit,
+                crm_field="Division", crm_value=business_area_without_unit
             )
         if not crm_tier_mapping:
             crm_tier_mapping = CRMTieringMapping.objects.filter(
-                crm_field="Division",
-                crm_value=business_area,
+                crm_field="Division", crm_value=business_area
             )
         # Verify mapping exists and that there is only one mapping
         if crm_tier_mapping and len(crm_tier_mapping) == ONE_MAPPING:
@@ -241,8 +237,7 @@ def get_crm_opportunity_type(award_type_name: str):
     """
     if award_type_name:
         crm_tier_mapping = CRMTieringMapping.objects.filter(
-            crm_field="Award Type",
-            crm_value=award_type_name,
+            crm_field="Award Type", crm_value=award_type_name
         )
         # Verify mapping exists and that there is only one mapping
         if crm_tier_mapping and len(crm_tier_mapping) == ONE_MAPPING:
@@ -356,3 +351,28 @@ def get_crm_records_in_range(start_date, end_date):
         crm_records.append(crm_record)
 
     return crm_records
+
+
+def get_crm_email(crm_id: str):
+    """
+    Given a crm_id, return the bd_manager_email field associated
+    with it.
+
+    Return:
+    String containing the bd_manager_email, initialized to an
+    empty string if none is found for the crm id.
+    """
+
+    bd_manager_email = ""
+
+    try:
+        if crm_id.strip():
+            crm_entry = CRM.objects.filter(opportunity_id=crm_id)
+
+        if crm_entry:
+            bd_manager_email = crm_entry.owner_email
+
+    except CRM.DoesNotExist:
+        LOGGER.error("CRM Object with that CRM ID does not exist")
+
+    return bd_manager_email

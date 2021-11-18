@@ -268,3 +268,30 @@ def get_pmeo_fields(pa_number: str) -> str:
         LOGGER.error("PMEOMDWH Connection failed or entry does not exist %s", error)
 
     return pmeo_fields
+
+
+def get_pmeo_emails(pa_number: str):
+    """
+    Given a pa_number, return the manager email fields for the
+    associated pa_number.
+
+    Return:
+    A dictionary of emails, initialized to an empty string if none
+    were found for the given PA.
+    """
+
+    manager_emails = {"pm_email": "", "cm_email": "", "fm_email": ""}
+
+    try:
+        if pa_number.strip():
+            pmm_entry = PMM.objects.filter(project_id=pa_number)
+
+        if pmm_entry:
+            manager_emails["pm_email"] = pmm_entry.project_manager_email
+            manager_emails["cm_email"] = pmm_entry.contract_manager_email
+            manager_emails["fm_email"] = pmm_entry.finance_manager_email
+
+    except PMM.DoesNotExist:
+        LOGGER.error("CRM Object with that CRM ID does not exist")
+
+    return manager_emails
