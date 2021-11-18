@@ -20,6 +20,9 @@ from score_calculator.models.SasCostRange import SasCostRange
 from score_calculator.models.SasOiRange import SasOiRange
 from score_calculator.models.SasRevenueRange import SasRevenueRange
 
+from tiering.utils.crm_utils import get_crm_email
+from tiering.utils.pmeo_utils import get_pmeo_emails
+
 LOGGER = logging.getLogger(__name__)
 
 
@@ -643,6 +646,19 @@ def calculate_tiering(
         project.risk = round_if_not_null(project.risk, 4)
 
         if save:
+            if (
+                project.project_type.lower() == "pgm"
+                or project.project_type.lower() == "irad"
+            ):
+                pmeo_emails = get_pmeo_emails(str(project.pa_number))
+                project.project_manager_email = pmeo_emails["pm_email"]
+                project.contract_manager_email = pmeo_emails["cm_email"]
+                project.finance_manager_email = pmeo_emails["fm_email"]
+
+            elif project.project_type.lower() == "proposal":
+                crm_email = get_crm_email(str(project.opportunity_id))
+                project.bd_manager_email = crm_email
+
             if save_without_tracking_update:
                 # This save operation should not trigger a last_edited_at/by update
                 # or creation of a new revision.
