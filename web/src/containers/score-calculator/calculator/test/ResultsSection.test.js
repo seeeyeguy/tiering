@@ -64,6 +64,7 @@ describe("verifying the tiering calculation results fields for all project types
       risk: 10,
       tier: 1,
       final_tier: 1,
+      combined_score: 10,
     });
 
     renderWithProvider(<ResultsSection />);
