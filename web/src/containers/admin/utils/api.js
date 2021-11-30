@@ -193,3 +193,13 @@ export const fetchStrategicImportance = () => {
     }
   );
 };
+
+export const getPIMIngestStats = () => {
+  return axios.get(API.TIERING.v1.GET_PIM_INGEST_STATS).then(({ data }) => {
+    return {
+      numDays: data.num_days,
+      numIngested: data.num_ingested,
+      ingestDate: data.ingest_date,
+    };
+  });
+};

@@ -3,8 +3,9 @@ import styled from "styled-components";
 import { Accordion, Icon } from "semantic-ui-react";
 import { PageBackground } from "@pmo-common/react-components";
 
-import EmailLogViewer from "./email-log/EmailLogViewer";
-import PursuitPriority from "./pursuit-priority/PursuitPriority";
+import EmailLogViewer from "containers/admin/email-log/EmailLogViewer";
+import IngestInformation from "containers/admin/ingest-information/IngestInformation";
+import PursuitPriority from "containers/admin/pursuit-priority/PursuitPriority";
 import TieringExports from "containers/admin/tiering-exports/TieringExports";
 
 const StyledPageBackground = styled(PageBackground)`
@@ -57,6 +58,17 @@ export default function TieringLayout({ ...props }) {
             </Accordion.Title>
             <Accordion.Content active={activeIndex === 2}>
               <PursuitPriority />
+            </Accordion.Content>
+            <Accordion.Title
+              active={activeIndex === 3}
+              index={3}
+              onClick={setActiveTab}
+            >
+              <Icon name="dropdown" />
+              Ingest Information
+            </Accordion.Title>
+            <Accordion.Content active={activeIndex === 3}>
+              <IngestInformation />
             </Accordion.Content>
           </Accordion>
         </StyledPageBackground>

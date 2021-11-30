@@ -22,6 +22,11 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("tiering/v1/get_mode", views.get_mode, name="get_mode"),
     path("tiering/v1/get_conn_status", views.get_conn_status, name="get_conn_status"),
+    path(
+        "tiering/v1/get_pim_ingest_stats",
+        views.get_pim_ingest_stats,
+        name="get_pim_ingest_stats",
+    ),
     path("score_calculator/", include("score_calculator.urls")),
     path("dsa_auth/", include("dsa_auth.urls")),
     path("tiering", views.redirect_to_site, name="tiering_login"),

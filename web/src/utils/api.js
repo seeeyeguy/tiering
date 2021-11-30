@@ -14,6 +14,7 @@ const api = {
     v1: {
       GET_MODE: "/tiering/v1/get_mode",
       GET_CONN_STATUS: "/tiering/v1/get_conn_status",
+      GET_PIM_INGEST_STATS: "/tiering/v1/get_pim_ingest_stats",
     },
   },
   SCORE_CALCULATOR: {
