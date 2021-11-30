@@ -22,6 +22,7 @@ from score_calculator.models.SasRevenueRange import SasRevenueRange
 
 from tiering.utils.crm_utils import get_crm_email
 from tiering.utils.pmeo_utils import get_pmeo_emails
+from tiering.settings import ENV
 
 LOGGER = logging.getLogger(__name__)
 
@@ -649,13 +650,13 @@ def calculate_tiering(
             if (
                 project.project_type.lower() == "pgm"
                 or project.project_type.lower() == "irad"
-            ):
+            ) and ENV != "test":
                 pmeo_emails = get_pmeo_emails(str(project.pa_number))
                 project.project_manager_email = pmeo_emails["pm_email"]
                 project.contract_manager_email = pmeo_emails["cm_email"]
                 project.finance_manager_email = pmeo_emails["fm_email"]
 
-            elif project.project_type.lower() == "proposal":
+            elif project.project_type.lower() == "proposal" and ENV != "test":
                 crm_email = get_crm_email(str(project.opportunity_id))
                 project.bd_manager_email = crm_email
 
