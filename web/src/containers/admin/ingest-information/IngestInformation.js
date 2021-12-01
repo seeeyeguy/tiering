@@ -67,14 +67,14 @@ const IngestInformation = () => {
   return (
     <TitledBox
       title="PIM Ingest Information"
-      style={{ position: "relative", height: "25em" }}
+      style={{ position: "relative", height: "28em" }}
     >
       <Column>
         <ul>
           <li>
             <p>
               <b>Last Ingest Date: </b>
-              The most recent date where projects were ingested from PIM.
+              The most recent date where at least 1 project was ingested from PIM.
               <br />
               Note: This date is not the most recent date where the PIM ingest job was
               ran by the application.
@@ -92,7 +92,7 @@ const IngestInformation = () => {
               <b>Number of Days Since Last Ingest: </b>
               Represents the amount of days between today and the Last Ingest date
               <br />
-              Note:This field has following following color code:
+              Note:This field has the following color code:
               <b>
                 <ul>
                   <li>Green: Number of Days Since Last Ingest {"<"} 4 days</li>
