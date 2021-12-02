@@ -1,7 +1,5 @@
 import logging
-import json
 
-from django.contrib.auth.models import User
 from django.views.decorators.csrf import csrf_exempt
 from django.http import HttpResponse, JsonResponse
 
@@ -11,6 +9,7 @@ from tiering.settings import (
     USE_SIGN_IN,
     GROUP_TIERING_ADMINS,
     GROUP_TIERING_USERS,
+    RF_TIERING_USERS_GROUP
 )
 
 LOGGER = logging.getLogger(__name__)
@@ -28,15 +27,13 @@ def get_is_admin(request):
         additional_user_info = AdditionalUserInfo.objects.get(user=request.user)
         if GROUP_TIERING_ADMINS in additional_user_info.member_of:
             return JsonResponse(data={"is_admin": True})
-        else:
-            return JsonResponse(data={"is_admin": False})
+
+        return JsonResponse(data={"is_admin": False})
 
     except AdditionalUserInfo.DoesNotExist:
         return HttpResponse(
             "Could not process request, user lacks group membership claims", status=401
         )
-
-    return HttpResponse("An unexpected error occurred", status=500)
 
 
 @csrf_exempt
@@ -49,15 +46,15 @@ def get_is_user(request):
 
     try:
         additional_user_info = AdditionalUserInfo.objects.get(user=request.user)
-        if GROUP_TIERING_USERS in additional_user_info.member_of:
+        if (
+            GROUP_TIERING_USERS or RF_TIERING_USERS_GROUP
+            in additional_user_info.member_of
+        ):
             return JsonResponse(data={"is_user": True})
-        else:
-            return JsonResponse(data={"is_user": False})
+
+        return JsonResponse(data={"is_user": False})
 
     except AdditionalUserInfo.DoesNotExist:
         return HttpResponse(
             "Could not process request, user lacks group membership claims", status=401
         )
-
-    return HttpResponse("An unexpected error occurred", status=500)
-

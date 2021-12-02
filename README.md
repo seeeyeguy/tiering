@@ -88,6 +88,7 @@ RUN_CRM_INGEST=false
 CRM_START_DATE=<date to start ingest from, formatted YYYY-MM-DD>
 CRM_SECTORS=[Comma-separated list of sectors for which to ingest records]
 CRM_DIVISIONS=[Comma-separated list of divisions for which to ingest records]
+RF_TIERING_USERS_GROUP=<Rootforest LDAP group for legacy L3 users>
 HOST_NAME=<Your machine's HOST_NAME where you are running containers from>
 
 ```
