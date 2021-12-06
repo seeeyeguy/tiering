@@ -653,8 +653,8 @@ def calculate_tiering(
                 or project.project_type.lower() == "irad"
             ) and ENV != "test":
                 pmeo_emails = get_pmeo_emails(str(project.pa_number))
-                project.project_manager_email = pmeo_emails["pm_email"]
-                project.contract_manager_email = pmeo_emails["cm_email"]
+                project.program_manager_email = pmeo_emails["pm_email"]
+                project.contracts_manager_email = pmeo_emails["cm_email"]
                 project.finance_manager_email = pmeo_emails["fm_email"]
 
             elif project.project_type.lower() == "proposal" and ENV != "test":
