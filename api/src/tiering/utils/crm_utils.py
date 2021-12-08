@@ -367,7 +367,7 @@ def get_crm_email(crm_id: str):
 
     try:
         if crm_id.strip():
-            crm_entry = CRM.objects.filter(opportunity_id=crm_id)
+            crm_entry = CRM.objects.filter(opportunity_id=crm_id).first()
 
         if crm_entry:
             bd_manager_email = crm_entry.owner_email

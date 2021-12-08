@@ -284,7 +284,7 @@ def get_pmeo_emails(pa_number: str):
 
     try:
         if pa_number.strip():
-            pmm_entry = PMM.objects.get(project_id=pa_number)
+            pmm_entry = PMM.objects.filter(project_id=pa_number).first()
 
         if pmm_entry:
             manager_emails["pm_email"] = pmm_entry.project_manager_email
