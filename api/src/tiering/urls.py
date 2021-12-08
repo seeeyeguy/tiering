@@ -27,6 +27,21 @@ urlpatterns = [
         views.get_pim_ingest_stats,
         name="get_pim_ingest_stats",
     ),
+    path(
+        "tiering/v1/get_crm_mapping_export",
+        views.get_crm_mapping_export,
+        name="get_crm_mapping_export",
+    ),
+    path(
+        "tiering/v1/validate_crm_mappings",
+        views.validate_crm_mappings,
+        name="validate_crm_mappings",
+    ),
+    path(
+        "tiering/v1/update_crm_mappings",
+        views.update_crm_mappings,
+        name="update_crm_mappings",
+    ),
     path("score_calculator/", include("score_calculator.urls")),
     path("dsa_auth/", include("dsa_auth.urls")),
     path("tiering", views.redirect_to_site, name="tiering_login"),
