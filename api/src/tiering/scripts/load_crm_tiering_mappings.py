@@ -27,9 +27,6 @@ REQUIRED_INPUT_COLUMNS = [
     "Tiering UI Value",
 ]
 
-# from tiering.settings import DEV_ENGINEERS  # TODO: Remove
-# import json  # TODO: Remove
-
 """
 More documentation about the ingest of how CRM data affects data in Tiering
 (frontend and backend) is described on the page linked here:
@@ -52,6 +49,7 @@ def validate_crm_tiering_mappings(filepath=CRM_TIERING_MAPPING_EXCEL):
         * All required Excel sheets are present
         * Each sheet has the required columns
         * None of the required columns have blank values
+        * No CRM value has more than one mapping
 
     Accepts:
         * filepath (str): filepath to location of user Excel file
@@ -73,20 +71,13 @@ def validate_crm_tiering_mappings(filepath=CRM_TIERING_MAPPING_EXCEL):
     # Check required sheets
     check_sheets = list(set(REQUIRED_SHEETS).intersection(excel_sheets))
     missing_sheets = list(set(REQUIRED_SHEETS).difference(excel_sheets))
-    if len(missing_sheets) > 1:
+    if len(missing_sheets) >= 1:
+        format_status = False
         err = f"CRM mapping Excel missing sheets: {missing_sheets}"
         LOGGER.error(err)
         format_errors += f"{err}\n\n"
-    # for i in range(len(check_sheets)):
-    #     if check_sheets[i] not in excel_sheets:
-    #         err = f"CRM mapping Excel missing sheet '{check_sheets[i]}'"
-    #         format_errors += f"{err}\n"
-    #         LOGGER.error(err)
-    #         del check_sheets[i]
-    #         continue
 
     for sheet in check_sheets:
-        LOGGER.info("Checking sheet %s", sheet)  # TODO: Remove
 
         # Read contents
         current_sheet = sheet
@@ -95,15 +86,13 @@ def validate_crm_tiering_mappings(filepath=CRM_TIERING_MAPPING_EXCEL):
                 filepath,
                 sheet_name=current_sheet,
             )
-        except Exception as exc:
+        except Exception as err:
             format_status = False
             err = f"Error reading CRM mapping Excel sheet '{current_sheet}'"
             format_errors += f"{err}\n\n"
             LOGGER.error(err)
-            continue
 
         # Check if required columns present in sheet
-        LOGGER.info("Checking required columns")  # TODO: Remove plz
         for col in REQUIRED_INPUT_COLUMNS:
             if col not in mappings_pdf.columns:
                 format_status = False
@@ -111,11 +100,22 @@ def validate_crm_tiering_mappings(filepath=CRM_TIERING_MAPPING_EXCEL):
                 format_errors += f"{err}\n\n"
                 LOGGER.error(err)
 
+        # Check if duplicate CRM values present in sheet
+        if "CRM Value" in mappings_pdf.columns:
+            sheet_crm_values = []
+            for crm_value in mappings_pdf["CRM Value"]:
+                # Check for type str to avoid checking NaNs from Excel
+                if crm_value in sheet_crm_values and isinstance(crm_value) == str:
+                    format_status = False
+                    err = f"Duplicate mapping for: '{crm_value}' in {current_sheet}"
+                    LOGGER.error(err)
+                    format_errors += f"{err}\n\n"
+                else:
+                    sheet_crm_values.append(crm_value)
+
         # Check if null values are present in required columns.
         # Checking only required columns, get number of nulls per column,
         # then get sum of all columns' null counts.
-
-        LOGGER.info("Check blanks")  # TODO: Plz remove
         check_cols = list(set(
             REQUIRED_INPUT_COLUMNS).intersection(set(mappings_pdf.columns)
         ))
@@ -128,10 +128,6 @@ def validate_crm_tiering_mappings(filepath=CRM_TIERING_MAPPING_EXCEL):
                 columns {check_cols} have {num_blanks} blank(s)"""
             format_errors += f"{err}\n\n"
             LOGGER.error(err)
-
-    LOGGER.info("Status and error(s)")  # TODO: Remove
-    LOGGER.info(format_status)  # TODO: Remove
-    LOGGER.info(format_errors)  # TODO: Remove
 
     return format_status, format_errors
 
@@ -153,7 +149,7 @@ def send_failure_emails(email_list, msg_details):
             None,
             use_case="crm_mapping_failure",
             TO=email_list,
-            force_send_email=True,  # TODO: Set to False or remove
+            force_send_email=False,
             message_details=msg_details,
         )
 
@@ -165,21 +161,17 @@ def send_failure_emails(email_list, msg_details):
             """,
             exc,
         )
-        raise PMOException(
-            "Failed to send failure emails",
-            status=500,
-        )
 
 
 def update_crm_mappings_from_excel(
+    email_list,
     filepath=CRM_TIERING_MAPPING_EXCEL,
-    email_list=[],
-    delete_file=False,
 ):
-    """ Read contents of Excel with CRM-to-Tiering mapping values. Populate
-        the CRMTieringMapping table with its contents. This will run on
-        Tiering initialization. Devs expected to check for errors from this
-        script during redeployment.
+    """
+    Read contents of Excel with CRM-to-Tiering mapping values. Populate
+    the CRMTieringMapping table with its contents. This will run on
+    Tiering initialization. Devs expected to check for errors from this
+    script during redeployment.
 
     Accepts:
         * filepath (str): Filepath to user's Excel file with updated CRM mappings
@@ -187,26 +179,21 @@ def update_crm_mappings_from_excel(
         * delete_file (bool): Whether to delete user Excel file after processing
     """
 
-    # TODO: Remove this block
-    # email_list = json.loads(DEV_ENGINEERS)
-    # LOGGER.info("Setting recipients manually for debugging: %s", email_list)
-
     # Validate the Excel file
     check, err_msg = validate_crm_tiering_mappings()
     if not check:
         LOGGER.error("Validation of CRM Mapping excel failed:\n%s", err_msg)
         send_failure_emails(email_list, err_msg)
-        raise PMOException(err_msg, 404)
 
+        raise PMOException(err_msg, 404)
     try:
-        entries = []
         num_loaded = 0
         num_created = 0
 
         for sheet in REQUIRED_SHEETS:
             # Read contents
             mappings_pdf = pd.read_excel(
-                CRM_TIERING_MAPPING_EXCEL,
+                filepath,
                 sheet_name=sheet,
             )
             mappings = mappings_pdf.to_dict(orient="records")
@@ -214,16 +201,16 @@ def update_crm_mappings_from_excel(
 
             # Insert records into table
             for mapping in mappings:
-                _, created = CRMTieringMapping.objects.get_or_create(
+                _, created = CRMTieringMapping.objects.update_or_create(
                     crm_field=sheet,
                     crm_value=mapping["CRM Value"],
-                    tiering_ui_value=mapping["Tiering UI Value"],
+                    defaults={'tiering_ui_value':mapping["Tiering UI Value"]},
                 )
                 if created:
                     num_created += 1
 
         LOGGER.info(
-            "Loaded %s, Created %s CRM-to-Tiering mappings.",
+            "Loaded %s, Created %s, CRM-to-Tiering mappings.",
             num_loaded,
             num_created,
         )
@@ -234,12 +221,12 @@ def update_crm_mappings_from_excel(
             email_list,
             "CRM Tiering Mapping Load FAILED: %s" % exc,
         )
-        raise PMOException(
-            "CRM Tiering Mapping Load FAILED: %s" % exc,
-            status=500,
-        )
 
 
 def run():
-    LOGGER.info
-    update_crm_mappings_from_excel()
+    """
+    Run the update_crm_mappings_from_excel script
+    """
+    LOGGER.info("Running update for CRM mappings from excel")
+    email_list = []
+    update_crm_mappings_from_excel(email_list)

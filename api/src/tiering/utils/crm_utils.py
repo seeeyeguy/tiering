@@ -93,26 +93,16 @@ def get_crm_competition_type(competition_type: str):
     determined by the contents of the crm competition
     type field.
     """
-    LOGGER.info("CRM mapping for competition_type: %s", competition_type)  # TODO: Remove
     if competition_type:
         crm_tier_mapping = CRMTieringMapping.objects.filter(
             crm_field="Sole Source",
             crm_value=competition_type,
         )
-        LOGGER.info("The mapping fetched %s", crm_tier_mapping)
-        if crm_tier_mapping:
-            LOGGER.info("Len: %s", len(crm_tier_mapping))
         # Verify mapping exists and that there is only one mapping
         if crm_tier_mapping and len(crm_tier_mapping) == ONE_MAPPING:
             crm_tier_mapping = crm_tier_mapping[0]
-            LOGGER.info("The mapping: %s", crm_tier_mapping)
             if crm_tier_mapping.tiering_ui_value:
-                LOGGER.info("Returning %s", crm_tier_mapping.tiering_ui_value)
                 return crm_tier_mapping.tiering_ui_value
-            else:
-                LOGGER.info("It's blank... why?")
-        else:
-            LOGGER.info("Not exactly one mappping")
     return None
 
 
@@ -387,7 +377,7 @@ def get_crm_mappings():
     ret = []
 
     crm_mappings = CRMTieringMapping.objects.all()
-    LOGGER.info("Got CRM Mappings: %s", len(crm_mappings))
+    LOGGER.info("CRM Mappings: %s", len(crm_mappings))
 
     for cmapping in crm_mappings:
         cmapping_dict = model_to_dict(cmapping)

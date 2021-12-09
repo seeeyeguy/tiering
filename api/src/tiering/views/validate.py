@@ -23,10 +23,6 @@ def validate_crm_mappings(request):
         CRM mappings. """
 
     filepath = CRM_TIERING_MAPPING_EXCEL
-    LOGGER.info("--- Validating CRM Mapping Updates ---")
-    LOGGER.info(request)
-    LOGGER.info(filepath)
-    LOGGER.info("---------------------------------------")
 
     check = False
     err_msg = ""

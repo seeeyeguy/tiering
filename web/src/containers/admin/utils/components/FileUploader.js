@@ -154,7 +154,7 @@ class FileUploader extends Component {
       });
     });
   };
-  //dropzonecrmmapping
+
   render() {
     const { message, uploading } = this.state;
     return (

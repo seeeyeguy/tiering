@@ -110,8 +110,8 @@ def send_email(
         - project <ProjectTable>: Model object of project email is about
         - use_case <string>: Variable to specify different templates depending
                     on the use case. Possible values are:
-                    "update" (default), "ingest", "crm_ingest", "pim_failure", "crm_failure",
-                    "request_update", "connection_failure",
+                    "update" (default), "ingest", "crm_ingest", "pim_failure",
+                    "crm_failure", "request_update", "connection_failure",
                     "connection_restored", "priority_failure",
                     "unmapped_crm_values", "crm_mapping_failure"
         - TO <list> or None: Recipient list. If None provided reach out to
@@ -128,8 +128,6 @@ def send_email(
 
     ENV = getenv("ENV", "test")
     MODE = getenv("MODE", "dev")
-
-    LOGGER.info(f"Project {project}, use_case: {use_case}, TO: {TO}, force: {force_send_email}, details: {message_details}")
 
     # Some simple checks of how the function is being invoked to avoid wierd behavior.
     if MODE == "prod" and force_send_email and TO:
@@ -164,8 +162,6 @@ def send_email(
             opportunity_id=project.opportunity_id,
         )
         return False
-
-    LOGGER.info("Notification.py - got TO")
 
     # If the manager name and the manager email don't match, don't send.
     if use_case in ("ingest", "crm_ingest", "update", "request_update"):

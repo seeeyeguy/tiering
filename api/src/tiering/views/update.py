@@ -1,7 +1,7 @@
 import logging
 from datetime import timedelta
 
-from django.http import HttpResponse, JsonResponse
+from django.http import HttpResponse
 from django.views.decorators.csrf import csrf_exempt
 import django_rq
 from django_rq import job as job_decorator
@@ -64,7 +64,7 @@ def update_crm_mappings_from_excel_wrapper(
         # We copy the file again here so that the scheduler Docker service has it.
         copy_user_crm_mapping_file(user_file, excel_file_path)
 
-        update_crm_mappings_from_excel(excel_file_path, user_email_list)
+        update_crm_mappings_from_excel(user_email_list, excel_file_path)
 
     except Exception as err:
         LOGGER.error("Error in crm mappings update from file:\n%s", err)
@@ -78,11 +78,6 @@ def update_crm_mappings(request):
     """ View to update CRM-to-Tiering mappings from user-specified Excel.
         Endpoint verifies user-provided Excel file. """
 
-    LOGGER.info("--- Update CRM Mappings ---")
-    LOGGER.info(request)
-    LOGGER.info(request.POST)
-    LOGGER.info("---------------------------")
-
     f = request.FILES["file"]
 
     # Copy the file so that the api Docker service has it.
@@ -91,19 +86,6 @@ def update_crm_mappings(request):
 
     use_email = getattr(request, "user") and (str(request.user) != "AnonymousUser")
     user_email_list = [str(request.user)] if use_email else []
-
-    # TODO: Remove this block
-    from tiering.settings import DEV_ENGINEERS
-    import json
-    user_email_list = json.loads(DEV_ENGINEERS)
-
-    LOGGER.info("USER EMAIL: %s", user_email_list)  # TODO: Remove
-    # temp_dest_filename = dest_filename
-    # try:
-    #     update_crm_mappings_from_excel(temp_dest_filename, user_email_list)  # TODO: Remove
-    # except PMOException:
-    #     pass
-    # dest_filename = ""  # TODO: Remove
 
     if dest_filename != "":
         try:
@@ -135,18 +117,8 @@ def update_crm_mappings(request):
             LOGGER.error("Error in crm mappings update from file:\n%s", err)
             return HttpResponse(status=502)
 
-    # dest_filename = temp_dest_filename  # TODO: Remove
-
     return (
         HttpResponse(status=200)
         if dest_filename != ""
         else HttpResponse(status=404)
     )
-
-    # try:
-    #     update_crm_mappings_from_excel()
-    # except PMOException as exc:
-    #     LOGGER.error(exc)
-    #     return JsonResponse({
-    #         "status"
-    #     })

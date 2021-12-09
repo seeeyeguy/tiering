@@ -53,9 +53,6 @@ def get_conn_status(request):
     try:
 
         # For each connection, get the status and error as attrib/value pairs.
-        # Example: conn_status = {
-        #   "crmIndicator": "Connected", "crmError": "", ...
-        # }
         for indicator, conn in conn_map.items():
 
             # Connected/Disconnected indicator
@@ -121,10 +118,7 @@ def get_pim_ingest_stats(request):
 def get_crm_mapping_export(request):
     """ Generate download of CRMTieringMapping table. """
 
-    LOGGER.info("Getting CRM Mappings export")  # TODO: Remove
-
     ret = get_crm_mappings()
-    LOGGER.info(ret)  # TODO: Remove
 
     crm_mappings = ret["crm_mappings"]
     crm_mappings_df = pd.DataFrame(crm_mappings)[
@@ -150,7 +144,9 @@ def get_crm_mapping_export(request):
     )
 
     for field in crm_fields:
-        field_df = crm_mappings_df[["CRM Value", "Tiering UI Value"]].loc[crm_mappings_df["CRM Field"] == field]
+        field_df = crm_mappings_df[["CRM Value", "Tiering UI Value"]].loc[
+            crm_mappings_df["CRM Field"] == field
+        ]
         field_df.to_excel(writer, sheet_name=field, index=False, na_rep="")
 
         workbook = writer.book

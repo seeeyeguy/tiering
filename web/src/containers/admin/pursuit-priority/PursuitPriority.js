@@ -4,7 +4,6 @@ import { TitledBox, EqualColumns, Column } from "@pmo-common/react-components";
 import { BUTTON_STATE } from "components/Button";
 import DownloadButton from "containers/admin/utils/components/DownloadButton";
 import FileUploader from "containers/admin/utils/components/FileUploader";
-// import FileUploader from "containers/admin/pursuit-priority/FileUploader";
 import * as API from "containers/admin/utils/api";
 import { sleep } from "containers/admin/utils/utils";
 
@@ -94,7 +93,6 @@ const PursuitPriority = () => {
           </p>
         </Column>
       </TitledBox>
-      {/* <FileUploader setUploading={setIsFileUploading} /> */}
       <FileUploader
         dropzoneId={"dropzonepursuitpriority"}
         fileZoneMessage={DROPZONE_MSG}
