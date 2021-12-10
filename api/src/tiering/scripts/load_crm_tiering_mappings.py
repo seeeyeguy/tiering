@@ -184,7 +184,7 @@ def update_crm_mappings_from_excel(
     if not check:
         LOGGER.error("Validation of CRM Mapping excel failed:\n%s", err_msg)
         send_failure_emails(email_list, err_msg)
-        
+
         raise PMOException(err_msg, 404)
     try:
         num_loaded = 0
