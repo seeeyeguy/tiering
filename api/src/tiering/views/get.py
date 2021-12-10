@@ -1,8 +1,10 @@
 import logging
 import os
+from datetime import date
 
 from django.views.decorators.csrf import csrf_exempt
 
+from tiering.models.IngestLog import IngestLog
 from tiering.utils.connection_utils import (
     get_connections_status,
     PMEO_CONN,
@@ -20,7 +22,7 @@ LOGGER = logging.getLogger(__name__)
 @json_view(methods=["GET"])
 def get_mode(request):
     """ Return MODE env var """
-    LOGGER.info("Supplying frontend with MODE variable (%s)", str(os.getenv('MODE')))
+    LOGGER.info("Supplying frontend with MODE variable (%s)", str(os.getenv("MODE")))
     # pylint: disable=invalid-envvar-default
     return {"mode": os.getenv("MODE"), "sign_in": os.getenv("USE_SIGN_IN", False)}
 
@@ -59,9 +61,50 @@ def get_conn_status(request):
     except (KeyError, Exception) as e:
 
         LOGGER.exception("Connection Status Construction Failed: %s", str(e))
-        raise PMOException(
-            "Connection Status Construction Failed: %s" % str(e),
-            500,
-        )
+        raise PMOException("Connection Status Construction Failed: %s" % str(e), 500)
 
     return conn_status
+
+
+@csrf_exempt
+@json_view(methods=["GET"])
+def get_pim_ingest_stats(request):
+    """ Returns PIM Ingest statistics for the last ingest date """
+
+    LOGGER.info("Supplying PIM Ingest stats")
+
+    ingest_stats = {"ingest_date": None, "num_ingested": None, "num_days": None}
+
+    try:
+
+        # Query the IngestLog table to get the latest entry
+        # where projects were ingested from PIM.
+        query = IngestLog.objects.filter(ingested_row_count__gt=0)
+
+        if not query.exists():
+            raise IngestLog.DoesNotExist()
+
+        # Get the latest ingest entry
+        latest_ingest_entry = query.order_by("date_job_run").last()
+
+        # Get the ingest date
+        ingest_date = latest_ingest_entry.date_job_run
+
+        ingest_stats["ingest_date"] = ingest_date
+
+        # Get todays date
+        today = date.today()
+
+        # Calculate the number of days since the last ingest date
+        # and today
+        num_days_since_last_ingest = (today - ingest_date).days
+
+        ingest_stats["num_days"] = num_days_since_last_ingest
+
+        # Get the number of projects ingested on the latest ingest entry
+        ingest_stats["num_ingested"] = latest_ingest_entry.ingested_row_count
+
+    except (IngestLog.DoesNotExist, Exception):
+        LOGGER.error("No valid entry found on IngestLog table")
+
+    return ingest_stats
