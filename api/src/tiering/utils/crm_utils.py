@@ -369,7 +369,7 @@ def get_crm_email(crm_id: str):
         if crm_id.strip():
             crm_entry = (
                 CRM.objects.filter(opportunity_id=crm_id)
-                .orderby("-modified_date")
+                .order_by("-modified_date")
                 .first()
             )
 
