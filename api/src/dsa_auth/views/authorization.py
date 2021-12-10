@@ -47,8 +47,8 @@ def get_is_user(request):
     try:
         additional_user_info = AdditionalUserInfo.objects.get(user=request.user)
         if (
-            GROUP_TIERING_USERS or RF_TIERING_USERS_GROUP
-            in additional_user_info.member_of
+            GROUP_TIERING_USERS in additional_user_info.member_of or
+            RF_TIERING_USERS_GROUP in additional_user_info.member_of
         ):
             return JsonResponse(data={"is_user": True})
 

@@ -35,8 +35,8 @@ def tiering_users_only(view_handler):
         try:
             additional_user_info = AdditionalUserInfo.objects.get(user=request.user)
             if (
-                GROUP_TIERING_USERS or RF_TIERING_USERS_GROUP
-                in additional_user_info.member_of
+                GROUP_TIERING_USERS in additional_user_info.member_of or
+                RF_TIERING_USERS_GROUP in additional_user_info.member_of
             ):
                 LOGGER.info(
                     "User %s is authorized, executing %s.",
