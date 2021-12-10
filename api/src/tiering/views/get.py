@@ -5,12 +5,12 @@ from datetime import date
 from django.views.decorators.csrf import csrf_exempt
 import pandas as pd
 
-from tiering.models.IngestLog import IngestLog
 from dsa_auth.decorators import (
     tiering_admins_only,
     use_authentication,
 )
 from score_calculator.views.export import create_file_download_http_response
+from tiering.models.IngestLog import IngestLog
 from tiering.utils.connection_utils import (
     get_connections_status,
     PMEO_CONN,
@@ -113,6 +113,9 @@ def get_pim_ingest_stats(request):
         LOGGER.error("No valid entry found on IngestLog table")
 
     return ingest_stats
+
+
+@csrf_exempt
 @use_authentication
 @tiering_admins_only
 def get_crm_mapping_export(request):
