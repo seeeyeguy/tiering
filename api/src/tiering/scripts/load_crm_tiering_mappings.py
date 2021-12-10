@@ -105,7 +105,7 @@ def validate_crm_tiering_mappings(filepath=CRM_TIERING_MAPPING_EXCEL):
             sheet_crm_values = []
             for crm_value in mappings_pdf["CRM Value"]:
                 # Check for type str to avoid checking NaNs from Excel
-                if crm_value in sheet_crm_values and isinstance(crm_value) == str:
+                if crm_value in sheet_crm_values and isinstance(crm_value, str):
                     format_status = False
                     err = f"Duplicate mapping for: '{crm_value}' in {current_sheet}"
                     LOGGER.error(err)
@@ -184,7 +184,7 @@ def update_crm_mappings_from_excel(
     if not check:
         LOGGER.error("Validation of CRM Mapping excel failed:\n%s", err_msg)
         send_failure_emails(email_list, err_msg)
-
+        
         raise PMOException(err_msg, 404)
     try:
         num_loaded = 0
