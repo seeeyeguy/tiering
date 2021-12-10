@@ -43,7 +43,7 @@ class ProjectTable(models.Model):
     business_unit = models.TextField(blank=True, null=True)
     calculated_tier = models.IntegerField(null=True)
     capital_proposal = models.FloatField(blank=True, null=True)
-    combined_score = models.IntegerField(null=True)
+    combined_score = models.FloatField(null=True)
     comments = models.TextField(blank=True, null=True)
     contract_number = models.CharField(max_length=50, blank=True, null=True)
     contract_type = models.TextField(blank=True, null=True)
@@ -140,7 +140,7 @@ class ProjectTable(models.Model):
         ProjectTable._meta.get_field("last_edited_at").auto_now = True
 
     # pylint: disable=too-many-statements
-    def update_external_fields(self, save=False, is_table_export=False):
+    def update_external_fields(self, save=False):
         """ Update external fields from either PMEO (Projects & IRADs) or
         CRM (Proposals) """
 
@@ -159,18 +159,11 @@ class ProjectTable(models.Model):
                 def setValue(prev, curr):
                     return curr if curr else prev
 
-                # Update these fields via update_external_fields script only,
-                # not complete table export script
-                if not is_table_export:
-                    self.segment = setValue(self.segment, pmeo_object.segment)
-                    self.sector = setValue(self.sector, pmeo_object.sector)
-                    self.division = setValue(self.division, pmeo_object.division)
-                    self.business_unit = setValue(
-                        self.business_unit, pmeo_object.business
-                    )
+                self.segment = setValue(self.segment, pmeo_object.segment)
+                self.sector = setValue(self.sector, pmeo_object.sector)
+                self.division = setValue(self.division, pmeo_object.division)
+                self.business_unit = setValue(self.business_unit, pmeo_object.business)
 
-                # Update these fields via update_external_fields script and
-                # complete table export script
                 self.contracts_manager = setValue(
                     self.contracts_manager, pmeo_object.contract_manager
                 )
@@ -232,37 +225,29 @@ class ProjectTable(models.Model):
                         f"CRM entry does not exist for crm_id={self.opportunity_id}"
                     )
 
-                # Update these fields via update_external_fields script only,
-                # not complete table export script
-                if not is_table_export:
-                    self.sole_source = get_crm_competition_type(
-                        crm_object.competition_type
-                    )
-                    self.contract_type = get_crm_contract_type(crm_object.contract_type)
-                    self.l3harris_role = get_crm_business_arrangement(
-                        crm_object.business_arrange
-                    )
-                    self.international_domestic_commercial = get_crm_business_type(
-                        crm_object.place_of_performance, crm_object.commercial_govt
-                    )
-                    crm_segment = get_crm_segment(crm_object.business_area)
-                    self.segment = crm_segment if crm_segment else self.segment
-                    crm_sector = get_crm_sector(crm_object.business_area)
-                    self.sector = crm_sector if crm_sector else self.sector
-                    crm_division = get_crm_division(crm_object.business_area)
-                    self.division = crm_division if crm_division else self.division
-                    self.proj_description = crm_object.opportunity_name
+                self.sole_source = get_crm_competition_type(crm_object.competition_type)
+                self.contract_type = get_crm_contract_type(crm_object.contract_type)
+                self.l3harris_role = get_crm_business_arrangement(
+                    crm_object.business_arrange
+                )
+                self.international_domestic_commercial = get_crm_business_type(
+                    crm_object.place_of_performance, crm_object.commercial_govt
+                )
+                crm_segment = get_crm_segment(crm_object.business_area)
+                self.segment = crm_segment if crm_segment else self.segment
+                crm_sector = get_crm_sector(crm_object.business_area)
+                self.sector = crm_sector if crm_sector else self.sector
+                crm_division = get_crm_division(crm_object.business_area)
+                self.division = crm_division if crm_division else self.division
+                self.proj_description = crm_object.opportunity_name
 
-                    # Dividing by 1 million because this will be in a field
-                    # where it states the proposed value is in 'millions'
-                    self.annual_revenue_in_millions = crm_object.estimated_value / MILL
+                # Dividing by 1 million because this will be in a field
+                # where it states the proposed value is in 'millions'
+                self.annual_revenue_in_millions = crm_object.estimated_value / MILL
 
-                    self.opportunity_type = get_crm_opportunity_type(
-                        crm_object.opportunity_type
-                    )
-
-                # Update these fields via update_external_fields script and
-                # complete table export script
+                self.opportunity_type = get_crm_opportunity_type(
+                    crm_object.opportunity_type
+                )
                 self.program_manager = "Not Specified"
                 self.program_manager_email = ""
                 self.bd_manager = crm_object.owner_name
