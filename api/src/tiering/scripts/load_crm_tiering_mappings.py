@@ -107,7 +107,8 @@ def validate_crm_tiering_mappings(filepath=CRM_TIERING_MAPPING_EXCEL):
                 # Check for type str to avoid checking NaNs from Excel
                 if crm_value in sheet_crm_values and isinstance(crm_value, str):
                     format_status = False
-                    err = f"Duplicate mapping for: '{crm_value}' in {current_sheet}"
+                    err = f"""Duplicate mapping for: CRM Value '{crm_value}'
+                        in '{current_sheet}' sheet"""
                     LOGGER.error(err)
                     format_errors += f"{err}\n\n"
                 else:
@@ -170,13 +171,12 @@ def update_crm_mappings_from_excel(
     """
     Read contents of Excel with CRM-to-Tiering mapping values. Populate
     the CRMTieringMapping table with its contents. This will run on
-    Tiering initialization. Devs expected to check for errors from this
-    script during redeployment.
+    Tiering initialization and admin upload. Devs expected to check for
+    errors from this script during redeployment.
 
     Accepts:
-        * filepath (str): Filepath to user's Excel file with updated CRM mappings
         * email_list (list(str)): Email addresses to send failure emails to
-        * delete_file (bool): Whether to delete user Excel file after processing
+        * filepath (str): Filepath to user's Excel file with updated CRM mappings
     """
 
     # Validate the Excel file
