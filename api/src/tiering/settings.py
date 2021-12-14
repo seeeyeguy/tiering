@@ -36,6 +36,7 @@ RUN_CRM_INGEST = os.getenv("RUN_CRM_INGEST", "false") in [True, "true"]
 CRM_START_DATE = os.getenv("CRM_START_DATE", None)  # Convert str to datetime later
 CRM_SECTORS = os.getenv("CRM_SECTORS", None)
 CRM_DIVISIONS = os.getenv("CRM_DIVISIONS", None)
+RF_TIERING_USERS_GROUP = os.getenv("RF_TIERING_USERS_GROUP", None)
 
 ALLOWED_HOSTS = [
     "web",

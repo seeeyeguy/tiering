@@ -104,14 +104,16 @@ def send_email(
 ):
     """
     SendEmail function is used to send email to program managers if any change
-    is made in tiering system
+    is made in tiering system, or to notify developers of internal failures.
+    Use case details: https://confluenceopen01.gs.myharris.net/display/DSA/Email+Log
     Parameters:
         - project <ProjectTable>: Model object of project email is about
         - use_case <string>: Variable to specify different templates depending
-                    on the use case. Possible values are "update" (default),
-                    "ingest", "crm_ingest", "pim_failure", "crm_failure",
-                    "request_update", "connection_failure",
-                    "connection_restored", "priority_failure".
+                    on the use case. Possible values are:
+                    "update" (default), "ingest", "crm_ingest", "pim_failure",
+                    "crm_failure", "request_update", "connection_failure",
+                    "connection_restored", "priority_failure",
+                    "unmapped_crm_values", "crm_mapping_failure"
         - TO <list> or None: Recipient list. If None provided reach out to
                     GCS DWH to determine recipients. If something provided as
                     parameter use that instead verbatim. Used for testing.
@@ -202,6 +204,7 @@ def send_email(
         "connection_restored",
         "priority_failure",
         "unmapped_crm_values",
+        "crm_mapping_failure",
     ):
         TIME = project.last_edited_at.strftime("%m/%d/%Y at %I:%M:%S %p")
         NAME = project.proj_description or "(Unnamed)"
@@ -229,13 +232,20 @@ If you are not the manager for this project then please email {FROM} to inform u
 Thank you
         """
     # pylint: disable = line-too-long
-    # Case: use case is failure in tiering then send specific template to developers to resolve the issue
-    elif use_case in ("pim_failure", "crm_failure", "priority_failure"):
+    # Case: use case is failure in tiering then send specific
+    # template to developers to resolve the issue
+    elif use_case in (
+        "pim_failure",
+        "crm_failure",
+        "priority_failure",
+        "crm_mapping_failure",
+    ):
 
         email_elems = {
             "pim_failure": ("PIM", "developers"),
             "crm_failure": ("CRM", "developers"),
             "priority_failure": ("Pursuit Priorities", "admin"),
+            "crm_mapping_failure": ("CRM-to-Tiering Mapping", "admin")
         }
         ingest_name, addressee = email_elems[use_case]
         message["Subject"] = f"{ingest_name} Ingest Failure"
@@ -348,6 +358,7 @@ Thank you
         "connection_restored",
         "priority_failure",
         "unmapped_crm_values",
+        "crm_mapping_failure",
     ):
         EmailLog.objects.create(
             recipients=str(";".join(TO)),

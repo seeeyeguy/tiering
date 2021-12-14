@@ -75,6 +75,7 @@ services:
             - CRM_START_DATE=${CRM_START_DATE}
             - CRM_SECTORS=${CRM_SECTORS}
             - CRM_DIVISIONS=${CRM_DIVISIONS}
+            - RF_TIERING_USERS_GROUP=${RF_TIERING_USERS_GROUP}
         ports:
             - ${PORT_API}:8080
         volumes:

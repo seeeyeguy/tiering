@@ -2,8 +2,6 @@ import Dropzone from "dropzone";
 import React, { Component } from "react";
 import styled from "styled-components";
 
-import api from "../../../utils/api";
-
 const DashedBox = styled.div`
   margin-top: auto;
   margin-bottom: auto;
@@ -69,17 +67,6 @@ const UploadText = styled.label`
   border: 0px solid transparent;
 `;
 
-const DEFAULT_DROPZONE_MSG = (
-  // eslint-disable-next-line jsx-a11y/label-has-associated-control
-  <label>
-    Drag & Drop File Here
-    <br />
-    or Click to Upload
-    <br />
-    Pursuit Priority
-  </label>
-);
-
 // Implementation modified from CAC
 class FileUploader extends Component {
   // ESLint wants the below line to be outside the class definition. However, this results in
@@ -92,7 +79,7 @@ class FileUploader extends Component {
     this.dropzoneRef = React.createRef();
     this.state = {
       uploading: false,
-      message: DEFAULT_DROPZONE_MSG,
+      message: props.fileZoneMessage,
     };
   }
 
@@ -113,15 +100,16 @@ class FileUploader extends Component {
   }
 
   handleLoad = () => {
-    this.dropzone = new Dropzone("div#dropzone", {
-      url: api.SCORE_CALCULATOR.v1.UPDATE_STRATEGIC_IMPORTANCE,
+    const newDropZoneId = "div#" + this.props.dropzoneId;
+    this.dropzone = new Dropzone(newDropZoneId, {
+      url: this.props.uploadUrl,
       acceptedFiles: ".xls,.xlsm,.xlsx", // Only accept excel files
       parallelUploads: 1,
     });
 
     this.dropzone.on("sending", () => {
       this.props.setUploading(true);
-      this.setState({ uploading: true, message: DEFAULT_DROPZONE_MSG });
+      this.setState({ uploading: true, message: this.props.fileZoneMessage });
     });
 
     this.dropzone.on("complete", file => {
@@ -168,10 +156,10 @@ class FileUploader extends Component {
   };
 
   render() {
-    const { message, uploading} = this.state;
+    const { message, uploading } = this.state;
     return (
       <>
-        <DashedBox id="dropzone" ref={this.dropzoneRef}>
+        <DashedBox id={this.props.dropzoneId} ref={this.dropzoneRef}>
           <UploadText className={` ${uploading ? "is-loading" : ""}`}>
             {message}
           </UploadText>
