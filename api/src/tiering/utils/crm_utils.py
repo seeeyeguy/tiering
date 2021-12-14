@@ -1,4 +1,7 @@
 import logging
+
+from django.forms.models import model_to_dict
+
 from tiering.models.crm import CRM
 from tiering.models.CRMTieringMapping import CRMTieringMapping
 
@@ -356,3 +359,28 @@ def get_crm_records_in_range(start_date, end_date):
         crm_records.append(crm_record)
 
     return crm_records
+
+
+def get_crm_mappings():
+    """
+    Get JSON representation of CRMTieringMapping table contents.
+
+    Accepts: N/A
+
+    Returns:
+        * dict(
+            "crm_mappings": list(CRMTieringMapping dict),
+            "nResults": int (# records)
+        )
+    """
+
+    ret = []
+
+    crm_mappings = CRMTieringMapping.objects.all()
+    LOGGER.info("CRM Mappings: %s", len(crm_mappings))
+
+    for cmapping in crm_mappings:
+        cmapping_dict = model_to_dict(cmapping)
+        ret.append(cmapping_dict)
+
+    return {"crm_mappings": ret, "nResults": len(ret)}

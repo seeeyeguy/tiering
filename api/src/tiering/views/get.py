@@ -3,7 +3,13 @@ import os
 from datetime import date
 
 from django.views.decorators.csrf import csrf_exempt
+import pandas as pd
 
+from dsa_auth.decorators import (
+    tiering_admins_only,
+    use_authentication,
+)
+from score_calculator.views.export import create_file_download_http_response
 from tiering.models.IngestLog import IngestLog
 from tiering.utils.connection_utils import (
     get_connections_status,
@@ -12,6 +18,8 @@ from tiering.utils.connection_utils import (
     GCSDWH_CONN,
     OK_STATUS,
 )
+from tiering.utils.crm_utils import get_crm_mappings
+from tiering.utils.excel_utils import autofit_columns
 from tiering.utils.pmo_exception import PMOException
 from tiering.utils.view_decorators import json_view
 
@@ -45,9 +53,6 @@ def get_conn_status(request):
     try:
 
         # For each connection, get the status and error as attrib/value pairs.
-        # Example: conn_status = {
-        #   "crmIndicator": "Connected", "crmError": "", ...
-        # }
         for indicator, conn in conn_map.items():
 
             # Connected/Disconnected indicator
@@ -108,3 +113,49 @@ def get_pim_ingest_stats(request):
         LOGGER.error("No valid entry found on IngestLog table")
 
     return ingest_stats
+
+
+@csrf_exempt
+@use_authentication
+@tiering_admins_only
+def get_crm_mapping_export(request):
+    """ Generate download of CRMTieringMapping table. """
+
+    ret = get_crm_mappings()
+
+    crm_mappings = ret["crm_mappings"]
+    crm_mappings_df = pd.DataFrame(crm_mappings)[
+        ["crm_field", "crm_value", "tiering_ui_value"]
+    ].rename(
+        {
+            "crm_field": "CRM Field",
+            "crm_value": "CRM Value",
+            "tiering_ui_value": "Tiering UI Value"
+        },
+        axis=1,
+    )
+
+    crm_fields = crm_mappings_df["CRM Field"].unique()
+
+    TMP_FILE_NAME = "/tmp/crm_tiering_mapping.xlsx"
+
+    # pylint: disable=abstract-class-instantiated
+    writer = pd.ExcelWriter(
+        TMP_FILE_NAME,
+        engine="xlsxwriter",
+        options={"remove_timezone": True, "nan_inf_to_errors": True},
+    )
+
+    for field in crm_fields:
+        field_df = crm_mappings_df[["CRM Value", "Tiering UI Value"]].loc[
+            crm_mappings_df["CRM Field"] == field
+        ]
+        field_df.to_excel(writer, sheet_name=field, index=False, na_rep="")
+
+        workbook = writer.book
+        worksheet = writer.sheets[field]
+        worksheet = autofit_columns(field_df, worksheet, workbook)
+
+    writer.save()
+
+    return create_file_download_http_response(TMP_FILE_NAME)
