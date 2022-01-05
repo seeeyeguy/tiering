@@ -12,6 +12,8 @@ const defaultState = {
   version_id: null,
   annual_oi_annual_gross_margin_in_millions: null,
   annual_revenue_in_millions: null,
+  bd_manager: "Not Specified",
+  bd_manager_email: null,
   business_unit: null,
   calculated_tier: null,
   capital_proposal: null,

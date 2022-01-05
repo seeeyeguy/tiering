@@ -3,6 +3,8 @@ export type CalculatorState = {
   id: string | number | null,
   annual_oi_annual_gross_margin_in_millions: string | number | null,
   annual_revenue_in_millions: string | number | null,
+  bd_manager_email: string[] | null,
+  bd_manager: string | null,
   business_unit: string | null,
   calculated_tier: number | null,
   capital_proposal: number | null,
