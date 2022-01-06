@@ -49,7 +49,7 @@ class TestLastNamesMatch(TestCase):
         )
 
     def test_harris_domain_case(self):
-        """ Test last names match function with harris.com domain name case. """
+        """ Test last names doesn't match function with harris.com domain name case. """
         self.assertEqual(
-            True, last_names_match("Raymond, Brian", "braymo03@harris.com")
+            False, last_names_match("Raymond, Brian", "braymo03@harris.com")
         )
