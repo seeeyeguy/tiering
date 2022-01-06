@@ -16,10 +16,13 @@ def build_sheet(project_group, sheet_name, writer):
 
     # Use this array to rearrage columns.
     first_columns = [
-        "proj_description",
         "pa_number",
+        "proj_description",
         "final_tier",
         "calculated_tier",
+        "segment",
+        "sector",
+        "division",
         "contract_value",
         "contracts_manager",
         "contracts_manager_email",
@@ -32,14 +35,44 @@ def build_sheet(project_group, sheet_name, writer):
         "is_active",
         "start_date",
         "end_date",
-        "segment",
-        "sector",
-        "division",
+    ]
+    remove_for_program = [
+        "bd_manager",
+        "bd_manager_email",
+        "direct_sales",
+        "international_domestic_commercial",
+        "l3harris_role",
+        "opportunity_type",
+        "program_type",
+        "proposal_contract_type",
+        "sole_source",
+        "solution_type",
+        "strategic_beachhead",
+        "strategic_importance",
+        "teaming_content",
+    ]
+    remove_for_proposal = [
+        "opportunity_id",
+        "pa_number",
+        "start_date",
+        "end_date",
+        "annual_oi_annual_gross_margin_in_millions",
+        "customer",
+        "dependency",
+        "irad_current_fy_cost",
+        "irad_proposal",
+        "mr",
+        "proposed_tier",
+        "proposed_tier_justification",
+        "rev_score",
+        "schedule",
+        "strategic",
+        "sub_k_sc",
+        "technical",
     ]
 
     # Form dataframe.
     project_group_df = pd.DataFrame(project_group)
-
     # Add ProjectTable columns if group is empty.
     if not project_group:
         for f in ProjectTable._meta.get_fields():
@@ -47,12 +80,24 @@ def build_sheet(project_group, sheet_name, writer):
 
     # Reorder columns.
     project_group_cols = list(project_group_df.columns)
+    if not project_group:
+        # Extra field that gets added from ProjectTable meta
+        project_group_cols.remove("emaillog")
+        # Sort for consistency with other tabs
+        project_group_cols.sort()
     project_group_cols.remove("id")
     for column in first_columns:
         if column in project_group_cols:
             project_group_cols.remove(column)
 
     cols = first_columns + project_group_cols
+    if "Program" in sheet_name:
+        for column in remove_for_program:
+            cols.remove(column)
+    else:
+        for column in remove_for_proposal:
+            cols.remove(column)
+        cols = ["opportunity_id"] + cols
     project_group_df = project_group_df[cols]
 
     # Sort values.
