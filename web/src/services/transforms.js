@@ -23,7 +23,7 @@ const CRMKeyMap = {
   EstimatedValue: "annual_revenue_in_millions",
   CompetitionType: "sole_source",
   OpportunityType: "opportunity_type",
-  ProgramManager: "program_manager",
+  BDManager: "bd_manager",
 };
 
 /**
@@ -69,7 +69,7 @@ export function pmeoDataTransform(result) {
  *  annual_revenue_in_millions: number;
  *  sole_source: string;
  *  opportunity_type: string;
- *  program_manager: string
+ *  bd_manager: string
  * }>}
  */
 export function crmDataTransform(result) {

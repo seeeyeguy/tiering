@@ -244,6 +244,7 @@ const Calculator = ({ project_id }) => {
               setSearchModalVisible(open => !open);
             }}
             programManager={state.program_manager}
+            bdManager={state.bd_manager}
             contractsManager={state.contracts_manager}
             financeManager={state.finance_manager}
             startDate={state.start_date}

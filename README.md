@@ -231,6 +231,8 @@ SELECT [opportunity_id] as [CRM_ID]
     ,[mp] as [MAJOR_PROJECT]
     ,[contracts_manager] as [CONTRACTS_MANAGER]
     ,[contracts_manager_email] as [CONTRACTS_MANAGER_EMAIL]
+    ,[bd_manager] AS [BD_MANAGER],
+    ,[bd_manager_email] AS [BD_MANAGER_EMAIL],
     ,[program_manager] AS [PROGRAM_MANAGER]
     ,[program_manager_email] AS [PROGRAM_MANAGER_EMAIL]
     ,[finance_manager] AS [FINANCE_MANAGER]
