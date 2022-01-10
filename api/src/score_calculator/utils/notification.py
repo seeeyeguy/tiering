@@ -29,7 +29,7 @@ def last_names_match(name, email):
     email = email.lower()
 
     # If the domain is l3harris.com, check.
-    # Else, assume is valid.
+    # Else, assume is not valid.
     if "l3harris.com" in email:
         # Get the last name from name.
         last_name_from_name = name.split(",")[0]
@@ -60,7 +60,7 @@ def last_names_match(name, email):
 
         return last_name_from_name == last_name_from_email
 
-    return True
+    return False
 
 
 def get_email_recipients(project) -> list:
@@ -245,7 +245,7 @@ Thank you
             "pim_failure": ("PIM", "developers"),
             "crm_failure": ("CRM", "developers"),
             "priority_failure": ("Pursuit Priorities", "admin"),
-            "crm_mapping_failure": ("CRM-to-Tiering Mapping", "admin")
+            "crm_mapping_failure": ("CRM-to-Tiering Mapping", "admin"),
         }
         ingest_name, addressee = email_elems[use_case]
         message["Subject"] = f"{ingest_name} Ingest Failure"
