@@ -20,6 +20,7 @@ PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
 # Core application settings
 MODE = os.getenv("MODE") or "prod"
 DEBUG = MODE == "dev"
+ENV = os.getenv("ENV") or ""
 
 SECRET_KEY = os.getenv("SECRET_KEY", "a_bad_key")
 ALLOWED_HOSTS = ["0.0.0.0", "uspby1lnhdped04.gcsd.harris.com", "uspby1lnhdped04", "api"]
@@ -35,6 +36,7 @@ RUN_CRM_INGEST = os.getenv("RUN_CRM_INGEST", "false") in [True, "true"]
 CRM_START_DATE = os.getenv("CRM_START_DATE", None)  # Convert str to datetime later
 CRM_SECTORS = os.getenv("CRM_SECTORS", None)
 CRM_DIVISIONS = os.getenv("CRM_DIVISIONS", None)
+RF_TIERING_USERS_GROUP = os.getenv("RF_TIERING_USERS_GROUP", None)
 
 ALLOWED_HOSTS = [
     "web",

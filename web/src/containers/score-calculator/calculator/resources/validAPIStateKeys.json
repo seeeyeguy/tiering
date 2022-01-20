@@ -11,6 +11,8 @@
     "mp",
     "business_unit",
     "project_type",
+    "bd_manager",
+    "bd_manager_email",
     "program_manager",
     "program_manager_email",
     "finance_manager",

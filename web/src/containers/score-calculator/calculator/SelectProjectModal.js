@@ -49,6 +49,7 @@ const varNamesToHumanLegible = {
   opportunity_id: "CRM ID",
   mp: "Major Program",
   finance_manager: "Finance Manager",
+  bd_manager: "BD Manager",
   program_manager: "Program Manager",
   contracts_manager: "Contracts Manager",
 };

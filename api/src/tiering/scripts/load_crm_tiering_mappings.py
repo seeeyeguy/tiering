@@ -2,8 +2,10 @@ import os
 import logging
 import pandas as pd
 
+from score_calculator.utils.notification import send_email
 from tiering.settings import BASE_DIR
 from tiering.models.CRMTieringMapping import CRMTieringMapping
+from tiering.utils.pmo_exception import PMOException
 
 LOGGER = logging.getLogger(__name__)
 
@@ -40,12 +42,150 @@ https://confluenceopen01.gs.myharris.net/display/
 """
 
 
-def run():
-    """ Read contents of Excel with CRM-to-Tiering mapping values. Populate
-        the CRMTieringMapping table with its contents. This will run on
-        Tiering initialization. Devs expected to check for errors from this
-        script during redeployment. """
+def validate_crm_tiering_mappings(filepath=CRM_TIERING_MAPPING_EXCEL):
+    """
+    Read contents of Excel with CRM-to-Tiering mapping values. Returns status
+    and error message (if applicable) after checking these format issues:
+        * All required Excel sheets are present
+        * Each sheet has the required columns
+        * None of the required columns have blank values
+        * No CRM value has more than one mapping
 
+    Accepts:
+        * filepath (str): filepath to location of user Excel file
+
+    Returns:
+        * format_status (bool): whether Excel file format is correct
+        * format_errors (str): Error message(s) describing any detected
+            format issues
+    """
+
+    format_status = True
+    format_errors = ""
+
+    try:
+        excel_sheets = pd.ExcelFile(filepath).sheet_names
+    except FileNotFoundError:
+        return False, f"File not found: '{filepath}'"
+
+    # Check required sheets
+    check_sheets = list(set(REQUIRED_SHEETS).intersection(excel_sheets))
+    missing_sheets = list(set(REQUIRED_SHEETS).difference(excel_sheets))
+    if len(missing_sheets) >= 1:
+        format_status = False
+        err = f"CRM mapping Excel missing sheets: {missing_sheets}"
+        LOGGER.error(err)
+        format_errors += f"{err}\n\n"
+
+    for sheet in check_sheets:
+
+        # Read contents
+        current_sheet = sheet
+        try:
+            mappings_pdf = pd.read_excel(
+                filepath,
+                sheet_name=current_sheet,
+            )
+        except Exception as err:
+            format_status = False
+            err = f"Error reading CRM mapping Excel sheet '{current_sheet}'"
+            format_errors += f"{err}\n\n"
+            LOGGER.error(err)
+
+        # Check if required columns present in sheet
+        for col in REQUIRED_INPUT_COLUMNS:
+            if col not in mappings_pdf.columns:
+                format_status = False
+                err = f"CRM mapping Excel sheet '{sheet}' missing '{col}' column"
+                format_errors += f"{err}\n\n"
+                LOGGER.error(err)
+
+        # Check if duplicate CRM values present in sheet
+        if "CRM Value" in mappings_pdf.columns:
+            sheet_crm_values = []
+            for crm_value in mappings_pdf["CRM Value"]:
+                # Check for type str to avoid checking NaNs from Excel
+                if crm_value in sheet_crm_values and isinstance(crm_value, str):
+                    format_status = False
+                    err = f"""Duplicate mapping for: CRM Value '{crm_value}'
+                        in '{current_sheet}' sheet"""
+                    LOGGER.error(err)
+                    format_errors += f"{err}\n\n"
+                else:
+                    sheet_crm_values.append(crm_value)
+
+        # Check if null values are present in required columns.
+        # Checking only required columns, get number of nulls per column,
+        # then get sum of all columns' null counts.
+        check_cols = list(set(
+            REQUIRED_INPUT_COLUMNS).intersection(set(mappings_pdf.columns)
+        ))
+        num_blanks = int(
+            mappings_pdf[check_cols].isnull().sum().sum()
+        )
+        if num_blanks > 0:
+            format_status = False
+            err = f"""CRM mapping Excel, sheet '{sheet}',
+                columns {check_cols} have {num_blanks} blank(s)"""
+            format_errors += f"{err}\n\n"
+            LOGGER.error(err)
+
+    return format_status, format_errors
+
+
+def send_failure_emails(email_list, msg_details):
+    """
+    Sends emails notification of failure of CRM mapping update.
+
+    Accepts:
+        * email_list (list(str)): Email addresses to send failure emails to
+        * msg_details (str): Details to include in the email (i.e. cause of failure)
+
+    Returns:
+        * None
+    """
+    try:
+        LOGGER.info("CRM mapping update failed, emailing users.")
+        send_email(
+            None,
+            use_case="crm_mapping_failure",
+            TO=email_list,
+            force_send_email=False,
+            message_details=msg_details,
+        )
+
+    except (IndexError, TypeError, Exception) as exc:
+        LOGGER.error(
+            """
+            The following error occurred %s;
+            while sending notification email to user.
+            """,
+            exc,
+        )
+
+
+def update_crm_mappings_from_excel(
+    email_list,
+    filepath=CRM_TIERING_MAPPING_EXCEL,
+):
+    """
+    Read contents of Excel with CRM-to-Tiering mapping values. Populate
+    the CRMTieringMapping table with its contents. This will run on
+    Tiering initialization and admin upload. Devs expected to check for
+    errors from this script during redeployment.
+
+    Accepts:
+        * email_list (list(str)): Email addresses to send failure emails to
+        * filepath (str): Filepath to user's Excel file with updated CRM mappings
+    """
+
+    # Validate the Excel file
+    check, err_msg = validate_crm_tiering_mappings()
+    if not check:
+        LOGGER.error("Validation of CRM Mapping excel failed:\n%s", err_msg)
+        send_failure_emails(email_list, err_msg)
+
+        raise PMOException(err_msg, 404)
     try:
         num_loaded = 0
         num_created = 0
@@ -53,46 +193,40 @@ def run():
         for sheet in REQUIRED_SHEETS:
             # Read contents
             mappings_pdf = pd.read_excel(
-                CRM_TIERING_MAPPING_EXCEL,
+                filepath,
                 sheet_name=sheet,
             )
-
-            # Check if required columns present in sheet
-            for col in REQUIRED_INPUT_COLUMNS:
-                if col not in mappings_pdf.columns:
-                    raise Exception(
-                        f"CRM Tiering Mapping Excel missing '{col}' column"
-                    )
-
-            # Check if null values are present in required columns.
-            # Checking only required columns, get number of nulls per column,
-            # then get sum of all columns' null counts.
-            num_blanks = int(
-                mappings_pdf[REQUIRED_INPUT_COLUMNS].isnull().sum().sum()
-            )
-            if num_blanks > 0:
-                raise Exception(
-                    f"{num_blanks} blank(s) in required columns, sheet '{sheet}'"
-                )
-
             mappings = mappings_pdf.to_dict(orient="records")
             num_loaded += len(mappings)
 
             # Insert records into table
             for mapping in mappings:
-                _, created = CRMTieringMapping.objects.get_or_create(
+                _, created = CRMTieringMapping.objects.update_or_create(
                     crm_field=sheet,
                     crm_value=mapping["CRM Value"],
-                    tiering_ui_value=mapping["Tiering UI Value"],
+                    defaults={'tiering_ui_value':mapping["Tiering UI Value"]},
                 )
                 if created:
                     num_created += 1
 
         LOGGER.info(
-            "Loaded %s, Created %s CRM-to-Tiering mappings.",
+            "Loaded %s, Created %s, CRM-to-Tiering mappings.",
             num_loaded,
             num_created,
         )
 
     except (KeyError, Exception) as exc:
         LOGGER.error("CRM Tiering Mapping Load FAILED: %s", exc)
+        send_failure_emails(
+            email_list,
+            "CRM Tiering Mapping Load FAILED: %s" % exc,
+        )
+
+
+def run():
+    """
+    Run the update_crm_mappings_from_excel script
+    """
+    LOGGER.info("Running update for CRM mappings from excel")
+    email_list = []
+    update_crm_mappings_from_excel(email_list)

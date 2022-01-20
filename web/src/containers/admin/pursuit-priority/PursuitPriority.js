@@ -3,9 +3,22 @@ import { TitledBox, EqualColumns, Column } from "@pmo-common/react-components";
 
 import { BUTTON_STATE } from "components/Button";
 import DownloadButton from "containers/admin/utils/components/DownloadButton";
-import FileUploader from "containers/admin/pursuit-priority/FileUploader";
+import FileUploader from "containers/admin/utils/components/FileUploader";
 import * as API from "containers/admin/utils/api";
 import { sleep } from "containers/admin/utils/utils";
+
+import api from "utils/api";
+
+const DROPZONE_MSG = (
+  // eslint-disable-next-line jsx-a11y/label-has-associated-control
+  <label>
+    Drag & Drop File Here
+    <br />
+    or Click to Upload
+    <br />
+    Pursuit Priority
+  </label>
+);
 
 const PursuitPriority = () => {
   const [buttonPriorityExportStatus, setButtonPriorityExportStatus] = React.useState(
@@ -80,7 +93,12 @@ const PursuitPriority = () => {
           </p>
         </Column>
       </TitledBox>
-      <FileUploader setUploading={setIsFileUploading} />
+      <FileUploader
+        dropzoneId={"dropzonepursuitpriority"}
+        fileZoneMessage={DROPZONE_MSG}
+        setUploading={setIsFileUploading}
+        uploadUrl={api.SCORE_CALCULATOR.v1.UPDATE_STRATEGIC_IMPORTANCE}
+      />
 
       <br />
       <EqualColumns>

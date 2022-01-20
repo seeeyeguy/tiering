@@ -80,6 +80,7 @@ const ProjectInfo = ({
   setNewProjectModalVisible,
   toggleVisibleModals,
   programManager,
+  bdManager,
   contractsManager,
   financeManager,
   startDate,
@@ -294,16 +295,26 @@ const ProjectInfo = ({
             disabled
             data-testid="projectinfo_contracts_manager"
           />
-          <InputField
-            title={
-              projectType === PROJECT_TYPE.PROPOSAL ? "BD Manager" : "Program Manager"
-            }
-            value={programManager || "Not Specified"}
-            onChange={onFieldChange("program_manager")}
-            readOnly
-            disabled
-            data-testid="projectinfo_program_manager"
-          />
+          {projectType === PROJECT_TYPE.PROPOSAL ? (
+            <InputField
+              title={"BD Manager"}
+              value={bdManager || "Not Specified"}
+              onChange={onFieldChange("bd_manager")}
+              readOnly
+              disabled
+              data-testid="projectinfo_bd_manager"
+            />
+          ) : (
+            <InputField
+              title={"Program Manager"}
+              value={programManager || "Not Specified"}
+              onChange={onFieldChange("program_manager")}
+              readOnly
+              disabled
+              data-testid="projectinfo_program_manager"
+            />
+          )}
+
           <InputField
             title="Finance Manager"
             value={financeManager || "Not Specified"}

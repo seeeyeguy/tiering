@@ -349,14 +349,14 @@ def crm_data(request):
     try:
         project_id = data["project_id"]
 
-        # Immediately update PM & PM Email field
+        # Immediately update BDM & BDM Email field
         project = ProjectTable.objects.get(id=project_id)
         if result["owner_name"]:
-            project.program_manager = result["owner_name"]
+            project.bd_manager = result["owner_name"]
 
         if result["owner_email"]:
             # Expected to be stored as str repr of list.
-            project.program_manager_email = str(result["owner_email"])
+            project.bd_manager_email = str(result["owner_email"])
 
         project.save_without_date_update()
     except KeyError:
@@ -373,7 +373,7 @@ def crm_data(request):
             "ContractType": result["contract_type"],
             "CompetitionType": result["competition_type"],
             "L3HarrisRole": result["l3harris_role"],
-            "ProgramManager": result["owner_name"],
+            "BDManager": result["owner_name"],
             "OpportunityType": result["opportunity_type"],
         },
         safe=False,
@@ -395,8 +395,7 @@ def fetch_project_strategic_importance(request):
     # Get the strategic importance specified by the pursuit priority
     try:
         ret = get_pursuit_priorities(
-            proj_opportunity_name=proj_opportunity_name,
-            proj_sector=proj_sector,
+            proj_opportunity_name=proj_opportunity_name, proj_sector=proj_sector
         )
         if ret["nResults"] == 1:
             strategic_importance = ret["priorities"][0]["priority_level"]
@@ -411,9 +410,4 @@ def fetch_project_strategic_importance(request):
             exc,
         )
 
-    return JsonResponse(
-        {
-            "StrategicImportance": strategic_importance,
-        },
-        safe=False,
-    )
+    return JsonResponse({"StrategicImportance": strategic_importance}, safe=False)
