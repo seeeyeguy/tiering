@@ -9,6 +9,7 @@ import reversion
 
 from score_calculator.models.ProjectTable import ProjectTable, SOURCE_PIMT
 from score_calculator.utils.notification import send_email
+from tiering import settings
 from tiering.controllers.job_queue import enqueue_job, retry_failed_ingest_email
 from tiering.models.IngestLog import IngestLog
 from tiering.settings import DEV_ENGINEERS
@@ -227,11 +228,28 @@ def extract_from_pim(start_date, end_date, query_url, endpoint_name):
     return results, err
 
 
-def run():
+def run(*args):
     """
     This script is resonsible for the PIM ingest into Tiering's
     production database.
     """
+
+    """
+    Re-run the export script. This will overwrite the previous file
+    Don't run the export script if in development mode to hopefully lower
+    CPU utilization on production servers.
+    Can manually run the script using the following command:
+    docker-compose exec api python manage.py runscript
+    score_calculator.cron.recalculate_complete_export --script-args manual_dev_export
+    """
+
+    if settings.MODE != "dev" or "manual_dev_export" in args:
+        extract_from_pim
+    else:
+        print(
+            "Did not recalculate export because MODE is dev.",
+            "Please add '--script-args manual_dev_export' to run manually.",
+        )
 
     ingest_failed = False
     session_err = None
@@ -308,9 +326,7 @@ def run():
             new_project = ProjectTable(
                 proj_description=result["project_name"],
                 pa_number=result["project_id"],
-                project_type=(
-                    "IRAD" if result["contract_type"] == "IRAD" else "Pgm"
-                ),
+                project_type=("IRAD" if result["contract_type"] == "IRAD" else "Pgm"),
                 mp=result["major_project"],
                 segment=result["segment"],
                 sector=result["sector"],
