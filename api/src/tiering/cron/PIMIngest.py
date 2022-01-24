@@ -228,28 +228,12 @@ def extract_from_pim(start_date, end_date, query_url, endpoint_name):
     return results, err
 
 
+# pylint: disable=too-many-branches
 def run(*args):
     """
     This script is resonsible for the PIM ingest into Tiering's
     production database.
     """
-
-    """
-    Re-run the export script. This will overwrite the previous file
-    Don't run the export script if in development mode to hopefully lower
-    CPU utilization on production servers.
-    Can manually run the script using the following command:
-    docker-compose exec api python manage.py runscript
-    score_calculator.cron.recalculate_complete_export --script-args manual_dev_export
-    """
-
-    if settings.MODE != "dev" or "manual_dev_export" in args:
-        extract_from_pim
-    else:
-        print(
-            "Did not recalculate export because MODE is dev.",
-            "Please add '--script-args manual_dev_export' to run manually.",
-        )
 
     ingest_failed = False
     session_err = None
@@ -257,6 +241,23 @@ def run(*args):
 
     # Get the date ranges for the PIM API request.
     start_date, end_date = get_next_date_range()
+
+    # Re-run the PIM ingest script. This will overwrite the previous file
+    # Don't run the PIM ingest script if in development mode to hopefully lower
+    # CPU utilization on production servers.
+    # Can manually run the script using the following command:
+    # docker-compose exec api python manage.py runscript
+    # score_calculator.cron.PIMIngest --script-args extract_from_pim
+
+    if settings.MODE != "dev" or "manual_dev_export" in args:
+        extract_from_pim(
+            start_date, end_date, PIM_DATE_QUERY_URL, "PIM session endpoint"
+        )
+    else:
+        print(
+            "Did not run PIM ingest because MODE is dev.",
+            "Please add '--script-args extract_from_pim' to run manually.",
+        )
 
     # This is the original session-based date range endpoint.
     results, session_err = extract_from_pim(
