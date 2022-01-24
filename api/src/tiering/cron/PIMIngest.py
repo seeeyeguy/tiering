@@ -247,9 +247,10 @@ def run(*args):
     # CPU utilization on production servers.
     # Can manually run the script using the following command:
     # docker-compose exec api python manage.py runscript
-    # score_calculator.cron.PIMIngest --script-args extract_from_pim
+    # score_calculator.cron.PIMIngest --script-args
+    # extract_from_pim(start_date, end_date, query_url, endpoint_name)
 
-    if settings.MODE != "dev" or "manual_dev_export" in args:
+    if settings.MODE != "dev" or "extract_from_pim" in args:
         extract_from_pim(
             start_date, end_date, PIM_DATE_QUERY_URL, "PIM session endpoint"
         )
