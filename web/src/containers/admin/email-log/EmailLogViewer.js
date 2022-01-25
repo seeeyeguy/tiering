@@ -128,6 +128,7 @@ const EmailLogViewer = () => {
               value={projectName}
               onChange={e => setProjectName(e.target.value)}
               debounce={true}
+              harvestable={0}
             />
           </Column>
           <Column>
@@ -147,6 +148,7 @@ const EmailLogViewer = () => {
               value={paNumber}
               onChange={e => setPaNumber(e.target.value)}
               debounce={true}
+              harvestable={0}
             />
           </Column>
           <Column>
@@ -155,6 +157,7 @@ const EmailLogViewer = () => {
               value={recipients}
               onChange={e => setRecipients(e.target.value)}
               debounce={true}
+              harvestable={0}
             />
           </Column>
         </Columns>

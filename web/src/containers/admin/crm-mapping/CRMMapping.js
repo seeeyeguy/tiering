@@ -1,0 +1,149 @@
+import React from "react";
+import { TitledBox, EqualColumns, Column } from "@pmo-common/react-components";
+
+import { BUTTON_STATE } from "components/Button";
+
+import DownloadButton from "containers/admin/utils/components/DownloadButton";
+import FileUploader from "containers/admin/utils/components/FileUploader";
+import FormatErrorModal from "containers/admin/crm-mapping/FormatErrorModal";
+import * as API from "containers/admin/utils/api";
+import { sleep } from "containers/admin/utils/utils";
+
+import api from "utils/api";
+
+const DROPZONE_MSG = (
+  // eslint-disable-next-line jsx-a11y/label-has-associated-control
+  <label>
+    Drag & Drop File Here
+    <br />
+    or Click to Upload
+    <br />
+    CRM Mapping
+  </label>
+);
+
+const CRMMapping = () => {
+  const [formatErr, setFormatErr] = React.useState("pending");
+  const [
+    buttonCRMMappingExportStatus,
+    setButtonCRMMappingExportStatus,
+  ] = React.useState(BUTTON_STATE.STANDBY);
+  const [buttonCRMMappingValidate, setButtonCRMMappingValidate] = React.useState(
+    BUTTON_STATE.STANDBY
+  );
+  const [isFileUploading, setIsFileUploading] = React.useState(false);
+
+  const formatErrorDismiss = () => {
+    setFormatErr("pending");
+  };
+
+  const downloadCRMMappingExport = () => {
+    console.log("Downloading CRMMapping");
+    setButtonCRMMappingExportStatus(BUTTON_STATE.PROCESSING);
+    API.getCRMMappingsExport()
+      .then(() => setButtonCRMMappingExportStatus(BUTTON_STATE.PROCESS_STARTED))
+      .then(async () => await sleep(2000))
+      .then(() => setButtonCRMMappingExportStatus(BUTTON_STATE.STANDBY))
+      .catch(async err => {
+        console.error(`ERROR: ${err}`);
+        setButtonCRMMappingExportStatus(BUTTON_STATE.PROCESS_FAILED);
+        await sleep(2000);
+        setButtonCRMMappingExportStatus(BUTTON_STATE.STANDBY);
+      });
+  };
+
+  const validateCRMMappingImport = () => {
+    console.log("Validating CRM import");
+    setButtonCRMMappingValidate(BUTTON_STATE.PROCESSING);
+    API.validateCRMMappings()
+      .then(async resp => {
+        const processState = resp.data.status
+          ? BUTTON_STATE.PROCESS_SUCCESS
+          : BUTTON_STATE.PROCESS_FAILED;
+        setButtonCRMMappingValidate(BUTTON_STATE.PROCESS_STARTED);
+        await sleep(2000);
+        if (processState === false) {
+          setFormatErr("");
+        } else {
+          setFormatErr(resp.data.error);
+        }
+        setButtonCRMMappingValidate(processState);
+        await sleep(2000);
+        setButtonCRMMappingValidate(BUTTON_STATE.STANDBY);
+      })
+  };
+
+  return (
+    <>
+      <TitledBox title="Upload CRM Mapping">
+        <Column>
+          <span>
+            <ul>
+              <li>
+                The import template must be an .xlsx, .xls, .xlsm. We will not be
+                supporting .csv files.
+              </li>
+              <li>Upload one file at a time.</li>
+              <li>
+                <b> Required sheets: </b>
+                Award Type, Business Arrangement, Contract Type, Division, Sector, Sole
+                Source
+              </li>
+              <li>
+                <b> Required columns for each sheet: </b>
+                CRM Value, Tiering UI Value
+              </li>
+              <li>Please wait ~1 minute after uploading to process file.</li>
+            </ul>
+          </span>
+          <br />
+          <p>
+            <b>Upload CRM Mapping: </b>
+            Upload excel file with new CRM-Tiering mappings.
+          </p>
+          <p>
+            <b>Export CRM Mapping: </b>
+            Exports the current CRM-Tiering mappings.
+          </p>
+          <p>
+            <b>Validate CRM Mapping: </b>
+            Verify that current CRM-Tiering mapping file is correct.
+          </p>
+        </Column>
+      </TitledBox>
+      <FileUploader
+        dropzoneId={"dropzonecrmmapping"}
+        fileZoneMessage={DROPZONE_MSG}
+        setUploading={setIsFileUploading}
+        uploadUrl={api.TIERING.v1.UPDATE_CRM_MAPPINGS}
+      />
+      {formatErr !== "pending" ? (
+        <FormatErrorModal
+          visible={true}
+          errString={formatErr}
+          buttonOkAction={formatErrorDismiss}
+        />
+      ) : (
+        <div></div>
+      )}
+      <br />
+      <EqualColumns>
+        <DownloadButton
+          title="Export CRM Mapping"
+          downloadButtonOnClick={downloadCRMMappingExport}
+          status={buttonCRMMappingExportStatus}
+          disabled={isFileUploading}
+        />
+        <DownloadButton
+          title="Validate CRM Mapping"
+          color="is-warning"
+          downloadButtonOnClick={validateCRMMappingImport}
+          status={buttonCRMMappingValidate}
+          disabled={isFileUploading}
+        />
+      </EqualColumns>
+    </>
+  );
+};
+
+export default CRMMapping;

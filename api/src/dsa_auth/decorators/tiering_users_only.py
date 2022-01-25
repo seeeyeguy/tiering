@@ -1,18 +1,25 @@
 from functools import wraps
 import logging
 
-from django.contrib.auth.models import User
 from django.http import HttpResponse
 
 from dsa_auth.models import AdditionalUserInfo
-from tiering.settings import MODE, USE_SIGN_IN, GROUP_TIERING_USERS
+from tiering.settings import (
+    MODE,
+    USE_SIGN_IN,
+    GROUP_TIERING_USERS,
+    RF_TIERING_USERS_GROUP,
+)
 
 LOGGER = logging.getLogger(__name__)
 
 
 def tiering_users_only(view_handler):
-    """ Decorator that ensures user is in the required tiering users group
-        Process aborts/short-circuits and allows anyone through if USE_SIGN_IN is False and MODE is dev """
+    """
+    Decorator that ensures user is in the required tiering users group. Process
+    aborts/short-circuits and allows anyone through if USE_SIGN_IN is False and
+    MODE is dev
+    """
 
     @wraps(view_handler)
     def wrapper(request, *args, **kwargs):
@@ -27,7 +34,10 @@ def tiering_users_only(view_handler):
         # Running with sign-in, attempt to retrieve/validate user group claims
         try:
             additional_user_info = AdditionalUserInfo.objects.get(user=request.user)
-            if GROUP_TIERING_USERS in additional_user_info.member_of:
+            if (
+                GROUP_TIERING_USERS in additional_user_info.member_of or
+                RF_TIERING_USERS_GROUP in additional_user_info.member_of
+            ):
                 LOGGER.info(
                     "User %s is authorized, executing %s.",
                     str(request.user),

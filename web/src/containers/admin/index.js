@@ -3,9 +3,11 @@ import styled from "styled-components";
 import { Accordion, Icon } from "semantic-ui-react";
 import { PageBackground } from "@pmo-common/react-components";
 
-import EmailLogViewer from "./email-log/EmailLogViewer";
-import PursuitPriority from "./pursuit-priority/PursuitPriority";
+import EmailLogViewer from "containers/admin/email-log/EmailLogViewer";
+import IngestInformation from "containers/admin/ingest-information/IngestInformation";
+import PursuitPriority from "containers/admin/pursuit-priority/PursuitPriority";
 import TieringExports from "containers/admin/tiering-exports/TieringExports";
+import CRMMapping from "containers/admin/crm-mapping/CRMMapping";
 
 const StyledPageBackground = styled(PageBackground)`
   background-color: var(--color-light-grey-light) !important;
@@ -36,6 +38,7 @@ export default function TieringLayout({ ...props }) {
             <Accordion.Content active={activeIndex === 0}>
               <TieringExports />
             </Accordion.Content>
+
             <Accordion.Title
               active={activeIndex === 1}
               index={1}
@@ -47,6 +50,7 @@ export default function TieringLayout({ ...props }) {
             <Accordion.Content active={activeIndex === 1}>
               <EmailLogViewer />
             </Accordion.Content>
+
             <Accordion.Title
               active={activeIndex === 2}
               index={2}
@@ -58,6 +62,31 @@ export default function TieringLayout({ ...props }) {
             <Accordion.Content active={activeIndex === 2}>
               <PursuitPriority />
             </Accordion.Content>
+
+            <Accordion.Title
+              active={activeIndex === 3}
+              index={3}
+              onClick={setActiveTab}
+            >
+              <Icon name="dropdown" />
+              Ingest Information
+            </Accordion.Title>
+            <Accordion.Content active={activeIndex === 3}>
+              <IngestInformation />
+            </Accordion.Content>
+
+            <Accordion.Title
+              active={activeIndex === 4}
+              index={4}
+              onClick={setActiveTab}
+            >
+              <Icon name="dropdown" />
+              CRM Mapping
+            </Accordion.Title>
+            <Accordion.Content active={activeIndex == 4}>
+              <CRMMapping />
+            </Accordion.Content>
+
           </Accordion>
         </StyledPageBackground>
       </div>

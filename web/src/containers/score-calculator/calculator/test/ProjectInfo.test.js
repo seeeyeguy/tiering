@@ -8,7 +8,6 @@ const props = {
   project: 1,
   projectName: "Test Project",
   isActive: false,
-  projectType: PROJECT_TYPE.PROPOSAL,
   paNumber: "PA Number",
   opCrmID: "CRM ID",
   sector: "Electronic Warfare",
@@ -39,7 +38,13 @@ test("render the fields in project info", () => {
 });
 
 test("render the values of the fields in project info", () => {
-  renderWithProvider(<ProjectInfo {...props} />);
+  // Setting projectType to Proposal initially
+  // Note: the only change is that when projectType is Program/IRAD it
+  // will render an input field for Program Manager instead of BD Manager
+  // when it is a Proposal
+  const { rerender } = renderWithProvider(
+    <ProjectInfo projectType={PROJECT_TYPE.PROPOSAL} {...props} />
+  );
 
   expect(screen.getByTestId("projectinfo_project_name")).toHaveValue("Test Project");
   expect(screen.getByTestId("projectinfo_pa_number")).toHaveValue("PA Number");
@@ -52,12 +57,25 @@ test("render the values of the fields in project info", () => {
   expect(screen.getByTestId("projectinfo_contracts_manager")).toHaveValue(
     "Not Specified"
   );
-  expect(screen.getByTestId("projectinfo_program_manager")).toHaveValue(
-    "Not Specified"
-  );
   expect(screen.getByTestId("projectinfo_finance_manager")).toHaveValue(
     "Not Specified"
   );
   expect(screen.getByTestId("projectinfo_start_date")).toHaveValue("Not Specified");
   expect(screen.getByTestId("projectinfo_end_date")).toHaveValue("Not Specified");
+
+  // Will verify the change between the use of the input field for the
+  // BD Manager when it is a Proposal and Program Manger when it is not
+  expect(screen.getByTestId("projectinfo_bd_manager")).toHaveValue("Not Specified");
+
+  // Switch to Program
+  rerender(<ProjectInfo projectType={PROJECT_TYPE.PROGRAM} {...props} />);
+  expect(screen.getByTestId("projectinfo_program_manager")).toHaveValue(
+    "Not Specified"
+  );
+
+  // Switch to IRAD
+  rerender(<ProjectInfo projectType={PROJECT_TYPE.IRAD} {...props} />);
+  expect(screen.getByTestId("projectinfo_program_manager")).toHaveValue(
+    "Not Specified"
+  );
 });

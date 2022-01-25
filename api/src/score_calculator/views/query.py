@@ -144,7 +144,12 @@ def search_projects(request):
     projects = ProjectTable.objects.order_by("-last_edited_at")
 
     # Manager fields
-    manager_fields = ["finance_manager", "contracts_manager", "program_manager"]
+    manager_fields = [
+        "finance_manager",
+        "contracts_manager",
+        "program_manager",
+        "bd_manager",
+    ]
 
     # Filter by all given parameters
     if "pa_number" in data:
@@ -216,9 +221,14 @@ def search_projects_by_manager(manager, data, projects):
         LOGGER.info("Filtered by Program Manager, # results: %d", len(projects))
 
     elif manager == "contracts_manager":
-        contracts_manager = data["contracts_manager"]
-        projects = projects.filter(contracts_manager__contains=contracts_manager)
+        projects = projects.filter(
+            contracts_manager__contains=data["contracts_manager"]
+        )
         LOGGER.info("Filtered by Contracts Manager, # results: %d", len(projects))
+
+    elif manager == "bd_manager":
+        projects = projects.filter(bd_manager__contains=data["bd_manager"])
+        LOGGER.info("Filtered by BD Manager, # results: %d", len(projects))
 
     return projects
 

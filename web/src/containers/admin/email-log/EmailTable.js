@@ -3,7 +3,7 @@ import styled from "styled-components";
 import moment from "moment";
 import PulseLoader from "react-spinners/PulseLoader";
 
-import { StyledTable } from "../../../components/StyledComponents";
+import { StyledTable } from "components/StyledComponents";
 
 const Centered = styled.div`
   position: relative;
@@ -30,7 +30,7 @@ const makeTableRows = emails => {
       const recipients = email.recipients.replace("[", "").replace("]", "");
 
       return (
-        <tr>
+        <tr key={email.id}>
           <td>{email.project}</td>
           <td style={{ width: "126px" }}>{email.pa_number}</td>
           <td style={{ width: "126px" }}>{email.opportunity_id}</td>
@@ -47,13 +47,19 @@ const makeTableRows = emails => {
     return tableRows;
   }
 
-  return <Centered>No results for query</Centered>;
+  return (
+    <tr>
+      <td>
+        <Centered>No results for query</Centered>
+      </td>
+    </tr>
+  );
 };
 
 const ResultsTable = ({ emails, loading }) => {
   return (
     <StyledTable>
-      <table class="table">
+      <table className="table">
         <thead>
           <tr>
             <th>Project Name</th>
@@ -68,16 +74,18 @@ const ResultsTable = ({ emails, loading }) => {
         </thead>
         <tbody>
           {loading ? (
-            <Centered>
-              <div className="sweet-loading">
-                <PulseLoader
-                  size={25}
-                  margin={7}
-                  color={"var(--color-stealth-lighter)"}
-                  loading={true}
-                />
-              </div>
-            </Centered>
+            <tr>
+              <td>
+                <Centered>
+                  <PulseLoader
+                    size={25}
+                    margin={7}
+                    color={"var(--color-stealth-lighter)"}
+                    loading={true}
+                  />
+                </Centered>
+              </td>
+            </tr>
           ) : (
             makeTableRows(emails)
           )}

@@ -193,3 +193,48 @@ export const fetchStrategicImportance = () => {
     }
   );
 };
+
+export const getPIMIngestStats = () => {
+  return axios.get(API.TIERING.v1.GET_PIM_INGEST_STATS).then(({ data }) => {
+    return {
+      numDays: data.num_days,
+      numIngested: data.num_ingested,
+      ingestDate: data.ingest_date,
+    };
+  });
+};
+
+export const getCRMMappingsExport = () => {
+  console.log("--- GET CRM MAPPINGS EXPORT ---");
+
+  return axios
+    .post(
+      API.TIERING.v1.GET_CRM_MAPPINGS,
+      {},
+      {
+        responseType: "blob",
+      }
+    )
+    .catch(resp => conditionallyRedirect(resp))
+    .then(resp => {
+      console.log("Getting filename");
+      console.log(resp);
+      const filename = resp.headers["content-disposition"]
+        .split("filename=")[1]
+        .replace(/"/g, "");
+      const blob = new Blob([resp.data], {
+        type: "application/vnd.ms-excel;charset=utf-8",
+      });
+      saveAs(blob, filename);
+    });
+};
+
+export const validateCRMMappings = () => {
+  return axios
+    .post(API.TIERING.v1.VALIDATE_CRM_MAPPINGS, {
+      responseType: "blob",
+    })
+    .then(resp => {
+      return resp;
+    });
+};
