@@ -238,20 +238,21 @@ def run(*args):
     ingest_failed = False
     session_err = None
     cursor_err = None
+    results = []
 
     # Get the date ranges for the PIM API request.
     start_date, end_date = get_next_date_range()
 
-    # Re-run the PIM ingest script. This will overwrite the previous file
+    # Re-run the PIM ingest script. This will add new projects from PIM to
+    # Tiering and send email notifications to managers.
     # Don't run the PIM ingest script if in development mode to hopefully lower
     # CPU utilization on production servers.
     # Can manually run the script using the following command:
-    # docker-compose exec api python manage.py runscript
-    # tiering.cron.PIMIngest --script-args
-    # extract_from_pim(start_date, end_date, query_url, endpoint_name)
+    # docker-compose exec api python manage.py runscript tiering.cron.PIMIngest
+    # --script-args extract_from_pim
 
     if settings.MODE != "dev" or "extract_from_pim" in args:
-        extract_from_pim(
+        results, session_err = extract_from_pim(
             start_date, end_date, PIM_DATE_QUERY_URL, "PIM session endpoint"
         )
     else:
@@ -259,11 +260,7 @@ def run(*args):
             "Did not run PIM ingest because MODE is dev.",
             "Please add '--script-args extract_from_pim' to run manually.",
         )
-
-    # This is the original session-based date range endpoint.
-    results, session_err = extract_from_pim(
-        start_date, end_date, PIM_DATE_QUERY_URL, "PIM session endpoint"
-    )
+        return
 
     # This is the alternative cursor-based endpoint if the first one fails.
     if session_err is not None:
