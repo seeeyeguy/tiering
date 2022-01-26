@@ -37,8 +37,8 @@ ADD replacement_code/auth.py /usr/local/lib/python3.6/site-packages/mozilla_djan
 ADD replacement_code/middleware.py /usr/local/lib/python3.6/site-packages/mozilla_django_oidc/middleware.py
 ADD replacement_code/views.py /usr/local/lib/python3.6/site-packages/mozilla_django_oidc/views.py
 
-ADD pim_ingest.cron /etc/cron.d/pim_ingest.cron
-RUN chmod 0644 /etc/cron.d/pim_ingest.cron
+ADD tiering_staging.cron /etc/cron.d/tiering_staging.cron
+RUN chmod 0644 /etc/cron.d/tiering_staging.cron
 
 ADD src/ ${APPDIR}
 WORKDIR ${APPDIR}
