@@ -1,0 +1,10 @@
+PATH=/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/app
+
+00 6 * * * python /app/manage.py runscript tiering.cron.PIMIngest
+00 1 * * * python /app/manage.py runscript tiering.cron.CRMIngest
+0 0 1 * * python /app/manage.py runscript tiering.cron.emailIfNoUpdated
+0 0 * * * python /app/manage.py runscript tiering.cron.emailNewProjects
+0 */3 * * * python /app/manage.py runscript tiering.cron.detect_external_connection_failure
+0 7 * * * python /app/manage.py runscript score_calculator.cron.update_external_fields
+30 */2 * * * python /app/manage.py runscript score_calculator.cron.recalculate_complete_export > /var/log/recalculate_complete_export.log
+0 7 * * 1 python manage.py runscript tiering.cron.detect_unmapped_crm_values
