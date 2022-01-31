@@ -123,24 +123,6 @@ def get_score_solution_type(project):
     return score_solution_type
 
 
-def get_score_teaming_content(project):
-    """Returns the score of teaming_content."""
-    score_teaming_content = ProposalSummaryHelper.objects.get(
-        teaming_content=project.teaming_content
-    ).score
-
-    return score_teaming_content
-
-
-def get_score_international_domestic_comm(project):
-    """Returns the score of international_domestic_commercial."""
-    score_international_domestic_commercial = ProposalSummaryHelper.objects.get(
-        international_domestic_commercial=project.international_domestic_commercial
-    ).score
-
-    return score_international_domestic_commercial
-
-
 def get_score_l3harris_role(project):
     """Returns the score of l3harris_role."""
     score_l3harris_role = ProposalSummaryHelper.objects.get(
@@ -148,60 +130,6 @@ def get_score_l3harris_role(project):
     ).score
 
     return score_l3harris_role
-
-
-# This code is deprecated and will be removed in PMO-808
-def get_score_investment(project):
-    """Returns the score of the proposal investment."""
-
-    direct_sales = project.direct_sales
-    direct_sales = float(direct_sales)
-
-    irad_proposal = project.irad_proposal
-    irad_proposal = float(irad_proposal)
-
-    capital_proposal = project.capital_proposal
-    capital_proposal = float(capital_proposal)
-
-    try:
-
-        direct_sales_score = 0.5
-        irad_proposal_score = 0.5
-        capital_proposal_score = 0.5
-
-        # Evaluate Direct Sales and adjust score when applicable
-        if 50000 < direct_sales < 200000:
-            direct_sales_score = 1
-        elif 200000 < direct_sales < 1000000:
-            direct_sales_score = 5
-        elif direct_sales > 1000000:
-            direct_sales_score = 7
-
-        # Evaluate IRAD Proposal and adjust score when applicable
-        if 500000 < irad_proposal < 5000000:
-            irad_proposal_score = 1
-        elif 5000000 < irad_proposal < 10000000:
-            irad_proposal_score = 5
-        elif irad_proposal > 10000000:
-            irad_proposal_score = 7
-
-        # Evaluate Capital Proposal and adjust score when applicable
-        if 150000 < capital_proposal < 1000000:
-            capital_proposal_score = 1
-        elif 1000000 < capital_proposal < 2000000:
-            capital_proposal_score = 5
-        elif capital_proposal > 2000000:
-            capital_proposal_score = 7
-
-        investment_score = (
-            direct_sales_score * 0.25
-            + irad_proposal_score * 0.25
-            + capital_proposal_score * 0.5
-        )
-    except Exception as e:
-        raise e
-
-    return investment_score
 
 
 def round_if_not_null(project_field, ndigits):

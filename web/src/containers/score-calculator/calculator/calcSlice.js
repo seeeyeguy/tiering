@@ -34,7 +34,6 @@ const defaultState = {
   finance_manager: "Not Specified",
   finance_manager_email: null,
   impact: null,
-  international_domestic_commercial: null,
   irad_current_fy_cost: null,
   irad_proposal: null,
   is_active: true,
@@ -70,7 +69,6 @@ const defaultState = {
   strategic_importance: null,
   strategic: null,
   sub_k_sc: null,
-  teaming_content: null,
   technical: null,
 };
 
