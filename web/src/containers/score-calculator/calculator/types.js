@@ -25,7 +25,6 @@ export type CalculatorState = {
   finance_manager_email: string[] | null,
   finance_manager: string | null,
   impact: number | null,
-  international_domestic_commercial: string | null,
   irad_current_fy_cost: string | number | null,
   irad_proposal: number | null,
   is_active_locked: boolean | null,
@@ -62,7 +61,6 @@ export type CalculatorState = {
   strategic_importance: string | null,
   strategic: string | null,
   sub_k_sc: string | null,
-  teaming_content: string | null,
   technical: string | null,
   version_id: string | number | null,
 };

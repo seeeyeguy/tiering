@@ -12,7 +12,6 @@ from tiering.utils.crm_utils import (
     get_crm_competition_type,
     get_crm_contract_type,
     get_crm_business_arrangement,
-    get_crm_business_type,
     get_crm_division,
     get_crm_opportunity_type,
     get_crm_sector,
@@ -229,9 +228,6 @@ class ProjectTable(models.Model):
                 self.contract_type = get_crm_contract_type(crm_object.contract_type)
                 self.l3harris_role = get_crm_business_arrangement(
                     crm_object.business_arrange
-                )
-                self.international_domestic_commercial = get_crm_business_type(
-                    crm_object.place_of_performance, crm_object.commercial_govt
                 )
                 crm_segment = get_crm_segment(crm_object.business_area)
                 self.segment = crm_segment if crm_segment else self.segment
