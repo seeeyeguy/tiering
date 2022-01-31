@@ -60,6 +60,9 @@ class CRM(CRMModel):
     corporate_campaignidname = models.TextField(
         db_column="L3T_CORPORATE_CAMPAIGNIDNAME", blank=True, null=True
     )
+    stepname = models.TextField(
+        db_column="STEPNAME", blank=True, null=True
+    )
 
     class Meta(CRMModel.Meta):
         managed = False  # Read-Only connection to FDW.
