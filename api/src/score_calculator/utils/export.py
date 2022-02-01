@@ -40,6 +40,7 @@ def build_sheet(project_group, sheet_name, writer):
         "bd_manager",
         "bd_manager_email",
         "direct_sales",
+        "international_domestic_commercial",
         "l3harris_role",
         "opportunity_type",
         "program_type",
@@ -48,6 +49,7 @@ def build_sheet(project_group, sheet_name, writer):
         "solution_type",
         "strategic_beachhead",
         "strategic_importance",
+        "teaming_content",
     ]
     remove_for_proposal = [
         "opportunity_id",
