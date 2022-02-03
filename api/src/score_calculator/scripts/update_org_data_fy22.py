@@ -62,92 +62,51 @@ def update_deprecated_org_values():
     # Replace deprecated org values in Tiering projects.
     for org_map in ORG_MAPPINGS:
 
-        num_ird_prog_updated = 0
-        num_proposals_updated = 0
+        num_projects_updated = 0
         new_segment, new_sector, new_division = org_map["new"]
 
         for old_segment, old_sector, old_division in org_map["old"]:
 
-            # Update deprecated org values of active Tiering programs/IRADs.
-            tiering_pgm_ird_old_org = ProjectTable.objects.filter(
+            # Update deprecated org values of active Tiering projects.
+            tiering_projects_old_org = ProjectTable.objects.filter(
                 segment=old_segment,
                 sector=old_sector,
                 is_active=True,
-                project_type__in=[PROJECT_TYPE_IRAD, PROJECT_TYPE_PROGRAM],
             )
             if old_division != "*":
-                tiering_pgm_ird_old_org = tiering_pgm_ird_old_org.filter(
+                tiering_projects_old_org = tiering_projects_old_org.filter(
                     division=old_division,
                 )
-            print("\nProcessing %s programs/IRADs for deprecated %s/%s/%s" % (
-                len(tiering_pgm_ird_old_org), old_segment, old_sector, old_division,
+            print("\nProcessing %s projects for deprecated %s/%s/%s" % (
+                len(tiering_projects_old_org), old_segment, old_sector, old_division,
             ))
 
-            for proj in tiering_pgm_ird_old_org:
+            for proj in tiering_projects_old_org:
                 proj.segment = new_segment
                 proj.sector = new_sector
                 if old_division != "*":
                     proj.division = new_division
 
-                # Use org values from PMEO Metadata instead if they're not null.
+                # Use org values from PMEO Metadata (for Pgm/IRD) or CRM (for
+                # Proposals) instead if they're not null.
                 proj.update_external_fields(save=True)
 
-                # Determine if program/IRAD org values were ultimately changed.
+                # Determine if project org values were ultimately changed.
                 if (
                     proj.segment == new_segment
                     and proj.sector == new_sector
                     and (old_division == "*" or proj.division == new_division)
                 ):
-                    num_ird_prog_updated += 1
-
-            # Update deprecated org values of active Tiering proposals.
-            tiering_proposals_old_org = ProjectTable.objects.filter(
-                segment=old_segment,
-                sector=old_sector,
-                is_active=True,
-                project_type=PROJECT_TYPE_PROPOSAL,
-            )
-            if old_division != "*":
-                tiering_proposals_old_org = tiering_proposals_old_org.filter(
-                    division=old_division,
-                )
-            print("Processing %s proposals for deprecated %s/%s/%s" % (
-                len(tiering_pgm_ird_old_org), old_segment, old_sector, old_division,
-            ))
-
-            for proj in tiering_proposals_old_org:
-                proj.segment = new_segment
-                proj.sector = new_sector
-                if old_division != "*":
-                    proj.division = new_division
-
-                # Use org values from CRM instead if they're not null.
-                proj.update_external_fields(save=True)
-
-                # Determine if proposal org values were ultimately changed.
-                if (
-                    proj.segment == new_segment
-                    and proj.sector == new_sector
-                    and (old_division == "*" or proj.division == new_division)
-                ):
-                    num_proposals_updated += 1
+                    num_projects_updated += 1
 
         # Print change statistics.
         print("\nResults:")
         print(
-            "Programs/IRADs changed to %s / %s / %s: %s" % (
+            "Projects changed to %s / %s / %s: %s" % (
                 new_segment,
                 new_sector,
                 new_division,
-                num_ird_prog_updated,
-            )
-        )
-        print(
-            "Proposals changed to %s / %s / %s: %s" % (
-                new_segment,
-                new_sector,
-                new_division,
-                num_proposals_updated,
+                num_projects_updated,
             )
         )
 
