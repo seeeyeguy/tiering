@@ -9,6 +9,7 @@ import reversion
 
 from score_calculator.models.ProjectTable import ProjectTable, SOURCE_PIMT
 from score_calculator.utils.notification import send_email
+from tiering import settings
 from tiering.controllers.job_queue import enqueue_job, retry_failed_ingest_email
 from tiering.models.IngestLog import IngestLog
 from tiering.settings import DEV_ENGINEERS
@@ -227,7 +228,8 @@ def extract_from_pim(start_date, end_date, query_url, endpoint_name):
     return results, err
 
 
-def run():
+# pylint: disable=too-many-branches
+def run(*args):
     """
     This script is resonsible for the PIM ingest into Tiering's
     production database.
@@ -236,14 +238,29 @@ def run():
     ingest_failed = False
     session_err = None
     cursor_err = None
+    results = []
 
     # Get the date ranges for the PIM API request.
     start_date, end_date = get_next_date_range()
 
-    # This is the original session-based date range endpoint.
-    results, session_err = extract_from_pim(
-        start_date, end_date, PIM_DATE_QUERY_URL, "PIM session endpoint"
-    )
+    # Re-run the PIM ingest script. This will add new projects from PIM to
+    # Tiering and send email notifications to managers.
+    # Don't run the PIM ingest script if in development mode to hopefully lower
+    # CPU utilization on production servers.
+    # Can manually run the script using the following command:
+    # docker-compose exec api python manage.py runscript tiering.cron.PIMIngest
+    # --script-args extract_from_pim
+
+    if settings.MODE != "dev" or "extract_from_pim" in args:
+        results, session_err = extract_from_pim(
+            start_date, end_date, PIM_DATE_QUERY_URL, "PIM session endpoint"
+        )
+    else:
+        print(
+            "Did not run PIM ingest because MODE is dev.",
+            "Please add '--script-args extract_from_pim' to run manually.",
+        )
+        return
 
     # This is the alternative cursor-based endpoint if the first one fails.
     if session_err is not None:
@@ -308,9 +325,7 @@ def run():
             new_project = ProjectTable(
                 proj_description=result["project_name"],
                 pa_number=result["project_id"],
-                project_type=(
-                    "IRAD" if result["contract_type"] == "IRAD" else "Pgm"
-                ),
+                project_type=("IRAD" if result["contract_type"] == "IRAD" else "Pgm"),
                 mp=result["major_project"],
                 segment=result["segment"],
                 sector=result["sector"],

@@ -51,11 +51,11 @@ if [ "$RUN_SETUP_DJANGO" = "true" ]; then
     #If not running as root user then execute the command below
     if ! [ $(id -u) = 0 ]; then
         env | sudo tee -a /etc/environment > /dev/null
-        crontab /etc/cron.d/pim_ingest.cron
+        crontab /etc/cron.d/tiering_staging.cron
         sudo service cron start
     else
         env | tee -a /etc/environment > /dev/null
-        crontab /etc/cron.d/pim_ingest.cron
+        crontab /etc/cron.d/tiering_staging.cron
         service cron start
     fi
 

@@ -5,31 +5,32 @@
       "Mission Solutions",
       "Surveillance Solutions"
     ],
-    "Intel & Cyber": [
-      "Intelligence and Cyber International",
+    "Intelligence & Cyber": [
+      "CyTerra",
+      "Intel & Cyber International",
       "Strategic Missions",
       "Tactical Missions"
     ],
     "Mission Avionics": [
+      "Applied Technologies (ATI)",
+      "Datron",
+      "EM / RF",
       "F-35 Avionics",
       "Military Displays",
       "Military Avionics",
-      "Release Sys & Antenna Prod"
+      "Randtron",
+      "Release Systems & Antennas Products"
     ],
-    "Space Superiority & Geo Spatial": [
-      "Geospatial",
-      "Space Control",
-      "Space Domain Awareness"
+    "Mission Networks": [
+      "Managed Services (FTI)",
+      "Surveillance & Automation (ADS-B)"
     ],
     "Space Systems": [
-      "Exp Payloads",
-      "Imaging Systems",
-      "Mission Solutions",
-      "PNT",
-      "Space Antenna & Structs",
-      "Spectral Solutions",
-      "Telemetry & RF Products (San Diego)",
-      "Telemetry & RF Products (Bristol PA)"
+      "Infrastructure & Electronics",
+      "ISR",
+      "Space Superiority (Ground)",
+      "Space Warfighting",
+      "Spectral Solutions"
     ]
   }
 }

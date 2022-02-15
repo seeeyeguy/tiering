@@ -17,7 +17,6 @@ export const defaultProjectDropdowns = {
 
 /** @type {import("services/types").ProposalDropdowns} */
 export const defaultProposalDropdowns = {
-  international_domestic_commercials: [],
   l3harris_roles: [],
   opportunity_types: [],
   proposal_contract_types: [],
@@ -25,7 +24,6 @@ export const defaultProposalDropdowns = {
   solution_types: [],
   strategic_beachheads: [],
   strategic_importances: [],
-  teaming_contents: [],
   program_types: [],
 };
 

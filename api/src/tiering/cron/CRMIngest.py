@@ -140,7 +140,7 @@ def crm_record_should_be_ingested(crm_record, allowed_sectors, allowed_divisions
 
     # Case #3: There is no stage information or the stage
     # is currently at Gate 0
-    if not crm_record.stage or "0-Lead/Prospect" in crm_record.stage:
+    if not crm_record.stepname or "0-Lead/Prospect" in crm_record.stepname:
         return False
 
     # Case #4a: Sector not found, so crm_record is not SAS.

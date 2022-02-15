@@ -122,21 +122,6 @@ export const solutionTypeToolTip = (
   <p>What kind of solution are we providing to our customer?</p>
 );
 
-export const teamingContentToolTip = (
-  <p>
-    L3Harris Sub K% refers to what portion of the work that was awarded to
-    L3Harris is being executed by other companies (either as a teammate, or a
-    sub-contract to L3Harris).
-  </p>
-);
-
-export const intDomComToolTip = (
-  <p>
-    Commercial refers to all Commercial contracts. Domestic & International
-    refer to gov't contracts.
-  </p>
-);
-
 export const totalDiscInvToolTip = (
   <p>
     Committed Discretionay Investment (B&P, Direct Sale, IRAD, & Capital)
