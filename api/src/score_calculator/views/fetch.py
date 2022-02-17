@@ -237,12 +237,6 @@ def get_proposal_dropdowns(request):
             "solution_types": sort_tiering_options(
                 get_unique(ProposalSummaryHelper, "solution_type")
             ),
-            "teaming_contents": sort_tiering_options(
-                get_unique(ProposalSummaryHelper, "teaming_content")
-            ),
-            "international_domestic_commercials": sort_tiering_options(
-                get_unique(ProposalSummaryHelper, "international_domestic_commercial")
-            ),
             "sole_sources": sort_tiering_options(
                 get_unique(ProposalSummaryHelper, "sole_source")
             ),

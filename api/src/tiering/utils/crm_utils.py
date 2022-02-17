@@ -18,14 +18,6 @@ IGNORED_CONTRACT_TYPES = [
     "TBD",
 ]
 
-# No longer used, to be removed
-BUSINESS_TYPES = {
-    "Domestic_Govt": "1 - Domestic Government",
-    "Commercial": "3 - Domestic Commercial",
-    "International": "5 - International Commercial",
-    "International_Govt": "9 - International Government",
-}
-
 
 def get_email_from_name(name: str):
     """ Sometimes CRM will have hundreds to thousands of
@@ -123,32 +115,6 @@ def get_crm_business_arrangement(business_arrangement: str):
             crm_tier_mapping = crm_tier_mapping[0]
             if crm_tier_mapping.tiering_ui_value:
                 return crm_tier_mapping.tiering_ui_value
-    return None
-
-
-# No longer used, to be removed
-def get_crm_business_type(place_of_performance: str, commercial_govt: str):
-    """
-    Given a crm place of performance and commercial govt
-    fields, return the Tiering project business type text.
-
-    Return:
-    String containing the Tiering project business type text
-    determined by the contents of the crm place of performance
-    and commercial govt fields given.
-    """
-    if place_of_performance:
-        if "international" in place_of_performance.lower():
-            if "commercial" in commercial_govt.lower():
-                return BUSINESS_TYPES["International"]
-            return BUSINESS_TYPES["International_Govt"]
-        if commercial_govt and (
-            "domestic" in place_of_performance.lower()
-            or "classified" in place_of_performance.lower()
-        ):
-            if "commercial" in commercial_govt.lower():
-                return BUSINESS_TYPES["Commercial"]
-            return BUSINESS_TYPES["Domestic_Govt"]
     return None
 
 

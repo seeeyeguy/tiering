@@ -234,7 +234,6 @@ const Calculator = ({ project_id }) => {
             division={state.division}
             majorProgram={state.mp}
             businessUnit={state.business_unit}
-            internationalDomesticCommercialOnChange={() => {}}
             searchProjectsModalVisible={searchModalVisible}
             setSearchProjectsModalVisible={setSearchModalVisible}
             newProjectModalVisible={newProjectModalVisible}

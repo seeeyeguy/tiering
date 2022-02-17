@@ -30,8 +30,7 @@ class TestFetch(APITestCase):
 
         resp = self.client.post(
             self.FETCH_PROJECT_DATA,
-            {"proj_description": "Legend", "pa_number": "6C27",
-             "opportunity_id": ""},
+            {"proj_description": "Legend", "pa_number": "6C27", "opportunity_id": ""},
             format="json",
         )
 
@@ -114,8 +113,6 @@ class TestFetch(APITestCase):
         self.assertIsInstance(data["strategic_importances"], list)
         self.assertIsInstance(data["program_types"], list)
         self.assertIsInstance(data["solution_types"], list)
-        self.assertIsInstance(data["teaming_contents"], list)
-        self.assertIsInstance(data["international_domestic_commercials"], list)
         self.assertIsInstance(data["sole_sources"], list)
         self.assertIsInstance(data["l3harris_roles"], list)
 

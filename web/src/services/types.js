@@ -27,7 +27,6 @@ export type Project = {
   finance_manager_email: string[] | null,
   finance_manager: string | null,
   impact: number | null,
-  international_domestic_commercial: string | null,
   irad_current_fy_cost: number | string | null,
   irad_proposal: number | null,
   is_active_locked: boolean,
@@ -64,7 +63,6 @@ export type Project = {
   strategic_importance: string | null,
   strategic: string | null,
   sub_k_sc: string | null,
-  teaming_content: string | null,
   technical: string | null,
   version_id: string | number,
 };
@@ -114,7 +112,6 @@ export type ProjectDropdowns = {
 };
 
 export type ProposalDropdowns = {
-  international_domestic_commercials: string[],
   l3harris_roles: string[],
   opportunity_types: string[],
   proposal_contract_types: string[],
@@ -123,7 +120,6 @@ export type ProposalDropdowns = {
   solution_types: string[],
   strategic_beachheads: string[],
   strategic_importances: string[],
-  teaming_contents: string[],
 };
 
 type TagTypes =
