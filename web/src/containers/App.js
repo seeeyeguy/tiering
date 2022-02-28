@@ -95,7 +95,7 @@ const RenderIfLoggedIn = (mode, useSignIn, child) => {
         if (resp.is_authenticated) {
           setAuthenticated(resp.is_authenticated);
         } else {
-          setAuthenticated(!useSignIn);
+          setAuthenticated(false);
         }
       });
   }, [mode, useSignIn]);
