@@ -92,7 +92,7 @@ def fetch_project_data(request):
         if "project_id" in data:
             # Obtains ID from the most recent change
             project_id = data["project_id"]
-            LOGGER.info("Load project: %d", project_id)
+            LOGGER.info("Load project: %s", project_id)
 
             project = ProjectTable.objects.get(id=project_id)
 
