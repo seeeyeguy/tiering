@@ -6,9 +6,7 @@ from django.http import HttpResponse
 from dateutil.parser import parse
 import pandas as pd
 
-
 from reversion.models import Version
-from xlsxwriter.utility import xl_rowcol_to_cell
 
 from dsa_auth.decorators import (
     tiering_users_only,
@@ -17,8 +15,9 @@ from dsa_auth.decorators import (
 )
 from score_calculator.utils.revisions import query_changes_in_daterange
 from score_calculator.utils.query import filter_email_log, get_pursuit_priorities
+from score_calculator.utils.export import build_sheet_for_change_tracking
 from tiering.utils.email_utils import get_missing_program_contracts_manager
-from tiering.utils.excel_utils import autofit_columns, apply_color_diff, str_to_error
+from tiering.utils.excel_utils import autofit_columns, str_to_error
 from tiering.utils.pmo_exception import PMOException
 
 
@@ -217,18 +216,6 @@ def get_query_export(request):
         "previous_version_id",
     ]
 
-    LOGGER.info(len(proposals))
-    LOGGER.info(len(programs_irads))
-
-    programs_irads_df = pd.DataFrame(programs_irads)[programs_irads_columns]
-    proposals_df = pd.DataFrame(proposals)[proposal_columns]
-
-    # For some reason we have "NaN" in our data sometimes. Replace that with
-    # blanks. This is probably from the original data import.
-
-    programs_irads_df = programs_irads_df.replace("NaN", "")
-    proposals_df = proposals_df.replace("NaN", "")
-
     PREFIX = "%s_PROJECTS" % ("NEW" if new_only else "CHANGED")
 
     TMP_FILE_NAME = "/tmp/%s_%s_TO_%s.xls" % (
@@ -244,45 +231,13 @@ def get_query_export(request):
         options={"remove_timezone": True, "nan_inf_to_errors": True},
     )
 
-    # Create an excel file out of the DF, but omit the version_id &
-    # previous_version_id columns
-    programs_irads_df.drop(["version_id", "previous_version_id"], axis=1).to_excel(
-        writer, sheet_name="Programs & IRAD's", index=False, na_rep=""
+    build_sheet_for_change_tracking(
+        programs_irads, "Programs & IRAD's", programs_irads_columns, writer
     )
-    proposals_df.drop(["version_id", "previous_version_id"], axis=1).to_excel(
-        writer, sheet_name="Proposals", index=False, na_rep=""
-    )
-    workbook = writer.book
-    programs_irads_worksheet = writer.sheets["Programs & IRAD's"]
-    programs_irads_worksheet = autofit_columns(
-        programs_irads_df, programs_irads_worksheet, workbook
-    )
-    programs_irads_worksheet = apply_color_diff(
-        programs_irads_df, programs_irads_worksheet, workbook
-    )
+    build_sheet_for_change_tracking(proposals, "Proposals", proposal_columns, writer)
 
-    proposals_worksheet = writer.sheets["Proposals"]
-    proposals_worksheet = autofit_columns(proposals_df, proposals_worksheet, workbook)
-    proposals_worksheet = apply_color_diff(proposals_df, proposals_worksheet, workbook)
-
-    # Format as table
-    programs_irads_worksheet.add_table(
-        "A1:%s"
-        % xl_rowcol_to_cell(len(programs_irads), len(programs_irads_columns) - 1),
-        {"header_row": 0, "style": "None"},
-    )
-
-    proposals_worksheet.add_table(
-        "A1:%s" % xl_rowcol_to_cell(len(proposals), len(proposal_columns) - 1),
-        {"header_row": 0, "style": "None"},
-    )
-
-    programs_irads_worksheet.freeze_panes(1, 3)
-    proposals_worksheet.freeze_panes(1, 3)
     writer.save()
 
-    LOGGER.info(programs_irads_df)
-    LOGGER.info(proposals_df)
     LOGGER.info("Generating %s...", TMP_FILE_NAME)
 
     return create_file_download_http_response(TMP_FILE_NAME)
