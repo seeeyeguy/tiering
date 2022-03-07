@@ -167,6 +167,7 @@ def get_query_export(request):
         "division",
         "annual_revenue_in_millions",
         "annual_oi_annual_gross_margin_in_millions",
+        "irad_current_fy_cost",
         "contract_type",
         "customer",
         "dependency",
