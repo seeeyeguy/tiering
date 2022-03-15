@@ -1,5 +1,6 @@
 import logging
 from pprint import pprint
+from dateutil import parser
 
 from django.db import transaction, IntegrityError, DatabaseError
 import reversion
@@ -517,6 +518,12 @@ def calculate_results(project, risk, impact, e_value):
     project.division = empty_string_to_null(project.division)
     project.opportunity_id = empty_string_to_null(project.opportunity_id)
     project.pa_number = empty_string_to_null(project.pa_number)
+
+    # Parse these strings so they can be treated as datetimes for Django save()
+    if project.start_date and isinstance(project.start_date, str):
+        project.start_date = parser.parse(project.start_date)
+    if project.end_date and isinstance(project.end_date, str):
+        project.end_date = parser.parse(project.end_date)
 
     if project.override_tier is not None and project.override_tier != "":
         project.final_tier = int(project.override_tier)

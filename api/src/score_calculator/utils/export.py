@@ -5,10 +5,50 @@ from pytz import timezone
 from django.forms.models import model_to_dict
 import pandas as pd
 
+from xlsxwriter.utility import xl_rowcol_to_cell
+
 from score_calculator.models.ProjectTable import ProjectTable
-from tiering.utils.excel_utils import autofit_columns
+from tiering.utils.excel_utils import autofit_columns, apply_color_diff
 
 LOGGER = logging.getLogger(__name__)
+
+
+def build_sheet_for_change_tracking(project_group, sheet_name, columns, writer):
+    """ Build a sheet from a group of programs, irad or proposal. """
+
+    # Form dataframe and add columns.
+    if not project_group:
+        project_group_df = pd.DataFrame(project_group)
+        for column in columns:
+            project_group_df[column] = ""
+    else:
+        project_group_df = pd.DataFrame(project_group)[columns]
+
+    # For some reason we have "NaN" in our data sometimes. Replace that with
+    # blanks. This is probably from the original data import.
+
+    project_group_df = project_group_df.replace("NaN", "")
+
+    # Create an excel file out of the DF, but omit the version_id &
+    # previous_version_id columns
+    project_group_df.drop(["version_id", "previous_version_id"], axis=1).to_excel(
+        writer, sheet_name=sheet_name, index=False, na_rep=""
+    )
+
+    # Auto fit columns and apply color diff.
+    workbook = writer.book
+    worksheet = writer.sheets[sheet_name]
+    worksheet = autofit_columns(project_group_df, worksheet, workbook)
+    worksheet = apply_color_diff(project_group_df, worksheet, workbook)
+
+    # Format as table
+    worksheet.add_table(
+        "A1:%s" % xl_rowcol_to_cell(len(project_group), len(columns) - 1),
+        {"header_row": 0, "style": "None"},
+    )
+
+    # Freeze first three columns.
+    worksheet.freeze_panes(1, 3)
 
 
 def build_sheet(project_group, sheet_name, writer):

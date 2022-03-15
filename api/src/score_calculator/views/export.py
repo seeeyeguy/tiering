@@ -6,9 +6,7 @@ from django.http import HttpResponse
 from dateutil.parser import parse
 import pandas as pd
 
-
 from reversion.models import Version
-from xlsxwriter.utility import xl_rowcol_to_cell
 
 from dsa_auth.decorators import (
     tiering_users_only,
@@ -17,8 +15,9 @@ from dsa_auth.decorators import (
 )
 from score_calculator.utils.revisions import query_changes_in_daterange
 from score_calculator.utils.query import filter_email_log, get_pursuit_priorities
+from score_calculator.utils.export import build_sheet_for_change_tracking
 from tiering.utils.email_utils import get_missing_program_contracts_manager
-from tiering.utils.excel_utils import autofit_columns, apply_color_diff, str_to_error
+from tiering.utils.excel_utils import autofit_columns, str_to_error
 from tiering.utils.pmo_exception import PMOException
 
 
@@ -101,7 +100,8 @@ def get_query_export(request):
     # This means we're going to need to do a good bit of querying
     # and comparison.
 
-    all_revisions = []
+    programs_irads = []
+    proposals = []
     for key in results:
         # "proj_description": [<Revision>, <Revision>, <Revision>],
         for version in results[key]:
@@ -140,10 +140,13 @@ def get_query_export(request):
                     all_versions,
                 )
 
-            all_revisions.append(obj)
+            if obj["project_type"] == "Proposal":
+                proposals.append(obj)
+            else:
+                programs_irads.append(obj)
 
     # Reorder columns to have more important things first
-    reordered_columns = [
+    programs_irads_columns = [
         "id",
         "pa_number",
         "proj_description",
@@ -164,6 +167,7 @@ def get_query_export(request):
         "division",
         "annual_revenue_in_millions",
         "annual_oi_annual_gross_margin_in_millions",
+        "irad_current_fy_cost",
         "contract_type",
         "customer",
         "dependency",
@@ -172,7 +176,6 @@ def get_query_export(request):
         "strategic",
         "sub_k_sc",
         "technical",
-        "opportunity_id",
         "mp",
         "contract_number",
         "comments",
@@ -180,12 +183,39 @@ def get_query_export(request):
         "previous_version_id",
     ]
 
-    pdf = pd.DataFrame(all_revisions)[reordered_columns]
-
-    # For some reason we have "NaN" in our data sometimes. Replace that with
-    # blanks. This is probably from the original data import.
-
-    pdf = pdf.replace("NaN", "")
+    proposal_columns = [
+        "id",
+        "opportunity_id",
+        "proj_description",
+        "last_edited_by",
+        "last_edited_at",
+        "is_active",
+        "final_tier",
+        "calculated_tier",
+        "proposed_tier",
+        "override_tier",
+        "proposed_tier_justification",
+        "impact",
+        "risk",
+        "combined_score",
+        "segment",
+        "sector",
+        "division",
+        "annual_revenue_in_millions",
+        "contract_type",
+        "strategic_importance",
+        "program_type",
+        "solution_type",
+        "sole_source",
+        "strategic_beachhead",
+        "l3harris_role",
+        "opportunity_type",
+        "mp",
+        "contract_number",
+        "comments",
+        "version_id",
+        "previous_version_id",
+    ]
 
     PREFIX = "%s_PROJECTS" % ("NEW" if new_only else "CHANGED")
 
@@ -202,27 +232,13 @@ def get_query_export(request):
         options={"remove_timezone": True, "nan_inf_to_errors": True},
     )
 
-    # Create an excel file out of the DF, but omit the version_id &
-    # previous_version_id columns
-    pdf.drop(["version_id", "previous_version_id"], axis=1).to_excel(
-        writer, sheet_name=PREFIX, index=False, na_rep=""
+    build_sheet_for_change_tracking(
+        programs_irads, "Programs & IRAD's", programs_irads_columns, writer
     )
-    workbook = writer.book
-    worksheet = writer.sheets[PREFIX]
-    worksheet = autofit_columns(pdf, worksheet, workbook)
-    worksheet = apply_color_diff(pdf, worksheet, workbook)
+    build_sheet_for_change_tracking(proposals, "Proposals", proposal_columns, writer)
 
-    # Format as table
-    worksheet.add_table(
-        "A1:%s" % xl_rowcol_to_cell(len(all_revisions), len(reordered_columns) - 1),
-        {"header_row": 0, "style": "None"},
-    )
-
-    worksheet.freeze_panes(1, 3)
     writer.save()
 
-    # print(pdf)
-    LOGGER.info(pdf)
     LOGGER.info("Generating %s...", TMP_FILE_NAME)
 
     return create_file_download_http_response(TMP_FILE_NAME)
