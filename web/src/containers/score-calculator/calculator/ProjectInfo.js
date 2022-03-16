@@ -372,7 +372,8 @@ const ProjectInfo = ({
           <InfoField
             title="Start Date"
             hoverText={TIP.startDateToolTip}
-            value={startDate || "Not Specified"}
+            // Regex takes all characters up until the character 'T'
+            value={startDate ? startDate.match("^[^T]*") : "Not Specified"}
             onChange={onFieldChange("start_date")}
             readOnly
             disabled
@@ -381,7 +382,8 @@ const ProjectInfo = ({
           <InfoField
             title="End Date"
             hoverText={TIP.endDateToolTip}
-            value={endDate || "Not Specified"}
+            // Regex takes all characters up until the character 'T'
+            value={endDate ? endDate.match("^[^T]*") : "Not Specified"}
             onChange={onFieldChange("end_date")}
             readOnly
             disabled

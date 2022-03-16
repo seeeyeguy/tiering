@@ -109,7 +109,7 @@ def diff_versions(request):
     )
 
     # Verify we're comparing two versions of the _same_ project
-    if dict_1["proj_description"] == dict_2["proj_description"]:
+    if dict_1["id"] == dict_2["id"]:
         LOGGER.info(
             "%s and %s are same project, proceeding with diff",
             dict_1["proj_description"],
@@ -117,9 +117,12 @@ def diff_versions(request):
         )
     else:
         LOGGER.warning(
-            "%s and %s are not the same project!\n - Returning error, status 400",
+            """[%s, id: %s] and [%s, id: %s] are not the same project!
+            \n - Returning error, status 400""",
             dict_1["proj_description"],
+            dict_1["id"],
             dict_2["proj_description"],
+            dict_2["id"],
         )
         return HttpResponse("Cannot diff two different projects!", status=400)
 
