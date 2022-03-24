@@ -19,7 +19,6 @@ from tiering.utils.crm_utils import (
     get_crm_records_in_range,
     get_crm_segment,
     get_crm_sector,
-    get_crm_division,
 )
 
 TWO_PARAMETERS = 2
@@ -50,7 +49,6 @@ def get_unmapped_values(unmapped_crm_values, crm_records):
         )
         segment = get_crm_segment(crm_record.business_area)
         mapped_sector = get_crm_sector(crm_record.business_area)
-        mapped_division = get_crm_division(crm_record.business_area)
 
         if (
             crm_record.contract_type
@@ -93,19 +91,13 @@ def get_unmapped_values(unmapped_crm_values, crm_records):
             ):
                 unmapped_crm_values["Segment"].append(crm_record.business_area)
 
+            business_area_split = crm_record.business_area.split("/")
+            sector = business_area_split[1]
             if (
                 not mapped_sector and
-                (crm_record.business_area not in unmapped_crm_values["Sector"])
+                (sector not in unmapped_crm_values["Sector"])
             ):
-                business_area_split = crm_record.business_area.split("/")
-                sector = business_area_split[1]
                 unmapped_crm_values["Sector"].append(sector)
-
-            if (
-                not mapped_division and
-                (crm_record.business_area not in unmapped_crm_values["Division"])
-            ):
-                unmapped_crm_values["Division"].append(crm_record.business_area)
 
     return unmapped_crm_values
 
@@ -147,6 +139,8 @@ def create_excel_with_unmapped_values(unmapped_crm_values):
     Returns:
     * N/A
     """
+
+    # pylint: disable=abstract-class-instantiated
     writer = pd.ExcelWriter(
         TMP_FILE_NAME,
         engine="xlsxwriter",

@@ -130,7 +130,7 @@ def get_crm_segment(business_area: str):
     if business_area:
         business_area_split = business_area.split("/")
         # Check for correct format Segment/Sector/Division
-        if len(business_area_split) == NUM_SECTIONS:
+        if len(business_area_split) >= NUM_SECTIONS:
             segment = business_area_split[0]
             return segment
     return None
