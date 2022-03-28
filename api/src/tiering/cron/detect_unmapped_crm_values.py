@@ -41,12 +41,8 @@ def get_unmapped_values(unmapped_crm_values, crm_records):
         mapped_business_arrange = get_crm_business_arrangement(
             crm_record.business_arrange
         )
-        mapped_competition_type = get_crm_competition_type(
-            crm_record.competition_type
-        )
-        mapped_opportunity_type = get_crm_opportunity_type(
-            crm_record.opportunity_type
-        )
+        mapped_competition_type = get_crm_competition_type(crm_record.competition_type)
+        mapped_opportunity_type = get_crm_opportunity_type(crm_record.opportunity_type)
         segment = get_crm_segment(crm_record.business_area)
         mapped_sector = get_crm_sector(crm_record.business_area)
 
@@ -62,8 +58,8 @@ def get_unmapped_values(unmapped_crm_values, crm_records):
             crm_record.business_arrange
             and (mapped_business_arrange is None)
             and (
-                crm_record.business_arrange not in
-                unmapped_crm_values["Business Arrangement"]
+                crm_record.business_arrange
+                not in unmapped_crm_values["Business Arrangement"]
             )
         ):
             unmapped_crm_values["Business Arrangement"].append(
@@ -85,18 +81,14 @@ def get_unmapped_values(unmapped_crm_values, crm_records):
             unmapped_crm_values["Award Type"].append(crm_record.opportunity_type)
 
         if crm_record.business_area:
-            if (
-                segment != "SAS" and
-                (crm_record.business_area not in unmapped_crm_values["Segment"])
+            if segment != "SAS" and (
+                crm_record.business_area not in unmapped_crm_values["Segment"]
             ):
                 unmapped_crm_values["Segment"].append(crm_record.business_area)
 
             business_area_split = crm_record.business_area.split("/")
             sector = business_area_split[1]
-            if (
-                not mapped_sector and
-                (sector not in unmapped_crm_values["Sector"])
-            ):
+            if not mapped_sector and (sector not in unmapped_crm_values["Sector"]):
                 unmapped_crm_values["Sector"].append(sector)
 
     return unmapped_crm_values
@@ -142,9 +134,7 @@ def create_excel_with_unmapped_values(unmapped_crm_values):
 
     # pylint: disable=abstract-class-instantiated
     writer = pd.ExcelWriter(
-        TMP_FILE_NAME,
-        engine="xlsxwriter",
-        options={"remove_timezone": True},
+        TMP_FILE_NAME, engine="xlsxwriter", options={"remove_timezone": True}
     )
     workbook = writer.book
 
@@ -168,8 +158,7 @@ def create_excel_with_unmapped_values(unmapped_crm_values):
             # Create empty dataframe with rows equal to number of unmapped
             # values for this sheet
             empty_df = pd.DataFrame(
-                index=range(num_unmapped),
-                columns=mappings_df.columns
+                index=range(num_unmapped), columns=mappings_df.columns
             )
             # Concatenate empty dataframe with original dataframe so
             # unmapped values can be written to the top of the sheet
@@ -191,6 +180,7 @@ def create_excel_with_unmapped_values(unmapped_crm_values):
         worksheet = autofit_columns(mappings_df, worksheet, workbook)
 
     writer.save()
+
 
 def run(*args):
     """
@@ -256,7 +246,7 @@ def run(*args):
                     TO=email_list,
                     message_details=email_info,
                     force_send_email=False,
-                    files=[TMP_FILE_NAME]
+                    files=[TMP_FILE_NAME],
                 )
             except (IndexError, TypeError, Exception) as exc:
                 LOGGER.error(

@@ -108,7 +108,7 @@ def send_email(
     TO=None,
     force_send_email=False,
     message_details="N/A",
-    files=None
+    files=None,
 ):
     """
     SendEmail function is used to send email to program managers if any change
@@ -352,12 +352,11 @@ Thank you
     # Add attachment(s) to email
     if files:
         for path in files:
-            attachment = MIMEBase('application', "octet-stream")
+            attachment = MIMEBase("application", "octet-stream")
             attachment.set_payload(open(path, "rb").read())
             encoders.encode_base64(attachment)
             attachment.add_header(
-                'Content-Disposition',
-                'attachment; filename={}'.format(Path(path).name)
+                "Content-Disposition", "attachment; filename={}".format(Path(path).name)
             )
             message.attach(attachment)
 
