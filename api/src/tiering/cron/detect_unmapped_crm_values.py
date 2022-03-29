@@ -81,13 +81,17 @@ def get_unmapped_values(unmapped_crm_values, crm_records):
             unmapped_crm_values["Award Type"].append(crm_record.opportunity_type)
 
         if crm_record.business_area:
+            # Check if Segment is not SAS
             if segment != "SAS" and (
                 crm_record.business_area not in unmapped_crm_values["Segment"]
             ):
                 unmapped_crm_values["Segment"].append(crm_record.business_area)
 
+            # Check unmapped Sector
+            sector = crm_record.business_area
             business_area_split = crm_record.business_area.split("/")
-            sector = business_area_split[1]
+            if len(business_area_split) >= 2:
+                sector = business_area_split[1]
             if not mapped_sector and (sector not in unmapped_crm_values["Sector"]):
                 unmapped_crm_values["Sector"].append(sector)
 
@@ -155,21 +159,23 @@ def create_excel_with_unmapped_values(unmapped_crm_values):
         # Write the copied sheet's contents to new excel file
         if unmapped_crm_values[sheet]:
             num_unmapped = len(unmapped_crm_values[sheet])
-            # Create empty dataframe with rows equal to number of unmapped
-            # values for this sheet
-            empty_df = pd.DataFrame(
-                index=range(num_unmapped), columns=mappings_df.columns
-            )
-            # Concatenate empty dataframe with original dataframe so
-            # unmapped values can be written to the top of the sheet
-            mappings_df = pd.concat([empty_df, mappings_df])
+            # Create dictionary with unmapped values for this sheet
+            temp_dictionary = {
+                "CRM Value": unmapped_crm_values[sheet],
+                "Tiering UI Value": [""] * num_unmapped,
+            }
+            temp_df = pd.DataFrame(temp_dictionary)
+
+            # Concatenate temp dataframe with original dataframe so
+            # unmapped values are at the top of the sheet
+            mappings_df = pd.concat([temp_df, mappings_df])
             mappings_df.to_excel(writer, sheet_name=sheet, index=False)
         else:
             mappings_df.to_excel(writer, sheet_name=sheet, index=False)
 
         worksheet = writer.sheets[sheet]
 
-        # Add each unmapped CRM value to the top of current sheet
+        # Overwrite and highlight each unmapped CRM value to the top of current sheet
         if sheet in unmapped_crm_values.keys():
             row_to_add = 1
             for value in unmapped_crm_values[sheet]:
