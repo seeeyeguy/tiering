@@ -8,7 +8,7 @@ from tiering.models.CRMTieringMapping import CRMTieringMapping
 LOGGER = logging.getLogger(__name__)
 
 ONE_MAPPING = 1
-NUM_SECTIONS = 3
+NUM_SECTIONS = 2
 
 IGNORED_CONTRACT_TYPES = [
     "Letter",
@@ -148,7 +148,7 @@ def get_crm_sector(business_area: str):
     if business_area:
         business_area_split = business_area.split("/")
         # Check for correct format Segment/Sector/Division
-        if len(business_area_split) == NUM_SECTIONS:
+        if len(business_area_split) >= NUM_SECTIONS:
             sector = business_area_split[1]
             crm_tier_mapping = CRMTieringMapping.objects.filter(
                 crm_field="Sector", crm_value=sector
