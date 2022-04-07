@@ -41,17 +41,17 @@ const Link = styled.a`
 `;
 
 const varNamesToHumanLegible = {
-  proj_description: "Project Name",
   pa_number: "PA Number",
-  calculated_tier: "Calculated Tier",
-  final_tier: "Final Tier",
-  last_edited_by: "Last Edited By",
   opportunity_id: "CRM ID",
-  mp: "Major Program",
-  finance_manager: "Finance Manager",
+  proj_description: "Project Name",
   bd_manager: "BD Manager",
-  program_manager: "Program Manager",
+  calculated_tier: "Calculated Tier",
   contracts_manager: "Contracts Manager",
+  final_tier: "Final Tier",
+  finance_manager: "Finance Manager",
+  last_edited_by: "Last Edited By",
+  mp: "Major Program",
+  program_manager: "Program Manager",
 };
 
 const selectOptions = Object.keys(varNamesToHumanLegible).map(key => ({
