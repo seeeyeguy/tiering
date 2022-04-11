@@ -1,7 +1,10 @@
 from ast import literal_eval
 
+from pathlib import Path
+from email.mime.base import MIMEBase
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
+from email import encoders
 from os import getenv
 import logging
 import smtplib
@@ -98,9 +101,14 @@ def get_email_recipients(project) -> list:
     return pm_list + cm_list
 
 
-# pylint: disable=too-many-branches, too-many-statements
+# pylint: disable=too-many-branches, too-many-statements, too-many-arguments
 def send_email(
-    project, use_case="update", TO=None, force_send_email=False, message_details="N/A"
+    project,
+    use_case="update",
+    TO=None,
+    force_send_email=False,
+    message_details="N/A",
+    files=None,
 ):
     """
     SendEmail function is used to send email to program managers if any change
@@ -340,6 +348,17 @@ Thank you
         TO = TO + ["SAS_Offer_Mgmt@l3harris.com"]
     email_message = MIMEText(text, "plain")
     message.attach(email_message)
+
+    # Add attachment(s) to email
+    if files:
+        for path in files:
+            attachment = MIMEBase("application", "octet-stream")
+            attachment.set_payload(open(path, "rb").read())
+            encoders.encode_base64(attachment)
+            attachment.add_header(
+                "Content-Disposition", "attachment; filename={}".format(Path(path).name)
+            )
+            message.attach(attachment)
 
     if force_send_email or (MODE == "prod" and ENV != "test"):
         with smtplib.SMTP(SERVER, PORT) as server:

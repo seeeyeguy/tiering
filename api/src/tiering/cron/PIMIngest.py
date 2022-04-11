@@ -25,7 +25,25 @@ REMOVE_PAS_STARTING_WITH = [
     # "PD" # Russell has asked that we (at least temporarily) disable this filter.
 ]  # Prefixes for PAs we want to filter out. Case insensitive.
 VALID_CONTRACT_TYPES = [
-    x.lower() for x in ["CP", "CP Other", "CPFF", "FFP", "FP", "IRAD", "T&M"]
+    x.lower()
+    for x in [
+        "CP",
+        "CP Other",
+        "CPAF",
+        "CPFF",
+        "CPIF",
+        "FFP",
+        "FP",
+        "FPAF",
+        "FPI",
+        "FPIF",
+        "FPLOE",
+        "IR&D",
+        "IRAD",
+        "T&M",
+        "T&MH",
+        "T&MM",
+    ]
 ]  # Contract types we want to ingest PIM rows for. Case insensitive.
 REMOVE_PAS_THAT_CONTAIN = [
     "HFM",
@@ -325,7 +343,9 @@ def run(*args):
             new_project = ProjectTable(
                 proj_description=result["project_name"],
                 pa_number=result["project_id"],
-                project_type=("IRAD" if result["contract_type"] == "IRAD" else "Pgm"),
+                project_type=(
+                    "IRAD" if result["contract_type"] in ("IRAD", "IR&D") else "Pgm"
+                ),
                 mp=result["major_project"],
                 segment=result["segment"],
                 sector=result["sector"],
@@ -353,7 +373,7 @@ def run(*args):
                 )
                 try:
                     success = send_email(project, "ingest")
-                except (IndexError, TypeError, Exception) as exc:
+                except (IndexError, TypeError, Exception):
                     success = False
 
                 if not success:
