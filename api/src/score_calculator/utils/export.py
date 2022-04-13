@@ -24,6 +24,12 @@ def build_sheet_for_change_tracking(project_group, sheet_name, columns, writer):
     else:
         project_group_df = pd.DataFrame(project_group)[columns]
 
+    # If project group has proposals rename column for excel file.
+    if "opportunity_id" in columns:
+        project_group_df = project_group_df.rename(
+            columns={"annual_revenue_in_millions": "proposal_value"}
+        )
+
     # For some reason we have "NaN" in our data sometimes. Replace that with
     # blanks. This is probably from the original data import.
 
@@ -39,6 +45,13 @@ def build_sheet_for_change_tracking(project_group, sheet_name, columns, writer):
     workbook = writer.book
     worksheet = writer.sheets[sheet_name]
     worksheet = autofit_columns(project_group_df, worksheet, workbook)
+
+    # If project group has proposals rename column back to be used by versioning.
+    if "opportunity_id" in columns:
+        project_group_df = project_group_df.rename(
+            columns={"proposal_value": "annual_revenue_in_millions"}
+        )
+
     worksheet = apply_color_diff(project_group_df, worksheet, workbook)
 
     # Format as table
@@ -139,6 +152,12 @@ def build_sheet(project_group, sheet_name, writer):
             cols.remove(column)
         cols = ["opportunity_id"] + cols
     project_group_df = project_group_df[cols]
+
+    # If project group has proposals rename column.
+    if "Proposal" in sheet_name:
+        project_group_df = project_group_df.rename(
+            columns={"annual_revenue_in_millions": "proposal_value"}
+        )
 
     # Sort values.
     if "Program" in sheet_name:
