@@ -1,10 +1,15 @@
+from collections import defaultdict
 from datetime import datetime, timedelta
 import json
+import pandas as pd
+from xlsxwriter.utility import xl_rowcol_to_cell
 
 from score_calculator.models.ProjectTable import LOGGER
 from score_calculator.utils.notification import send_email
 
 from tiering.settings import DEV_ENGINEERS
+from tiering.scripts.load_crm_tiering_mappings import CRM_TIERING_MAPPING_EXCEL
+from tiering.utils.excel_utils import autofit_columns
 from tiering.utils.crm_utils import (
     IGNORED_CONTRACT_TYPES,
     get_crm_opportunity_type,
@@ -12,25 +17,83 @@ from tiering.utils.crm_utils import (
     get_crm_competition_type,
     get_crm_contract_type,
     get_crm_records_in_range,
+    get_crm_segment,
+    get_crm_sector,
 )
 
 TWO_PARAMETERS = 2
+TMP_FILE_NAME = "/tmp/crm_tiering_mapping_with_unmapped_values.xlsx"
 
 
-def append_value(value_to_append, unmapped_crm_values):
+def get_unmapped_values(unmapped_crm_values, crm_records):
     """
-    Determines if a new CRM value is already in the list of
-    unmapped values, then adds it to the list.
+    Looks at each CRM record and finds any CRM values we are not mapping
 
     Parameters:
-    * value_to_append: New CRM value to be added
-    * unmapped_crm_values: List of currently unmapped CRM values
+    * unmapped_crm_values: Dictionary of unmapped CRM values
+    * crm_records: List of CRM records to search through
 
     Returns:
     * Updated list of unmapped CRM values
     """
-    if value_to_append not in unmapped_crm_values:
-        unmapped_crm_values.append(value_to_append)
+    for crm_record in crm_records:
+        mapped_contract_type = get_crm_contract_type(crm_record.contract_type)
+        mapped_business_arrange = get_crm_business_arrangement(
+            crm_record.business_arrange
+        )
+        mapped_competition_type = get_crm_competition_type(crm_record.competition_type)
+        mapped_opportunity_type = get_crm_opportunity_type(crm_record.opportunity_type)
+        segment = get_crm_segment(crm_record.business_area)
+        mapped_sector = get_crm_sector(crm_record.business_area)
+
+        if (
+            crm_record.contract_type
+            and (crm_record.contract_type not in IGNORED_CONTRACT_TYPES)
+            and (mapped_contract_type is None)
+            and (crm_record.contract_type not in unmapped_crm_values["Contract Type"])
+        ):
+            unmapped_crm_values["Contract Type"].append(crm_record.contract_type)
+
+        if (
+            crm_record.business_arrange
+            and (mapped_business_arrange is None)
+            and (
+                crm_record.business_arrange
+                not in unmapped_crm_values["Business Arrangement"]
+            )
+        ):
+            unmapped_crm_values["Business Arrangement"].append(
+                crm_record.business_arrange
+            )
+
+        if (
+            crm_record.competition_type
+            and (mapped_competition_type is None)
+            and (crm_record.competition_type not in unmapped_crm_values["Sole Source"])
+        ):
+            unmapped_crm_values["Sole Source"].append(crm_record.competition_type)
+
+        if (
+            crm_record.opportunity_type
+            and (mapped_opportunity_type is None)
+            and (crm_record.opportunity_type not in unmapped_crm_values["Award Type"])
+        ):
+            unmapped_crm_values["Award Type"].append(crm_record.opportunity_type)
+
+        if crm_record.business_area:
+            # Check if Segment is not SAS
+            if segment != "SAS" and (
+                crm_record.business_area not in unmapped_crm_values["Segment"]
+            ):
+                unmapped_crm_values["Segment"].append(crm_record.business_area)
+
+            # Check unmapped Sector
+            sector = crm_record.business_area
+            business_area_split = crm_record.business_area.split("/")
+            if len(business_area_split) >= 2:
+                sector = business_area_split[1]
+            if not mapped_sector and (sector not in unmapped_crm_values["Sector"]):
+                unmapped_crm_values["Sector"].append(sector)
 
     return unmapped_crm_values
 
@@ -59,6 +122,70 @@ def get_date_range(args):
             end_date = args[1]
 
     return (start_date, end_date)
+
+
+def create_excel_with_unmapped_values(unmapped_crm_values):
+    """
+    Copies current CRM mapping excel file and adds unmapped CRM values to the top
+    of their respective sheets in a new excel file to be sent as an attachment.
+
+    Parameters:
+    * unmapped_crm_values: Dictionary of unmapped CRM values
+
+    Returns:
+    * N/A
+    """
+
+    # pylint: disable=abstract-class-instantiated
+    writer = pd.ExcelWriter(
+        TMP_FILE_NAME, engine="xlsxwriter", options={"remove_timezone": True}
+    )
+    workbook = writer.book
+
+    # Read current CRM mappings excel and get sheet names
+    excel_file = pd.ExcelFile(CRM_TIERING_MAPPING_EXCEL)
+    excel_sheets = excel_file.sheet_names
+
+    # Set up highlighting formatting
+    highlighted = workbook.add_format({"bold": True})
+    highlighted.set_pattern(1)  # solid fill
+    highlighted.set_border(1)
+    highlighted.set_bg_color("yellow")
+
+    for sheet in excel_sheets:
+        # Copy current sheet from original mappings excel to a dataframe
+        mappings_df = excel_file.parse(sheet)
+
+        # Write the copied sheet's contents to new excel file
+        if unmapped_crm_values[sheet]:
+            num_unmapped = len(unmapped_crm_values[sheet])
+            # Create dictionary with unmapped values for this sheet
+            temp_dictionary = {
+                "CRM Value": unmapped_crm_values[sheet],
+                "Tiering UI Value": [""] * num_unmapped,
+            }
+            temp_df = pd.DataFrame(temp_dictionary)
+
+            # Concatenate temp dataframe with original dataframe so
+            # unmapped values are at the top of the sheet
+            mappings_df = pd.concat([temp_df, mappings_df])
+            mappings_df.to_excel(writer, sheet_name=sheet, index=False)
+        else:
+            mappings_df.to_excel(writer, sheet_name=sheet, index=False)
+
+        worksheet = writer.sheets[sheet]
+
+        # Overwrite and highlight each unmapped CRM value to the top of current sheet
+        if sheet in unmapped_crm_values.keys():
+            row_to_add = 1
+            for value in unmapped_crm_values[sheet]:
+                cell = xl_rowcol_to_cell(row_to_add, 0)
+                worksheet.write(cell, value, highlighted)
+                row_to_add += 1
+
+        worksheet = autofit_columns(mappings_df, worksheet, workbook)
+
+    writer.save()
 
 
 def run(*args):
@@ -90,7 +217,7 @@ def run(*args):
     try:
 
         # Will store CRM values that are not mapped
-        unmapped_crm_values = []
+        unmapped_crm_values = defaultdict(list)
 
         # Get the start_date and end_date for the CRM date range query
         start_date, end_date = get_date_range(args)
@@ -102,44 +229,7 @@ def run(*args):
 
         LOGGER.info("CRM records in range: %s", len(crm_records))
 
-        # Determine if any new values have been added to CRM fields that we map to
-        for crm_record in crm_records:
-            mapped_contract_type = get_crm_contract_type(crm_record.contract_type)
-            mapped_business_arrange = get_crm_business_arrangement(
-                crm_record.business_arrange
-            )
-            mapped_competition_type = get_crm_competition_type(
-                crm_record.competition_type
-            )
-            mapped_opportunity_type = get_crm_opportunity_type(
-                crm_record.opportunity_type
-            )
-
-            if (
-                crm_record.contract_type
-                and crm_record.contract_type not in IGNORED_CONTRACT_TYPES
-                and mapped_contract_type is None
-            ):
-                value_to_append = (
-                    f"ELOGIC_CONTRACT_TYPE_NAME: {crm_record.contract_type}"
-                )
-                append_value(value_to_append, unmapped_crm_values)
-
-            if crm_record.business_arrange and mapped_business_arrange is None:
-                value_to_append = (
-                    f"ELOGIC_BUSINESS_ARRANGE_NAME: {crm_record.business_arrange}"
-                )
-                append_value(value_to_append, unmapped_crm_values)
-
-            if crm_record.competition_type and mapped_competition_type is None:
-                value_to_append = f"L3T_SOLE_SOURCE_NAME: {crm_record.competition_type}"
-                append_value(value_to_append, unmapped_crm_values)
-
-            if crm_record.opportunity_type and mapped_opportunity_type is None:
-                value_to_append = (
-                    f"ELOGIC_AWARD_TYPE_NAME: {crm_record.opportunity_type}"
-                )
-                append_value(value_to_append, unmapped_crm_values)
+        unmapped_crm_values = get_unmapped_values(unmapped_crm_values, crm_records)
 
         # If there are unmapped CRM values, then send an email to the development team
         if unmapped_crm_values:
@@ -148,16 +238,21 @@ def run(*args):
                 email_list = json.loads(DEV_ENGINEERS)
 
                 # Construct the message details to notify of new CRM mappings
-                email_details = ""
-                for u_value in unmapped_crm_values:
-                    email_details = f"{email_details}\n{u_value}"
+                email_info = ""
+                for key in unmapped_crm_values:
+                    email_info = f"{email_info}\n{key}: {unmapped_crm_values[key]}"
+
+                # Copy current mappings excel to a temp excel file and add
+                # unmapped values
+                create_excel_with_unmapped_values(unmapped_crm_values)
 
                 send_email(
                     project=None,
                     use_case="unmapped_crm_values",
                     TO=email_list,
-                    message_details=email_details,
+                    message_details=email_info,
                     force_send_email=False,
+                    files=[TMP_FILE_NAME],
                 )
             except (IndexError, TypeError, Exception) as exc:
                 LOGGER.error(
