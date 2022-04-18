@@ -127,42 +127,9 @@ export const calculatorSlice = createSlice({
         const crm_id = arg.originalArgs?.crm_id ?? null;
         if (isNonNil(crm_id) && crm_id === slice.opportunity_id) {
           Object.keys(payload).forEach(key => {
-            let replaceWithCRM = true;
-
-            if (key === "segment") {
-              if (
-                !isNonNil(payload[key]) &&
-                SegmentSectorDivisionMapping[slice[key]] &&
-                !SegmentSectorDivisionMapping[payload[key]]
-              ) {
-                replaceWithCRM = false;
-              }
-            } else if (key === "sector") {
-              if (
-                !isNonNil(payload[key]) &&
-                SegmentSectorDivisionMapping[slice["segment"]][slice[key]] &&
-                !SegmentSectorDivisionMapping[slice["segment"]][payload[key]]
-              ) {
-                replaceWithCRM = false;
-              }
-            } else if (key === "division") {
-              if (
-                !isNonNil(payload[key]) &&
-                SegmentSectorDivisionMapping[slice["segment"]][slice["sector"]][
-                  slice[key]
-                ] &&
-                !SegmentSectorDivisionMapping[slice["segment"]][slice["sector"]][
-                  payload[key]
-                ]
-              ) {
-                replaceWithCRM = false;
-              }
-            } else {
+            if (key !== "segment" && key !== "sector" && key !== "division") {
               slice[key] = payload[key];
-              replaceWithCRM = false;
             }
-
-            if (replaceWithCRM) slice[key] = payload[key];
           });
         }
       }

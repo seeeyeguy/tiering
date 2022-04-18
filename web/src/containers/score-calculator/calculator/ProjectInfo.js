@@ -68,8 +68,11 @@ const ProjectInfo = ({
   paNumber,
   opCrmID,
   sector,
+  setSector,
   segment,
+  setSegment,
   division,
+  setDivision,
   majorProgram,
   businessUnit,
   searchProjectsModalVisible,
@@ -119,34 +122,6 @@ const ProjectInfo = ({
   const [isSectorHighlighted, setIsSectorHighlighted] = React.useState(false);
   const [isDivisionHighlighted, setIsDivisionHighlighted] = React.useState(false);
 
-  // To track previous and current org values for when CRM data overwrites
-  // existing data.
-  const [segmentState, setSegmentState] = React.useState({
-    previous: "",
-    current: "",
-  });
-  const [sectorState, setSectorState] = React.useState({
-    previous: "",
-    current: "",
-  });
-  const [divisionState, setDivisionState] = React.useState({
-    previous: "",
-    current: "",
-  });
-
-  // Update org tracking states when CRM data is loaded.
-  React.useEffect(() => {
-    setSegmentState(s => ({ previous: s.current, current: segment }));
-  }, [segment]);
-
-  React.useEffect(() => {
-    setSectorState(s => ({ previous: s.current, current: sector }));
-  }, [sector]);
-
-  React.useEffect(() => {
-    setDivisionState(s => ({ previous: s.current, current: division }));
-  }, [division]);
-
   // Update the highlight and dropdown disabled properties as needed.
   React.useEffect(() => {
     if (opCrmID) {
@@ -156,11 +131,9 @@ const ProjectInfo = ({
 
         // Check if project segment data maps but CRM segment data doesn't map.
         if (
-          segmentOptions?.some(
-            segmentOption => segmentState.previous === segmentOption.value
-          ) &&
+          segmentOptions?.some(segmentOption => segmentOption.value === segment) &&
           !segmentOptions?.some(
-            segmentOption => segmentState.current === segmentOption.value
+            segmentOption => segmentOption.value === crmData?.segment
           )
         ) {
           // Project segment data was not replaced, but
@@ -170,6 +143,7 @@ const ProjectInfo = ({
         } else {
           // Project segment data was replaced with CRM data, so
           // check if new segment data maps.
+          setSegment(crmData?.segment);
           if (segmentOptions?.some(segmentOption => segmentOption.value === segment)) {
             // Project segment data replaced by CRM maps, turn off
             // highlight and disable field.
@@ -184,10 +158,7 @@ const ProjectInfo = ({
         }
 
         // Check if project sector data maps but CRM sector data doesn't map.
-        if (
-          sectors?.includes(sectorState.previous) &&
-          !sectors?.includes(sectorState.current)
-        ) {
+        if (sectors?.includes(sector) && !sectors?.includes(crmData?.sector)) {
           // Project sector data was not replaced, but
           // make field editable.
           setIsSectorHighlighted(false);
@@ -195,6 +166,7 @@ const ProjectInfo = ({
         } else {
           // Project sector data was replaced with CRM data, so
           // check if new sector data maps.
+          setSector(crmData?.sector);
           if (sectors?.includes(sector)) {
             // Project sector data replaced by CRM maps, turn off
             // highlight and disable field.
@@ -209,10 +181,7 @@ const ProjectInfo = ({
         }
 
         // Check if project division data maps but CRM division data doesn't map.
-        if (
-          divisions?.includes(divisionState.previous) &&
-          !divisions?.includes(divisionState.current)
-        ) {
+        if (divisions?.includes(division) && !divisions?.includes(crmData?.division)) {
           // Project division data was not replaced, but
           // make field editable.
           setIsDivisionHighlighted(false);
@@ -220,6 +189,7 @@ const ProjectInfo = ({
         } else {
           // Project division data was replaced with CRM data, so
           // check if new division data maps.
+          setDivision(crmData?.division);
           if (divisions?.includes(division)) {
             // Project division data replaced by CRM maps, turn off
             // highlight and disable field.
@@ -237,33 +207,39 @@ const ProjectInfo = ({
       // No opportunity/CRM ID
 
       // Check if project segment data maps.
-      if (segmentOptions?.some(segmentOption => segmentOption.value === segment)) {
-        setIsSegmentHighlighted(false);
-        setIsSegmentDisabled(true);
-      } else {
-        setIsSegmentHighlighted(true);
-        setIsSegmentDisabled(false);
+      if (segment) {
+        if (segmentOptions?.some(segmentOption => segmentOption.value === segment)) {
+          setIsSegmentHighlighted(false);
+          setIsSegmentDisabled(true);
+        } else {
+          setIsSegmentHighlighted(true);
+          setIsSegmentDisabled(false);
+        }
       }
 
       // Check if project sector data maps.
-      if (sectors?.includes(sector)) {
-        setIsSectorHighlighted(false);
-        setIsSectorDisabled(true);
-      } else {
-        setIsSectorHighlighted(true);
-        setIsSectorDisabled(false);
+      if (sector) {
+        if (sectors?.includes(sector)) {
+          setIsSectorHighlighted(false);
+          setIsSectorDisabled(true);
+        } else {
+          setIsSectorHighlighted(true);
+          setIsSectorDisabled(false);
+        }
       }
 
       // Check if project division data maps.
-      if (divisions?.includes(division)) {
-        setIsDivisionHighlighted(false);
-        setIsDivisionDisabled(true);
-      } else {
-        setIsDivisionHighlighted(true);
-        setIsDivisionDisabled(false);
+      if (division) {
+        if (divisions?.includes(division)) {
+          setIsDivisionHighlighted(false);
+          setIsDivisionDisabled(true);
+        } else {
+          setIsDivisionHighlighted(true);
+          setIsDivisionDisabled(false);
+        }
       }
     }
-  }, [crmData, sectors, divisions, segmentState, sectorState, divisionState]);
+  }, [crmData, sectors, divisions, segment, sector, division]);
 
   React.useEffect(() => {
     if (segment && SegmentSectorDivisionMapping[segment]) {
