@@ -160,7 +160,7 @@ const ProjectInfo = ({
             segmentOption => segmentState.previous === segmentOption.value
           ) &&
           !segmentOptions?.some(
-            segmentOption => sectorState.current === segmentOption.value
+            segmentOption => segmentState.current === segmentOption.value
           )
         ) {
           // Project segment data was not replaced, but
