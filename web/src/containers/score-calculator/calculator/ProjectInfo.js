@@ -126,10 +126,7 @@ const ProjectInfo = ({
   React.useEffect(() => {
     if (opCrmID) {
       if (isNonNil(crmData)) {
-        // At this point, project data was already replaced (if needed to be replaced)
-        // in calcSlice.
-
-        // Check if project segment data maps but CRM segment data doesn't map.
+        // Check if project segment data maps but CRM segment data doesn't.
         if (
           segmentOptions?.some(segmentOption => segmentOption.value === segment) &&
           !segmentOptions?.some(
@@ -141,9 +138,9 @@ const ProjectInfo = ({
           setIsSegmentHighlighted(false);
           setIsSegmentDisabled(false);
         } else {
-          // Project segment data was replaced with CRM data, so
-          // check if new segment data maps.
+          // Replace project segment data with CRM data.
           setSegment(crmData?.segment);
+          // Check if new segment data maps.
           if (segmentOptions?.some(segmentOption => segmentOption.value === segment)) {
             // Project segment data replaced by CRM maps, turn off
             // highlight and disable field.
@@ -157,16 +154,16 @@ const ProjectInfo = ({
           }
         }
 
-        // Check if project sector data maps but CRM sector data doesn't map.
+        // Check if project sector data maps but CRM sector data doesn't.
         if (sectors?.includes(sector) && !sectors?.includes(crmData?.sector)) {
           // Project sector data was not replaced, but
           // make field editable.
           setIsSectorHighlighted(false);
           setIsSectorDisabled(false);
         } else {
-          // Project sector data was replaced with CRM data, so
-          // check if new sector data maps.
+          // Replace project sector data with CRM data.
           setSector(crmData?.sector);
+          // Check if new sector data maps.
           if (sectors?.includes(sector)) {
             // Project sector data replaced by CRM maps, turn off
             // highlight and disable field.
@@ -180,16 +177,16 @@ const ProjectInfo = ({
           }
         }
 
-        // Check if project division data maps but CRM division data doesn't map.
+        // Check if project division data maps but CRM division data doesn't.
         if (divisions?.includes(division) && !divisions?.includes(crmData?.division)) {
           // Project division data was not replaced, but
           // make field editable.
           setIsDivisionHighlighted(false);
           setIsDivisionDisabled(false);
         } else {
-          // Project division data was replaced with CRM data, so
-          // check if new division data maps.
+          // Replace project division data with CRM data.
           setDivision(crmData?.division);
+          // Check if new division data maps.
           if (divisions?.includes(division)) {
             // Project division data replaced by CRM maps, turn off
             // highlight and disable field.
@@ -216,7 +213,6 @@ const ProjectInfo = ({
           setIsSegmentDisabled(false);
         }
       }
-
       // Check if project sector data maps.
       if (sector) {
         if (sectors?.includes(sector)) {
@@ -227,7 +223,6 @@ const ProjectInfo = ({
           setIsSectorDisabled(false);
         }
       }
-
       // Check if project division data maps.
       if (division) {
         if (divisions?.includes(division)) {
