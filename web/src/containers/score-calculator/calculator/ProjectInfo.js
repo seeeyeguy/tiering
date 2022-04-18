@@ -111,6 +111,160 @@ const ProjectInfo = ({
 
   const [_mode, setMode] = React.useState(null);
 
+  const [isSegmentDisabled, setIsSegmentDisabled] = React.useState(true);
+  const [isSectorDisabled, setIsSectorDisabled] = React.useState(true);
+  const [isDivisionDisabled, setIsDivisionDisabled] = React.useState(true);
+
+  const [isSegmentHighlighted, setIsSegmentHighlighted] = React.useState(false);
+  const [isSectorHighlighted, setIsSectorHighlighted] = React.useState(false);
+  const [isDivisionHighlighted, setIsDivisionHighlighted] = React.useState(false);
+
+  // To track previous and current org values for when CRM data overwrites
+  // existing data.
+  const [segmentState, setSegmentState] = React.useState({
+    previous: "",
+    current: "",
+  });
+  const [sectorState, setSectorState] = React.useState({
+    previous: "",
+    current: "",
+  });
+  const [divisionState, setDivisionState] = React.useState({
+    previous: "",
+    current: "",
+  });
+
+  // Update org tracking states when CRM data is loaded.
+  React.useEffect(() => {
+    setSegmentState(s => ({ previous: s.current, current: segment }));
+  }, [segment]);
+
+  React.useEffect(() => {
+    setSectorState(s => ({ previous: s.current, current: sector }));
+  }, [sector]);
+
+  React.useEffect(() => {
+    setDivisionState(s => ({ previous: s.current, current: division }));
+  }, [division]);
+
+  // Update the highlight and dropdown disabled properties as needed.
+  React.useEffect(() => {
+    if (opCrmID) {
+      if (isNonNil(crmData)) {
+        // At this point, project data was already replaced (if needed to be replaced)
+        // in calcSlice.
+
+        // Check if project segment data maps but CRM segment data doesn't map.
+        if (
+          segmentOptions?.some(
+            segmentOption => segmentState.previous === segmentOption.value
+          ) &&
+          !segmentOptions?.some(
+            segmentOption => sectorState.current === segmentOption.value
+          )
+        ) {
+          // Project segment data was not replaced, but
+          // make field editable.
+          setIsSegmentHighlighted(false);
+          setIsSegmentDisabled(false);
+        } else {
+          // Project segment data was replaced with CRM data, so
+          // check if new segment data maps.
+          if (segmentOptions?.some(segmentOption => segmentOption.value === segment)) {
+            // Project segment data replaced by CRM maps, turn off
+            // highlight and disable field.
+            setIsSegmentHighlighted(false);
+            setIsSegmentDisabled(true);
+          } else {
+            // Project segment data replaced by CRM doesn't map, turn on
+            // highlight and make field editable.
+            setIsSegmentHighlighted(true);
+            setIsSegmentDisabled(false);
+          }
+        }
+
+        // Check if project sector data maps but CRM sector data doesn't map.
+        if (
+          sectors?.includes(sectorState.previous) &&
+          !sectors?.includes(sectorState.current)
+        ) {
+          // Project sector data was not replaced, but
+          // make field editable.
+          setIsSectorHighlighted(false);
+          setIsSectorDisabled(false);
+        } else {
+          // Project sector data was replaced with CRM data, so
+          // check if new sector data maps.
+          if (sectors?.includes(sector)) {
+            // Project sector data replaced by CRM maps, turn off
+            // highlight and disable field.
+            setIsSectorHighlighted(false);
+            setIsSectorDisabled(true);
+          } else {
+            // Project sector data replaced by CRM doesn't map, turn on
+            // highlight and make field editable.
+            setIsSectorHighlighted(true);
+            setIsSectorDisabled(false);
+          }
+        }
+
+        // Check if project division data maps but CRM division data doesn't map.
+        if (
+          divisions?.includes(divisionState.previous) &&
+          !divisions?.includes(divisionState.current)
+        ) {
+          // Project division data was not replaced, but
+          // make field editable.
+          setIsDivisionHighlighted(false);
+          setIsDivisionDisabled(false);
+        } else {
+          // Project division data was replaced with CRM data, so
+          // check if new division data maps.
+          if (divisions?.includes(division)) {
+            // Project division data replaced by CRM maps, turn off
+            // highlight and disable field.
+            setIsDivisionHighlighted(false);
+            setIsDivisionDisabled(true);
+          } else {
+            // Project division data replaced by CRM doesn't map, turn on
+            // highlight and make field editable.
+            setIsDivisionHighlighted(true);
+            setIsDivisionDisabled(false);
+          }
+        }
+      }
+    } else {
+      // No opportunity/CRM ID
+
+      // Check if project segment data maps.
+      if (segmentOptions?.some(segmentOption => segmentOption.value === segment)) {
+        setIsSegmentHighlighted(false);
+        setIsSegmentDisabled(true);
+      } else {
+        setIsSegmentHighlighted(true);
+        setIsSegmentDisabled(false);
+      }
+
+      // Check if project sector data maps.
+      if (sectors?.includes(sector)) {
+        setIsSectorHighlighted(false);
+        setIsSectorDisabled(true);
+      } else {
+        setIsSectorHighlighted(true);
+        setIsSectorDisabled(false);
+      }
+
+      // Check if project division data maps.
+      if (divisions?.includes(division)) {
+        setIsDivisionHighlighted(false);
+        setIsDivisionDisabled(true);
+      } else {
+        setIsDivisionHighlighted(true);
+        setIsDivisionDisabled(false);
+      }
+    }
+  }, [crmData, sectors, divisions, segmentState, sectorState, divisionState]);
+
   React.useEffect(() => {
     if (segment && SegmentSectorDivisionMapping[segment]) {
       if (Object.keys(SegmentSectorDivisionMapping[segment]) !== sectors) {
@@ -252,7 +406,9 @@ const ProjectInfo = ({
             data-testid="projectinfo_pa_number"
           />
           <Select
-            className={segment ? "" : "is-invalid"}
+            className={
+              segment ? (isSegmentHighlighted ? "is-warning" : "") : "is-invalid"
+            }
             isClearable={false}
             title="Segment"
             options={segmentOptions}
@@ -261,11 +417,13 @@ const ProjectInfo = ({
               value: segment,
             }}
             onChange={onFieldChange("segment")}
-            isDisabled={isNonNil(pmeoData?.segment) || isNonNil(crmData?.segment)}
+            isDisabled={isSegmentDisabled}
             data-testid="projectinfo_segment"
           />
           <Select
-            className={division ? "" : "is-invalid"}
+            className={
+              division ? (isDivisionHighlighted ? "is-warning" : "") : "is-invalid"
+            }
             isClearable={false}
             title="Division"
             options={makeSelectOptions(divisions)}
@@ -275,7 +433,7 @@ const ProjectInfo = ({
               value: division,
             }}
             onChange={onFieldChange("division")}
-            isDisabled={isNonNil(pmeoData?.division) || isNonNil(crmData?.division)}
+            isDisabled={isDivisionDisabled}
             data-testid="projectinfo_division"
           />
           <InputField
@@ -339,7 +497,9 @@ const ProjectInfo = ({
             data-testid="projectinfo_crm_id"
           />
           <Select
-            className={sector ? "" : "is-invalid"}
+            className={
+              sector ? (isSectorHighlighted ? "is-warning" : "") : "is-invalid"
+            }
             isClearable={false}
             title="Sector"
             options={makeSelectOptions(sectors)}
@@ -348,7 +508,7 @@ const ProjectInfo = ({
               value: sector,
             }}
             onChange={onFieldChange("sector")}
-            isDisabled={isNonNil(pmeoData?.sector) || isNonNil(crmData?.sector)}
+            isDisabled={isSectorDisabled}
             data-testid="projectinfo_sector"
           />
           <InfoField

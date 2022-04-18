@@ -1,5 +1,6 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { PROJECT_TYPE } from "containers/score-calculator/calculator/CostFields";
+import SegmentSectorDivisionMapping from "./resources/segmentSectorDivisionMapping.json";
 import { api } from "services/api";
 import { isNonNil } from "utils/fieldHelpers";
 
@@ -75,7 +76,7 @@ const defaultState = {
 /**
  * Merges default state for `calculatorSlice` with the provided initial state to create
  * a new state object.
- * @param init Intial calculator state data.
+ * @param init Initial calculator state data.
  */
 export function createState(init = {}) {
   return { ...defaultState, ...init };
@@ -126,7 +127,42 @@ export const calculatorSlice = createSlice({
         const crm_id = arg.originalArgs?.crm_id ?? null;
         if (isNonNil(crm_id) && crm_id === slice.opportunity_id) {
           Object.keys(payload).forEach(key => {
-            slice[key] = payload[key];
+            let replaceWithCRM = true;
+
+            if (key === "segment") {
+              if (
+                !isNonNil(payload[key]) &&
+                SegmentSectorDivisionMapping[slice[key]] &&
+                !SegmentSectorDivisionMapping[payload[key]]
+              ) {
+                replaceWithCRM = false;
+              }
+            } else if (key === "sector") {
+              if (
+                !isNonNil(payload[key]) &&
+                SegmentSectorDivisionMapping[slice["segment"]][slice[key]] &&
+                !SegmentSectorDivisionMapping[slice["segment"]][payload[key]]
+              ) {
+                replaceWithCRM = false;
+              }
+            } else if (key === "division") {
+              if (
+                !isNonNil(payload[key]) &&
+                SegmentSectorDivisionMapping[slice["segment"]][slice["sector"]][
+                  slice[key]
+                ] &&
+                !SegmentSectorDivisionMapping[slice["segment"]][slice["sector"]][
+                  payload[key]
+                ]
+              ) {
+                replaceWithCRM = false;
+              }
+            } else {
+              slice[key] = payload[key];
+              replaceWithCRM = false;
+            }
+
+            if (replaceWithCRM) slice[key] = payload[key];
           });
         }
       }
