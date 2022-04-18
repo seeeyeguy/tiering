@@ -1,6 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { PROJECT_TYPE } from "containers/score-calculator/calculator/CostFields";
-import SegmentSectorDivisionMapping from "./resources/segmentSectorDivisionMapping.json";
 import { api } from "services/api";
 import { isNonNil } from "utils/fieldHelpers";
 

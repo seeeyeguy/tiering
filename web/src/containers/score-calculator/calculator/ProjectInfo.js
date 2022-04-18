@@ -242,6 +242,18 @@ const ProjectInfo = ({
   }, [crmData, sectors, divisions, segment, sector, division]);
 
   React.useEffect(() => {
+    // Reset disabled and highlight state variables for when a new project
+    // is loaded without reloading page.
+    setIsSegmentDisabled(true);
+    setIsSectorDisabled(true);
+    setIsDivisionDisabled(true);
+
+    setIsSegmentHighlighted(false);
+    setIsSectorHighlighted(false);
+    setIsDivisionHighlighted(false);
+  }, [project]);
+
+  React.useEffect(() => {
     if (segment && SegmentSectorDivisionMapping[segment]) {
       if (Object.keys(SegmentSectorDivisionMapping[segment]) !== sectors) {
         setSectors(Object.keys(SegmentSectorDivisionMapping[segment]));
