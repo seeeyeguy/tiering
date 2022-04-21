@@ -1,7 +1,7 @@
 import json
 import logging
 import os
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 import pandas as pd
 
 from django.http import HttpResponse
@@ -9,10 +9,7 @@ from django.views.decorators.csrf import csrf_exempt
 import django_rq
 from django_rq import job as job_decorator
 
-from dsa_auth.decorators import (
-    tiering_admins_only,
-    use_authentication,
-)
+from dsa_auth.decorators import tiering_admins_only, use_authentication
 from score_calculator.utils.notification import send_email
 from score_calculator.views.export import create_file_download_http_response
 from tiering.models.IngestLog import IngestLog
@@ -232,7 +229,7 @@ def get_unmapped_crm_divisions_wrapper(user_email, start_formatted, end_formatte
         use_case="unmapped_crm_values",
         TO=user_email,
         message_details=email_info,
-        force_send_email=True,
+        force_send_email=False,
         files=None,
     )
 
@@ -267,6 +264,7 @@ def get_unmapped_crm_divisions(request):
 
     try:
         scheduler = django_rq.get_scheduler("default")
+        scheduled_time = datetime.now() + timedelta(minutes=NUM_MIN_DELAY)
 
         # Ensure only one of these jobs is running.
         # Delete older jobs.
@@ -279,13 +277,12 @@ def get_unmapped_crm_divisions(request):
                 job.delete()
 
         # Schedule new job for getting unmapped CRM divisions
-        scheduler.enqueue_in(
-            timedelta(minutes=NUM_MIN_DELAY),
+        scheduler.schedule(
+            scheduled_time,
             get_unmapped_crm_divisions_wrapper,
-            user_email,
-            start_formatted,
-            end_formatted,
-            meta={"job_name": GET_UNMAPPED_DIVISIONS_JOB_NAME,},
+            args=(user_email, start_formatted, end_formatted),
+            meta={"job_name": GET_UNMAPPED_DIVISIONS_JOB_NAME},
+            timeout=1800,
         )
 
     except Exception as err:
