@@ -170,7 +170,7 @@ def get_crm_mapping_export(request):
     return create_file_download_http_response(TMP_FILE_NAME)
 
 
-@job_decorator("default", timeout=1800)
+@job_decorator("default")
 def get_unmapped_crm_divisions_wrapper(user_email, start_formatted, end_formatted):
     """
     Looks at each CRM record within date range and finds any CRM divisions that are
