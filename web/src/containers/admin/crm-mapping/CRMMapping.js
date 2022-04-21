@@ -3,6 +3,7 @@ import { TitledBox, EqualColumns, Column } from "@pmo-common/react-components";
 
 import { BUTTON_STATE } from "components/Button";
 
+import DateRangePicker from "components/DateRangePicker";
 import DownloadButton from "containers/admin/utils/components/DownloadButton";
 import FileUploader from "containers/admin/utils/components/FileUploader";
 import FormatErrorModal from "containers/admin/crm-mapping/FormatErrorModal";
@@ -22,6 +23,18 @@ const DROPZONE_MSG = (
   </label>
 );
 
+const getLastWeek = () => {
+  const date = new Date();
+  date.setDate(date.getDate() - 7);
+  date.setHours(0);
+  date.setMinutes(0);
+  date.setSeconds(0);
+  return date;
+};
+
+const earliestDate = new Date(2021, 0, 1);
+const today = new Date();
+
 const CRMMapping = () => {
   const [formatErr, setFormatErr] = React.useState("pending");
   const [
@@ -31,7 +44,12 @@ const CRMMapping = () => {
   const [buttonCRMMappingValidate, setButtonCRMMappingValidate] = React.useState(
     BUTTON_STATE.STANDBY
   );
+  const [buttonUnmappedCRMDivisions, setButtonUnmappedCRMDivisions] = React.useState(
+    BUTTON_STATE.STANDBY
+  );
   const [isFileUploading, setIsFileUploading] = React.useState(false);
+  const [startDate, setStartDate] = React.useState(getLastWeek());
+  const [endDate, setEndDate] = React.useState(today);
 
   const formatErrorDismiss = () => {
     setFormatErr("pending");
@@ -55,22 +73,35 @@ const CRMMapping = () => {
   const validateCRMMappingImport = () => {
     console.log("Validating CRM import");
     setButtonCRMMappingValidate(BUTTON_STATE.PROCESSING);
-    API.validateCRMMappings()
-      .then(async resp => {
-        const processState = resp.data.status
-          ? BUTTON_STATE.PROCESS_SUCCESS
-          : BUTTON_STATE.PROCESS_FAILED;
-        setButtonCRMMappingValidate(BUTTON_STATE.PROCESS_STARTED);
+    API.validateCRMMappings().then(async resp => {
+      const processState = resp.data.status
+        ? BUTTON_STATE.PROCESS_SUCCESS
+        : BUTTON_STATE.PROCESS_FAILED;
+      setButtonCRMMappingValidate(BUTTON_STATE.PROCESS_STARTED);
+      await sleep(2000);
+      if (processState === false) {
+        setFormatErr("");
+      } else {
+        setFormatErr(resp.data.error);
+      }
+      setButtonCRMMappingValidate(processState);
+      await sleep(2000);
+      setButtonCRMMappingValidate(BUTTON_STATE.STANDBY);
+    });
+  };
+
+  const emailUnmappedCRMDivisions = () => {
+    console.log("Detecting unmapped CRM divisions");
+    setButtonUnmappedCRMDivisions(BUTTON_STATE.PROCESS_STARTED);
+    API.getUnmappedCRMDivisions(startDate, endDate)
+      .then(async () => await sleep(2000))
+      .then(() => setButtonUnmappedCRMDivisions(BUTTON_STATE.STANDBY))
+      .catch(async err => {
+        console.error(`ERROR: ${err}`);
+        setButtonUnmappedCRMDivisions(BUTTON_STATE.PROCESS_FAILED);
         await sleep(2000);
-        if (processState === false) {
-          setFormatErr("");
-        } else {
-          setFormatErr(resp.data.error);
-        }
-        setButtonCRMMappingValidate(processState);
-        await sleep(2000);
-        setButtonCRMMappingValidate(BUTTON_STATE.STANDBY);
-      })
+        setButtonUnmappedCRMDivisions(BUTTON_STATE.STANDBY);
+      });
   };
 
   return (
@@ -142,6 +173,22 @@ const CRMMapping = () => {
           disabled={isFileUploading}
         />
       </EqualColumns>
+      <Column>
+        <DateRangePicker
+          startDate={startDate}
+          setStartDate={setStartDate}
+          endDate={endDate}
+          setEndDate={setEndDate}
+          earliestDate={earliestDate}
+          latestDate={today}
+        />
+      </Column>
+      <DownloadButton
+        title="Export Unmapped Divisions"
+        color="is-info"
+        downloadButtonOnClick={emailUnmappedCRMDivisions}
+        status={buttonUnmappedCRMDivisions}
+      />
     </>
   );
 };

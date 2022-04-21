@@ -238,3 +238,16 @@ export const validateCRMMappings = () => {
       return resp;
     });
 };
+
+export const getUnmappedCRMDivisions = (startDate, endDate) => {
+  console.log("--- GET UNMAPPED CRM DIVISIONS ---");
+
+  return axios
+    .post(API.TIERING.v1.GET_UNMAPPED_CRM_DIVISIONS, {
+      start_date: startDate,
+      end_date: endDate,
+    })
+    .then(resp => {
+      return resp;
+    });
+};
