@@ -132,9 +132,9 @@ const ProjectInfo = ({
       if (isNonNil(paNumber)) {
         // If project type has PA Number or has both PA Number and
         // CRM ID, set payload data with PMEO data.
-        setPayloadSegment(pmeoData?.segment);
-        setPayloadSector(pmeoData?.sector);
-        setPayloadDivision(pmeoData?.division);
+        if (isNonNil(pmeoData?.segment)) setPayloadSegment(pmeoData?.segment);
+        if (isNonNil(pmeoData?.sector)) setPayloadSector(pmeoData?.sector);
+        if (isNonNil(pmeoData?.division)) setPayloadDivision(pmeoData?.division);
       } else {
         // If project has just CRM ID, set payload data with
         // CRM data.
