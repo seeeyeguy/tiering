@@ -113,7 +113,9 @@ export const calculatorSlice = createSlice({
         const paNumber = arg.originalArgs?.pa_number ?? null;
         if (isNonNil(paNumber) && paNumber === slice.pa_number) {
           Object.keys(payload).forEach(key => {
-            slice[key] = payload[key];
+            if (key !== "segment" && key !== "sector" && key !== "division") {
+              slice[key] = payload[key];
+            }
           });
         }
       }

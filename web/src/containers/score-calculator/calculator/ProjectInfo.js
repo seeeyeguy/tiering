@@ -114,6 +114,10 @@ const ProjectInfo = ({
 
   const [_mode, setMode] = React.useState(null);
 
+  const [payloadSegment, setPayloadSegment] = React.useState("");
+  const [payloadSector, setPayloadSector] = React.useState("");
+  const [payloadDivision, setPayloadDivision] = React.useState("");
+
   const [isSegmentDisabled, setIsSegmentDisabled] = React.useState(true);
   const [isSectorDisabled, setIsSectorDisabled] = React.useState(true);
   const [isDivisionDisabled, setIsDivisionDisabled] = React.useState(true);
@@ -124,121 +128,115 @@ const ProjectInfo = ({
 
   // Update the highlight and dropdown disabled properties as needed.
   React.useEffect(() => {
-    if (opCrmID) {
-      if (isNonNil(crmData)) {
-        // Check if project segment data maps but CRM segment data doesn't.
-        if (
-          segmentOptions?.some(segmentOption => segmentOption.value === segment) &&
-          !segmentOptions?.some(
-            segmentOption => segmentOption.value === crmData?.segment
-          )
-        ) {
-          // Project segment data was not replaced, but
-          // make field editable.
-          setIsSegmentHighlighted(false);
-          setIsSegmentDisabled(false);
-        } else {
-          // Replace project segment data with CRM data.
-          setSegment(crmData?.segment);
-          // Check if new segment data maps.
-          if (segmentOptions?.some(segmentOption => segmentOption.value === segment)) {
-            // Project segment data replaced by CRM maps, turn off
-            // highlight and disable field.
-            setIsSegmentHighlighted(false);
-            setIsSegmentDisabled(true);
-          } else {
-            // Project segment data replaced by CRM doesn't map, turn on
-            // highlight and make field editable.
-            setIsSegmentHighlighted(true);
-            setIsSegmentDisabled(false);
-          }
-        }
-
-        // Check if project sector data maps but CRM sector data doesn't.
-        if (sectors?.includes(sector) && !sectors?.includes(crmData?.sector)) {
-          // Project sector data was not replaced, but
-          // make field editable.
-          setIsSectorHighlighted(false);
-          setIsSectorDisabled(false);
-        } else {
-          // Replace project sector data with CRM data.
-          setSector(crmData?.sector);
-          // Check if new sector data maps.
-          if (sectors?.includes(sector)) {
-            // Project sector data replaced by CRM maps, turn off
-            // highlight and disable field.
-            setIsSectorHighlighted(false);
-            setIsSectorDisabled(true);
-          } else {
-            // Project sector data replaced by CRM doesn't map, turn on
-            // highlight and make field editable.
-            setIsSectorHighlighted(true);
-            setIsSectorDisabled(false);
-          }
-        }
-
-        // Check if project division data maps but CRM division data doesn't.
-        if (divisions?.includes(division) && !divisions?.includes(crmData?.division)) {
-          // Project division data was not replaced, but
-          // make field editable.
-          setIsDivisionHighlighted(false);
-          setIsDivisionDisabled(false);
-        } else {
-          // Replace project division data with CRM data.
-          setDivision(crmData?.division);
-          // Check if new division data maps.
-          if (divisions?.includes(division)) {
-            // Project division data replaced by CRM maps, turn off
-            // highlight and disable field.
-            setIsDivisionHighlighted(false);
-            setIsDivisionDisabled(true);
-          } else {
-            // Project division data replaced by CRM doesn't map, turn on
-            // highlight and make field editable.
-            setIsDivisionHighlighted(true);
-            setIsDivisionDisabled(false);
-          }
-        }
+    if ((paNumber && isNonNil(pmeoData)) || (opCrmID && isNonNil(crmData))) {
+      if (isNonNil(paNumber)) {
+        // If project type has PA Number or has both PA Number and
+        // CRM ID, set payload data with PMEO data.
+        setPayloadSegment(pmeoData?.segment);
+        setPayloadSector(pmeoData?.sector);
+        setPayloadDivision(pmeoData?.division);
+      } else {
+        // If project has just CRM ID, set payload data with
+        // CRM data.
+        setPayloadSegment(crmData?.segment);
+        setPayloadSector(crmData?.sector);
+        setPayloadDivision(crmData?.division);
       }
-    } else {
-      // No opportunity/CRM ID
 
-      // Check if project segment data maps.
-      if (segment) {
+      // Check if project segment data maps but payloadSegment doesn't.
+      if (
+        segmentOptions?.some(segmentOption => segmentOption.value === segment) &&
+        !segmentOptions?.some(segmentOption => segmentOption.value === payloadSegment)
+      ) {
+        // Don't replace project segment data, but
+        // make field editable.
+        setIsSegmentHighlighted(false);
+        setIsSegmentDisabled(false);
+      } else {
+        // Replace project segment data with payloadSegment data.
+        setSegment(payloadSegment);
+        // Check if new segment data maps.
         if (segmentOptions?.some(segmentOption => segmentOption.value === segment)) {
+          // Project segment data replaced with payloadSegment maps, turn off
+          // highlight and disable field.
           setIsSegmentHighlighted(false);
           setIsSegmentDisabled(true);
         } else {
+          // Project segment data replaced with payloadSegment doesn't map, turn on
+          // highlight and make field editable.
           setIsSegmentHighlighted(true);
           setIsSegmentDisabled(false);
         }
       }
-      // Check if project sector data maps.
-      if (sector) {
+
+      // Check if project sector data maps but payloadSector doesn't.
+      if (sectors?.includes(sector) && !sectors?.includes(payloadSector)) {
+        // Project sector data was not replaced, but
+        // make field editable.
+        setIsSectorHighlighted(false);
+        setIsSectorDisabled(false);
+      } else {
+        // Replace project sector data with payloadSector data.
+        setSector(payloadSector);
+        // Check if new sector data maps.
         if (sectors?.includes(sector)) {
+          // Project sector data replaced with payloadSector maps, turn off
+          // highlight and disable field.
           setIsSectorHighlighted(false);
           setIsSectorDisabled(true);
         } else {
+          // Project sector data replaced with payloadSector doesn't map, turn on
+          // highlight and make field editable.
           setIsSectorHighlighted(true);
           setIsSectorDisabled(false);
         }
       }
-      // Check if project division data maps.
-      if (division) {
+
+      // Check if project division data maps but payloadDivision data doesn't.
+      if (divisions?.includes(division) && !divisions?.includes(payloadDivision)) {
+        // Project division data was not replaced, but
+        // make field editable.
+        setIsDivisionHighlighted(false);
+        setIsDivisionDisabled(false);
+      } else {
+        // Replace project division data with payloadDivision data.
+        setDivision(payloadDivision);
+        // Check if new division data maps.
         if (divisions?.includes(division)) {
+          // Project division data replaced with payloadDivision maps, turn off
+          // highlight and disable field.
           setIsDivisionHighlighted(false);
           setIsDivisionDisabled(true);
         } else {
+          // Project division data replaced with payloadDivision doesn't map, turn on
+          // highlight and make field editable.
           setIsDivisionHighlighted(true);
           setIsDivisionDisabled(false);
         }
       }
     }
-  }, [crmData, sectors, divisions, segment, sector, division]);
+  }, [
+    pmeoData,
+    crmData,
+    payloadSegment,
+    payloadSector,
+    payloadDivision,
+    segmentOptions,
+    sectors,
+    divisions,
+    segment,
+    sector,
+    division,
+  ]);
 
   React.useEffect(() => {
-    // Reset disabled and highlight state variables for when a new project
+    // Reset state variables for when a new project
     // is loaded without reloading page.
+
+    setPayloadSegment("");
+    setPayloadSector("");
+    setPayloadDivision("");
+
     setIsSegmentDisabled(true);
     setIsSectorDisabled(true);
     setIsDivisionDisabled(true);
