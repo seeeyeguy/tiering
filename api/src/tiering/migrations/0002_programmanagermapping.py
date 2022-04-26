@@ -17,7 +17,6 @@ class Migration(migrations.Migration):
                 ('pa_number', models.CharField(db_column='PROJECT_ID', max_length=15, primary_key=True, serialize=False)),
                 ('project_desc', models.CharField(blank=True, db_column='PROJECT_DESC', max_length=50, null=True)),
                 ('project_status', models.CharField(blank=True, db_column='PROJECT_STATUS', max_length=1, null=True)),
-                ('contract_number', models.CharField(blank=True, db_column='CONTRACT_NUMBER', max_length=50, null=True)),
                 ('contract_status', models.CharField(blank=True, db_column='CONTRACT_STATUS', max_length=20, null=True)),
                 ('project_type', models.CharField(blank=True, db_column='PROJECT_TYPE', max_length=10, null=True)),
                 ('contr_value', models.DecimalField(blank=True, db_column='Contr Value', decimal_places=4, max_digits=19, null=True)),

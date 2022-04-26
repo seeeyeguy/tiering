@@ -46,7 +46,6 @@ class RevisionTestCase(APITestCase):
             is_active=True,
             is_active_locked=False,
             opportunity_id=None,
-            contract_number=None,
             pa_number="4NTR",
             proj_description="Antares",
             segment="SAS",

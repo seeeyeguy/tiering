@@ -44,7 +44,6 @@ class ProjectTable(models.Model):
     capital_proposal = models.FloatField(blank=True, null=True)
     combined_score = models.FloatField(null=True)
     comments = models.TextField(blank=True, null=True)
-    contract_number = models.CharField(max_length=50, blank=True, null=True)
     contract_type = models.TextField(blank=True, null=True)
     contract_value = models.FloatField(null=True)
     contracts_manager = models.TextField(blank=True, null=True)
