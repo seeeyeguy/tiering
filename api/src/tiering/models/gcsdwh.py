@@ -155,12 +155,8 @@ class HomeCASMapping(GCSDWHModel):
     employee_email = models.CharField(
         db_column="Employee_email", max_length=70, blank=True, null=True
     )
-    company = models.CharField(
-        db_column="Company", max_length=5, blank=True, null=True
-    )
-    segment = models.CharField(
-        db_column="SEGMENT", max_length=5, blank=True, null=True
-    )
+    company = models.CharField(db_column="Company", max_length=5, blank=True, null=True)
+    segment = models.CharField(db_column="SEGMENT", max_length=5, blank=True, null=True)
 
     class Meta:
         """Internal model info for vw_PMO_SAS_Home_CAS contents in Tiering"""
