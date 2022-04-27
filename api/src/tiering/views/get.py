@@ -203,35 +203,36 @@ def get_unmapped_crm_divisions_wrapper(user_email, start_formatted, end_formatte
             ):
                 unmapped_divisions["divisions"].append(division)
 
-    # If there are unmapped CRM divisions, then send an email to the user
-    email_info = f"\nUnmapped Divisions from {start_formatted} to {end_formatted}\n"
-    if unmapped_divisions:
-        try:
+    try:
+        # If there are unmapped CRM divisions, then send an email to the user
+        email_info = f"\nUnmapped Divisions from {start_formatted} to {end_formatted}"
+        if unmapped_divisions:
             LOGGER.info("Unmapped CRM Divisions: %s", unmapped_divisions)
 
             # Construct the message details to notify of unmapped divisions
             divisions = unmapped_divisions["divisions"]
             email_info = f"{email_info}Division(s): {divisions}"
 
-        except (IndexError, TypeError, Exception) as exc:
-            LOGGER.error(
-                """
-                The following error: %s, ocurred when trying to send notification
-                email to dev engineers and stakeholder(s).
-                """,
-                exc,
-            )
-    else:
-        email_info = f"{email_info}No unmapped Divisions in date range."
+        else:
+            email_info = f"{email_info}No unmapped Divisions in date range."
 
-    send_email(
-        project=None,
-        use_case="unmapped_crm_values",
-        TO=user_email,
-        message_details=email_info,
-        force_send_email=False,
-        files=None,
-    )
+        send_email(
+            project=None,
+            use_case="unmapped_crm_values",
+            TO=user_email,
+            message_details=email_info,
+            force_send_email=False,
+            files=None,
+        )
+
+    except (IndexError, TypeError, Exception) as exc:
+        LOGGER.error(
+            """
+            The following error: %s, ocurred when trying to send notification
+            email to dev engineers and stakeholder(s).
+            """,
+            exc,
+        )
 
 
 @csrf_exempt
@@ -260,6 +261,10 @@ def get_unmapped_crm_divisions(request):
     start_formatted = start_date[: start_date.index("T")]
     end_formatted = end_date[: end_date.index("T")]
 
+    if start_formatted > end_formatted:
+        LOGGER.error("Start date is after end date.")
+        return HttpResponse(status=400)
+
     LOGGER.info("Date range for ingest: %s to %s", start_formatted, end_formatted)
 
     try:
@@ -285,8 +290,8 @@ def get_unmapped_crm_divisions(request):
             timeout=1800,
         )
 
+        return HttpResponse(status=200)
+
     except Exception as err:
         LOGGER.error("Error in getting unmapped CRM divisions:\n%s", err)
         return HttpResponse(status=502)
-
-    return HttpResponse(status=200)

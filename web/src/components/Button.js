@@ -12,6 +12,7 @@ export const BUTTON_STATE = Object.freeze({
   PROCESS_STARTED: 5,
   PROCESS_FAILED: 6,
   PROCESS_SUCCESS: 7,
+  DATE_ERROR: 8,
 });
 
 const StyledButton = styled.button`
@@ -70,18 +71,25 @@ const Button = ({ children, status, color = null, ...rest }) => {
           Process started, please allow time to finish
         </StyledButton>
       );
-      case BUTTON_STATE.PROCESS_FAILED:
+    case BUTTON_STATE.PROCESS_FAILED:
       return (
         <StyledButton className="button is-danger" {...rest} disabled>
           <StyledIcon icon={faFileDownload} />
           Process failed
         </StyledButton>
       );
-      case BUTTON_STATE.PROCESS_SUCCESS:
+    case BUTTON_STATE.PROCESS_SUCCESS:
       return (
         <StyledButton className="button is-success" {...rest} disabled>
           <StyledIcon icon={faCheck} />
           Process Successful
+        </StyledButton>
+      );
+    case BUTTON_STATE.DATE_ERROR:
+      return (
+        <StyledButton className="button is-danger" {...rest} disabled>
+          <StyledIcon icon={faCheck} />
+          Error with date range
         </StyledButton>
       );
 

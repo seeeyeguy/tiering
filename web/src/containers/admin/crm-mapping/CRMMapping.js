@@ -97,8 +97,12 @@ const CRMMapping = () => {
       .then(async () => await sleep(2000))
       .then(() => setButtonUnmappedCRMDivisions(BUTTON_STATE.STANDBY))
       .catch(async err => {
-        console.error(`ERROR: ${err}`);
-        setButtonUnmappedCRMDivisions(BUTTON_STATE.PROCESS_FAILED);
+        console.log(err);
+        if (err.response.status === 400) {
+          setButtonUnmappedCRMDivisions(BUTTON_STATE.DATE_ERROR);
+        } else {
+          setButtonUnmappedCRMDivisions(BUTTON_STATE.PROCESS_FAILED);
+        }
         await sleep(2000);
         setButtonUnmappedCRMDivisions(BUTTON_STATE.STANDBY);
       });
@@ -139,6 +143,14 @@ const CRMMapping = () => {
           <p>
             <b>Validate CRM Mapping: </b>
             Verify that current CRM-Tiering mapping file is correct.
+          </p>
+          <p>
+            <b>Email Unmapped Divisions: </b>
+            Emails a list of unmapped divisions in the given date range.
+            <ul>
+              <li>Note: Long date ranges will take a long time to process.</li>
+              <li>Set the start date before the end date.</li>
+            </ul>
           </p>
         </Column>
       </TitledBox>
@@ -184,7 +196,7 @@ const CRMMapping = () => {
         />
       </Column>
       <DownloadButton
-        title="Export Unmapped Divisions"
+        title="Email Unmapped Divisions"
         color="is-info"
         downloadButtonOnClick={emailUnmappedCRMDivisions}
         status={buttonUnmappedCRMDivisions}
