@@ -23,6 +23,10 @@ class Migration(migrations.Migration):
                     ),
                 ),
                 ("opportunity_id", models.TextField(blank=True, null=True)),
+                (
+                    "contract_number",
+                    models.CharField(blank=True, max_length=50, null=True),
+                ),
                 ("pa_number", models.CharField(blank=True, max_length=50, null=True)),
                 ("proj_description", models.TextField()),
                 ("segment", models.CharField(max_length=50)),

@@ -15,6 +15,9 @@ class ProgramManagerMapping(GCSDWHModel):
     project_status = models.CharField(
         db_column="PROJECT_STATUS", max_length=1, blank=True, null=True
     )
+    contract_number = models.CharField(
+        db_column="CONTRACT_NUMBER", max_length=50, blank=True, null=True
+    )
     contract_status = models.CharField(
         db_column="CONTRACT_STATUS", max_length=20, blank=True, null=True
     )
