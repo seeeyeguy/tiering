@@ -1,7 +1,11 @@
 import React from "react";
 import styled from "styled-components";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faCheck, faFileDownload } from "@fortawesome/free-solid-svg-icons";
+import {
+  faCheck,
+  faFileDownload,
+  faMinusCircle,
+} from "@fortawesome/free-solid-svg-icons";
 
 export const BUTTON_STATE = Object.freeze({
   PROCESSING: 0,
@@ -88,7 +92,7 @@ const Button = ({ children, status, color = null, ...rest }) => {
     case BUTTON_STATE.DATE_ERROR:
       return (
         <StyledButton className="button is-danger" {...rest} disabled>
-          <StyledIcon icon={faCheck} />
+          <StyledIcon icon={faMinusCircle} />
           Error with date range
         </StyledButton>
       );

@@ -205,7 +205,7 @@ def get_unmapped_crm_divisions_wrapper(user_email, start_formatted, end_formatte
 
     try:
         # If there are unmapped CRM divisions, then send an email to the user
-        email_info = f"\nUnmapped Divisions from {start_formatted} to {end_formatted}"
+        email_info = f"\nUnmapped Divisions from {start_formatted} to {end_formatted}\n"
         if unmapped_divisions:
             LOGGER.info("Unmapped CRM Divisions: %s", unmapped_divisions)
 
@@ -287,7 +287,7 @@ def get_unmapped_crm_divisions(request):
             get_unmapped_crm_divisions_wrapper,
             args=(user_email, start_formatted, end_formatted),
             meta={"job_name": GET_UNMAPPED_DIVISIONS_JOB_NAME},
-            timeout=1800,
+            timeout=7200,
         )
 
         return HttpResponse(status=200)
