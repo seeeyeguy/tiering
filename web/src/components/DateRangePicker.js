@@ -14,7 +14,14 @@ import { formatDate, parseDate } from "react-day-picker/moment";
  * here: https://react-day-picker.js.org/examples/input-from-to
  */
 
-const DateRangePicker = ({ startDate, setStartDate, endDate, setEndDate }) => {
+const DateRangePicker = ({
+  startDate,
+  setStartDate,
+  endDate,
+  setEndDate,
+  earliestDate = "",
+  latestDate = "",
+}) => {
   const modifiers = { start: startDate, end: endDate };
 
   return (
@@ -30,7 +37,10 @@ const DateRangePicker = ({ startDate, setStartDate, endDate, setEndDate }) => {
           parseDate={parseDate}
           dayPickerProps={{
             selectedDays: [startDate, { from: startDate, to: endDate }],
-            disabledDays: { after: endDate },
+            disabledDays: {
+              after: endDate,
+              before: earliestDate,
+            },
             toMonth: endDate,
             modifiers,
             numberOfMonths: 2,
@@ -51,7 +61,10 @@ const DateRangePicker = ({ startDate, setStartDate, endDate, setEndDate }) => {
             parseDate={parseDate}
             dayPickerProps={{
               selectedDays: [startDate, { from: startDate, to: endDate }],
-              disabledDays: { before: startDate },
+              disabledDays: {
+                before: startDate,
+                after: latestDate,
+              },
               modifiers,
               month: startDate,
               fromMonth: startDate,
