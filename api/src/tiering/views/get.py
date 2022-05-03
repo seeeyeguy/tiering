@@ -5,10 +5,7 @@ from datetime import date
 from django.views.decorators.csrf import csrf_exempt
 import pandas as pd
 
-from dsa_auth.decorators import (
-    tiering_admins_only,
-    use_authentication,
-)
+from dsa_auth.decorators import tiering_admins_only, use_authentication
 from score_calculator.views.export import create_file_download_http_response
 from tiering.models.IngestLog import IngestLog
 from tiering.utils.connection_utils import (
@@ -130,7 +127,7 @@ def get_crm_mapping_export(request):
         {
             "crm_field": "CRM Field",
             "crm_value": "CRM Value",
-            "tiering_ui_value": "Tiering UI Value"
+            "tiering_ui_value": "Tiering UI Value",
         },
         axis=1,
     )
