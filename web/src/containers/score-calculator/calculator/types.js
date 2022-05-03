@@ -10,6 +10,7 @@ export type CalculatorState = {
   capital_proposal: number | null,
   combined_score: number | null,
   comments: string | null,
+  contract_number: string | number | null,
   contract_type: string | null,
   contract_value: number | null,
   contracts_manager_email: string[] | null,
