@@ -19,6 +19,7 @@ const defaultState = {
   capital_proposal: null,
   combined_score: null,
   comments: "",
+  contract_number: null,
   contract_type: null,
   contract_value: null,
   contracts_manager: "Not Specified",

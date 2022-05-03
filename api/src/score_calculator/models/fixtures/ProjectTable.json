@@ -4,6 +4,7 @@
     "pk": 1,
     "fields": {
       "opportunity_id": null,
+      "contract_number": null,
       "pa_number": "90TR",
       "proj_description": "Tiering",
       "segment": "SAS",
@@ -68,6 +69,7 @@
     "pk": 2,
     "fields": {
       "opportunity_id": null,
+      "contract_number": null,
       "pa_number": "CR41",
       "proj_description": "Risk Assessment",
       "segment": "SAS",
@@ -132,6 +134,7 @@
     "pk": 3,
     "fields": {
       "opportunity_id": null,
+      "contract_number": null,
       "pa_number": "70AE",
       "proj_description": "PIM",
       "segment": "SAS",
@@ -196,6 +199,7 @@
     "pk": 4,
     "fields": {
       "opportunity_id": null,
+      "contract_number": null,
       "pa_number": "1234",
       "proj_description": "Saucony Constellation",
       "segment": "SAS",
