@@ -16,6 +16,7 @@ const api = {
       GET_CONN_STATUS: "/tiering/v1/get_conn_status",
       GET_PIM_INGEST_STATS: "/tiering/v1/get_pim_ingest_stats",
       GET_CRM_MAPPINGS: "/tiering/v1/get_crm_mapping_export",
+      GET_UNMAPPED_CRM_DIVISIONS: "/tiering/v1/get_unmapped_crm_divisions",
       VALIDATE_CRM_MAPPINGS: "/tiering/v1/validate_crm_mappings",
       UPDATE_CRM_MAPPINGS: "/tiering/v1/update_crm_mappings",
     },
