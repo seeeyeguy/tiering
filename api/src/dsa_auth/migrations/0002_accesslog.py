@@ -27,6 +27,7 @@ class Migration(migrations.Migration):
                 ("action", models.CharField(max_length=64)),
                 ("ip", models.GenericIPAddressField(default=None, null=True)),
                 ("userName", models.CharField(max_length=256, null=True)),
+                ("date", models.DateTimeField(auto_now_add=True)),
             ],
             options={"db_table": "additional_access_log", "managed": True},
         )

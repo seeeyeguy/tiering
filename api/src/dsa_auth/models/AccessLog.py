@@ -16,10 +16,11 @@ class AccessLog(models.Model):
 
     action = models.CharField(max_length=64)
     ip = models.GenericIPAddressField(null=True, default=None)
-    username = username = models.CharField(max_length=256, null=True)
+    username = models.CharField(max_length=256, null=True)
+    date = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"{self.action} - {self.username} - {self.ip}"
+        return f"{self.action} - {self.username} - {self.ip} - {self.date}"
 
     class Meta:
         managed = True
@@ -35,7 +36,9 @@ def user_logged_in_callback(sender, request, user, **kwargs):
     """
 
     ip = request.META.get("REMOTE_ADDR")
-    AccessLog.objects.create(action="user_logged_in", ip=ip, username=user.username)
+    AccessLog.objects.create(
+        action="user_logged_in", ip=ip, username=getattr(user, "username", None)
+    )
 
 
 @receiver(user_logged_out)
@@ -46,7 +49,9 @@ def user_logged_out_callback(sender, request, user, **kwargs):
     """
 
     ip = request.META.get("REMOTE_ADDR")
-    AccessLog.objects.create(action="user_logged_out", ip=ip, username=user.username)
+    AccessLog.objects.create(
+        action="user_logged_out", ip=ip, username=getattr(user, "username", None)
+    )
 
 
 @receiver(user_login_failed)
