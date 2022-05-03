@@ -92,6 +92,7 @@ def build_sheet(project_group, sheet_name, writer):
     remove_for_program = [
         "bd_manager",
         "bd_manager_email",
+        "contract_number",
         "direct_sales",
         "international_domestic_commercial",
         "l3harris_role",
@@ -106,6 +107,7 @@ def build_sheet(project_group, sheet_name, writer):
     ]
     remove_for_proposal = [
         "opportunity_id",
+        "contract_number",
         "pa_number",
         "start_date",
         "end_date",
