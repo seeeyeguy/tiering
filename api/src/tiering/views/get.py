@@ -1,11 +1,17 @@
+import json
 import logging
 import os
-from datetime import date
-
+from datetime import date, datetime, timedelta
+from django.http import HttpResponse
 from django.views.decorators.csrf import csrf_exempt
 import pandas as pd
 
+
+import django_rq
+from django_rq import job as job_decorator
+
 from dsa_auth.decorators import tiering_admins_only, use_authentication
+from score_calculator.utils.notification import send_email
 from score_calculator.views.export import create_file_download_http_response
 from tiering.models.IngestLog import IngestLog
 from tiering.utils.connection_utils import (
@@ -15,12 +21,19 @@ from tiering.utils.connection_utils import (
     GCSDWH_CONN,
     OK_STATUS,
 )
-from tiering.utils.crm_utils import get_crm_mappings
+from tiering.utils.crm_utils import (
+    get_crm_mappings,
+    get_crm_records_in_range,
+    get_crm_division,
+)
 from tiering.utils.excel_utils import autofit_columns
 from tiering.utils.pmo_exception import PMOException
 from tiering.utils.view_decorators import json_view
 
 LOGGER = logging.getLogger(__name__)
+
+NUM_MIN_DELAY = 1
+GET_UNMAPPED_DIVISIONS_JOB_NAME = "get_unmapped_divisions"
 
 
 @csrf_exempt
@@ -156,3 +169,130 @@ def get_crm_mapping_export(request):
     writer.save()
 
     return create_file_download_http_response(TMP_FILE_NAME)
+
+
+@job_decorator("default")
+def get_unmapped_crm_divisions_wrapper(user_email, start_formatted, end_formatted):
+    """
+    Looks at each CRM record within date range and finds any CRM divisions that are
+    not mapped. Sends an email to user if unmapped divisions have been discovered.
+
+    timeout arg allows this function to run for a longer time before timing out.
+    This is done because filtering through CRM records takes a long time, especially
+    when filtering through months of data.
+
+    Parameters:
+    * user_email: User email to notify of unmapped divisions
+    * start_formatted: Date to begin searching for CRM records
+    * end_formatted: Date to end searching for CRM records
+    """
+
+    # Will store CRM divisions that are not mapped
+    unmapped_divisions = {"divisions": []}
+
+    # Will store crm records within date range
+    crm_records = get_crm_records_in_range(start_formatted, end_formatted)
+
+    for crm_record in crm_records:
+        mapped_division = get_crm_division(crm_record.business_area)
+
+        if crm_record.business_area:
+            # Check unmapped divisions
+            division = crm_record.business_area
+            if not mapped_division and (
+                division not in unmapped_divisions["divisions"]
+            ):
+                unmapped_divisions["divisions"].append(division)
+
+    try:
+        # If there are unmapped CRM divisions, then send an email to the user
+        email_info = f"\nUnmapped Divisions from {start_formatted} to {end_formatted}\n"
+        if unmapped_divisions:
+            LOGGER.info("Unmapped CRM Divisions: %s", unmapped_divisions)
+
+            # Construct the message details to notify of unmapped divisions
+            divisions = unmapped_divisions["divisions"]
+            email_info = f"{email_info}Division(s): {divisions}"
+
+        else:
+            email_info = f"{email_info}No unmapped Divisions in date range."
+
+        send_email(
+            project=None,
+            use_case="unmapped_crm_values",
+            TO=user_email,
+            message_details=email_info,
+            force_send_email=False,
+            files=None,
+        )
+
+    except (IndexError, TypeError, Exception) as exc:
+        LOGGER.error(
+            """
+            The following error: %s, ocurred when trying to send notification
+            email to dev engineers and stakeholder(s).
+            """,
+            exc,
+        )
+
+
+@csrf_exempt
+@use_authentication
+@tiering_admins_only
+def get_unmapped_crm_divisions(request):
+    """
+    Schedules job for detecting unmapped CRM divisions
+
+    Parameters from request:
+    * start_date: Date to begin searching for CRM records
+    * end_date: Date to end searching for CRM records
+    * email_list: List of emails to notify of unmapped divisions
+    """
+
+    use_email = getattr(request, "user") and (str(request.user) != "AnonymousUser")
+    user_email = [str(request.user)] if use_email else []
+
+    data = json.load(request)
+
+    start_date = data["start_date"]
+    end_date = data["end_date"]
+
+    # Format dates so they can be used to get CRM records
+    # e.g. 2022-04-19T15:03:23.948Z -> 2022-04-19
+    start_formatted = start_date[: start_date.index("T")]
+    end_formatted = end_date[: end_date.index("T")]
+
+    if start_formatted > end_formatted:
+        LOGGER.error("Start date is after end date.")
+        return HttpResponse(status=400)
+
+    LOGGER.info("Date range for ingest: %s to %s", start_formatted, end_formatted)
+
+    try:
+        scheduler = django_rq.get_scheduler("default")
+        scheduled_time = datetime.now() + timedelta(minutes=NUM_MIN_DELAY)
+
+        # Ensure only one of these jobs is running.
+        # Delete older jobs.
+        jobs = scheduler.get_jobs()
+        for job in jobs:
+            if (
+                "job_name" in job.meta
+                and job.meta["job_name"] == GET_UNMAPPED_DIVISIONS_JOB_NAME
+            ):
+                job.delete()
+
+        # Schedule new job for getting unmapped CRM divisions
+        scheduler.schedule(
+            scheduled_time,
+            get_unmapped_crm_divisions_wrapper,
+            args=(user_email, start_formatted, end_formatted),
+            meta={"job_name": GET_UNMAPPED_DIVISIONS_JOB_NAME},
+            timeout=7200,
+        )
+
+        return HttpResponse(status=200)
+
+    except Exception as err:
+        LOGGER.error("Error in getting unmapped CRM divisions:\n%s", err)
+        return HttpResponse(status=502)

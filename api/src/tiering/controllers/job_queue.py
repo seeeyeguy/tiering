@@ -1,9 +1,10 @@
 from datetime import timedelta, datetime
 import logging
 
+# pylint: disable=no-name-in-module
+from pyodbc import Error as pyodbc_error
 import django_rq
 from django_rq import job as job_decorator
-from pyodbc import Error as pyodbc_error
 
 from score_calculator.models.ProjectTable import ProjectTable
 from score_calculator.utils.notification import send_email
@@ -102,6 +103,7 @@ def enqueue_job(
     if job_function_args is None:
         job_function_args = {"project_id": project_id}
 
-    scheduler.enqueue_at(
-        scheduled_time, job_function, project_id, meta=job_function_args
-    )
+    if project_id:
+        scheduler.enqueue_at(
+            scheduled_time, job_function, project_id, meta=job_function_args
+        )
