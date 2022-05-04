@@ -8,3 +8,4 @@ PATH=/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/app
 0 7 * * * python /app/manage.py runscript score_calculator.cron.update_external_fields
 0 * * * * python /app/manage.py runscript score_calculator.cron.recalculate_complete_export > /var/log/recalculate_complete_export.log
 0 11 * * 1 python /app/manage.py runscript tiering.cron.detect_unmapped_crm_values
+0 4 * * * python /app/manage.py runscript dsa_auth.cron.cleanup_access_logs
