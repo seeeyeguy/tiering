@@ -2,10 +2,11 @@ import json
 import logging
 import os
 from datetime import date, datetime, timedelta
-import pandas as pd
-
 from django.http import HttpResponse
 from django.views.decorators.csrf import csrf_exempt
+import pandas as pd
+
+
 import django_rq
 from django_rq import job as job_decorator
 
