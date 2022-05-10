@@ -75,7 +75,7 @@ const defaultState = {
 /**
  * Merges default state for `calculatorSlice` with the provided initial state to create
  * a new state object.
- * @param init Intial calculator state data.
+ * @param init Initial calculator state data.
  */
 export function createState(init = {}) {
   return { ...defaultState, ...init };
@@ -113,7 +113,9 @@ export const calculatorSlice = createSlice({
         const paNumber = arg.originalArgs?.pa_number ?? null;
         if (isNonNil(paNumber) && paNumber === slice.pa_number) {
           Object.keys(payload).forEach(key => {
-            slice[key] = payload[key];
+            if (key !== "segment" && key !== "sector" && key !== "division") {
+              slice[key] = payload[key];
+            }
           });
         }
       }
@@ -126,7 +128,9 @@ export const calculatorSlice = createSlice({
         const crm_id = arg.originalArgs?.crm_id ?? null;
         if (isNonNil(crm_id) && crm_id === slice.opportunity_id) {
           Object.keys(payload).forEach(key => {
-            slice[key] = payload[key];
+            if (key !== "segment" && key !== "sector" && key !== "division") {
+              slice[key] = payload[key];
+            }
           });
         }
       }

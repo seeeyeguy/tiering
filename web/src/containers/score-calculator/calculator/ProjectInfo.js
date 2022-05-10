@@ -68,8 +68,11 @@ const ProjectInfo = ({
   paNumber,
   opCrmID,
   sector,
+  setSector,
   segment,
+  setSegment,
   division,
+  setDivision,
   majorProgram,
   businessUnit,
   searchProjectsModalVisible,
@@ -110,6 +113,140 @@ const ProjectInfo = ({
   const [divisions, setDivisions] = React.useState([]);
 
   const [_mode, setMode] = React.useState(null);
+
+  const [payloadSegment, setPayloadSegment] = React.useState("");
+  const [payloadSector, setPayloadSector] = React.useState("");
+  const [payloadDivision, setPayloadDivision] = React.useState("");
+
+  const [isSegmentDisabled, setIsSegmentDisabled] = React.useState(true);
+  const [isSectorDisabled, setIsSectorDisabled] = React.useState(true);
+  const [isDivisionDisabled, setIsDivisionDisabled] = React.useState(true);
+
+  const [isSegmentHighlighted, setIsSegmentHighlighted] = React.useState(false);
+  const [isSectorHighlighted, setIsSectorHighlighted] = React.useState(false);
+  const [isDivisionHighlighted, setIsDivisionHighlighted] = React.useState(false);
+
+  React.useEffect(() => {
+    setPayloadSegment("");
+    setPayloadSector("");
+    setPayloadDivision("");
+    if (isNonNil(paNumber)) {
+      // If project type has PA Number or has both PA Number and
+      // CRM ID, set payload data with PMEO data.
+      if (isNonNil(pmeoData?.segment)) setPayloadSegment(pmeoData?.segment);
+      if (isNonNil(pmeoData?.sector)) setPayloadSector(pmeoData?.sector);
+      if (isNonNil(pmeoData?.division)) setPayloadDivision(pmeoData?.division);
+    } else {
+      // If project has just CRM ID, set payload data with
+      // CRM data.
+      setPayloadSegment(crmData?.segment);
+      setPayloadSector(crmData?.sector);
+      setPayloadDivision(crmData?.division);
+    }
+  }, [pmeoData, crmData]);
+
+  React.useEffect(() => {
+    // Only replace org fields with payload data if project data doesn't map
+    // or payload data maps.
+    if (
+      !segmentOptions?.some(segmentOption => segmentOption.value === segment) ||
+      segmentOptions?.some(segmentOption => segmentOption.value === payloadSegment)
+    ) {
+      if (payloadSegment) setSegment(payloadSegment);
+    }
+    if (!sectors?.includes(sector) || sectors?.includes(payloadSector)) {
+      if (payloadSector) setSector(payloadSector);
+    }
+    if (!divisions?.includes(division) || divisions?.includes(payloadDivision)) {
+      if (payloadDivision) setDivision(payloadDivision);
+    }
+  }, [payloadSegment, payloadSector, payloadDivision]);
+
+  // Update the highlight and dropdown disabled properties accordingly.
+  React.useEffect(() => {
+    // Check if project segment data maps but payloadSegment doesn't.
+    if (
+      segmentOptions?.some(segmentOption => segmentOption.value === segment) &&
+      !segmentOptions?.some(segmentOption => segmentOption.value === payloadSegment)
+    ) {
+      // Don't replace project segment data, but
+      // make field editable.
+      setIsSegmentHighlighted(false);
+      setIsSegmentDisabled(false);
+    } else {
+      // Check if new segment replaced with payloadSegment maps.
+      if (segmentOptions?.some(segmentOption => segmentOption.value === segment)) {
+        // Project segment data replaced with payloadSegment maps, turn off
+        // highlight and disable field.
+        setIsSegmentHighlighted(false);
+        setIsSegmentDisabled(true);
+      } else {
+        // Project segment data replaced with payloadSegment doesn't map, turn on
+        // highlight and make field editable.
+        setIsSegmentHighlighted(true);
+        setIsSegmentDisabled(false);
+      }
+    }
+
+    // Check if project sector data maps but payloadSector doesn't.
+    if (sectors?.includes(sector) && !sectors?.includes(payloadSector)) {
+      // Project sector data was not replaced, but
+      // make field editable.
+      setIsSectorHighlighted(false);
+      setIsSectorDisabled(false);
+    } else {
+      // Check if new sector replaced with payloadSector maps.
+      if (sectors?.includes(sector)) {
+        // Project sector data replaced with payloadSector maps, turn off
+        // highlight and disable field.
+        setIsSectorHighlighted(false);
+        setIsSectorDisabled(true);
+      } else {
+        // Project sector data replaced with payloadSector doesn't map, turn on
+        // highlight and make field editable.
+        setIsSectorHighlighted(true);
+        setIsSectorDisabled(false);
+      }
+    }
+
+    // Check if project division data maps but payloadDivision data doesn't.
+    if (divisions?.includes(division) && !divisions?.includes(payloadDivision)) {
+      // Project division data was not replaced, but
+      // make field editable.
+      setIsDivisionHighlighted(false);
+      setIsDivisionDisabled(false);
+    } else {
+      // Check if new division replaced with payloadDivision maps.
+      if (divisions?.includes(division)) {
+        // Project division data replaced with payloadDivision maps, turn off
+        // highlight and disable field.
+        setIsDivisionHighlighted(false);
+        setIsDivisionDisabled(true);
+      } else {
+        // Project division data replaced with payloadDivision doesn't map, turn on
+        // highlight and make field editable.
+        setIsDivisionHighlighted(true);
+        setIsDivisionDisabled(false);
+      }
+    }
+  }, [
+    payloadSegment,
+    payloadSector,
+    payloadDivision,
+    sectors,
+    divisions,
+    segment,
+    sector,
+    division,
+  ]);
+
+  React.useEffect(() => {
+    // Reset highlight state variables for when a new project
+    // is loaded without reloading page.
+    setIsSegmentHighlighted(false);
+    setIsSectorHighlighted(false);
+    setIsDivisionHighlighted(false);
+  }, [project]);
 
   React.useEffect(() => {
     if (segment && SegmentSectorDivisionMapping[segment]) {
@@ -252,7 +389,9 @@ const ProjectInfo = ({
             data-testid="projectinfo_pa_number"
           />
           <Select
-            className={segment ? "" : "is-invalid"}
+            className={
+              segment ? (isSegmentHighlighted ? "is-warning" : "") : "is-invalid"
+            }
             isClearable={false}
             title="Segment"
             options={segmentOptions}
@@ -261,11 +400,13 @@ const ProjectInfo = ({
               value: segment,
             }}
             onChange={onFieldChange("segment")}
-            isDisabled={isNonNil(pmeoData?.segment) || isNonNil(crmData?.segment)}
+            isDisabled={isSegmentDisabled}
             data-testid="projectinfo_segment"
           />
           <Select
-            className={division ? "" : "is-invalid"}
+            className={
+              division ? (isDivisionHighlighted ? "is-warning" : "") : "is-invalid"
+            }
             isClearable={false}
             title="Division"
             options={makeSelectOptions(divisions)}
@@ -275,7 +416,7 @@ const ProjectInfo = ({
               value: division,
             }}
             onChange={onFieldChange("division")}
-            isDisabled={isNonNil(pmeoData?.division) || isNonNil(crmData?.division)}
+            isDisabled={isDivisionDisabled}
             data-testid="projectinfo_division"
           />
           <InputField
@@ -339,7 +480,9 @@ const ProjectInfo = ({
             data-testid="projectinfo_crm_id"
           />
           <Select
-            className={sector ? "" : "is-invalid"}
+            className={
+              sector ? (isSectorHighlighted ? "is-warning" : "") : "is-invalid"
+            }
             isClearable={false}
             title="Sector"
             options={makeSelectOptions(sectors)}
@@ -348,7 +491,7 @@ const ProjectInfo = ({
               value: sector,
             }}
             onChange={onFieldChange("sector")}
-            isDisabled={isNonNil(pmeoData?.sector) || isNonNil(crmData?.sector)}
+            isDisabled={isSectorDisabled}
             data-testid="projectinfo_sector"
           />
           <InfoField

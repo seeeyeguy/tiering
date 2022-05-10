@@ -117,6 +117,11 @@ services:
             - GCS_DW_HOST=${GCS_DW_HOST}
             - GCS_DW_USER=${GCS_DW_USER}
             - GCS_DW_PASSWORD=${GCS_DW_PASSWORD}
+            - FDW_DATABASE=${FDW_DATABASE}
+            - FDW_USER=${FDW_USER}
+            - FDW_PASSWORD=${FDW_PASSWORD}
+            - FDW_HOST=${FDW_HOST}
+            - FDW_PORT=${FDW_PORT}
             - OIDC_RP_CLIENT_ID=${OIDC_RP_CLIENT_ID}
             - OIDC_RP_CLIENT_SECRET=${OIDC_RP_CLIENT_SECRET}
             - OIDC_OP_AUTHORIZATION_ENDPOINT=${OIDC_OP_AUTHORIZATION_ENDPOINT}

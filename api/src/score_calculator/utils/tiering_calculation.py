@@ -466,13 +466,13 @@ def calculate_risk_proposal(project):
 def get_tier_proposal(combined_score):
     """Get associated tier based on combined score for Proposals."""
     tier = 0
-    if combined_score < 2.5:
+    if combined_score < 3.1:
         tier = 4
-    elif 2.5 <= combined_score < 5.5:
+    elif 3.1 <= combined_score < 6.5:
         tier = 3
-    elif 5.5 <= combined_score < 8.5:
+    elif 6.5 <= combined_score < 8.49:
         tier = 2
-    elif combined_score >= 8.5:
+    elif combined_score >= 8.49:
         tier = 1
     return tier
 

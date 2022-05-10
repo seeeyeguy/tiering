@@ -33,6 +33,11 @@ urlpatterns = [
         name="get_crm_mapping_export",
     ),
     path(
+        "tiering/v1/get_unmapped_crm_divisions",
+        views.get_unmapped_crm_divisions,
+        name="get_unmapped_crm_divisions",
+    ),
+    path(
         "tiering/v1/validate_crm_mappings",
         views.validate_crm_mappings,
         name="validate_crm_mappings",
