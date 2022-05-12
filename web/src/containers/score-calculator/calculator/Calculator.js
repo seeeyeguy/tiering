@@ -229,9 +229,12 @@ const Calculator = ({ project_id }) => {
             paNumber={state.pa_number}
             opCrmID={state.opportunity_id}
             sector={state.sector}
+            setSector={opt => mutations.updateState({ sector: opt })}
             segment={state.segment}
+            setSegment={opt => mutations.updateState({ segment: opt })}
             projectType={state.project_type}
             division={state.division}
+            setDivision={opt => mutations.updateState({ division: opt })}
             majorProgram={state.mp}
             businessUnit={state.business_unit}
             searchProjectsModalVisible={searchModalVisible}

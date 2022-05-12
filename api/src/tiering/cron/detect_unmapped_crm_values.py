@@ -1,10 +1,10 @@
 from collections import defaultdict
 from datetime import datetime, timedelta
 import json
+import logging
 import pandas as pd
 from xlsxwriter.utility import xl_rowcol_to_cell
 
-from score_calculator.models.ProjectTable import LOGGER
 from score_calculator.utils.notification import send_email
 
 from tiering.settings import DEV_ENGINEERS
@@ -21,6 +21,7 @@ from tiering.utils.crm_utils import (
     get_crm_sector,
 )
 
+LOGGER = logging.getLogger(__name__)
 TWO_PARAMETERS = 2
 TMP_FILE_NAME = "/tmp/crm_tiering_mapping_with_unmapped_values.xlsx"
 
