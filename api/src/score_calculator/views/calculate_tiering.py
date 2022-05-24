@@ -27,7 +27,7 @@ def remove_keys_from_dict(dictionary, keys):
     return dictionary
 
 
-def check_pa_crm_duplicates(project_id, current_pa, current_op_id, save_as_new):
+def check_pa_crm_duplicates(current_pa, current_op_id, save_as_new, project_id=None):
     """
     This function compares the incoming PA Number and CRM ID to the current database
     PA Numbers and CRM IDs. If any duplicate is found, return an error and do not
@@ -38,7 +38,6 @@ def check_pa_crm_duplicates(project_id, current_pa, current_op_id, save_as_new):
     project_op_id_exists = False
 
     if not save_as_new:
-
         # Get if PA Number already exists
         if current_pa:
             project_pa_exists = (
@@ -119,7 +118,7 @@ def calculate_tiering(request):
             project_id = data["project"]
 
             duplicates_exist = check_pa_crm_duplicates(
-                project_id, current_pa, current_op_id, save_as_new
+                current_pa, current_op_id, save_as_new, project_id
             )
 
             if duplicates_exist:
@@ -147,7 +146,7 @@ def calculate_tiering(request):
 
     if save_as_new:
         duplicates_exist = check_pa_crm_duplicates(
-            project_id, current_pa, current_op_id, save_as_new
+            current_pa, current_op_id, save_as_new
         )
 
         if duplicates_exist:
