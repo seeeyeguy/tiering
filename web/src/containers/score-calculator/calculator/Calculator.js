@@ -158,13 +158,11 @@ const Calculator = ({ project_id }) => {
   const saveTiering = async () => {
     setSaveBtnStatus(BUTTON_STATE.PROCESSING);
     try {
-      let result = await mutations.saveTiering({
+      const result = await mutations.saveTiering({
         ...state,
         project,
         last_edited_by: user,
       });
-      let str = JSON.stringify(result, null, 4);
-      console.log(`RESULT: ${str}`);
       if (result.data.status) {
         if (result.data.status === 400) {
           setSaveBtnStatus(BUTTON_STATE.PROCESS_FAILED);
