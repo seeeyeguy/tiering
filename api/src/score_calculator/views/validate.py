@@ -88,7 +88,7 @@ def validate_partial_project(request):
         ):
             return_response = HttpResponse(
                 f"Another project with PA number '{pa}' already exists.",
-                status=status.HTTP_300_MULTIPLE_CHOICES,
+                status=status.HTTP_409_CONFLICT,
             )
 
         # Case name and PA already in use, but not together
@@ -102,9 +102,7 @@ def validate_partial_project(request):
                 f"Projects with PA number '{pa}' and projects with"
                 f" name '{name}' already exists."
             )
-            return_response = HttpResponse(
-                response, status=status.HTTP_300_MULTIPLE_CHOICES
-            )
+            return_response = HttpResponse(response, status=status.HTTP_409_CONFLICT)
 
         # Case PA already in use
         elif len(matching_name_and_PA) != 0:

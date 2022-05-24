@@ -5,26 +5,32 @@ import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.min.css";
 
 import { useAppSelector } from "appStore";
-import Button, { BUTTON_STATE } from "../../../components/Button";
-import { extractEventValue } from "./helpers/extract";
-import ProjectInfo from "./ProjectInfo";
-import CostField, { PROJECT_TYPE } from "./CostFields";
-import ProjectStatus from "./ProjectStatus";
-import ProposalProjectStatus from "./ProposalProjectStatus";
-import Overrides from "./Overrides";
-import ResultsSection from "./ResultsSection";
-import UserIdentification from "./UserIdentification";
-import SelectSaveActionModal from "./SelectSaveActionModal";
-import Comment from "./Comment";
-import { getDefaultProjectOptions, getDefaultProposalOptions } from "./dropdowns";
-import { useDropdowns } from "./hooks/useDropdowns";
-import { useCalculator } from "./hooks/useCalculator";
-import { createState } from "./calcSlice";
+import Button, { BUTTON_STATE } from "components/Button";
+import { extractEventValue } from "containers/score-calculator/calculator/helpers/extract";
+import ProjectInfo from "containers/score-calculator/calculator/ProjectInfo";
+import CostField, {
+  PROJECT_TYPE,
+} from "containers/score-calculator/calculator/CostFields";
+import ProjectStatus from "containers/score-calculator/calculator/ProjectStatus";
+import ProposalProjectStatus from "containers/score-calculator/calculator/ProposalProjectStatus";
+import Overrides from "containers/score-calculator/calculator/Overrides";
+import ResultsSection from "containers/score-calculator/calculator/ResultsSection";
+import UserIdentification from "containers/score-calculator/calculator/UserIdentification";
+import SelectSaveActionModal from "containers/score-calculator/calculator/SelectSaveActionModal";
+import CreateNewProjectModal from "containers/score-calculator/calculator/CreateNewProjectModal.js";
+import Comment from "containers/score-calculator/calculator/Comment";
+import {
+  getDefaultProjectOptions,
+  getDefaultProposalOptions,
+} from "containers/score-calculator/calculator/dropdowns";
+import { useDropdowns } from "containers/score-calculator/calculator/hooks/useDropdowns";
+import { useCalculator } from "containers/score-calculator/calculator/hooks/useCalculator";
+import { createState } from "containers/score-calculator/calculator/calcSlice";
 import {
   validateCostRevenue,
   validateOverride,
   validateRequiredProperties,
-} from "./helpers/validate";
+} from "containers/score-calculator/calculator/helpers/validate";
 
 const sleep = (ms = 3000) => {
   return new Promise(resolve => setTimeout(resolve, ms));
@@ -40,6 +46,8 @@ const Calculator = ({ project_id }) => {
   const [saveBtnStatus, setSaveBtnStatus] = useState(BUTTON_STATE.STANDBY);
   const [isActiveBtnStatus, setIsActiveBtnStatus] = useState(BUTTON_STATE.STANDBY);
   const [forceCreateNew, setForceCreateNew] = useState(false);
+  const [paSaveSuccess, setPaSaveSuccess] = useState(true);
+  const [crmSaveSuccess, setCrmSaveSuccess] = useState(true);
 
   // Update the URL when the project changes.
   useEffect(() => {
@@ -121,9 +129,24 @@ const Calculator = ({ project_id }) => {
       const result = await mutations
         .saveAsNewTiering({ ...state, project, last_edited_by: user })
         .unwrap();
-      mutations.setPayload({ project_id: result.id });
-      setSaveBtnStatus(BUTTON_STATE.SAVED);
+      if (result.data) {
+        if (result.data.status === 400) {
+          setSaveBtnStatus(BUTTON_STATE.PROCESS_FAILED);
+          setNewProjectModalVisible(true);
+          if (result.data.exists === "pa") {
+            setPaSaveSuccess(false);
+          } else if (result.data.exists === "crm") {
+            setCrmSaveSuccess(false);
+          }
+        }
+      } else {
+        mutations.setPayload({ project_id: result.id });
+        setSaveBtnStatus(BUTTON_STATE.SAVED);
+        setPaSaveSuccess(true);
+        setCrmSaveSuccess(true);
+      }
     } catch (err) {
+      console.log(`Error occurred when saving Tiering as new: ${err}`);
       setSaveBtnStatus(BUTTON_STATE.PROCESS_FAILED);
     } finally {
       setSaveModalVisible(false);
@@ -135,9 +158,30 @@ const Calculator = ({ project_id }) => {
   const saveTiering = async () => {
     setSaveBtnStatus(BUTTON_STATE.PROCESSING);
     try {
-      await mutations.saveTiering({ ...state, project, last_edited_by: user });
-      setSaveBtnStatus(BUTTON_STATE.SAVED);
-    } catch {
+      let result = await mutations.saveTiering({
+        ...state,
+        project,
+        last_edited_by: user,
+      });
+      let str = JSON.stringify(result, null, 4);
+      console.log(`RESULT: ${str}`);
+      if (result.data.status) {
+        if (result.data.status === 400) {
+          setSaveBtnStatus(BUTTON_STATE.PROCESS_FAILED);
+          setNewProjectModalVisible(true);
+          if (result.data.exists === "pa") {
+            setPaSaveSuccess(false);
+          } else if (result.data.exists === "crm") {
+            setCrmSaveSuccess(false);
+          }
+        }
+      } else {
+        setSaveBtnStatus(BUTTON_STATE.SAVED);
+        setPaSaveSuccess(true);
+        setCrmSaveSuccess(true);
+      }
+    } catch (err) {
+      console.log(`Error occurred when saving Tiering: ${err}`);
       setSaveBtnStatus(BUTTON_STATE.PROCESS_FAILED);
     } finally {
       await sleep(1500);
@@ -191,12 +235,8 @@ const Calculator = ({ project_id }) => {
               setIsActiveBtnStatus(BUTTON_STATE.STANDBY);
               setSaveBtnStatus(BUTTON_STATE.STANDBY);
             }}
-            loadProjectByNameAndPAOrCrm={(name, pa, crm) => {
-              if (state.project_type === PROJECT_TYPE.PROPOSAL) {
-                mutations.setPayload({ opportunity_id: crm });
-              } else {
-                mutations.setPayload({ proj_description: name, pa_number: pa });
-              }
+            loadExistingProject={id => {
+              mutations.setPayload({ project_id: id });
             }}
             projectLastEditedTime={state.last_edited_at}
             projectOnChange={opt => mutations.setPayload({ project_id: opt })}
@@ -332,6 +372,45 @@ const Calculator = ({ project_id }) => {
           />
         </div>
       </div>
+      <CreateNewProjectModal
+        projectType={state.project_type}
+        project={state.id}
+        projectPaNumber={state.pa_number}
+        projectCrmId={state.opportunity_id}
+        paSaveSuccess={paSaveSuccess}
+        crmSaveSuccess={crmSaveSuccess}
+        visible={newProjectModalVisible}
+        buttonCancelAction={() => {
+          setNewProjectModalVisible(false);
+          setPaSaveSuccess(true);
+          setCrmSaveSuccess(true);
+        }}
+        initializeNewProject={(name, pa, type, crm) => {
+          // Clear state, set new values, and apply defaults
+          const newState = createState({
+            proj_description: name,
+            pa_number: pa,
+            opportunity_id: crm,
+            project_type: type,
+            last_edited_by: user,
+            ...getDefaultProjectOptions(projectDropdowns),
+            ...getDefaultProposalOptions(proposalDropdowns),
+          });
+          mutations.updateState(newState);
+          setForceCreateNew(true);
+          setSaveModalVisible(false);
+          setSearchModalVisible(false);
+          setIsActiveBtnStatus(BUTTON_STATE.STANDBY);
+          setSaveBtnStatus(BUTTON_STATE.STANDBY);
+        }}
+        loadExistingProject={id => {
+          mutations.setPayload({ project_id: id });
+        }}
+        switchToSearchAction={() => {
+          setNewProjectModalVisible(open => !open);
+          setSearchModalVisible(open => !open);
+        }}
+      />
       <Button
         style={{ fontSize: "1.3em" }}
         disabled={isSaveDisabled()}

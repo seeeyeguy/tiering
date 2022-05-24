@@ -14,9 +14,11 @@ LOGGER = logging.getLogger(__name__)
 
 
 def remove_keys_from_dict(dictionary, keys):
-    """ Helper Function.
-        Given a dictionary and a list of keys, remove any of those keys
-        that exist in the dictionary. """
+    """
+    Helper Function.
+    Given a dictionary and a list of keys, remove any of those keys
+    that exist in the dictionary.
+    """
 
     for key in keys:
         if key in dictionary:
@@ -25,12 +27,62 @@ def remove_keys_from_dict(dictionary, keys):
     return dictionary
 
 
+def check_pa_crm_duplicates(project_id, current_pa, current_op_id, save_as_new):
+    """
+    This function compares the incoming PA Number and CRM ID to the current database
+    PA Numbers and CRM IDs. If any duplicate is found, return an error and do not
+    allow the user to save.
+    """
+
+    project_pa_exists = False
+    project_op_id_exists = False
+
+    if not save_as_new:
+
+        # Get if PA Number already exists
+        if current_pa:
+            project_pa_exists = (
+                ProjectTable.objects.filter(pa_number=current_pa)
+                .exclude(id=project_id)
+                .exists()
+            )
+
+        # Get if CRM ID already exists
+        if current_op_id:
+            project_op_id_exists = (
+                ProjectTable.objects.filter(opportunity_id=current_op_id)
+                .exclude(id=project_id)
+                .exists()
+            )
+
+    else:
+        # Get if PA Number already exists
+        if current_pa:
+            project_pa_exists = ProjectTable.objects.filter(
+                pa_number=current_pa
+            ).exists()
+
+        # Get if CRM ID already exists
+        if current_op_id:
+            project_op_id_exists = ProjectTable.objects.filter(
+                opportunity_id=current_op_id
+            ).exists()
+
+    if project_pa_exists:
+        return JsonResponse({"exists": "pa", "status": 400})
+    if project_op_id_exists:
+        return JsonResponse({"exists": "crm", "status": 400})
+    return None
+
+
 @csrf_exempt
 @use_authentication
 @tiering_users_only
 def calculate_tiering(request):
-    """ View to perform Tiering Calculation & saving of new/edited projects.
-        Endpoint also kicks off Post-Save workflows concerning emails."""
+    """
+    View to perform Tiering Calculation & saving of new/edited projects.
+    Endpoint also kicks off Post-Save workflows concerning emails.
+    """
 
     data = json.load(request)
     save = data["save"] if "save" in data else False
@@ -58,10 +110,23 @@ def calculate_tiering(request):
 
     LOGGER.info("save_as_new = %s", save_as_new)
 
+    current_pa = data["pa_number"]
+    current_op_id = data["opportunity_id"]
+
     if not save_as_new:
         try:
-            # Get if already exists
-            project = ProjectTable.objects.get(id=data["project"])
+
+            project_id = data["project"]
+
+            duplicates_exist = check_pa_crm_duplicates(
+                project_id, current_pa, current_op_id, save_as_new
+            )
+
+            if duplicates_exist:
+                return duplicates_exist
+
+            # Get if project already exists
+            project = ProjectTable.objects.get(id=project_id)
 
             data = remove_keys_from_dict(data, ["project"])
 
@@ -81,6 +146,13 @@ def calculate_tiering(request):
             project = ProjectTable(**data)
 
     if save_as_new:
+        duplicates_exist = check_pa_crm_duplicates(
+            project_id, current_pa, current_op_id, save_as_new
+        )
+
+        if duplicates_exist:
+            return duplicates_exist
+
         # Ensure this is a __new__ project
         data = remove_keys_from_dict(data, ["project"])
         project = ProjectTable(**data)

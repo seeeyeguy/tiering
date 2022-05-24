@@ -1,9 +1,9 @@
 import React from "react";
 import styled from "styled-components";
 
-import { Select, InputField } from "../../../components/StyledComponents";
-import { PROJECT_TYPE } from "./CostFields";
-import * as API from "./api";
+import { Select, InputField } from "components/StyledComponents";
+import { PROJECT_TYPE } from "containers/score-calculator/calculator/CostFields";
+import * as API from "containers/score-calculator/calculator/api";
 
 const ModalHeader = styled.header`
   align-content: center;
@@ -40,10 +40,15 @@ const projectTypeOptionsMap = {
 
 const CreateNewProjectModal = ({
   projectType: initialProjectType = PROJECT_TYPE.PROPOSAL,
+  project,
+  projectPaNumber,
+  projectCrmId,
+  paSaveSuccess,
+  crmSaveSuccess,
   visible,
   buttonCancelAction,
   initializeNewProject,
-  loadProjectByNameAndPAOrCrm,
+  loadExistingProject,
   switchToSearchAction,
 }) => {
   const [projectName, setProjectName] = React.useState("");
@@ -58,24 +63,48 @@ const CreateNewProjectModal = ({
   const escFunction = React.useCallback(event => {
     if (event.keyCode === 27) {
       buttonCancelAction();
+      resetModalFields();
     }
   }, []);
 
+  function resetModalFields() {
+    setProjectName("");
+    setPaNumber("");
+    setCrmId("");
+  }
+
   // Function to set error messages for when paNumber, projectName,
   // or crmId is null or an empty string so we don't hit the endpoint.
-  function checkForEmptyFields() {
+  // Also checks if current PA Number or CRM ID already exist when saving.
+  function checkForEmptyOrExistingFields() {
     let retVal = false;
-    if (
+    if (!paSaveSuccess && !paNumber) {
+      setWarningText(
+        `Error: Cannot save, another project with current PA number 
+        '${projectPaNumber}' already exists.`
+      );
+      setShowRedirectButton(true);
+      retVal = true;
+    } else if (!crmSaveSuccess && !crmId) {
+      setWarningText(
+        `Error: Cannot save, another project with current CRM ID '${projectCrmId}' 
+        already exists.`
+      );
+      setShowRedirectButton(true);
+      retVal = true;
+    } else if (
       (projectType === PROJECT_TYPE.PROGRAM || projectType === PROJECT_TYPE.IRAD) &&
       (!paNumber || !projectName || paNumber.trim() === "" || projectName.trim() === "")
     ) {
       setWarningText("Error: Neither name nor PA may be blank!");
+      setShowRedirectButton(false);
       retVal = true;
     } else if (
       projectType === PROJECT_TYPE.PROPOSAL &&
       (!crmId || crmId.trim() === "")
     ) {
       setWarningText("Error: CRM ID cannot be blank!");
+      setShowRedirectButton(false);
       retVal = true;
     }
     return retVal;
@@ -91,7 +120,7 @@ const CreateNewProjectModal = ({
 
   // Hook to update message to user/available actions.
   React.useEffect(() => {
-    !checkForEmptyFields()
+    !checkForEmptyOrExistingFields()
       ? projectType === PROJECT_TYPE.PROPOSAL
         ? API.validatePartialProposalProject({
             opportunity_id: crmId,
@@ -136,7 +165,7 @@ const CreateNewProjectModal = ({
             }
           })
       : setCreateClickable(false);
-  }, [projectName, paNumber, crmId, projectType]);
+  }, [projectName, paNumber, crmId, projectType, paSaveSuccess, crmSaveSuccess]);
 
   return (
     <div className={`modal ${visible ? "is-active" : ""}`}>
@@ -149,7 +178,10 @@ const CreateNewProjectModal = ({
             type="button"
             className="delete"
             aria-label="close"
-            onClick={buttonCancelAction}
+            onClick={() => {
+              buttonCancelAction();
+              resetModalFields();
+            }}
             data-testid="create_project_modal_cancel_icon"
           />
         </ModalHeader>
@@ -224,7 +256,10 @@ const CreateNewProjectModal = ({
             <div className="column is-6">
               <button
                 className="button is-fullwidth"
-                onClick={buttonCancelAction}
+                onClick={() => {
+                  buttonCancelAction();
+                  resetModalFields();
+                }}
                 data-testid="create_project_modal_cancel"
               >
                 Cancel
@@ -235,8 +270,16 @@ const CreateNewProjectModal = ({
                 <button
                   className="button is-fullwidth is-success"
                   onClick={() => {
-                    loadProjectByNameAndPAOrCrm(projectName, paNumber, crmId);
+                    API.fetchProjectId(
+                      project,
+                      paNumber || projectPaNumber,
+                      crmId || projectCrmId
+                    ).then(resp => {
+                      setShowRedirectButton(false);
+                      loadExistingProject(resp);
+                    });
                     buttonCancelAction();
+                    resetModalFields();
                   }}
                 >
                   Open Existing Project
@@ -247,9 +290,7 @@ const CreateNewProjectModal = ({
                   onClick={() => {
                     initializeNewProject(projectName, paNumber, projectType, crmId);
                     buttonCancelAction();
-                    setProjectName("");
-                    setPaNumber("");
-                    setCrmId("");
+                    resetModalFields();
                     // eslint-disable-next-line no-restricted-globals
                     history.pushState(
                       { project_id: null },

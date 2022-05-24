@@ -146,8 +146,6 @@ def fetch_project_data(request):
     except ProjectTable.DoesNotExist:
         return JsonResponse(data={})
 
-    return HttpResponse(status=500)
-
 
 @csrf_exempt
 @use_authentication
@@ -405,3 +403,39 @@ def fetch_project_strategic_importance(request):
         )
 
     return JsonResponse({"StrategicImportance": strategic_importance}, safe=False)
+
+
+@csrf_exempt
+@use_authentication
+@tiering_users_only
+def fetch_project_id(request):
+    """ Get the id for a project with the matching PA Number or CRM ID """
+    data = json.load(request)
+
+    currrent_project_id = data["project_id"]
+    pa_to_search = data["pa_number"]
+    crm_to_search = data["opportunity_id"]
+
+    # Get if PA Number already exists
+    if pa_to_search:
+        project_with_pa = ProjectTable.objects.get(pa_number=pa_to_search)
+        project_pa_exists = (
+            ProjectTable.objects.filter(pa_number=pa_to_search)
+            .exclude(id=currrent_project_id)
+            .exists()
+        )
+        if project_pa_exists:
+            return JsonResponse(data=project_with_pa.id, safe=False)
+
+    # Get if CRM ID already exists
+    if crm_to_search:
+        project_with_crm = ProjectTable.objects.get(opportunity_id=crm_to_search)
+        project_op_id_exists = (
+            ProjectTable.objects.filter(opportunity_id=crm_to_search)
+            .exclude(id=currrent_project_id)
+            .exists()
+        )
+        if project_op_id_exists:
+            return JsonResponse(data=project_with_crm.id, safe=False)
+
+    return None
