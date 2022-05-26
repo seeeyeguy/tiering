@@ -9,6 +9,8 @@ from dsa_auth.decorators import tiering_users_only, use_authentication
 from score_calculator.models.ProjectTable import ProjectTable
 
 LOGGER = logging.getLogger(__name__)
+PROGRAM_IRAD = ["Pgm", "IRAD"]
+PROPOSAL = "Proposal"
 
 
 @csrf_exempt
@@ -53,9 +55,11 @@ def validate_partial_project(request):
             )
 
         matching_name = ProjectTable.objects.filter(proj_description=name)
-        matching_PA = ProjectTable.objects.filter(pa_number=pa)
+        matching_PA = ProjectTable.objects.filter(
+            pa_number=pa, project_type__in=PROGRAM_IRAD
+        )
         matching_name_and_PA = ProjectTable.objects.filter(
-            proj_description=name, pa_number=pa
+            proj_description=name, pa_number=pa, project_type__in=PROGRAM_IRAD
         )
 
         # For Pylint errors
@@ -87,7 +91,7 @@ def validate_partial_project(request):
             and len(matching_name_and_PA) == 0
         ):
             return_response = HttpResponse(
-                f"Another project with PA number '{pa}' already exists.",
+                f"Another Program/IRAD with PA number '{pa}' already exists.",
                 status=status.HTTP_409_CONFLICT,
             )
 
@@ -108,7 +112,7 @@ def validate_partial_project(request):
         elif len(matching_name_and_PA) != 0:
             return_response = HttpResponse(
                 (
-                    f"Another project with PA number '{pa}' and name '{name}'"
+                    f"Another Program/IRAD with PA number '{pa}' and name '{name}'"
                     f"already exists."
                 ),
                 status=status.HTTP_409_CONFLICT,
@@ -166,7 +170,9 @@ def validate_partial_proposal_project(request):
                 f"CRM ID cannot be blank!", status=status.HTTP_400_BAD_REQUEST
             )
 
-        matching_crm = ProjectTable.objects.filter(opportunity_id=crm)
+        matching_crm = ProjectTable.objects.filter(
+            opportunity_id=crm, project_type=PROPOSAL
+        )
 
         # Case never-before-seen Crm Id
         if len(matching_crm) == 0:
@@ -175,7 +181,7 @@ def validate_partial_proposal_project(request):
         # Case Crm Id already in use
         else:
             return_response = HttpResponse(
-                f"Another project with CRM ID '{crm}' already exists.",
+                f"Another Opportunity with CRM ID '{crm}' already exists.",
                 status=status.HTTP_409_CONFLICT,
             )
 

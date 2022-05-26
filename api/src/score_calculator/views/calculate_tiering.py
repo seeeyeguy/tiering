@@ -11,6 +11,8 @@ from tiering.controllers.job_queue import enqueue_job
 from tiering.utils.model_utils import update_model_from_dict
 
 LOGGER = logging.getLogger(__name__)
+PROGRAM_IRAD = ["Pgm", "IRAD"]
+PROPOSAL = "Proposal"
 
 
 def remove_keys_from_dict(dictionary, keys):
@@ -27,44 +29,53 @@ def remove_keys_from_dict(dictionary, keys):
     return dictionary
 
 
-def check_pa_crm_duplicates(current_pa, current_op_id, save_as_new, project_id=None):
+def check_pa_crm_duplicates(data, save_as_new):
     """
     This function compares the incoming PA Number and CRM ID to the current database
     PA Numbers and CRM IDs. If any duplicate is found, return an error and do not
     allow the user to save.
     """
 
+    current_pa = data["pa_number"]
+    current_op_id = data["opportunity_id"]
+    project_type = data["project_type"]
     project_pa_exists = False
     project_op_id_exists = False
 
     if not save_as_new:
-        # Get if PA Number already exists
-        if current_pa:
+        project_id = data["project"]
+
+        # Get if PA Number already exists for Programs/IRADs
+        if current_pa and (project_type in PROGRAM_IRAD):
             project_pa_exists = (
-                ProjectTable.objects.filter(pa_number=current_pa)
+                ProjectTable.objects.filter(
+                    pa_number=current_pa, project_type__in=PROGRAM_IRAD
+                )
                 .exclude(id=project_id)
                 .exists()
             )
 
-        # Get if CRM ID already exists
-        if current_op_id:
+        # Get if CRM ID already exists for Opportunities
+        if current_op_id and project_type == PROPOSAL:
             project_op_id_exists = (
-                ProjectTable.objects.filter(opportunity_id=current_op_id)
+                ProjectTable.objects.filter(
+                    opportunity_id=current_op_id, project_type=PROPOSAL
+                )
                 .exclude(id=project_id)
                 .exists()
             )
 
     else:
         # Get if PA Number already exists
-        if current_pa:
+        if current_pa and (project_type in PROGRAM_IRAD):
             project_pa_exists = ProjectTable.objects.filter(
-                pa_number=current_pa
+                pa_number=current_pa, project_type__in=PROGRAM_IRAD
             ).exists()
 
         # Get if CRM ID already exists
-        if current_op_id:
+        if current_op_id and project_type == PROPOSAL:
             project_op_id_exists = ProjectTable.objects.filter(
-                opportunity_id=current_op_id
+                opportunity_id=current_op_id, project_type=PROPOSAL
             ).exists()
 
     if project_pa_exists:
@@ -109,20 +120,16 @@ def calculate_tiering(request):
 
     LOGGER.info("save_as_new = %s", save_as_new)
 
-    current_pa = data["pa_number"]
-    current_op_id = data["opportunity_id"]
-
     if not save_as_new:
         try:
 
-            project_id = data["project"]
-
-            duplicates_exist = check_pa_crm_duplicates(
-                current_pa, current_op_id, save_as_new, project_id
-            )
+            # Check for duplicate PA Number or CRM ID
+            duplicates_exist = check_pa_crm_duplicates(data, save_as_new)
 
             if duplicates_exist:
                 return duplicates_exist
+
+            project_id = data["project"]
 
             # Get if project already exists
             project = ProjectTable.objects.get(id=project_id)
@@ -145,9 +152,8 @@ def calculate_tiering(request):
             project = ProjectTable(**data)
 
     if save_as_new:
-        duplicates_exist = check_pa_crm_duplicates(
-            current_pa, current_op_id, save_as_new
-        )
+        # Check for duplicate PA Number or CRM ID
+        duplicates_exist = check_pa_crm_duplicates(data, save_as_new)
 
         if duplicates_exist:
             return duplicates_exist

@@ -261,12 +261,20 @@ export const getConnStatus = () => {
     .catch(err => console.log(err));
 };
 
-export const fetchProjectId = (project, paNumber, crmId) => {
+export const fetchProjectId = (
+  modalPaNumber,
+  modalCrmId,
+  projectType,
+  projectPaNumber,
+  projectCrmId
+) => {
   return axios
     .post(API.SCORE_CALCULATOR.v1.FETCH_PROJECT_ID, {
-      project_id: project,
-      pa_number: paNumber,
-      opportunity_id: crmId,
+      modal_pa_number: modalPaNumber,
+      modal_opportunity_id: modalCrmId,
+      project_type: projectType,
+      project_pa_number: projectPaNumber,
+      project_opportunity_id: projectCrmId,
     })
     .then(resp => resp.data)
     .catch(err => console.log(`Error getting project ID: ${err}`));

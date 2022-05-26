@@ -43,6 +43,7 @@ const Calculator = ({ project_id }) => {
   const [searchModalVisible, setSearchModalVisible] = useState(false);
   const [saveModalVisible, setSaveModalVisible] = useState(false);
   const [newProjectModalVisible, setNewProjectModalVisible] = useState(false);
+  const [saveNewProjectModalVisible, setSaveNewProjectModalVisible] = useState(false);
   const [saveBtnStatus, setSaveBtnStatus] = useState(BUTTON_STATE.STANDBY);
   const [isActiveBtnStatus, setIsActiveBtnStatus] = useState(BUTTON_STATE.STANDBY);
   const [forceCreateNew, setForceCreateNew] = useState(false);
@@ -132,7 +133,7 @@ const Calculator = ({ project_id }) => {
       if (result.data) {
         if (result.data.status === 400) {
           setSaveBtnStatus(BUTTON_STATE.PROCESS_FAILED);
-          setNewProjectModalVisible(true);
+          setSaveNewProjectModalVisible(true);
           if (result.data.exists === "pa") {
             setPaSaveSuccess(false);
           } else if (result.data.exists === "crm") {
@@ -166,7 +167,7 @@ const Calculator = ({ project_id }) => {
       if (result.data.status) {
         if (result.data.status === 400) {
           setSaveBtnStatus(BUTTON_STATE.PROCESS_FAILED);
-          setNewProjectModalVisible(true);
+          setSaveNewProjectModalVisible(true);
           if (result.data.exists === "pa") {
             setPaSaveSuccess(false);
           } else if (result.data.exists === "crm") {
@@ -372,14 +373,13 @@ const Calculator = ({ project_id }) => {
       </div>
       <CreateNewProjectModal
         projectType={state.project_type}
-        project={state.id}
         projectPaNumber={state.pa_number}
         projectCrmId={state.opportunity_id}
         paSaveSuccess={paSaveSuccess}
         crmSaveSuccess={crmSaveSuccess}
-        visible={newProjectModalVisible}
+        visible={saveNewProjectModalVisible}
         buttonCancelAction={() => {
-          setNewProjectModalVisible(false);
+          setSaveNewProjectModalVisible(false);
           setPaSaveSuccess(true);
           setCrmSaveSuccess(true);
         }}
@@ -405,7 +405,7 @@ const Calculator = ({ project_id }) => {
           mutations.setPayload({ project_id: id });
         }}
         switchToSearchAction={() => {
-          setNewProjectModalVisible(open => !open);
+          setSaveNewProjectModalVisible(open => !open);
           setSearchModalVisible(open => !open);
         }}
       />
