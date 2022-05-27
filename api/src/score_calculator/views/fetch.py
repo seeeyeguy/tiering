@@ -146,8 +146,6 @@ def fetch_project_data(request):
     except ProjectTable.DoesNotExist:
         return JsonResponse(data={})
 
-    return HttpResponse(status=500)
-
 
 @csrf_exempt
 @use_authentication
@@ -405,3 +403,62 @@ def fetch_project_strategic_importance(request):
         )
 
     return JsonResponse({"StrategicImportance": strategic_importance}, safe=False)
+
+
+@csrf_exempt
+@use_authentication
+@tiering_users_only
+def fetch_project_id(request):
+    """ Get the id for a project with the matching PA Number or CRM ID """
+    data = json.load(request)
+
+    PROGRAM_IRAD = ["Pgm", "IRAD"]
+    PROPOSAL = "Proposal"
+
+    modal_pa_number = data["modal_pa_number"]
+    modal_opportunity_id = data["modal_opportunity_id"]
+    project_type = data["project_type"]
+    project_pa_number = data["project_pa_number"]
+    project_opportunity_id = data["project_opportunity_id"]
+
+    try:
+        # Get Program/IRAD with matching PA Number
+        if modal_pa_number:
+            project_with_pa = ProjectTable.objects.get(
+                pa_number=modal_pa_number, project_type__in=PROGRAM_IRAD
+            )
+            if project_with_pa:
+                return JsonResponse(data=project_with_pa.id, safe=False)
+
+        elif (
+            project_pa_number
+            and project_type in PROGRAM_IRAD
+            and not modal_opportunity_id
+        ):
+            project_with_pa = ProjectTable.objects.get(
+                pa_number=project_pa_number, project_type__in=PROGRAM_IRAD
+            )
+            if project_with_pa:
+                return JsonResponse(data=project_with_pa.id, safe=False)
+
+        # Get Opportunity with matching CRM ID
+        if modal_opportunity_id:
+            project_with_crm = ProjectTable.objects.get(
+                opportunity_id=modal_opportunity_id, project_type=PROPOSAL
+            )
+            if project_with_crm:
+                return JsonResponse(data=project_with_crm.id, safe=False)
+
+        elif (
+            project_opportunity_id and project_type == PROPOSAL and not modal_pa_number
+        ):
+            project_with_crm = ProjectTable.objects.get(
+                opportunity_id=project_opportunity_id, project_type=PROPOSAL
+            )
+            if project_with_crm:
+                return JsonResponse(data=project_with_crm.id, safe=False)
+
+    except ProjectTable.DoesNotExist:
+        return JsonResponse(data={})
+
+    return None
