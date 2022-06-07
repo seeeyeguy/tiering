@@ -2,16 +2,14 @@ from django.db.utils import OperationalError, ConnectionDoesNotExist
 from score_calculator.models.ProjectTable import LOGGER
 from tiering.models.crm import CRM
 from tiering.models.pmeomdwh import PMEOMDWHMapping as PMEO
-from tiering.models.gcsdwh import ProgramManagerMapping as GCSDWH_PMM
 
 # Names of the connections
 PMEO_CONN = "PMEO"
 CRM_CONN = "CRM"
-GCSDWH_CONN = "GCSDWH"
 
 # Dictionary mapping the name of the external source
 # connection to the appropriate model.
-EXTERNAL_SOURCES = {PMEO_CONN: PMEO, CRM_CONN: CRM, GCSDWH_CONN: GCSDWH_PMM}
+EXTERNAL_SOURCES = {PMEO_CONN: PMEO, CRM_CONN: CRM}
 
 # Status conditions for the conditions
 OK_STATUS = "OK"
@@ -38,11 +36,10 @@ def get_connections_status():
     connections = {
         PMEO_CONN: {"status": OK_STATUS, "error": ""},
         CRM_CONN: {"status": OK_STATUS, "error": ""},
-        GCSDWH_CONN: {"status": OK_STATUS, "error": ""},
     }
 
     # Will query the following external sources:
-    # PMEO, CRM and GCSDWH.
+    # PMEO and CRM.
 
     for CONNECTION, EXTERNAL_MODEL in EXTERNAL_SOURCES.items():
 
