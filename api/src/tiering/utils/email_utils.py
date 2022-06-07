@@ -80,4 +80,3 @@ def get_missing_program_contracts_manager() -> DataFrame:
         sqlstate = ex.args[0]
         if sqlstate == "28000":
             LOGGER.error("GCH Connection failed: check password")
-
