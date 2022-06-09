@@ -1,5 +1,4 @@
 import logging
-import numpy as np
 import pandas as pd
 from xlsxwriter.utility import xl_rowcol_to_cell
 
@@ -41,9 +40,10 @@ def autofit_columns(dataframe, worksheet, workbook, MAX_LEN=80):
     return worksheet
 
 
+# pylint: disable=too-many-arguments
 def str_to_error(dataframe, worksheet, workbook, column, str_from, str_to):
     """ Method to replace specific text in columns with specific other text
-        which is colored red to signify some kind of error. 
+        which is colored red to signify some kind of error.
         Example: "[]" --> "No email recipients" """
 
     red_text = workbook.add_format()
@@ -62,12 +62,12 @@ def str_to_error(dataframe, worksheet, workbook, column, str_from, str_to):
 def apply_color_diff(dataframe, worksheet, workbook):
     """ Given a dataframe and it's respective XLSWriter worksheet
         and workbook, perform a row-wise diff and highlight cells
-        where the value changed while the proj_description was 
+        where the value changed while the proj_description was
         held constant.
-        
+
         Used to generate diff exports for Tiering's change tracking """
 
-    SAME_PROJECT_KEY = "proj_description"
+    # SAME_PROJECT_KEY = "proj_description"
 
     # Declare highlighted format class
     highlighted = workbook.add_format({"bold": True})
@@ -86,6 +86,7 @@ def apply_color_diff(dataframe, worksheet, workbook):
 
     cast_to_float_columns = ["annual_oi_annual_gross_margin_in_millions"]
 
+    # pylint: disable=line-too-long
     for index, row in dataframe.iterrows():
         if not pd.isna(row["previous_version_id"]):
             print(
@@ -121,6 +122,7 @@ def apply_color_diff(dataframe, worksheet, workbook):
                 if column in cast_to_float_columns:
                     try:
                         current_value = float(current_value)
+                    # pylint: disable=logging-not-lazy
                     except ValueError:
                         LOGGER.warning(
                             "Could not convert %s to float. Setting it to blank."
@@ -130,6 +132,7 @@ def apply_color_diff(dataframe, worksheet, workbook):
 
                     try:
                         previous_value = float(previous_value)
+                    # pylint: disable=logging-not-lazy
                     except ValueError:
                         LOGGER.warning(
                             "Could not convert %s to float. Setting it to blank."
@@ -140,6 +143,8 @@ def apply_color_diff(dataframe, worksheet, workbook):
                 if current_value != previous_value:
                     cell = xl_rowcol_to_cell(index + 1, column_number)
 
+                    # pylint: disable=line-too-long
+                    # pylint: disable=logging-format-interpolation
                     LOGGER.info(
                         f"Change in {cell} ({column}): {previous_value} --> {current_value}"
                     )
