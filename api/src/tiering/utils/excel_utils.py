@@ -7,18 +7,22 @@ from reversion.models import Version
 LOGGER = logging.getLogger(__name__)
 
 
-def get_column_width(dfcol, columnName):
+def get_column_width(dfcol, column_name):
     """ Given a dataframe column, determine the widest field in it """
     dfcol = dfcol.astype(str)
     longest_value_len = dfcol.str.len().max()
-    name_len = len(columnName)
+    name_len = len(column_name)
+    if column_name == "Tiering tool entry":
+        return name_len
     return longest_value_len if longest_value_len > name_len else name_len
 
 
 def autofit_columns(dataframe, worksheet, workbook, MAX_LEN=80):
-    """ Given a dataframe and XLSWriter vars, perform autofitting.
-        Also account for case where some columns are too wide, and
-        enable cell wrapping on those columns. """
+    """
+    Given a dataframe and XLSWriter vars, perform autofitting.
+    Also account for case where some columns are too wide, and
+    enable cell wrapping on those columns.
+    """
     wrap_format = workbook.add_format({"text_wrap": True})
 
     i = 0
@@ -42,9 +46,11 @@ def autofit_columns(dataframe, worksheet, workbook, MAX_LEN=80):
 
 # pylint: disable=too-many-arguments
 def str_to_error(dataframe, worksheet, workbook, column, str_from, str_to):
-    """ Method to replace specific text in columns with specific other text
-        which is colored red to signify some kind of error.
-        Example: "[]" --> "No email recipients" """
+    """
+    Method to replace specific text in columns with specific other text
+    which is colored red to signify some kind of error.
+    Example: "[]" --> "No email recipients"
+    """
 
     red_text = workbook.add_format()
     red_text.set_font_color("red")
@@ -67,8 +73,6 @@ def apply_color_diff(dataframe, worksheet, workbook):
 
         Used to generate diff exports for Tiering's change tracking """
 
-    # SAME_PROJECT_KEY = "proj_description"
-
     # Declare highlighted format class
     highlighted = workbook.add_format({"bold": True})
     highlighted.set_pattern(1)  # solid fill
@@ -89,8 +93,10 @@ def apply_color_diff(dataframe, worksheet, workbook):
     # pylint: disable=line-too-long
     for index, row in dataframe.iterrows():
         if not pd.isna(row["previous_version_id"]):
-            print(
-                f"Getting versions {row['version_id']} and {row['previous_version_id']} for comparison"
+            LOGGER.info(
+                "Getting versions %s and %s for comparison.",
+                {row["version_id"]},
+                {row["previous_version_id"]},
             )
             this_version = Version.objects.get(id=row["version_id"]).field_dict
             previous_version = Version.objects.get(
@@ -118,6 +124,7 @@ def apply_color_diff(dataframe, worksheet, workbook):
                 if pd.isna(previous_value) or previous_value == "NaN":
                     previous_value = ""
 
+                # pylint: disable=fixme
                 # TODO: Remove once these columns have been fixed in the DB
                 if column in cast_to_float_columns:
                     try:
@@ -125,8 +132,8 @@ def apply_color_diff(dataframe, worksheet, workbook):
                     # pylint: disable=logging-not-lazy
                     except ValueError:
                         LOGGER.warning(
-                            "Could not convert %s to float. Setting it to blank."
-                            % current_value
+                            "Could not convert %s to float. Setting it to blank.",
+                            current_value,
                         )
                         current_value = ""
 
@@ -135,8 +142,8 @@ def apply_color_diff(dataframe, worksheet, workbook):
                     # pylint: disable=logging-not-lazy
                     except ValueError:
                         LOGGER.warning(
-                            "Could not convert %s to float. Setting it to blank."
-                            % previous_value
+                            "Could not convert %s to float. Setting it to blank.",
+                            previous_value,
                         )
                         previous_value = ""
 
@@ -146,7 +153,11 @@ def apply_color_diff(dataframe, worksheet, workbook):
                     # pylint: disable=line-too-long
                     # pylint: disable=logging-format-interpolation
                     LOGGER.info(
-                        f"Change in {cell} ({column}): {previous_value} --> {current_value}"
+                        "Change in %s (%s): %s --> %s",
+                        cell,
+                        column,
+                        previous_value,
+                        current_value,
                     )
 
                     worksheet.write(cell, current_value, highlighted)
