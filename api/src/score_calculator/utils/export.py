@@ -13,6 +13,8 @@ from tiering.utils.excel_utils import autofit_columns, apply_color_diff
 
 LOGGER = logging.getLogger(__name__)
 MODE = getenv("MODE", "dev")
+HOST_NAME = getenv("HOST_NAME")
+PORT_WEB = getenv("PORT_WEB")
 HYPERLINK_COLUMN = "Tiering tool entry"
 
 
@@ -154,6 +156,26 @@ def rearrange_dataframe_columns(project_group, sheet_name, project_group_df):
     return project_group_df
 
 
+def make_hyperlink_column(project_group_df):
+    """ Create excel column with hyperlinks to projects in the Tiering app. """
+
+    url = ""
+    project_group_df.insert(0, HYPERLINK_COLUMN, "")
+
+    if MODE == "prod":
+        url = f"https://{HOST_NAME}/score-calculator/"
+
+    else:
+        url = f"http://{HOST_NAME}:{PORT_WEB}/score-calculator/"
+
+    for index, _ in project_group_df.iterrows():
+        project_id = project_group_df["id"][index]
+        hyperlink = f"{url}{project_id}"
+        project_group_df.loc[index, HYPERLINK_COLUMN] = hyperlink
+
+    return project_group_df
+
+
 def build_sheet(project_group, sheet_name, writer):
     """ Build a sheet from a group of programs, irad or proposal. """
 
@@ -179,18 +201,10 @@ def build_sheet(project_group, sheet_name, writer):
     if "Program" in sheet_name:
         project_group_df = project_group_df.sort_values(by=["pa_number", "final_tier"])
 
-        # Create column with hyperlinks to projects if in production.
-        if MODE == "prod":
-            project_group_df.insert(0, HYPERLINK_COLUMN, "")
-            url = "https://usmlb1pmeo1p.rootforest.com/score-calculator/"
-
-            for index, _ in project_group_df.iterrows():
-                project_id = project_group_df["id"][index]
-                hyperlink = f"{url}{project_id}"
-                project_group_df.loc[index, HYPERLINK_COLUMN] = hyperlink
-
     else:
         project_group_df = project_group_df.sort_values(by=["opportunity_id"])
+
+    project_group_df = make_hyperlink_column(project_group_df)
 
     # Remove id column
     project_group_df.drop("id", axis=1, inplace=True)
