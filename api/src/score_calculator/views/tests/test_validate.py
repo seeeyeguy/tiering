@@ -33,7 +33,7 @@ class TestUpdate(APITestCase):
             format="json",
         )
 
-        self.assertEqual(resp.status_code, status.HTTP_300_MULTIPLE_CHOICES)
+        self.assertEqual(resp.status_code, status.HTTP_409_CONFLICT)
 
     def test_old_name_and_new_pa(self):
         """ Test with old name and new PA """
@@ -55,7 +55,7 @@ class TestUpdate(APITestCase):
             format="json",
         )
 
-        self.assertEqual(resp.status_code, status.HTTP_300_MULTIPLE_CHOICES)
+        self.assertEqual(resp.status_code, status.HTTP_409_CONFLICT)
 
     #############################################
     # Tests that should fail below this block
@@ -82,6 +82,7 @@ class TestUpdate(APITestCase):
         )
 
         self.assertEqual(resp.status_code, status.HTTP_409_CONFLICT)
+
 
 class TestUpdateProposal(APITestCase):
     """ Test the Validate Partial Proposal Project endpoint """

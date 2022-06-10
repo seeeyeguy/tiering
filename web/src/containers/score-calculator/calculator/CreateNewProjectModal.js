@@ -1,9 +1,9 @@
 import React from "react";
 import styled from "styled-components";
 
-import { Select, InputField } from "../../../components/StyledComponents";
-import { PROJECT_TYPE } from "./CostFields";
-import * as API from "./api";
+import { Select, InputField } from "components/StyledComponents";
+import { PROJECT_TYPE } from "containers/score-calculator/calculator/CostFields";
+import * as API from "containers/score-calculator/calculator/api";
 
 const ModalHeader = styled.header`
   align-content: center;
@@ -39,11 +39,15 @@ const projectTypeOptionsMap = {
 };
 
 const CreateNewProjectModal = ({
-  projectType: initialProjectType = PROJECT_TYPE.PROPOSAL,
+  projectType,
+  projectPaNumber,
+  projectCrmId,
+  paSaveSuccess,
+  crmSaveSuccess,
   visible,
   buttonCancelAction,
   initializeNewProject,
-  loadProjectByNameAndPAOrCrm,
+  loadExistingProject,
   switchToSearchAction,
 }) => {
   const [projectName, setProjectName] = React.useState("");
@@ -52,30 +56,65 @@ const CreateNewProjectModal = ({
   const [createClickable, setCreateClickable] = React.useState(false);
   const [showRedirectButton, setShowRedirectButton] = React.useState(false);
   const [warningText, setWarningText] = React.useState("");
-  const [projectType, setProjectType] = React.useState(initialProjectType);
+  const [modalProjectType, setModalProjectType] = React.useState(projectType);
+
+  function resetModalFields() {
+    setProjectName("");
+    setPaNumber("");
+    setCrmId("");
+  }
 
   // Escape key closes modal
   const escFunction = React.useCallback(event => {
     if (event.keyCode === 27) {
       buttonCancelAction();
+      resetModalFields();
     }
   }, []);
 
   // Function to set error messages for when paNumber, projectName,
   // or crmId is null or an empty string so we don't hit the endpoint.
-  function checkForEmptyFields() {
+  // Also checks if current PA Number or CRM ID already exist when saving.
+  function checkForEmptyOrExistingFields() {
     let retVal = false;
     if (
-      (projectType === PROJECT_TYPE.PROGRAM || projectType === PROJECT_TYPE.IRAD) &&
+      !paSaveSuccess &&
+      !paNumber &&
+      !crmId &&
+      (projectType === PROJECT_TYPE.PROGRAM || projectType === PROJECT_TYPE.IRAD)
+    ) {
+      setWarningText(
+        `Error: Cannot save, another Program/IRAD with current PA number 
+        '${projectPaNumber}' already exists.`
+      );
+      setShowRedirectButton(true);
+      retVal = true;
+    } else if (
+      !crmSaveSuccess &&
+      !paNumber &&
+      !crmId &&
+      projectType === PROJECT_TYPE.PROPOSAL
+    ) {
+      setWarningText(
+        `Error: Cannot save, another Opportunity with current CRM ID '${projectCrmId}' 
+        already exists.`
+      );
+      setShowRedirectButton(true);
+      retVal = true;
+    } else if (
+      (modalProjectType === PROJECT_TYPE.PROGRAM ||
+        modalProjectType === PROJECT_TYPE.IRAD) &&
       (!paNumber || !projectName || paNumber.trim() === "" || projectName.trim() === "")
     ) {
       setWarningText("Error: Neither name nor PA may be blank!");
+      setShowRedirectButton(false);
       retVal = true;
     } else if (
-      projectType === PROJECT_TYPE.PROPOSAL &&
+      modalProjectType === PROJECT_TYPE.PROPOSAL &&
       (!crmId || crmId.trim() === "")
     ) {
       setWarningText("Error: CRM ID cannot be blank!");
+      setShowRedirectButton(false);
       retVal = true;
     }
     return retVal;
@@ -91,8 +130,8 @@ const CreateNewProjectModal = ({
 
   // Hook to update message to user/available actions.
   React.useEffect(() => {
-    !checkForEmptyFields()
-      ? projectType === PROJECT_TYPE.PROPOSAL
+    !checkForEmptyOrExistingFields()
+      ? modalProjectType === PROJECT_TYPE.PROPOSAL
         ? API.validatePartialProposalProject({
             opportunity_id: crmId,
           }).then(resp => {
@@ -136,7 +175,7 @@ const CreateNewProjectModal = ({
             }
           })
       : setCreateClickable(false);
-  }, [projectName, paNumber, crmId, projectType]);
+  }, [projectName, paNumber, crmId, modalProjectType, paSaveSuccess, crmSaveSuccess]);
 
   return (
     <div className={`modal ${visible ? "is-active" : ""}`}>
@@ -149,7 +188,10 @@ const CreateNewProjectModal = ({
             type="button"
             className="delete"
             aria-label="close"
-            onClick={buttonCancelAction}
+            onClick={() => {
+              buttonCancelAction();
+              resetModalFields();
+            }}
             data-testid="create_project_modal_cancel_icon"
           />
         </ModalHeader>
@@ -159,8 +201,11 @@ const CreateNewProjectModal = ({
             inputId="create_project_modal_project_type"
             isClearable={false}
             title="Project Type"
-            value={{ label: projectTypeOptionsMap[projectType], value: projectType }}
-            onChange={({ value }) => setProjectType(value)}
+            value={{
+              label: projectTypeOptionsMap[modalProjectType],
+              value: modalProjectType,
+            }}
+            onChange={({ value }) => setModalProjectType(value)}
             options={[
               { label: "Program", value: PROJECT_TYPE.PROGRAM },
               { label: "IR&D", value: PROJECT_TYPE.IRAD },
@@ -168,7 +213,7 @@ const CreateNewProjectModal = ({
             ]}
             debounce
           />
-          {projectType === PROJECT_TYPE.PROPOSAL ? (
+          {modalProjectType === PROJECT_TYPE.PROPOSAL ? (
             <div
               className="column"
               style={{ paddingLeft: 0, paddingTop: 0, paddingRight: 0 }}
@@ -224,7 +269,10 @@ const CreateNewProjectModal = ({
             <div className="column is-6">
               <button
                 className="button is-fullwidth"
-                onClick={buttonCancelAction}
+                onClick={() => {
+                  buttonCancelAction();
+                  resetModalFields();
+                }}
                 data-testid="create_project_modal_cancel"
               >
                 Cancel
@@ -235,8 +283,18 @@ const CreateNewProjectModal = ({
                 <button
                   className="button is-fullwidth is-success"
                   onClick={() => {
-                    loadProjectByNameAndPAOrCrm(projectName, paNumber, crmId);
+                    API.fetchProjectId(
+                      paNumber,
+                      crmId,
+                      projectType,
+                      projectPaNumber,
+                      projectCrmId
+                    ).then(resp => {
+                      setShowRedirectButton(false);
+                      loadExistingProject(resp);
+                    });
                     buttonCancelAction();
+                    resetModalFields();
                   }}
                 >
                   Open Existing Project
@@ -245,11 +303,14 @@ const CreateNewProjectModal = ({
                 <button
                   className="button is-fullwidth is-info"
                   onClick={() => {
-                    initializeNewProject(projectName, paNumber, projectType, crmId);
+                    initializeNewProject(
+                      projectName,
+                      paNumber,
+                      modalProjectType,
+                      crmId
+                    );
                     buttonCancelAction();
-                    setProjectName("");
-                    setPaNumber("");
-                    setCrmId("");
+                    resetModalFields();
                     // eslint-disable-next-line no-restricted-globals
                     history.pushState(
                       { project_id: null },
