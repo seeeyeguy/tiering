@@ -44,7 +44,7 @@ def autofit_columns(dataframe, worksheet, workbook, MAX_LEN=80):
     return worksheet
 
 
-# pyline: disable=too-many-arguments
+# pylint: disable=too-many-arguments
 def str_to_error(dataframe, worksheet, workbook, column, str_from, str_to):
     """
     Method to replace specific text in columns with specific other text
