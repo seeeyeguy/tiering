@@ -4,6 +4,7 @@ from datetime import date, timedelta
 from django.db import transaction
 from dateutil import parser
 
+import re
 import requests
 import reversion
 
@@ -52,8 +53,46 @@ REMOVE_PAS_THAT_CONTAIN = [
     "profit",
     "SGP",
     "-TRL",
+    "NBI",
+    "Adj",
+    "RevRec",
+    "ADJ",
+    "Agg",
+    "Closeout",
+    "CloseOut",
+    "CLST",
+    "CLOSE",
+    "NBU",
 ]  # PAs that contain these strings will be excluded.
-SECTORS_TO_EXCLUDE = ["Space and Airborne Segment HQ"]  # Sectors we want to excluded.
+PA_FORMATS_TO_EXCLUDE = [
+    re.compile(r"N...\....."),
+    re.compile(r"PD......"),
+]  # PA formats that we want to exclude.
+CONTRACT_TYPES_TO_EXCLUDE = [
+    "B&P",
+    "BP",
+    "CW",
+    "ContractType",
+    "DS",
+    "G/L",
+    "ICBIL",
+    "INSUR",
+    "INV",
+    "INVCP",
+    "INVRC",
+    "IR&D",
+    "IRAD",
+    "Inventory",
+    "LNLBR",
+    "PPROP",
+    "RPROP",
+    "SELL",
+    "SPEC",
+    "TERM",
+    "TM",
+    "WRNTY",
+]  # Contract types we want to exclude.
+SECTORS_TO_EXCLUDE = ["Space and Airborne Segment HQ"]  # Sectors we want to exclude.
 REMOVE_DIVISIONS_THAT_CONTAIN = [
     "HQ"
 ]  # Divisions that include these strings will be exluded.
@@ -125,6 +164,14 @@ def entry_needs_to_be_excluded(entry):
 
     for filter_out_pa in REMOVE_PAS_THAT_CONTAIN:
         if filter_out_pa.lower() in entry["project_id"].lower():
+            return True
+
+    for filter_out_pa_format in PA_FORMATS_TO_EXCLUDE:
+        if filter_out_pa_format.search(entry["project_id"]) is not None:
+            return True
+
+    for filter_out_contract_type in CONTRACT_TYPES_TO_EXCLUDE:
+        if filter_out_contract_type.lower() in entry["contract_type"].lower():
             return True
 
     for filter_out_division in REMOVE_DIVISIONS_THAT_CONTAIN:
