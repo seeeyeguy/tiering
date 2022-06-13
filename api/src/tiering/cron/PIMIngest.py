@@ -1,10 +1,10 @@
 import logging
 import json
 from datetime import date, timedelta
+import re
 from django.db import transaction
 from dateutil import parser
 
-import re
 import requests
 import reversion
 
@@ -136,6 +136,8 @@ def get_next_date_range():
     return (latest_ingest_end_date, today)
 
 
+# pylint: disable=too-many-return-statements
+# pylint: disable=too-many-branches
 def entry_needs_to_be_excluded(entry):
     """
     Given an entry, return True if the entry must be excluded
