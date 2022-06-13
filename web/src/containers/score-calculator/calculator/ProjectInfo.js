@@ -78,7 +78,7 @@ const ProjectInfo = ({
   searchProjectsModalVisible,
   setSearchProjectsModalVisible,
   initializeNewProject,
-  loadProjectByNameAndPAOrCrm,
+  loadExistingProject,
   newProjectModalVisible,
   setNewProjectModalVisible,
   toggleVisibleModals,
@@ -312,10 +312,14 @@ const ProjectInfo = ({
       {/* New Project Modal */}
       <CreateNewProjectModal
         projectType={projectType}
+        projectPaNumber={paNumber}
+        projectCrmId={opCrmID}
+        paSaveSuccess={true}
+        crmSaveSuccess={true}
         visible={newProjectModalVisible}
         buttonCancelAction={() => setNewProjectModalVisible(false)}
         initializeNewProject={initializeNewProject}
-        loadProjectByNameAndPAOrCrm={loadProjectByNameAndPAOrCrm}
+        loadExistingProject={loadExistingProject}
         switchToSearchAction={toggleVisibleModals}
       />
       {/* Rest of page/original component */}

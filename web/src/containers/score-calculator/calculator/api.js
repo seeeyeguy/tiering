@@ -2,14 +2,14 @@
 import axios from "axios";
 import API from "utils/api";
 import { tagValue } from "utils/logging";
-import validApiKeys from "./resources/validAPIStateKeys.json";
-import { conditionallyRedirect } from "../../../utils/errorPageRedirect";
-import { dropdownNormalizer, proposalDropdownKeys } from "./dropdowns";
+import validApiKeys from "containers/score-calculator/calculator/resources/validAPIStateKeys.json";
+import { conditionallyRedirect } from "utils/errorPageRedirect";
+import {
+  dropdownNormalizer,
+  proposalDropdownKeys,
+} from "containers/score-calculator/calculator/dropdowns";
 
-const createError = (
-  name: string = "Unknown",
-  message: string = "Not specified"
-) => {
+const createError = (name: string = "Unknown", message: string = "Not specified") => {
   return { name, message };
 };
 
@@ -259,4 +259,23 @@ export const getConnStatus = () => {
     .get(API.TIERING.v1.GET_CONN_STATUS)
     .then(resp => resp.data)
     .catch(err => console.log(err));
+};
+
+export const fetchProjectId = (
+  modalPaNumber,
+  modalCrmId,
+  projectType,
+  projectPaNumber,
+  projectCrmId
+) => {
+  return axios
+    .post(API.SCORE_CALCULATOR.v1.FETCH_PROJECT_ID, {
+      modal_pa_number: modalPaNumber,
+      modal_opportunity_id: modalCrmId,
+      project_type: projectType,
+      project_pa_number: projectPaNumber,
+      project_opportunity_id: projectCrmId,
+    })
+    .then(resp => resp.data)
+    .catch(err => console.log(`Error getting project ID: ${err}`));
 };

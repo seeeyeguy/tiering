@@ -1,3 +1,4 @@
+from os import getenv
 from datetime import datetime
 import logging
 from pytz import timezone
@@ -11,6 +12,10 @@ from score_calculator.models.ProjectTable import ProjectTable
 from tiering.utils.excel_utils import autofit_columns, apply_color_diff
 
 LOGGER = logging.getLogger(__name__)
+MODE = getenv("MODE", "dev")
+HOST_NAME = getenv("HOST_NAME")
+PORT_WEB = getenv("PORT_WEB")
+HYPERLINK_COLUMN = "Tiering tool entry"
 
 
 def build_sheet_for_change_tracking(project_group, sheet_name, columns, writer):
@@ -64,8 +69,8 @@ def build_sheet_for_change_tracking(project_group, sheet_name, columns, writer):
     worksheet.freeze_panes(1, 3)
 
 
-def build_sheet(project_group, sheet_name, writer):
-    """ Build a sheet from a group of programs, irad or proposal. """
+def rearrange_dataframe_columns(project_group, sheet_name, project_group_df):
+    """ Rearrange dataframe columns depending on project type. """
 
     # Use this array to rearrage columns.
     first_columns = [
@@ -126,13 +131,6 @@ def build_sheet(project_group, sheet_name, writer):
         "technical",
     ]
 
-    # Form dataframe.
-    project_group_df = pd.DataFrame(project_group)
-    # Add ProjectTable columns if group is empty.
-    if not project_group:
-        for f in ProjectTable._meta.get_fields():
-            project_group_df[f.name] = ""
-
     # Reorder columns.
     project_group_cols = list(project_group_df.columns)
     if not project_group:
@@ -140,7 +138,7 @@ def build_sheet(project_group, sheet_name, writer):
         project_group_cols.remove("emaillog")
         # Sort for consistency with other tabs
         project_group_cols.sort()
-    project_group_cols.remove("id")
+
     for column in first_columns:
         if column in project_group_cols:
             project_group_cols.remove(column)
@@ -155,6 +153,44 @@ def build_sheet(project_group, sheet_name, writer):
         cols = ["opportunity_id"] + cols
     project_group_df = project_group_df[cols]
 
+    return project_group_df
+
+
+def make_hyperlink_column(project_group_df):
+    """ Create excel column with hyperlinks to projects in the Tiering app. """
+
+    url = ""
+    project_group_df.insert(0, HYPERLINK_COLUMN, "")
+
+    if MODE == "prod":
+        url = f"https://{HOST_NAME}/score-calculator/"
+
+    else:
+        url = f"http://{HOST_NAME}:{PORT_WEB}/score-calculator/"
+
+    for index, _ in project_group_df.iterrows():
+        project_id = project_group_df["id"][index]
+        hyperlink = f"{url}{project_id}"
+        project_group_df.loc[index, HYPERLINK_COLUMN] = hyperlink
+
+    return project_group_df
+
+
+def build_sheet(project_group, sheet_name, writer):
+    """ Build a sheet from a group of programs, irad or proposal. """
+
+    # Form dataframe.
+    project_group_df = pd.DataFrame(project_group)
+
+    # Add ProjectTable columns if group is empty.
+    if not project_group:
+        for f in ProjectTable._meta.get_fields():
+            project_group_df[f.name] = ""
+
+    project_group_df = rearrange_dataframe_columns(
+        project_group, sheet_name, project_group_df
+    )
+
     # If project group has proposals rename column.
     if "Proposal" in sheet_name:
         project_group_df = project_group_df.rename(
@@ -164,8 +200,14 @@ def build_sheet(project_group, sheet_name, writer):
     # Sort values.
     if "Program" in sheet_name:
         project_group_df = project_group_df.sort_values(by=["pa_number", "final_tier"])
+
     else:
         project_group_df = project_group_df.sort_values(by=["opportunity_id"])
+
+    project_group_df = make_hyperlink_column(project_group_df)
+
+    # Remove id column
+    project_group_df.drop("id", axis=1, inplace=True)
 
     # Create sheet.
     project_group_df.to_excel(writer, sheet_name=sheet_name, index=False)
