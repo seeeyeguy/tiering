@@ -10,13 +10,6 @@ class ExternalModel(models.Model):
         app_label = "tiering"
 
 
-class GCSDWHModel(ExternalModel):
-    """A class specifically for data housed in GCS_DWH."""
-
-    class Meta(ExternalModel.Meta):
-        abstract = True
-
-
 class FCSTSIModel(ExternalModel):
     """A class for read-only data housed in ForecastSI (FCSTSI) data warehouse."""
 
