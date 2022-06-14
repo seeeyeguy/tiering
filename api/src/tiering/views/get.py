@@ -18,7 +18,6 @@ from tiering.utils.connection_utils import (
     get_connections_status,
     PMEO_CONN,
     CRM_CONN,
-    GCSDWH_CONN,
     OK_STATUS,
 )
 from tiering.utils.crm_utils import (
@@ -58,7 +57,7 @@ def get_conn_status(request):
 
     # Get connection status/error results. Map to indicator values.
     connections = get_connections_status()
-    conn_map = {"crm": CRM_CONN, "pmeomd": PMEO_CONN, "gcsdwh": GCSDWH_CONN}
+    conn_map = {"crm": CRM_CONN, "pmeomd": PMEO_CONN}
 
     try:
 

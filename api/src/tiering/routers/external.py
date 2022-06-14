@@ -2,7 +2,6 @@
 import os
 from tiering.models.external_models import (
     ExternalModel,
-    GCSDWHModel,
     PMEOMDWHModel,
     CRMModel,
 )
@@ -15,8 +14,6 @@ class ReadOnlyRouter:
     def db_for_read(self, model, **hints):
         """Select source DB for read."""
         if issubclass(model, ExternalModel):
-            if issubclass(model, GCSDWHModel):
-                return "gcsdwh"
             if issubclass(model, PMEOMDWHModel):
                 return "pmeomdwh"
             if issubclass(model, CRMModel):
