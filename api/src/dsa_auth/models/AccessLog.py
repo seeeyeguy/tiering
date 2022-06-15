@@ -10,17 +10,17 @@ from django.dispatch import receiver
 class AccessLog(models.Model):
     """
     Represents a access log entry that records the access request,
-    the source ip and the userName of the user making the access
+    the source ip and the username of the user making the access
     request.
     """
 
     action = models.CharField(max_length=64)
     ip = models.GenericIPAddressField(null=True, default=None)
-    userName = models.CharField(max_length=256, null=True)
+    username = models.CharField(max_length=256, null=True)
     date = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"{self.action} - {self.userName} - {self.ip} - {self.date}"
+        return f"{self.action} - {self.username} - {self.ip} - {self.date}"
 
     class Meta:
         managed = True
@@ -37,7 +37,7 @@ def user_logged_in_callback(sender, request, user, **kwargs):
 
     ip = request.META.get("REMOTE_ADDR")
     AccessLog.objects.create(
-        action="user_logged_in", ip=ip, userName=getattr(user, "userName", None)
+        action="user_logged_in", ip=ip, username=getattr(user, "username", None)
     )
 
 
@@ -50,7 +50,7 @@ def user_logged_out_callback(sender, request, user, **kwargs):
 
     ip = request.META.get("REMOTE_ADDR")
     AccessLog.objects.create(
-        action="user_logged_out", ip=ip, userName=getattr(user, "userName", None)
+        action="user_logged_out", ip=ip, username=getattr(user, "username", None)
     )
 
 
@@ -62,5 +62,5 @@ def user_login_failed_callback(sender, credentials, **kwargs):
     """
 
     AccessLog.objects.create(
-        action="user_login_failed", userName=credentials.get("userName", None)
+        action="user_login_failed", username=credentials.get("username", None)
     )

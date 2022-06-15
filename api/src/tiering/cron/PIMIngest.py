@@ -54,16 +54,18 @@ REMOVE_PAS_THAT_CONTAIN = [
     "SGP",
     "-TRL",
     "NBI",
-    "Adj",
     "RevRec",
-    "ADJ",
-    "Agg",
     "Closeout",
     "CloseOut",
     "CLST",
     "CLOSE",
     "NBU",
 ]  # PAs that contain these strings will be excluded.
+REMOVE_SPECIAL_PAS_THAT_CONTAIN = [
+    "Adj",
+    "ADJ",
+    "Agg",
+]  # PAs that contain these strings will be excluded if they meet specific criteria.
 PA_FORMATS_TO_EXCLUDE = [
     re.compile(r"N...\....."),
     re.compile(r"PD......"),
@@ -167,6 +169,13 @@ def entry_needs_to_be_excluded(entry):
     for filter_out_pa in REMOVE_PAS_THAT_CONTAIN:
         if filter_out_pa.lower() in entry["project_id"].lower():
             return True
+
+    for filter_out_special_pa in REMOVE_SPECIAL_PAS_THAT_CONTAIN:
+        if filter_out_special_pa in entry["project_id"]:
+            if len(entry["project_id"]) == 4 or entry["project_id"] == "RFADJ":
+                return False
+            else:
+                return True
 
     for filter_out_pa_format in PA_FORMATS_TO_EXCLUDE:
         if filter_out_pa_format.search(entry["project_id"]) is not None:
