@@ -172,9 +172,9 @@ def entry_needs_to_be_excluded(entry):
 
     for filter_out_special_pa in REMOVE_SPECIAL_PAS_THAT_CONTAIN:
         if filter_out_special_pa in entry["project_id"]:
-            if len(entry["project_id"]) == 4 or entry["project_id"] == "RFADJ":
-                return False
-            else:
+            if entry["project_id"] == "RFADJ":
+                return True
+            if len(entry["project_id"]) != 4 or 5:
                 return True
 
     for filter_out_pa_format in PA_FORMATS_TO_EXCLUDE:
