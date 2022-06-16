@@ -65,7 +65,7 @@ PIM_DATE_CURSOR_QUERY_URL = (
     f"{PIM_DEPLOYMENT}/PIM/projects_by_cursor/date_added_in_range"
 )
 GET_PROJECT_NAME_URL_TEMPLATE = (
-    f"{PIM_DEPLOYMENT}/PIM/project_ids/by_id/%s/project_name/"
+    f"{PIM_DEPLOYMENT}/PIM/project_ids/by_id/%s/preprocessed_project_name/"
 )
 
 # Other constants we need
