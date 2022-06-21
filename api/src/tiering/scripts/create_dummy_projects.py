@@ -84,7 +84,7 @@ def create_dummy_projects():
             irad_current_fy_cost=None,
             annual_oi_annual_gross_margin_in_millions=None,
             annual_revenue_in_millions=10,
-            contract_type="9 - Fixed Price (or IRAD)",
+            contract_type="9 - Fixed Price",
             customer="",
             schedule="",
             technical="",
