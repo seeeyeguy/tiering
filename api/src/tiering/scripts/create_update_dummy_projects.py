@@ -7,7 +7,7 @@ from score_calculator.models.ProjectTable import ProjectTable
 LOGGER = logging.getLogger(__name__)
 
 
-def create_dummy_projects():
+def create_update_dummy_projects():
     """
     Create/update dummy projects to faciliate automated testing.
     """
@@ -207,4 +207,4 @@ def run():
     faciliate automated testing.
     """
 
-    create_dummy_projects()
+    create_update_dummy_projects()
