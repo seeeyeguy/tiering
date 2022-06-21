@@ -15,7 +15,7 @@ def create_dummy_projects():
     projects = [
         dict(
             proj_description="TATProgram",
-            project_type="Program",
+            project_type="Pgm",
             is_active=True,
             is_active_locked=False,
             pa_number="0001",
@@ -27,6 +27,7 @@ def create_dummy_projects():
             annual_oi_annual_gross_margin_in_millions=10,
             annual_revenue_in_millions=10,
             contract_type="9 - Fixed Price (or IRAD)",
+            proposal_contract_type="",
             customer="9 - Very Difficult",
             schedule="9 - No Slack",
             technical="9 - Never Been Done Before",
@@ -56,6 +57,7 @@ def create_dummy_projects():
             annual_oi_annual_gross_margin_in_millions=None,
             annual_revenue_in_millions=None,
             contract_type="9 - Fixed Price (or IRAD)",
+            proposal_contract_type="",
             customer="9 - Very Difficult",
             schedule="9 - No Slack",
             technical="9 - Never Been Done Before",
@@ -84,7 +86,8 @@ def create_dummy_projects():
             irad_current_fy_cost=None,
             annual_oi_annual_gross_margin_in_millions=None,
             annual_revenue_in_millions=10,
-            contract_type="9 - Fixed Price",
+            contract_type="",
+            proposal_contract_type="9 - Fixed Price",
             customer="",
             schedule="",
             technical="",
@@ -102,7 +105,7 @@ def create_dummy_projects():
         ),
         dict(
             proj_description="TATVariable",
-            project_type="Program",
+            project_type="Pgm",
             is_active=True,
             is_active_locked=False,
             pa_number="0003",
@@ -114,6 +117,7 @@ def create_dummy_projects():
             annual_oi_annual_gross_margin_in_millions=10,
             annual_revenue_in_millions=10,
             contract_type="9 - Fixed Price (or IRAD)",
+            proposal_contract_type="",
             customer="9 - Very Difficult",
             schedule="9 - No Slack",
             technical="9 - Never Been Done Before",
@@ -153,6 +157,7 @@ def create_dummy_projects():
                     ],
                     annual_revenue_in_millions=project["annual_revenue_in_millions"],
                     contract_type=project["contract_type"],
+                    proposal_contract_type=project["proposal_contract_type"],
                     customer=project["customer"],
                     schedule=project["schedule"],
                     technical=project["technical"],
@@ -177,9 +182,9 @@ def create_dummy_projects():
 
 
 def run():
-    """ 
+    """
     Initiate creation of dummy projects to help
-    faciliate automated testing
+    faciliate automated testing.
     """
 
     create_dummy_projects()
