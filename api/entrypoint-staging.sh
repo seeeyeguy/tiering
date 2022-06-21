@@ -49,7 +49,7 @@ if [ "$RUN_SETUP_DJANGO" = "true" ]; then
     python manage.py runscript score_calculator.sql.tableau_view_sql_script
 
     # Create dummy projects used for automated testing
-    python manage.py runscript tiering.scripts.create_dummy_projects
+    python manage.py runscript tiering.scripts.create_update_dummy_projects
 
     #If not running as root user then execute the command below
     if ! [ $(id -u) = 0 ]; then

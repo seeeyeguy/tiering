@@ -9,7 +9,7 @@ LOGGER = logging.getLogger(__name__)
 
 def create_dummy_projects():
     """
-    Create dummy projects to faciliate automated testing
+    Create/update dummy projects to faciliate automated testing.
     """
 
     projects = [
@@ -18,6 +18,7 @@ def create_dummy_projects():
             project_type="Pgm",
             is_active=True,
             is_active_locked=False,
+            last_edited_by="Unknown",
             pa_number="0001",
             opportunity_id="",
             segment="SAS",
@@ -48,6 +49,7 @@ def create_dummy_projects():
             project_type="IRAD",
             is_active=True,
             is_active_locked=False,
+            last_edited_by="Unknown",
             pa_number="0002",
             opportunity_id="",
             segment="SAS",
@@ -78,6 +80,7 @@ def create_dummy_projects():
             project_type="Proposal",
             is_active=True,
             is_active_locked=False,
+            last_edited_by="Unknown",
             pa_number="0004",
             opportunity_id="0004",
             segment="SAS",
@@ -108,6 +111,7 @@ def create_dummy_projects():
             project_type="Pgm",
             is_active=True,
             is_active_locked=False,
+            last_edited_by="Unknown",
             pa_number="0003",
             opportunity_id="000X",
             segment="SAS",
@@ -136,54 +140,70 @@ def create_dummy_projects():
     ]
 
     for project in projects:
-        instance = ProjectTable.objects.filter(pa_number__iexact=project["pa_number"])
-        if not instance.exists():
-            LOGGER.info("Creating new dummy project...")
-            # Create a new dummy project.
+
+        LOGGER.info(
+            "Creating/updating dummy project with PA number=(%s)...",
+            project["pa_number"],
+        )
+
+        try:
+            # Create dummy project or reset it if already exists.
             with transaction.atomic():
-                new_project = ProjectTable.objects.create(
-                    proj_description=project["proj_description"],
-                    project_type=project["project_type"],
-                    is_active=project["is_active"],
-                    is_active_locked=project["is_active_locked"],
+                ProjectTable.objects.update_or_create(
                     pa_number=project["pa_number"],
-                    opportunity_id=project["opportunity_id"],
-                    segment=project["segment"],
-                    sector=project["sector"],
-                    division=project["division"],
-                    irad_current_fy_cost=project["irad_current_fy_cost"],
-                    annual_oi_annual_gross_margin_in_millions=project[
-                        "annual_oi_annual_gross_margin_in_millions"
-                    ],
-                    annual_revenue_in_millions=project["annual_revenue_in_millions"],
-                    contract_type=project["contract_type"],
-                    proposal_contract_type=project["proposal_contract_type"],
-                    customer=project["customer"],
-                    schedule=project["schedule"],
-                    technical=project["technical"],
-                    dependency=project["dependency"],
-                    sub_k_sc=project["sub_k_sc"],
-                    mr=project["mr"],
-                    strategic=project["strategic"],
-                    strategic_importance=project["strategic_importance"],
-                    program_type=project["program_type"],
-                    solution_type=project["solution_type"],
-                    sole_source=project["sole_source"],
-                    l3harris_role=project["l3harris_role"],
-                    strategic_beachhead=project["strategic_beachhead"],
-                    opportunity_type=project["opportunity_type"],
+                    defaults={
+                        "proj_description": project["proj_description"],
+                        "project_type": project["project_type"],
+                        "is_active": project["is_active"],
+                        "is_active_locked": project["is_active_locked"],
+                        "pa_number": project["pa_number"],
+                        "last_edited_by": project["last_edited_by"],
+                        "opportunity_id": project["opportunity_id"],
+                        "segment": project["segment"],
+                        "sector": project["sector"],
+                        "division": project["division"],
+                        "irad_current_fy_cost": project["irad_current_fy_cost"],
+                        "annual_oi_annual_gross_margin_in_millions": project[
+                            "annual_oi_annual_gross_margin_in_millions"
+                        ],
+                        "annual_revenue_in_millions": project[
+                            "annual_revenue_in_millions"
+                        ],
+                        "contract_type": project["contract_type"],
+                        "proposal_contract_type": project["proposal_contract_type"],
+                        "customer": project["customer"],
+                        "schedule": project["schedule"],
+                        "technical": project["technical"],
+                        "dependency": project["dependency"],
+                        "sub_k_sc": project["sub_k_sc"],
+                        "mr": project["mr"],
+                        "strategic": project["strategic"],
+                        "strategic_importance": project["strategic_importance"],
+                        "program_type": project["program_type"],
+                        "solution_type": project["solution_type"],
+                        "sole_source": project["sole_source"],
+                        "l3harris_role": project["l3harris_role"],
+                        "strategic_beachhead": project["strategic_beachhead"],
+                        "opportunity_type": project["opportunity_type"],
+                    },
                 )
 
-                LOGGER.info("New dummy project created: %s", new_project)
-        else:
-            # Get project from the db.
-            LOGGER.info("Dummy project already exists: %s", instance)
-            instance = instance.first()
+            LOGGER.info(
+                "Created/updated dummy project with PA number=(%s).",
+                project["pa_number"],
+            )
+
+        except Exception as exc:
+            LOGGER.error(
+                "Failed to create/update dummy project with PA number=(%s): %s",
+                project["pa_number"],
+                exc,
+            )
 
 
 def run():
     """
-    Initiate creation of dummy projects to help
+    Initiate creation/update of dummy projects to help
     faciliate automated testing.
     """
 
