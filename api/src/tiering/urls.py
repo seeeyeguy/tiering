@@ -33,6 +33,14 @@ urlpatterns = [
         name="get_crm_mapping_export",
     ),
     path(
+        "tiering/v1/get_crm_mappings", views.get_crm_mappings, name="get_crm_mappings"
+    ),
+    path(
+        "tiering/v1/validate_duplicate_crm_mapping",
+        views.validate_duplicate_crm_mapping,
+        name="validate_duplicate_crm_mapping",
+    ),
+    path(
         "tiering/v1/get_unmapped_crm_divisions",
         views.get_unmapped_crm_divisions,
         name="get_unmapped_crm_divisions",
@@ -46,6 +54,11 @@ urlpatterns = [
         "tiering/v1/update_crm_mappings",
         views.update_crm_mappings,
         name="update_crm_mappings",
+    ),
+    path(
+        "tiering/v1/upsert_crm_mapping",
+        views.upsert_crm_mapping,
+        name="upsert_crm_mapping",
     ),
     path("score_calculator/", include("score_calculator.urls")),
     path("dsa_auth/", include("dsa_auth.urls")),

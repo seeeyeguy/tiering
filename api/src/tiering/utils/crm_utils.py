@@ -351,7 +351,7 @@ def get_crm_email(crm_id: str):
     return bd_manager_email
 
 
-def get_crm_mappings():
+def get_crm_mappings_for_export():
     """
     Get JSON representation of CRMTieringMapping table contents.
 

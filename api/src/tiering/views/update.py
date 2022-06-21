@@ -1,19 +1,19 @@
+import json
 import logging
 from datetime import timedelta
 
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 import django_rq
 from django_rq import job as job_decorator
 
-from dsa_auth.decorators import (
-    tiering_admins_only,
-    use_authentication,
-)
+from dsa_auth.decorators import tiering_admins_only, use_authentication
+from tiering.models.CRMTieringMapping import CRMTieringMapping
 from tiering.scripts.load_crm_tiering_mappings import (
     CRM_TIERING_MAPPING_EXCEL,
     update_crm_mappings_from_excel,
 )
+from tiering.utils.crm_exceptions import CRMMappingUpsertError
 
 
 LOGGER = logging.getLogger(__name__)
@@ -42,13 +42,97 @@ def copy_user_crm_mapping_file(user_file, dest_filepath=CRM_TIERING_MAPPING_EXCE
             destination.write(chunk)
 
 
-@job_decorator("default")
-def update_crm_mappings_from_excel_wrapper(
-    user_file,
-    excel_file_path,
-    user_email_list,
-):
+@csrf_exempt
+@use_authentication
+@tiering_admins_only
+def upsert_crm_mapping(request):
     """
+    Create/Update/Delete an instance of a CRM mapping in the db
+
+    Accepts:
+        * request (dict): data for creating/updating the new mapping instance
+
+    Returns:
+        * crm_mapping (models.CRMTieringMapping): created/updated instance of mapping.
+    """
+
+    try:
+
+        data = json.load(request)
+
+        mapping_id = data["mapping_id"]
+        crm_field = data["crm_field"]
+        crm_value = data["crm_value"].strip()
+        tiering_ui_value = data["tiering_ui_value"].strip()
+        delete_mapping = data["delete_mapping"]
+
+        if delete_mapping and mapping_id:
+            CRMTieringMapping.objects.filter(id=mapping_id).delete()
+            return JsonResponse(data={"id": mapping_id}, safe=False)
+
+        # Verify we are not creating/updating a mapping with any empty strings
+        if not (crm_field and crm_value and tiering_ui_value):
+            raise CRMMappingUpsertError(
+                "Can't create/update a mapping with an empty string for any values."
+            )
+
+        matching_crm_value = CRMTieringMapping.objects.filter(
+            crm_value=crm_value
+        ).exclude(id=mapping_id)
+
+        # Update existing mapping
+        if mapping_id:
+            # Check if there is an existing mapping with matching id
+            matching_id = CRMTieringMapping.objects.filter(id=mapping_id)
+
+            if matching_id.exists() and not matching_crm_value.exists():
+                # Update existing mapping
+                matching_id.update(
+                    crm_field=crm_field,
+                    crm_value=crm_value,
+                    tiering_ui_value=tiering_ui_value,
+                )
+
+                mapping = CRMTieringMapping.objects.get(
+                    id=mapping_id, crm_value=crm_value
+                )
+
+                return JsonResponse(
+                    data={
+                        "id": mapping.id,
+                        "crm_field": mapping.crm_field,
+                        "crm_value": mapping.crm_value,
+                        "tiering_ui_value": mapping.tiering_ui_value,
+                    }
+                )
+
+        # Create new mapping
+        if not matching_crm_value.exists():
+            mapping = CRMTieringMapping.objects.create(
+                crm_field=crm_field,
+                crm_value=crm_value,
+                tiering_ui_value=tiering_ui_value,
+            )
+
+            return JsonResponse(
+                data={
+                    "id": mapping.id,
+                    "crm_field": mapping.crm_field,
+                    "crm_value": mapping.crm_value,
+                    "tiering_ui_value": mapping.tiering_ui_value,
+                }
+            )
+
+        return HttpResponse(status=400)
+
+    except KeyError as exc:
+        LOGGER.error("An error occurred when upserting a crm mapping: %s", exc)
+
+
+@job_decorator("default")
+def update_crm_mappings_from_excel_wrapper(user_file, excel_file_path, user_email_list):
+    """
+    DEPRECATED DUE TO PMO-1053
     Callable RQ task to call update_crm_mappings_from_excel()
 
     Accepts:
@@ -70,13 +154,15 @@ def update_crm_mappings_from_excel_wrapper(
         LOGGER.error("Error in crm mappings update from file:\n%s", err)
 
 
-
 @csrf_exempt
 @use_authentication
 @tiering_admins_only
 def update_crm_mappings(request):
-    """ View to update CRM-to-Tiering mappings from user-specified Excel.
-        Endpoint verifies user-provided Excel file. """
+    """
+    DEPRECATED DUE TO PMO-1053
+    View to update CRM-to-Tiering mappings from user-specified Excel.
+    Endpoint verifies user-provided Excel file.
+    """
 
     f = request.FILES["file"]
 
@@ -108,17 +194,11 @@ def update_crm_mappings(request):
                 f,
                 dest_filename,
                 user_email_list,
-                meta={
-                    "job_name": CRM_MAPPING_IMPORT_JOB_NAME,
-                }
+                meta={"job_name": CRM_MAPPING_IMPORT_JOB_NAME},
             )
 
         except Exception as err:
             LOGGER.error("Error in crm mappings update from file:\n%s", err)
             return HttpResponse(status=502)
 
-    return (
-        HttpResponse(status=200)
-        if dest_filename != ""
-        else HttpResponse(status=404)
-    )
+    return HttpResponse(status=200) if dest_filename != "" else HttpResponse(status=404)

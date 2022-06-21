@@ -21,9 +21,10 @@ const TextEmphasis = styled.label`
 `;
 
 const WarningModal = ({
-  projectName,
+  toDelete,
+  warningText,
   visible,
-  deleteProject,
+  deleteAction,
   buttonCancelAction,
   bulmaColor = "danger",
 }) => {
@@ -39,7 +40,7 @@ const WarningModal = ({
                 style={{ fontSize: "0.8em" }}
                 icon={faExclamationTriangle}
               />
-              <label>Really Delete Project?</label>&nbsp;
+              <label>{warningText}</label>&nbsp;
               <FontAwesomeIcon
                 className={`has-text-${bulmaColor}`}
                 style={{ fontSize: "0.8em" }}
@@ -56,17 +57,17 @@ const WarningModal = ({
           </ModalHeader>
           <section className="modal-card-body has-text-centered">
             This action is <TextEmphasis>irreversible</TextEmphasis>. Do you really want
-            to delete {projectName}?
+            to delete {toDelete}?
           </section>
 
           <footer className="modal-card-foot">
             <EqualColumns style={{ width: "100%" }}>
               <button
                 className={`button is-fullwidth is-${bulmaColor}`}
-                onClick={deleteProject}
+                onClick={deleteAction}
                 data-testid="delete_modal_confirm"
               >
-                Delete {projectName}
+                Delete {toDelete}
               </button>
               {/* Cancel button, simply closes the modal without actually making any API calls */}
               <button className="button is-fullwidth" onClick={buttonCancelAction}>

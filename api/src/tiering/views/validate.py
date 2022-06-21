@@ -1,12 +1,11 @@
+import json
 import logging
 
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 
-from dsa_auth.decorators import (
-    tiering_admins_only,
-    use_authentication,
-)
+from dsa_auth.decorators import tiering_admins_only, use_authentication
+from tiering.models.CRMTieringMapping import CRMTieringMapping
 from tiering.scripts.load_crm_tiering_mappings import (
     CRM_TIERING_MAPPING_EXCEL,
     validate_crm_tiering_mappings,
@@ -19,8 +18,10 @@ LOGGER = logging.getLogger(__name__)
 @use_authentication
 @tiering_admins_only
 def validate_crm_mappings(request):
-    """ View to validate format of user-provided Excel file with updated
-        CRM mappings. """
+    """
+    View to validate format of user-provided Excel file with updated
+    CRM mappings.
+    """
 
     filepath = CRM_TIERING_MAPPING_EXCEL
 
@@ -36,7 +37,33 @@ def validate_crm_mappings(request):
     else:
         return HttpResponse(status=404)
 
-    return JsonResponse({
-        "status": check,
-        "error": err_msg,
-    })
+    return JsonResponse({"status": check, "error": err_msg})
+
+
+@csrf_exempt
+@use_authentication
+@tiering_admins_only
+def validate_duplicate_crm_mapping(request):
+    """
+    View to determine any duplicate CRM Mappings.
+    """
+
+    data = json.load(request)
+
+    try:
+
+        mapping_id = data["mapping_id"]
+        crm_value = data["crm_value"]
+
+        matching_crm_value = CRMTieringMapping.objects.filter(
+            crm_value=crm_value
+        ).exclude(id=mapping_id)
+
+        if matching_crm_value:
+            return JsonResponse(400)
+
+        return HttpResponse(200)
+
+    except Exception as err:
+        LOGGER.error("Error when validating CRM Mapping: %s", err)
+        return HttpResponse(400)
