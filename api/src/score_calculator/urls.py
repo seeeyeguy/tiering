@@ -51,11 +51,6 @@ urlpatterns = [
         views.get_missing_pm_export,
         name="get_missing_pm_export",
     ),
-    path_generator(
-        "program_contracts_name",
-        views.program_contracts_name,
-        name="program_contracts_name",
-    ),
     path_generator("pmeo_data", views.pmeo_data, name="pmeo_data"),
     path_generator("crm_data", views.crm_data, name="crm_data"),
     path_generator("dropdown_options", views.get_dropdowns, name="dropdown_options"),
