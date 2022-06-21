@@ -5,8 +5,10 @@ from rest_framework.test import APITestCase
 
 from tiering.utils.crm_exceptions import CRMMappingUpsertError
 
+
 class TestUpsertCRMMapping(APITestCase):
     """ Test for upserting a CRM Mapping """
+
     url = reverse("upsert_crm_mapping")
 
     upsert_params = dict(
@@ -14,7 +16,7 @@ class TestUpsertCRMMapping(APITestCase):
         crm_field="TEST1",
         crm_value="TEST1",
         tiering_ui_value="TEST1",
-        delete_mapping=False
+        delete_mapping=False,
     )
 
     def test_create_new_mapping(self):
@@ -25,8 +27,7 @@ class TestUpsertCRMMapping(APITestCase):
         self.assertEqual(data["crm_field"], self.upsert_params["crm_field"])
         self.assertEqual(data["crm_value"], self.upsert_params["crm_value"])
         self.assertEqual(
-            data["tiering_ui_value"],
-            self.upsert_params["tiering_ui_value"]
+            data["tiering_ui_value"], self.upsert_params["tiering_ui_value"]
         )
         self.assertEqual(resp.status_code, status.HTTP_200_OK)
 

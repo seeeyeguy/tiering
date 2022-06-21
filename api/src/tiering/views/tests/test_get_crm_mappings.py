@@ -5,6 +5,7 @@ from rest_framework.test import APITestCase
 
 class TestGetCRMMappings(APITestCase):
     """ Test for getting all CRM Mappings """
+
     fixtures = ["tiering/views/tests/fixtures/crmmappings.json"]
     url = reverse("get_crm_mappings")
 
