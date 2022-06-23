@@ -19,6 +19,7 @@ LOGGER = logging.getLogger(__name__)
 @tiering_admins_only
 def validate_crm_mappings(request):
     """
+    DEPRECATED DUE TO PMO-1053
     View to validate format of user-provided Excel file with updated
     CRM mappings.
     """
@@ -44,9 +45,7 @@ def validate_crm_mappings(request):
 @use_authentication
 @tiering_admins_only
 def validate_duplicate_crm_mapping(request):
-    """
-    View to determine any duplicate CRM Mappings.
-    """
+    """ View to determine any duplicate CRM Mappings. """
 
     data = json.load(request)
 
@@ -55,6 +54,7 @@ def validate_duplicate_crm_mapping(request):
         mapping_id = data["mapping_id"]
         crm_value = data["crm_value"]
 
+        # Find mapping with matching crm value, excluding the current mapping itself
         matching_crm_value = CRMTieringMapping.objects.filter(
             crm_value=crm_value
         ).exclude(id=mapping_id)

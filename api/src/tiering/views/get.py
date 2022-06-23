@@ -136,17 +136,16 @@ def get_crm_mappings(request):
     Accepts: N/A
 
     Returns:
-        * dict(
-            "crm_mappings": list(CRMTieringMapping dict),
-            "nResults": int (# records)
-        )
+        * dict(data: list(CRMTieringMapping dict))
     """
 
     ret = []
 
+    # Get all CRM Mappings from the database
     crm_mappings = CRMTieringMapping.objects.order_by("crm_value").all()
     LOGGER.info("CRM Mappings len: %s", len(crm_mappings))
 
+    # Convert django model to dictionary
     for cmapping in crm_mappings:
         cmapping_dict = model_to_dict(cmapping)
         ret.append(cmapping_dict)

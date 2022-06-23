@@ -24,6 +24,7 @@ CRM_MAPPING_IMPORT_JOB_NAME = "crm_mapping_update"
 
 def copy_user_crm_mapping_file(user_file, dest_filepath=CRM_TIERING_MAPPING_EXCEL):
     """
+    DEPRECATED DUE TO PMO-1053
     Copies user-uploaded CRM mapping file to destination file path.
 
     Accepts:
@@ -50,10 +51,18 @@ def upsert_crm_mapping(request):
     Create/Update/Delete an instance of a CRM mapping in the db
 
     Accepts:
-        * request (dict): data for creating/updating the new mapping instance
+        * request (dict): data for creating/updating/deleting a mapping
 
     Returns:
-        * crm_mapping (models.CRMTieringMapping): created/updated instance of mapping.
+        * if deleting a mapping:
+            dict("id": int)
+        * if adding/updating a mapping:
+            dict(
+                "id": int,
+                "crm_field": string,
+                "crm_value": string,
+                "tiering_ui_value": string,
+            )
     """
 
     try:
@@ -66,6 +75,7 @@ def upsert_crm_mapping(request):
         tiering_ui_value = data["tiering_ui_value"].strip()
         delete_mapping = data["delete_mapping"]
 
+        # Delete existing mapping from the database
         if delete_mapping and mapping_id:
             CRMTieringMapping.objects.filter(id=mapping_id).delete()
             return JsonResponse(data={"id": mapping_id}, safe=False)
@@ -76,6 +86,7 @@ def upsert_crm_mapping(request):
                 "Can't create/update a mapping with an empty string for any values."
             )
 
+        # Find mapping with matching crm value, excluding the current mapping itself
         matching_crm_value = CRMTieringMapping.objects.filter(
             crm_value=crm_value
         ).exclude(id=mapping_id)
@@ -85,14 +96,15 @@ def upsert_crm_mapping(request):
             # Check if there is an existing mapping with matching id
             matching_id = CRMTieringMapping.objects.filter(id=mapping_id)
 
+            # Update existing mapping with matching id if no duplicate mapping found
             if matching_id.exists() and not matching_crm_value.exists():
-                # Update existing mapping
                 matching_id.update(
                     crm_field=crm_field,
                     crm_value=crm_value,
                     tiering_ui_value=tiering_ui_value,
                 )
 
+                # Get newly updated mapping
                 mapping = CRMTieringMapping.objects.get(
                     id=mapping_id, crm_value=crm_value
                 )
