@@ -55,6 +55,7 @@ const Overrides = ({
     <TitledBox title="Calculation Override">
       <div data-testid="override_proposed_tier">
         <Select
+          id="override_proposed_tier"
           title="Proposed Tier"
           options={makeSelectOptions(DropdownOptions.tiers)}
           value={proposedTier ? { label: proposedTier, value: proposedTier } : null}
@@ -64,6 +65,7 @@ const Overrides = ({
 
       <div data-testid="override_justification">
         <Select
+          id="override_justification"
           title="Reason for Tiering Proposal"
           creatable={true}
           className={` ${
@@ -83,6 +85,7 @@ const Overrides = ({
 
       {userIsAdmin ? (
         <Select
+          id="override_tier"
           title="Tier Override (Leadership Only)"
           options={makeSelectOptions(DropdownOptions.tiers)}
           placeholder={

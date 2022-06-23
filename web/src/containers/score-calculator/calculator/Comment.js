@@ -10,6 +10,7 @@ const CommentSection = ({ comments, CommentOnChange }) => {
       style={{ paddingLeft: 0, paddingTop: 0, paddingRight: 0 }}
     >
       <TextAreaField
+        id="comment_project_comments_box"
         debounce="true"
         value={comments || ""}
         onChange={CommentOnChange}

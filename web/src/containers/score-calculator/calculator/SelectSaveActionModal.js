@@ -54,6 +54,7 @@ const SelectSaveActionModal = ({
           </p>
 
           <button
+            id="selectsavemodal_cancel_icon"
             className="delete"
             aria-label="close"
             onClick={buttonCancelAction}
@@ -84,6 +85,7 @@ const SelectSaveActionModal = ({
           <div className="columns" style={{ width: "100%" }}>
             <div className="column is-6">
               <button
+                id="selectsavemodal_rename_button"
                 className="button is-fullwidth is-warning"
                 onClick={buttonSaveAction}
                 data-testid="select_save_modal_save"
@@ -93,6 +95,7 @@ const SelectSaveActionModal = ({
             </div>
             <div className="column is-6">
               <button
+                id="selectsavemodal_create_button"
                 className="button is-fullwidth is-info"
                 onClick={buttonCreateAction}
                 data-testid="select_save_modal_create"

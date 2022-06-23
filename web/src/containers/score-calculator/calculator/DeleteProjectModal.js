@@ -48,6 +48,7 @@ const WarningModal = ({
             </p>
 
             <button
+              id="deleteprojectmodal_cancel_icon"
               className="delete"
               aria-label="close"
               onClick={buttonCancelAction}
@@ -62,6 +63,7 @@ const WarningModal = ({
           <footer className="modal-card-foot">
             <EqualColumns style={{ width: "100%" }}>
               <button
+                id="deleteprojectmodal_delete_button"
                 className={`button is-fullwidth is-${bulmaColor}`}
                 onClick={deleteProject}
                 data-testid="delete_modal_confirm"
@@ -69,7 +71,11 @@ const WarningModal = ({
                 Delete {projectName}
               </button>
               {/* Cancel button, simply closes the modal without actually making any API calls */}
-              <button className="button is-fullwidth" onClick={buttonCancelAction}>
+              <button
+                id="deleleprojectmodal_cancel_button"
+                className="button is-fullwidth"
+                onClick={buttonCancelAction}
+              >
                 Cancel
               </button>
             </EqualColumns>

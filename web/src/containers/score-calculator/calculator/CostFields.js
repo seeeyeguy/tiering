@@ -24,6 +24,7 @@ const CostFields = ({
     <TitledBox title="Project Cost/Revenue/Value">
       {projectType === PROJECT_TYPE.IRAD ? (
         <InputField
+          id="costfields_irad_cost"
           title="Current FY Cost (Millions of Dollars)"
           className={
             !iradCost || Number.isNaN(parseFloat(iradCost)) ? "is-invalid" : ""
@@ -41,6 +42,7 @@ const CostFields = ({
           {projectType === PROJECT_TYPE.PROGRAM ? (
             <>
               <InputField
+                id="costfields_program_revenue"
                 title="Annual Revenue (Millions of Dollars)"
                 className={
                   !programRevenue || Number.isNaN(parseFloat(programRevenue))
@@ -56,6 +58,7 @@ const CostFields = ({
                 debounce
               />
               <InputField
+                id="costfields_program_oi"
                 title="Annual OI/Gross Margin (Millions of Dollars)"
                 className={
                   !programOI || Number.isNaN(parseFloat(programOI)) ? "is-invalid" : ""
@@ -71,6 +74,7 @@ const CostFields = ({
             </>
           ) : (
             <InputField
+              id="costfields_proposal_value"
               title="Proposal Value (Millions of Dollars)"
               className={
                 !programRevenue || Number.isNaN(parseFloat(programRevenue))
