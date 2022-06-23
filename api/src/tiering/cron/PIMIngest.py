@@ -385,7 +385,6 @@ def run(*args):
     # Insert new data in Atomic Transaction block-
     # If ingest partially fails we'd rather log it than have a
     # partial ingest marked as complete in the Ingest Logging table.
-    # pylint: disable=consider-using-f-string
     print("Creating %d rows in Tiering..." % len(projects))
 
     with transaction.atomic():
@@ -393,7 +392,6 @@ def run(*args):
         for project in projects:
             with reversion.create_revision():
                 project.save()
-                # pylint: disable=consider-using-f-string
                 reversion.set_comment(
                     "%s (%s)" % (project.last_edited_at, project.last_edited_by)
                 )
