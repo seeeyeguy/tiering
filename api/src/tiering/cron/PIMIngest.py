@@ -22,9 +22,6 @@ FIRST_EVER_DATE = parser.parse(
     "06/01/2020"
 )  # First date we care about PIM programs for
 VALID_SEGMENTS = ["SAS"]  # Segments we want data for
-REMOVE_PAS_STARTING_WITH = [
-    # "PD" # Russell has asked that we (at least temporarily) disable this filter.
-]  # Prefixes for PAs we want to filter out. Case insensitive.
 VALID_CONTRACT_TYPES = [
     x.lower()
     for x in [
@@ -34,21 +31,21 @@ VALID_CONTRACT_TYPES = [
         "CPFF",
         "CPIF",
         "FFP",
-        "FP",
         "FPAF",
         "FPI",
         "FPIF",
         "FPLOE",
-        "IR&D",
-        "IRAD",
+        "PROGM",
         "T&M",
         "T&MH",
         "T&MM",
+        "TM",
     ]
 ]  # Contract types we want to ingest PIM rows for. Case insensitive.
 REMOVE_PAS_THAT_CONTAIN = [
     "HFM",
     "_ADJ",
+    "RFADJ",
     "_ELIM",
     "profit",
     "SGP",
@@ -67,33 +64,9 @@ REMOVE_SPECIAL_PAS_THAT_CONTAIN = [
     "Agg",
 ]  # PAs that contain these strings will be excluded if they meet specific criteria.
 PA_FORMATS_TO_EXCLUDE = [
-    re.compile(r"N...\....."),
-    re.compile(r"PD......"),
+    re.compile(r"N.*\..*"),
+    re.compile(r"PD.*"),
 ]  # PA formats that we want to exclude.
-CONTRACT_TYPES_TO_EXCLUDE = [
-    "B&P",
-    "BP",
-    "CW",
-    "ContractType",
-    "DS",
-    "G/L",
-    "ICBIL",
-    "INSUR",
-    "INV",
-    "INVCP",
-    "INVRC",
-    "IR&D",
-    "IRAD",
-    "Inventory",
-    "LNLBR",
-    "PPROP",
-    "RPROP",
-    "SELL",
-    "SPEC",
-    "TERM",
-    "TM",
-    "WRNTY",
-]  # Contract types we want to exclude.
 SECTORS_TO_EXCLUDE = ["Space and Airborne Segment HQ"]  # Sectors we want to exclude.
 REMOVE_DIVISIONS_THAT_CONTAIN = [
     "HQ"
@@ -162,27 +135,20 @@ def entry_needs_to_be_excluded(entry):
     ):
         return True
 
-    for filter_out in REMOVE_PAS_STARTING_WITH:
-        if entry["project_id"].lower().startswith(filter_out.lower()):
-            return True
-
     for filter_out_pa in REMOVE_PAS_THAT_CONTAIN:
         if filter_out_pa.lower() in entry["project_id"].lower():
             return True
 
     for filter_out_special_pa in REMOVE_SPECIAL_PAS_THAT_CONTAIN:
         if filter_out_special_pa in entry["project_id"]:
-            if entry["project_id"] == "RFADJ":
-                return True
-            if len(entry["project_id"]) != 4 or 5:
+            # pylint: disable=no-else-return
+            if len(entry["project_id"]) == 4 or len(entry["project_id"]) == 5:
+                return False
+            else:
                 return True
 
     for filter_out_pa_format in PA_FORMATS_TO_EXCLUDE:
         if filter_out_pa_format.search(entry["project_id"]) is not None:
-            return True
-
-    for filter_out_contract_type in CONTRACT_TYPES_TO_EXCLUDE:
-        if filter_out_contract_type.lower() in entry["contract_type"].lower():
             return True
 
     for filter_out_division in REMOVE_DIVISIONS_THAT_CONTAIN:
@@ -419,6 +385,7 @@ def run(*args):
     # Insert new data in Atomic Transaction block-
     # If ingest partially fails we'd rather log it than have a
     # partial ingest marked as complete in the Ingest Logging table.
+    # pylint: disable=consider-using-f-string
     print("Creating %d rows in Tiering..." % len(projects))
 
     with transaction.atomic():
@@ -426,6 +393,7 @@ def run(*args):
         for project in projects:
             with reversion.create_revision():
                 project.save()
+                # pylint: disable=consider-using-f-string
                 reversion.set_comment(
                     "%s (%s)" % (project.last_edited_at, project.last_edited_by)
                 )
