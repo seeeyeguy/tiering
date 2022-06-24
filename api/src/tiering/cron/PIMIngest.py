@@ -1,6 +1,7 @@
 import logging
 import json
 from datetime import date, timedelta
+import re
 from django.db import transaction
 from dateutil import parser
 
@@ -21,9 +22,6 @@ FIRST_EVER_DATE = parser.parse(
     "06/01/2020"
 )  # First date we care about PIM programs for
 VALID_SEGMENTS = ["SAS"]  # Segments we want data for
-REMOVE_PAS_STARTING_WITH = [
-    # "PD" # Russell has asked that we (at least temporarily) disable this filter.
-]  # Prefixes for PAs we want to filter out. Case insensitive.
 VALID_CONTRACT_TYPES = [
     x.lower()
     for x in [
@@ -33,27 +31,43 @@ VALID_CONTRACT_TYPES = [
         "CPFF",
         "CPIF",
         "FFP",
-        "FP",
         "FPAF",
         "FPI",
         "FPIF",
         "FPLOE",
-        "IR&D",
-        "IRAD",
+        "PROGM",
         "T&M",
         "T&MH",
         "T&MM",
+        "TM",
     ]
 ]  # Contract types we want to ingest PIM rows for. Case insensitive.
 REMOVE_PAS_THAT_CONTAIN = [
     "HFM",
     "_ADJ",
+    "RFADJ",
     "_ELIM",
     "profit",
     "SGP",
     "-TRL",
+    "NBI",
+    "RevRec",
+    "Closeout",
+    "CloseOut",
+    "CLST",
+    "CLOSE",
+    "NBU",
 ]  # PAs that contain these strings will be excluded.
-SECTORS_TO_EXCLUDE = ["Space and Airborne Segment HQ"]  # Sectors we want to excluded.
+REMOVE_SPECIAL_PAS_THAT_CONTAIN = [
+    "Adj",
+    "ADJ",
+    "Agg",
+]  # PAs that contain these strings will be excluded if they meet specific criteria.
+PA_FORMATS_TO_EXCLUDE = [
+    re.compile(r"N.*\..*"),
+    re.compile(r"PD.*"),
+]  # PA formats that we want to exclude.
+SECTORS_TO_EXCLUDE = ["Space and Airborne Segment HQ"]  # Sectors we want to exclude.
 REMOVE_DIVISIONS_THAT_CONTAIN = [
     "HQ"
 ]  # Divisions that include these strings will be exluded.
@@ -97,6 +111,8 @@ def get_next_date_range():
     return (latest_ingest_end_date, today)
 
 
+# pylint: disable=too-many-return-statements
+# pylint: disable=too-many-branches
 def entry_needs_to_be_excluded(entry):
     """
     Given an entry, return True if the entry must be excluded
@@ -119,12 +135,20 @@ def entry_needs_to_be_excluded(entry):
     ):
         return True
 
-    for filter_out in REMOVE_PAS_STARTING_WITH:
-        if entry["project_id"].lower().startswith(filter_out.lower()):
-            return True
-
     for filter_out_pa in REMOVE_PAS_THAT_CONTAIN:
         if filter_out_pa.lower() in entry["project_id"].lower():
+            return True
+
+    for filter_out_special_pa in REMOVE_SPECIAL_PAS_THAT_CONTAIN:
+        if filter_out_special_pa in entry["project_id"]:
+            # pylint: disable=no-else-return
+            if len(entry["project_id"]) == 4 or len(entry["project_id"]) == 5:
+                return False
+            else:
+                return True
+
+    for filter_out_pa_format in PA_FORMATS_TO_EXCLUDE:
+        if filter_out_pa_format.search(entry["project_id"]) is not None:
             return True
 
     for filter_out_division in REMOVE_DIVISIONS_THAT_CONTAIN:
