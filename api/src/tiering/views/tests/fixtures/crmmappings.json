@@ -1,0 +1,11 @@
+[
+	{
+		"model": "tiering.crmtieringmapping",
+		"pk": 1,
+		"fields": {
+			"crm_field": "CRM Field",
+			"crm_value": "CRM Value",
+			"tiering_ui_value": "Tiering UI Value"
+		}
+	}
+]
