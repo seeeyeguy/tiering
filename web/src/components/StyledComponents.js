@@ -161,6 +161,75 @@ export const StyledSelect = styled(SelectField)`
   }
 `;
 
+export const SelectTable = styled.table`
+  display: block;
+  height: 100%;
+  position: relative;
+  background-color: var(--color-light-grey) !important;
+  flex-grow: unset;
+
+  thead {
+    border-right: 0.4em solid var(--color-stealth-light) !important;
+    -webkit-user-select: none; /* Chrome/Safari */
+    -moz-user-select: none; /* Firefox */
+    -ms-user-select: none; /* IE10+ */
+  }
+
+  th {
+    border-color: var(--color-stealth-light) !important;
+    background-color: var(--color-stealth-light);
+    color: var(--color-light-grey) !important;
+  }
+
+  tbody {
+    height: 100%;
+    display: block;
+    overflow-y: auto;
+    overflow-x: visible;
+    position: revert !important;
+    top: 27px;
+    right: 0;
+    left: 0;
+    bottom: 0;
+  }
+
+  tr {
+    display: table;
+    table-layout: fixed;
+    width: 100%;
+    background-color: white;
+    font-size: 0.85em;
+
+    &.is-selected {
+      background-color: var(--color-data-blue-light) !important;
+      color: var(--color-stealth) !important;
+
+      & > td {
+        border-color: var(--color-data-blue) !important;
+      }
+    }
+
+    &:hover.is-selected {
+      background-color: var(--color-data-blue-light) !important;
+      color: var(--color-stealth) !important;
+
+      & > td {
+        border-color: var(--color-data-blue) !important;
+      }
+    }
+
+    &:hover {
+      background-color: var(--color-light-grey) !important;
+      color: var(--color-stealth) !important;
+      cursor: pointer;
+
+      & > td {
+        border-color: var(--color-light-grey-dark) !important;
+      }
+    }
+  }
+`;
+
 /**
  *
  * @param {import("react").PropsWithChildren<{
