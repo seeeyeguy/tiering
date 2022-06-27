@@ -1,5 +1,6 @@
 import logging
 import json
+import nltk
 from datetime import date, timedelta
 from django.db import transaction
 from dateutil import parser
@@ -134,6 +135,13 @@ def entry_needs_to_be_excluded(entry):
     for filter_out_sector in SECTORS_TO_EXCLUDE:
         if entry["sector"].lower() == filter_out_sector.lower():
             return True
+
+    # Download list of words from nltk's corpus brown
+    nltk.download("brown")
+    english = set(w.upper() for w in nltk.corpus.brown.words())
+
+    if entry["project_id"].apply(lambda x: not set(x).issubset(english)):
+        return True
 
     return False
 
