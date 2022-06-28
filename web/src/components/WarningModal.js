@@ -73,7 +73,7 @@ const WarningModal = ({
               </button>
               {/* Cancel button, simply closes the modal without actually making any API calls */}
               <button
-                id="deleleprojectmodal_cancel_button"
+                id="deleteprojectmodal_cancel_button"
                 className="button is-fullwidth"
                 onClick={buttonCancelAction}
               >
