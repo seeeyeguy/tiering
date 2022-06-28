@@ -117,6 +117,7 @@ const SelectProjectModal = ({
           </p>
 
           <button
+            id="selectprojectmodal_cancel_icon"
             className="delete"
             aria-label="close"
             onClick={buttonCancelAction}
@@ -128,6 +129,7 @@ const SelectProjectModal = ({
           <EqualColumns>
             <div data-testid="select_project_modal_filter">
               <Select
+                id="selectprojectmodal_search_by_column"
                 title="Search by Column"
                 options={selectOptions}
                 value={{
@@ -139,6 +141,7 @@ const SelectProjectModal = ({
               />
             </div>
             <InputField
+              id="selectprojectmodal_search_term"
               title="Search Term"
               onChange={event => {
                 searchType === "last_edited_by"
@@ -149,6 +152,7 @@ const SelectProjectModal = ({
               data-testid="select_project_modal_term"
             />
             <button
+              id="selectprojectmodal_search_projects"
               className="button is-fullwidth"
               style={{ position: "relative", top: "29px" }}
               onClick={() => {
@@ -162,7 +166,11 @@ const SelectProjectModal = ({
           {/* Results Table */}
           <StyledTable>
             <br />
-            <table className="table" data-testid="select_project_modal_table">
+            <table
+              id="selectprojectmodal_project_table"
+              className="table"
+              data-testid="select_project_modal_table"
+            >
               <thead>
                 <tr>
                   <th>Proj. Name</th>
@@ -232,6 +240,7 @@ const SelectProjectModal = ({
           <label className="subtitle is-5">Click a row to open that project</label>{" "}
           <br />
           <Link
+            id="selectprojectmodal_switch"
             className="subtitle is-6"
             onClick={switchToCreateAction}
             data-testid="select_project_modal_switch"
@@ -242,6 +251,7 @@ const SelectProjectModal = ({
         <footer className="modal-card-foot">
           {/* Cancel button, simply closes the modal without actually making any API calls */}
           <button
+            id="selectprojectmodal_cancel_button"
             className="button is-fullwidth"
             onClick={buttonCancelAction}
             data-testid="select_project_modal_cancel"

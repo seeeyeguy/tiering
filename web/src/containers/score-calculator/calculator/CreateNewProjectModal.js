@@ -185,6 +185,7 @@ const CreateNewProjectModal = ({
           <p className="modal-card-title">Create New Project</p>
 
           <button
+            id="createprojectmodal_cancel_icon"
             type="button"
             className="delete"
             aria-label="close"
@@ -197,6 +198,7 @@ const CreateNewProjectModal = ({
         </ModalHeader>
         <section className="modal-card-body">
           <Select
+            id="createprojectmodal_project_type"
             name="create_project_modal_project_type"
             inputId="create_project_modal_project_type"
             isClearable={false}
@@ -219,6 +221,7 @@ const CreateNewProjectModal = ({
               style={{ paddingLeft: 0, paddingTop: 0, paddingRight: 0 }}
             >
               <InputField
+                id="createprojectmodal_crm_id"
                 title="CRM ID"
                 value={crmId}
                 onChange={e => setCrmId(e.target.value)}
@@ -232,6 +235,7 @@ const CreateNewProjectModal = ({
               style={{ paddingLeft: 0, paddingTop: 0, paddingRight: 0 }}
             >
               <InputField
+                id="createprojectmodal_project_name"
                 title="Project Name"
                 value={projectName}
                 onChange={e => setProjectName(e.target.value)}
@@ -239,6 +243,7 @@ const CreateNewProjectModal = ({
                 debounce
               />
               <InputField
+                id="createprojectmodal_pa_number"
                 title="PA Number"
                 value={paNumber}
                 onChange={e => setPaNumber(e.target.value)}
@@ -255,6 +260,7 @@ const CreateNewProjectModal = ({
             </div>
           ) : null}
           <Link
+            id="createprojectmodal_switch_to_search"
             className="subtitle is-6"
             onClick={switchToSearchAction}
             data-testid="create_project_modal_switch_to_search"
@@ -268,6 +274,7 @@ const CreateNewProjectModal = ({
           <div className="columns" style={{ width: "100%" }}>
             <div className="column is-6">
               <button
+                id="createprojectmodal_cancel_button"
                 className="button is-fullwidth"
                 onClick={() => {
                   buttonCancelAction();
@@ -281,6 +288,7 @@ const CreateNewProjectModal = ({
             <div className="column is-6">
               {showRedirectButton ? (
                 <button
+                  id="createprojectmodal_open_existing_project"
                   className="button is-fullwidth is-success"
                   onClick={() => {
                     API.fetchProjectId(
@@ -301,6 +309,7 @@ const CreateNewProjectModal = ({
                 </button>
               ) : (
                 <button
+                  id="createprojectmodal_create_button"
                   className="button is-fullwidth is-info"
                   onClick={() => {
                     initializeNewProject(
