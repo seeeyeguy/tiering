@@ -15,7 +15,7 @@ import IsActiveToggle from "./IsActiveToggle";
 import SegmentSectorDivisionMapping from "./resources/segmentSectorDivisionMapping.json";
 import SelectProjectModal from "./SelectProjectModal";
 import CreateNewProjectModal from "./CreateNewProjectModal";
-import DeleteProjectModal from "./DeleteProjectModal";
+import WarningModal from "components/WarningModal.js";
 import { deleteProject, checkIfPAActive } from "./api";
 import { GetIsAdmin } from "../../api";
 
@@ -584,11 +584,12 @@ const ProjectInfo = ({
           isDisabled={!(project || forceCreateNew)}
         />
       </div>
-      <DeleteProjectModal
+      <WarningModal
         id="projectinfo_deletemodal"
-        projectName={projectName || ""}
+        toDelete={projectName || ""}
+        warningText="Really Delete Project?"
         visible={deleteModalVisible}
-        deleteProject={() => {
+        deleteAction={() => {
           deleteProject(project)
             .then(() => projectOnChange(null))
             .then(() => setDeleteModalVisible(false));

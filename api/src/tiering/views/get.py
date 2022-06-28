@@ -2,7 +2,8 @@ import json
 import logging
 import os
 from datetime import date, datetime, timedelta
-from django.http import HttpResponse
+from django.forms.models import model_to_dict
+from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 import pandas as pd
 
@@ -14,6 +15,7 @@ from dsa_auth.decorators import tiering_admins_only, use_authentication
 from score_calculator.utils.notification import send_email
 from score_calculator.views.export import create_file_download_http_response
 from tiering.models.IngestLog import IngestLog
+from tiering.models.CRMTieringMapping import CRMTieringMapping
 from tiering.utils.connection_utils import (
     get_connections_status,
     PMEO_CONN,
@@ -21,7 +23,7 @@ from tiering.utils.connection_utils import (
     OK_STATUS,
 )
 from tiering.utils.crm_utils import (
-    get_crm_mappings,
+    get_crm_mappings_for_export,
     get_crm_records_in_range,
     get_crm_division,
 )
@@ -127,10 +129,37 @@ def get_pim_ingest_stats(request):
 @csrf_exempt
 @use_authentication
 @tiering_admins_only
+def get_crm_mappings(request):
+    """
+    Get JSON representation of CRMTieringMapping table contents.
+
+    Accepts: N/A
+
+    Returns:
+        * dict(data: list(CRMTieringMapping dict))
+    """
+
+    ret = []
+
+    # Get all CRM Mappings from the database
+    crm_mappings = CRMTieringMapping.objects.order_by("crm_value").all()
+    LOGGER.info("CRM Mappings len: %s", len(crm_mappings))
+
+    # Convert django model to dictionary
+    for cmapping in crm_mappings:
+        cmapping_dict = model_to_dict(cmapping)
+        ret.append(cmapping_dict)
+
+    return JsonResponse(data=ret, safe=False)
+
+
+@csrf_exempt
+@use_authentication
+@tiering_admins_only
 def get_crm_mapping_export(request):
     """ Generate download of CRMTieringMapping table. """
 
-    ret = get_crm_mappings()
+    ret = get_crm_mappings_for_export()
 
     crm_mappings = ret["crm_mappings"]
     crm_mappings_df = pd.DataFrame(crm_mappings)[

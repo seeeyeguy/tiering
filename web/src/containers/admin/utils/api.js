@@ -204,12 +204,52 @@ export const getPIMIngestStats = () => {
   });
 };
 
+export const getCRMMappings = () => {
+  console.log("--- GET CRM MAPPINGS ---");
+
+  return axios.get(API.TIERING.v1.GET_CRM_MAPPINGS).then(({ data }) => data);
+};
+
+export const upsertCRMMapping = (
+  id,
+  crmField,
+  crmValue,
+  tieringUiValue,
+  deleteMapping
+) => {
+  return axios
+    .post(API.TIERING.v1.UPSERT_CRM_MAPPING, {
+      mapping_id: id,
+      crm_field: crmField,
+      crm_value: crmValue,
+      tiering_ui_value: tieringUiValue,
+      delete_mapping: deleteMapping,
+    })
+    .then(({ data }) => {
+      return {
+        id: data.id,
+        crmField: data.crm_field,
+        crmValue: data.crm_value,
+        tieringUiValue: data.tiering_ui_value,
+      };
+    });
+};
+
+export const validateDuplicateCRMMapping = (id, crmValue) => {
+  return axios
+    .post(API.TIERING.v1.VALIDATE_DUPLICATE_CRM_MAPPING, {
+      mapping_id: id,
+      crm_value: crmValue,
+    })
+    .then(({ data }) => data);
+};
+
 export const getCRMMappingsExport = () => {
   console.log("--- GET CRM MAPPINGS EXPORT ---");
 
   return axios
     .post(
-      API.TIERING.v1.GET_CRM_MAPPINGS,
+      API.TIERING.v1.GET_CRM_MAPPINGS_EXPORT,
       {},
       {
         responseType: "blob",
