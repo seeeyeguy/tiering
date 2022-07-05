@@ -155,40 +155,40 @@ class ProjectTable(models.Model):
                 pmeo_object = PMEOMDWHMapping.objects.get(project_id=self.pa_number)
 
                 # Only overwrite fields if PMEO data is not null
-                def setValue(prev, curr):
+                def set_value(prev, curr):
                     return curr if curr else prev
 
-                self.segment = setValue(self.segment, pmeo_object.segment)
-                self.sector = setValue(self.sector, pmeo_object.sector)
-                self.division = setValue(self.division, pmeo_object.division)
-                self.business_unit = setValue(self.business_unit, pmeo_object.business)
+                self.segment = set_value(self.segment, pmeo_object.segment)
+                self.sector = set_value(self.sector, pmeo_object.sector)
+                self.division = set_value(self.division, pmeo_object.division)
+                self.business_unit = set_value(self.business_unit, pmeo_object.business)
 
-                self.contracts_manager = setValue(
+                self.contracts_manager = set_value(
                     self.contracts_manager, pmeo_object.contract_manager
                 )
-                self.finance_manager = setValue(
+                self.finance_manager = set_value(
                     self.finance_manager, pmeo_object.finance_manager
                 )
-                self.program_manager = setValue(
+                self.program_manager = set_value(
                     self.program_manager, pmeo_object.project_manager
                 )
                 self.bd_manager = "Not Specified"
-                self.contracts_manager_email = setValue(
+                self.contracts_manager_email = set_value(
                     self.contracts_manager_email, pmeo_object.contract_manager_email
                 )
-                self.finance_manager_email = setValue(
+                self.finance_manager_email = set_value(
                     self.finance_manager_email, pmeo_object.finance_manager_email
                 )
-                self.program_manager_email = setValue(
+                self.program_manager_email = set_value(
                     self.program_manager_email, pmeo_object.project_manager_email
                 )
                 self.bd_manager_email = ""
-                self.contract_value = setValue(
+                self.contract_value = set_value(
                     self.contract_value, pmeo_object.contract_value
                 )
 
-                self.start_date = setValue(self.start_date, pmeo_object.start_dt)
-                self.end_date = setValue(self.end_date, pmeo_object.end_dt)
+                self.start_date = set_value(self.start_date, pmeo_object.start_dt)
+                self.end_date = set_value(self.end_date, pmeo_object.end_dt)
 
                 # Make datetimes timezone aware due to django setting: USE_TZ = True
                 self.start_date = (
@@ -201,6 +201,12 @@ class ProjectTable(models.Model):
                     if self.end_date
                     else self.end_date
                 )
+
+                if pmeo_object.project_status == "active":
+                    self.is_active = True
+
+                else:
+                    self.is_active = False
 
             except PMEOMDWHMapping.DoesNotExist:
                 # Record does not exist in PMEO, nothing to do.

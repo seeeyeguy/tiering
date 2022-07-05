@@ -184,15 +184,6 @@ if MODE == "dev":
             "TEST": {"NAME": "test_django"},
             "OPTIONS": {"driver": "ODBC Driver 17 for SQL Server"},
         },
-        "gcsdwh": {
-            "ENGINE": "sql_server.pyodbc",
-            "NAME": "GCS_DWH",
-            "USER": os.getenv("GCS_DW_USER"),
-            "PASSWORD": os.getenv("GCS_DW_PASSWORD"),
-            "HOST": os.getenv("GCS_DW_HOST"),
-            "PORT": "",
-            "OPTIONS": {"driver": "ODBC Driver 17 for SQL Server"},
-        },
         "pmeomdwh": {
             "ENGINE": "django.db.backends.postgresql_psycopg2",
             "NAME": os.getenv("PMEOMDWH_DATABASE"),
@@ -224,15 +215,6 @@ else:  # Assume "prod"
             "TEST": {"NAME": "test_django"},
             "OPTIONS": {"driver": "ODBC Driver 17 for SQL Server"},
         },
-        "gcsdwh": {
-            "ENGINE": "sql_server.pyodbc",
-            "NAME": "GCS_DWH",
-            "USER": os.getenv("GCS_DW_USER"),
-            "PASSWORD": os.getenv("GCS_DW_PASSWORD"),
-            "HOST": os.getenv("GCS_DW_HOST"),
-            "PORT": "",
-            "OPTIONS": {"driver": "ODBC Driver 17 for SQL Server"},
-        },
         "pmeomdwh": {
             "ENGINE": "django.db.backends.postgresql_psycopg2",
             "NAME": os.getenv("PMEOMDWH_DATABASE"),
@@ -255,12 +237,8 @@ else:  # Assume "prod"
 DATABASE_ROUTERS = ["tiering.routers.external.ReadOnlyRouter"]
 
 
-# If running in test mode, replace external RO DBs (like gcsdwh) with SQLite.
+# If running in test mode, replace external RO DBs with SQLite.
 if os.getenv("ENV") == "test":
-    DATABASES["gcsdwh"] = {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": "test_gcsdwh.db",
-    }
 
     DATABASES["pmeomdwh"] = {
         "ENGINE": "django.db.backends.sqlite3",
