@@ -205,7 +205,7 @@ def entry_needs_to_be_excluded(entry):
 
     # Checking to see if there are words in project_id
     # in nltk's corpus brown words package
-    if not set(entry["project_id"].upper()).issubset(ENGLISH):
+    if set([entry["project_id"].upper()]).issubset(ENGLISH):
         return True
 
     # Get segmented words in a list
