@@ -1,12 +1,15 @@
 import logging
 import json
 from datetime import date, timedelta
+from collections import Counter
 import re
+
 from django.db import transaction
 from dateutil import parser
 
 import requests
 import reversion
+import nltk
 
 from score_calculator.models.ProjectTable import ProjectTable, SOURCE_PIMT
 from score_calculator.utils.notification import send_email
@@ -91,6 +94,13 @@ IM_A_TEAPOT = 418
 INTERNAL_SERVER_ERROR = 500
 BAD_GATEWAY = 502
 
+# Constants needed for word detection to exlude it from ingest
+nltk.download("brown")
+ENGLISH = set(w.upper() for w in nltk.corpus.brown.words())
+DICTIONARY = Counter(ENGLISH)
+MAX_WORD_LENGTH = max(map(len, DICTIONARY))
+TOTAL = float(sum(DICTIONARY.values()))
+
 
 def get_next_date_range():
     """Get the last ingested date."""
@@ -109,6 +119,40 @@ def get_next_date_range():
     # Return paramenters are expected to be two dates in
     # the order: start_date, end_date
     return (latest_ingest_end_date, today)
+
+
+def word_prob(word):
+    """Returns the value for specified key divided by total"""
+
+    return DICTIONARY[word] / TOTAL
+
+
+# Segmenting words using vitebri_segment
+# For more information understanding the algorithm, refer to this link:
+# https://stackoverflow.com/questions/11447859/need-help-understanding-this-python-viterbi-algorithm
+def vitebri_segment(text):
+    """
+    Given a text value, this function will segment the words
+    (e.g wickedweather --> [wicked, weather])
+    Returns: Segmented words
+    """
+    probs, lasts = [1.0], [0]
+
+    for i in range(1, len(text) + 1):
+        prob_k, k = max(
+            (probs[j] * word_prob(text[j:i]), j)
+            for j in range(max(0, i - MAX_WORD_LENGTH), i)
+        )
+        probs.append(prob_k)
+        lasts.append(k)
+
+    i = len(text)
+    words = []
+    while i > 0:
+        words.append(text[lasts[i] : i])
+        i = lasts[i]
+    words.reverse()
+    return words
 
 
 # pylint: disable=too-many-return-statements
@@ -157,6 +201,23 @@ def entry_needs_to_be_excluded(entry):
 
     for filter_out_sector in SECTORS_TO_EXCLUDE:
         if entry["sector"].lower() == filter_out_sector.lower():
+            return True
+
+    # Checking to see if there are words in project_id
+    # in nltk's corpus brown words package
+    if set([entry["project_id"].upper()]).issubset(ENGLISH):
+        return True
+
+    # Get segmented words in a list
+    segmented_words = vitebri_segment(entry["project_id"].upper())
+
+    for segments in segmented_words:
+        if (
+            not segments.isnumeric()
+            and not segments.replace(".", "", 1).isnumeric()
+            and len(segments) > 3
+            and segments in ENGLISH
+        ):
             return True
 
     return False
