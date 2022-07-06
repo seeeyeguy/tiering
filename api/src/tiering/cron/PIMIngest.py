@@ -1,14 +1,15 @@
 import logging
 import json
-import nltk
 from datetime import date, timedelta
-import re
+from collections import Counter
+
 from django.db import transaction
 from dateutil import parser
-from collections import Counter
 
 import requests
 import reversion
+import re
+import nltk
 
 from score_calculator.models.ProjectTable import ProjectTable, SOURCE_PIMT
 from score_calculator.utils.notification import send_email
@@ -147,7 +148,7 @@ def vitebri_segment(text):
 
     i = len(text)
     words = []
-    while 0 < i:
+    while i > 0:
         words.append(text[lasts[i] : i])
         i = lasts[i]
     words.reverse()
@@ -202,7 +203,8 @@ def entry_needs_to_be_excluded(entry):
         if entry["sector"].lower() == filter_out_sector.lower():
             return True
 
-    # Checking to see if there are words in project_id in nltk's corpus brown words package
+    # Checking to see if there are words in project_id
+    # in nltk's corpus brown words package
     if not set(entry["project_id"].upper()).issubset(ENGLISH):
         return True
 
