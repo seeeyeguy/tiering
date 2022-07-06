@@ -2,13 +2,13 @@ import logging
 import json
 from datetime import date, timedelta
 from collections import Counter
+import re
 
 from django.db import transaction
 from dateutil import parser
 
 import requests
 import reversion
-import re
 import nltk
 
 from score_calculator.models.ProjectTable import ProjectTable, SOURCE_PIMT
@@ -131,7 +131,7 @@ def word_prob(word):
 # For more information understanding the algorithm, refer to this link:
 # https://stackoverflow.com/questions/11447859/need-help-understanding-this-python-viterbi-algorithm
 def vitebri_segment(text):
-    """ 
+    """
     Given a text value, this function will segment the words
     (e.g wickedweather --> [wicked, weather])
     Returns: Segmented words
