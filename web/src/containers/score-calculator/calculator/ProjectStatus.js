@@ -47,6 +47,7 @@ const ProjectStatus = ({
       <EqualColumns>
         <>
           <StatusSelect
+            id="projectstatus_contract_type"
             title="Contract Type"
             hoverText={TIP.contractTypeToolTip}
             value={contractType}
@@ -56,6 +57,7 @@ const ProjectStatus = ({
             isdisabled={!(project || forceCreateNew)}
           />
           <StatusSelect
+            id="projectstatus_customer"
             title="Customer"
             hoverText={TIP.customerToolTip}
             value={customer}
@@ -65,6 +67,7 @@ const ProjectStatus = ({
             isdisabled={!(project || forceCreateNew)}
           />
           <StatusSelect
+            id="projectstatus_schedule"
             title="Schedule"
             hoverText={TIP.scheduleToolTip}
             value={schedule}
@@ -74,6 +77,7 @@ const ProjectStatus = ({
             isdisabled={!(project || forceCreateNew)}
           />
           <StatusSelect
+            id="projectstatus_technical"
             title="Technical"
             hoverText={TIP.technicalToolTip}
             value={technical}
@@ -85,6 +89,7 @@ const ProjectStatus = ({
         </>
         <>
           <StatusSelect
+            id="projectstatus_dependency"
             title="Dependency"
             hoverText={TIP.dependencyToolTip}
             value={dependency}
@@ -95,6 +100,7 @@ const ProjectStatus = ({
           />
 
           <StatusSelect
+            id="projectstatus_sub_k_sc"
             title="Sub K/SC"
             hoverText={TIP.subKSCToolTip}
             value={sub_k_sc}
@@ -105,6 +111,7 @@ const ProjectStatus = ({
           />
 
           <StatusSelect
+            id="projectstatus_mr"
             title="MR"
             hoverText={TIP.mrToolTip}
             value={mr}
@@ -115,6 +122,7 @@ const ProjectStatus = ({
           />
 
           <StatusSelect
+            id="projectstatus_strategic"
             title="Strategic"
             inputId="strategic"
             hoverText={TIP.strategicToolTip}

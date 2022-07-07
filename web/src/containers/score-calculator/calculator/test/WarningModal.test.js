@@ -1,16 +1,13 @@
 import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
-import DeleteProjectModal from "../DeleteProjectModal";
+import WarningModal from "components/WarningModal";
 
 test("test button actions for the delete project modal", () => {
   const cancelAction = jest.fn();
   const confirmAction = jest.fn();
 
   render(
-    <DeleteProjectModal
-      buttonCancelAction={cancelAction}
-      deleteProject={confirmAction}
-    />
+    <WarningModal buttonCancelAction={cancelAction} deleteAction={confirmAction} />
   );
 
   fireEvent.click(screen.getByTestId("delete_modal_close"));

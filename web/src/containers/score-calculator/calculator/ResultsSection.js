@@ -26,6 +26,7 @@ const ResultsSection = () => {
           <EqualColumns style={{ marginBottom: 0 }}>
             <>
               <InputField
+                id="resultssection_combined_score"
                 title="Combined Score"
                 style={{ fontWeight: "bold" }}
                 value={
@@ -61,6 +62,7 @@ const ResultsSection = () => {
                   </Tippy>
                 </div>
                 <InputField
+                  id="resultssection_calculated_tier_proposal"
                   title="Calculated Tier"
                   style={{ fontWeight: "bold" }}
                   value={tiering?.tier || ""}
@@ -71,6 +73,7 @@ const ResultsSection = () => {
               </div>
             </>
             <InputField
+              id="results"
               title="Final Tier"
               style={{ fontWeight: "bold" }}
               value={tiering?.final_tier || ""}
@@ -85,6 +88,7 @@ const ResultsSection = () => {
           <EqualColumns style={{ marginBottom: 0 }}>
             <>
               <InputField
+                id="resultssection_calculated_impact"
                 title="Calculated Impact"
                 style={{ fontWeight: "bold" }}
                 value={
@@ -118,6 +122,7 @@ const ResultsSection = () => {
                   </Tippy>
                 </div>
                 <InputField
+                  id="resultssection_calculated_tier_program_irad"
                   title="Calculated Tier"
                   style={{ fontWeight: "bold" }}
                   value={tiering?.tier || ""}
@@ -129,6 +134,7 @@ const ResultsSection = () => {
             </>
             <>
               <InputField
+                id="resultssection_calculated_risk_program_irad"
                 title="Calculated Risk"
                 style={{ fontWeight: "bold" }}
                 value={
@@ -139,6 +145,7 @@ const ResultsSection = () => {
                 data-testid="calculated_risk_program_irad"
               />
               <InputField
+                id="resultssection_final_tier_program_irad"
                 title="Final Tier"
                 style={{ fontWeight: "bold" }}
                 value={tiering?.final_tier || ""}

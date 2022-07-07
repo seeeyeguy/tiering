@@ -15,7 +15,7 @@ import IsActiveToggle from "./IsActiveToggle";
 import SegmentSectorDivisionMapping from "./resources/segmentSectorDivisionMapping.json";
 import SelectProjectModal from "./SelectProjectModal";
 import CreateNewProjectModal from "./CreateNewProjectModal";
-import DeleteProjectModal from "./DeleteProjectModal";
+import WarningModal from "components/WarningModal.js";
 import { deleteProject, checkIfPAActive } from "./api";
 import { GetIsAdmin } from "../../api";
 
@@ -288,16 +288,23 @@ const ProjectInfo = ({
     <TitledBox title="Project Identification" style={{ position: "relative" }}>
       {/* Controls to open Modal */}
       <TopRightHoverable>
-        <label onClick={() => setNewProjectModalVisible(true)}>
+        <label
+          id="projectinfo_create_new"
+          onClick={() => setNewProjectModalVisible(true)}
+        >
           Create New <FontAwesomeIcon icon={faPlus} />
         </label>{" "}
         |{" "}
-        <label onClick={() => setSearchProjectsModalVisible(true)}>
+        <label
+          id="projectinfo_search"
+          onClick={() => setSearchProjectsModalVisible(true)}
+        >
           Search <FontAwesomeIcon icon={faSearch} />
         </label>
       </TopRightHoverable>
       {/* Select Project Modal */}
       <SelectProjectModal
+        id="projectinfo_select_modal"
         visible={searchProjectsModalVisible}
         onRowClick={null}
         buttonCancelAction={() => setSearchProjectsModalVisible(false)}
@@ -311,6 +318,7 @@ const ProjectInfo = ({
       />
       {/* New Project Modal */}
       <CreateNewProjectModal
+        id="projectinfo_create_modal"
         projectType={projectType}
         projectPaNumber={paNumber}
         projectCrmId={opCrmID}
@@ -326,6 +334,7 @@ const ProjectInfo = ({
       <div className="columns is-mobile">
         <div className="column" style={{ position: "relative" }}>
           <InfoField
+            id="projectinfo_project_name"
             title="Project Name"
             hoverText={TIP.projectNameToolTip}
             className={
@@ -341,6 +350,7 @@ const ProjectInfo = ({
           />
           {userIsAdmin ? (
             <DeleteButton
+              id="projectinfo_delete_button"
               className="button is-inverted is-danger"
               onClick={() => setDeleteModalVisible(true)}
               disabled={!project}
@@ -363,6 +373,7 @@ const ProjectInfo = ({
         </div>
         <div className="column is-4">
           <IsActiveToggle
+            id="projectinfo_active_toggle"
             isActive={isActive}
             toggleIsActive={toggleIsActive}
             project={project}
@@ -377,6 +388,7 @@ const ProjectInfo = ({
       <EqualColumns>
         <>
           <InfoField
+            id="projectinfo_pa_number"
             className={
               projectType === PROJECT_TYPE.PROPOSAL || paValid ? "" : "is-invalid"
             }
@@ -393,6 +405,7 @@ const ProjectInfo = ({
             data-testid="projectinfo_pa_number"
           />
           <Select
+            id="projectinfo_segment"
             className={
               segment ? (isSegmentHighlighted ? "is-warning" : "") : "is-invalid"
             }
@@ -408,6 +421,7 @@ const ProjectInfo = ({
             data-testid="projectinfo_segment"
           />
           <Select
+            id="projectinfo_division"
             className={
               division ? (isDivisionHighlighted ? "is-warning" : "") : "is-invalid"
             }
@@ -424,6 +438,7 @@ const ProjectInfo = ({
             data-testid="projectinfo_division"
           />
           <InputField
+            id="projectinfo_business_unit"
             title="Business Unit / Product Line"
             value={businessUnit || ""}
             onChange={onFieldChange("business_unit")}
@@ -432,6 +447,7 @@ const ProjectInfo = ({
             data-testid="projectinfo_business_unit"
           />
           <InputField
+            id="projectinfo_contracts_manager"
             title="Contracts Manager"
             value={contractsManager || "Not Specified"}
             onChange={onFieldChange("contracts_manager")}
@@ -442,6 +458,7 @@ const ProjectInfo = ({
           />
           {projectType === PROJECT_TYPE.PROPOSAL ? (
             <InputField
+              id="projectinfo_bd_manager"
               title={"BD Manager"}
               value={bdManager || "Not Specified"}
               onChange={onFieldChange("bd_manager")}
@@ -451,6 +468,7 @@ const ProjectInfo = ({
             />
           ) : (
             <InputField
+              id="projectinfo_program_manager"
               title={"Program Manager"}
               value={programManager || "Not Specified"}
               onChange={onFieldChange("program_manager")}
@@ -461,6 +479,7 @@ const ProjectInfo = ({
           )}
 
           <InputField
+            id="projectinfo_finance_manager"
             title="Finance Manager"
             value={financeManager || "Not Specified"}
             onChange={onFieldChange("finance_manager")}
@@ -471,6 +490,7 @@ const ProjectInfo = ({
         </>
         <>
           <InfoField
+            id="projectinfo_crm_id"
             className={
               projectType !== PROJECT_TYPE.PROPOSAL || opCrmID ? "" : "is-invalid"
             }
@@ -484,6 +504,7 @@ const ProjectInfo = ({
             data-testid="projectinfo_crm_id"
           />
           <Select
+            id="projectinfo_sector"
             className={
               sector ? (isSectorHighlighted ? "is-warning" : "") : "is-invalid"
             }
@@ -499,6 +520,7 @@ const ProjectInfo = ({
             data-testid="projectinfo_sector"
           />
           <InfoField
+            id="projectinfo_major_program"
             title="Major Program"
             hoverText={TIP.majorProgramToolTip}
             value={majorProgram || ""}
@@ -507,6 +529,7 @@ const ProjectInfo = ({
             data-testid="projectinfo_major_program"
           />
           <InfoField
+            id="projectinfo_contract_value"
             title="Contract Value"
             hoverText={TIP.contractValueToolTip}
             value={contractValue || "Not Specified"}
@@ -517,6 +540,7 @@ const ProjectInfo = ({
             data-testid="projectinfo_contract_value"
           />
           <InfoField
+            id="projectinfo_start_date"
             title="Start Date"
             hoverText={TIP.startDateToolTip}
             // Regex takes all characters up until the character 'T'
@@ -527,6 +551,7 @@ const ProjectInfo = ({
             data-testid="projectinfo_start_date"
           />
           <InfoField
+            id="projectinfo_end_date"
             title="End Date"
             hoverText={TIP.endDateToolTip}
             // Regex takes all characters up until the character 'T'
@@ -540,6 +565,7 @@ const ProjectInfo = ({
       </EqualColumns>
       <div data-testid="projectinfo_project_type">
         <Select
+          id="projectinfo_project_type"
           isClearable={false}
           title="Project Type"
           value={
@@ -558,10 +584,12 @@ const ProjectInfo = ({
           isDisabled={!(project || forceCreateNew)}
         />
       </div>
-      <DeleteProjectModal
-        projectName={projectName || ""}
+      <WarningModal
+        id="projectinfo_deletemodal"
+        toDelete={projectName || ""}
+        warningText="Really Delete Project?"
         visible={deleteModalVisible}
-        deleteProject={() => {
+        deleteAction={() => {
           deleteProject(project)
             .then(() => projectOnChange(null))
             .then(() => setDeleteModalVisible(false));

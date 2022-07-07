@@ -93,6 +93,7 @@ const ProposalProjectStatus = ({
       <EqualColumns>
         <>
           <StatusSelect
+            id="proposalprojectstatus_contract_type"
             className={proposalContractType ? "" : "is-invalid"}
             inputId="contract-type-select"
             title="Contract Type"
@@ -104,6 +105,7 @@ const ProposalProjectStatus = ({
             isDisabled={!(project || forceCreateNew)}
           />
           <StatusSelect
+            id="proposalprojectstatus_strategic_importance"
             title="Strategic Importance"
             hoverText={TIP.strategicToolTip}
             value={strategicImportance}
@@ -113,6 +115,7 @@ const ProposalProjectStatus = ({
             isDisabled
           />
           <StatusSelect
+            id="proposalprojectstatus_program_type"
             title="Program Type"
             hoverText={TIP.programTypeToolTip}
             value={programType}
@@ -122,6 +125,7 @@ const ProposalProjectStatus = ({
             isDisabled={!(project || forceCreateNew)}
           />
           <StatusSelect
+            id="proposalprojectstatus_solution_type"
             title="Solution Type"
             hoverText={TIP.solutionTypeToolTip}
             value={solutionType}
@@ -133,6 +137,7 @@ const ProposalProjectStatus = ({
         </>
         <>
           <StatusSelect
+            id="proposalprojectstatus_sole_source"
             className={soleSource ? "" : "is-invalid"}
             title="Sole Source"
             hoverText={TIP.soleSourceToolTip}
@@ -143,6 +148,7 @@ const ProposalProjectStatus = ({
             isDisabled={!(project || forceCreateNew)}
           />
           <StatusSelect
+            id="proposalprojectstatus_l3Harris_role"
             className={l3HarrisRole ? "" : "is-invalid"}
             title="L3Harris Role"
             hoverText={TIP.l3HarrisRoleToolTip}
@@ -153,6 +159,7 @@ const ProposalProjectStatus = ({
             isDisabled={!(project || forceCreateNew)}
           />
           <StatusSelect
+            id="proposalprojectstatus_strategic_beachhead"
             title="Strategic Beachhead"
             hoverText={TIP.strategicBeachheadTooltip}
             value={strategicBeachhead}
@@ -162,6 +169,7 @@ const ProposalProjectStatus = ({
             isDisabled={!(project || forceCreateNew)}
           />
           <StatusSelect
+            id="proposalprojectstatus_opportunity_type"
             className={opportunityType ? "" : "is-invalid"}
             title="Opportunity Type"
             hoverText={TIP.opportunityTypeTooltip}

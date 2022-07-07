@@ -410,6 +410,7 @@ const Calculator = ({ project_id }) => {
         }}
       />
       <Button
+        id="calculator_save_button"
         style={{ fontSize: "1.3em" }}
         disabled={isSaveDisabled()}
         onClick={onSaveClicked}

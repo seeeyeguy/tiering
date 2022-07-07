@@ -19,7 +19,6 @@ from score_calculator.utils.query import get_pursuit_priorities
 from score_calculator.utils.revisions import get_versions_for_project
 from tiering.controllers.pmeo_metadata import get_if_pa_active
 from tiering.utils.tabletools import get_unique
-from tiering.utils.email_utils import get_contract_manager, get_program_manager
 from tiering.utils.pmeo_utils import get_pmeo_fields
 from tiering.utils.crm_utils import get_crm_data
 
@@ -261,21 +260,6 @@ def fetch_revision_list(request):
     project = ProjectTable.objects.get(id=project_id)
 
     return JsonResponse(data=get_versions_for_project(project), safe=False)
-
-
-@csrf_exempt
-@use_authentication
-@tiering_users_only
-def program_contracts_name(request):
-    """ Get the program manager and contracts manager for a specific project """
-    data = json.load(request)
-    pa = data["pa_number"]
-    program_manager = get_program_manager(pa)
-    contracts_manager = get_contract_manager(pa)
-    return JsonResponse(
-        {"ProgramManager": program_manager, "ContractsManager": contracts_manager},
-        safe=False,
-    )
 
 
 @csrf_exempt

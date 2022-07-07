@@ -123,7 +123,7 @@ def send_email(
                     "connection_restored", "priority_failure",
                     "unmapped_crm_values", "crm_mapping_failure"
         - TO <list> or None: Recipient list. If None provided reach out to
-                    GCS DWH to determine recipients. If something provided as
+                    PMEO DWH to determine recipients. If something provided as
                     parameter use that instead verbatim. Used for testing.
         - force_send_mail <bool>: If passed True, short-circuit the logic
                     that prevents mail being sent outside of prod configuration.
