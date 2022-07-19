@@ -155,7 +155,7 @@ def send_email(
     # recipients is required by the SMTP library
     if TO is None:
         try:
-            TO: list = get_email_recipients(project)
+            TO = list(filter(None, get_email_recipients(project)))
         except Exception:
             LOGGER.info("Couldn't generate list of emails for project: %s", project)
 
