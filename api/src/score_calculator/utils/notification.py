@@ -88,15 +88,17 @@ def get_email_recipients(project) -> list:
     #     raise ValueError('malformed node or string: ' + repr(node))
     # ValueError: malformed node or string: <_ast.BinOp object at 0x7f9d5ef20f28>
 
-    try:
-        pm_list = literal_eval(project.program_manager_email)
-    except ValueError:
-        pm_list = [project.program_manager_email]
+    if project.program_manager_email:
+        try:
+            pm_list = literal_eval(project.program_manager_email)
+        except ValueError:
+            pm_list = [project.program_manager_email]
 
-    try:
-        cm_list = literal_eval(project.contracts_manager_email)
-    except ValueError:
-        cm_list = [project.contracts_manager_email]
+    if project.contracts_manager_email:
+        try:
+            cm_list = literal_eval(project.contracts_manager_email)
+        except ValueError:
+            cm_list = [project.contracts_manager_email]
 
     return pm_list + cm_list
 
