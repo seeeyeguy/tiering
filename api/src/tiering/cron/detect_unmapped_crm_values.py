@@ -8,7 +8,6 @@ from xlsxwriter.utility import xl_rowcol_to_cell
 from score_calculator.utils.notification import send_email
 
 from tiering.settings import DEV_ENGINEERS
-from tiering.scripts.load_crm_tiering_mappings import CRM_TIERING_MAPPING_EXCEL
 from tiering.utils.excel_utils import autofit_columns
 from tiering.utils.crm_utils import (
     IGNORED_CONTRACT_TYPES,
@@ -19,6 +18,7 @@ from tiering.utils.crm_utils import (
     get_crm_records_in_range,
     get_crm_segment,
     get_crm_sector,
+    get_crm_mappings_for_export,
 )
 
 LOGGER = logging.getLogger(__name__)
@@ -143,9 +143,23 @@ def create_excel_with_unmapped_values(unmapped_crm_values):
     )
     workbook = writer.book
 
-    # Read current CRM mappings excel and get sheet names
-    excel_file = pd.ExcelFile(CRM_TIERING_MAPPING_EXCEL)
-    excel_sheets = excel_file.sheet_names
+    # Get all current CRM mappings from table
+    ret = get_crm_mappings_for_export()
+    crm_mappings = ret["crm_mappings"]
+
+    # Create initial dataframe of all CRM Mappings and rename columns
+    crm_mappings_df = pd.DataFrame(crm_mappings)[
+        ["crm_field", "crm_value", "tiering_ui_value"]
+    ].rename(
+        {
+            "crm_field": "CRM Field",
+            "crm_value": "CRM Value",
+            "tiering_ui_value": "Tiering UI Value",
+        },
+        axis=1,
+    )
+
+    crm_fields = crm_mappings_df["CRM Field"].unique()
 
     # Set up highlighting formatting
     highlighted = workbook.add_format({"bold": True})
@@ -153,38 +167,40 @@ def create_excel_with_unmapped_values(unmapped_crm_values):
     highlighted.set_border(1)
     highlighted.set_bg_color("yellow")
 
-    for sheet in excel_sheets:
-        # Copy current sheet from original mappings excel to a dataframe
-        mappings_df = excel_file.parse(sheet)
+    for crm_field in crm_fields:
+        # Create dataframe of all current CRM Mappings for this sheet (CRM Field)
+        field_df = crm_mappings_df[["CRM Value", "Tiering UI Value"]].loc[
+            crm_mappings_df["CRM Field"] == crm_field
+        ]
 
-        # Write the copied sheet's contents to new excel file
-        if unmapped_crm_values[sheet]:
-            num_unmapped = len(unmapped_crm_values[sheet])
-            # Create dictionary with unmapped values for this sheet
+        # Write this sheet's contents to new excel file
+        if unmapped_crm_values[crm_field]:
+            num_unmapped = len(unmapped_crm_values[crm_field])
+            # Create temp dictionary with unmapped values for this sheet
             temp_dictionary = {
-                "CRM Value": unmapped_crm_values[sheet],
+                "CRM Value": unmapped_crm_values[crm_field],
                 "Tiering UI Value": [""] * num_unmapped,
             }
             temp_df = pd.DataFrame(temp_dictionary)
 
             # Concatenate temp dataframe with original dataframe so
             # unmapped values are at the top of the sheet
-            mappings_df = pd.concat([temp_df, mappings_df])
-            mappings_df.to_excel(writer, sheet_name=sheet, index=False)
+            field_df = pd.concat([temp_df, field_df])
+            field_df.to_excel(writer, sheet_name=crm_field, index=False)
         else:
-            mappings_df.to_excel(writer, sheet_name=sheet, index=False)
+            field_df.to_excel(writer, sheet_name=crm_field, index=False)
 
-        worksheet = writer.sheets[sheet]
+        worksheet = writer.sheets[crm_field]
 
-        # Overwrite and highlight each unmapped CRM value to the top of current sheet
-        if sheet in unmapped_crm_values.keys():
+        # Re-write and highlight each unmapped CRM value to the top of current sheet
+        if crm_field in unmapped_crm_values.keys():
             row_to_add = 1
-            for value in unmapped_crm_values[sheet]:
+            for value in unmapped_crm_values[crm_field]:
                 cell = xl_rowcol_to_cell(row_to_add, 0)
                 worksheet.write(cell, value, highlighted)
                 row_to_add += 1
 
-        worksheet = autofit_columns(mappings_df, worksheet, workbook)
+        worksheet = autofit_columns(field_df, worksheet, workbook)
 
     writer.save()
 
