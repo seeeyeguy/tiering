@@ -636,6 +636,7 @@ def calculate_tiering(
             "combined_score": project.combined_score,
             "tier": project.calculated_tier,
             "final_tier": project.final_tier,
+            "auto_tier": project.auto_tier,
         }
 
         LOGGER.info(return_result)

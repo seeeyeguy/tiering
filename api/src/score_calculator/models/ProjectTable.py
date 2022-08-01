@@ -39,6 +39,7 @@ class ProjectTable(models.Model):
 
     annual_oi_annual_gross_margin_in_millions = models.FloatField(null=True)
     annual_revenue_in_millions = models.FloatField(null=True)
+    auto_tier = models.IntegerField(null=True)
     business_unit = models.TextField(blank=True, null=True)
     calculated_tier = models.IntegerField(null=True)
     capital_proposal = models.FloatField(blank=True, null=True)
