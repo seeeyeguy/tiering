@@ -245,6 +245,7 @@
       "risk": 13.0,
       "combined_score": 13.0,
       "calculated_tier": 1,
+      "auto_tier": 1,
       "proposed_tier": null,
       "proposed_tier_justification": null,
       "override_tier": null,

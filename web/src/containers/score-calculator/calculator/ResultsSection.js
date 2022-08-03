@@ -88,7 +88,7 @@ const ResultsSection = () => {
                 title="Auto Tier"
                 style={{ fontWeight: "bold" }}
                 hoverText={TIP.autoTierToolTip}
-                value={tiering?.auto_tier || ""}
+                value={tiering?.auto_tier || "Not enough information to calculate."}
                 readOnly
                 disabled
                 data-testid="auto_tier_proposal"
@@ -147,7 +147,7 @@ const ResultsSection = () => {
                 title="Auto Tier"
                 style={{ fontWeight: "bold" }}
                 hoverText={TIP.autoTierToolTip}
-                value={tiering?.auto_tier || ""}
+                value={tiering?.auto_tier || "Not enough information to calculate."}
                 readOnly
                 disabled
                 data-testid="auto_tier_program_irad"

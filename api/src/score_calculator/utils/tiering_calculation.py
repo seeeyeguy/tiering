@@ -581,6 +581,9 @@ def calculate_tiering(
         project.impact = round_if_not_null(project.impact, 4)
         project.risk = round_if_not_null(project.risk, 4)
 
+        # Calculate Auto-Tier value.
+        calculate_auto_tier(project)
+
         if save:
             if (
                 project.project_type.lower() == "pgm"
@@ -653,3 +656,132 @@ def calculate_tiering(
         }
 
     return return_result
+
+
+def calculate_contract_score(project):
+    """Returns the contract score value."""
+
+    contract_value = project.contract_value
+    score = 0
+
+    try:
+
+        if contract_value < 1000000:
+            score = 0.00
+        elif 1000000 <= contract_value < 5000000:
+            score = 0.25
+        elif 5000000 <= contract_value < 8000000:
+            score = 0.50
+        elif 8000000 <= contract_value < 12000000:
+            score = 1.50
+        elif 12000000 <= contract_value < 17000000:
+            score = 3.00
+        elif 17000000 <= contract_value < 18000000:
+            score = 5.00
+        elif 18000000 <= contract_value < 20000000:
+            score = 7.00
+        elif 20000000 <= contract_value < 25000000:
+            score = 9.00
+        elif 25000000 <= contract_value < 30000000:
+            score = 12.00
+        elif 30000000 <= contract_value < 50000000:
+            score = 13.50
+        elif contract_value >= 50000000:
+            score = 15.00
+
+    except Exception as e:
+        raise e
+
+    return score
+
+
+def calculate_contract_type_score(project):
+    """Returns the contract type score value."""
+
+    contract_type = project.contract_type
+    score = 0
+
+    try:
+
+        if contract_type == "0 - T&M":
+            score = 0.00
+        elif contract_type == "1 - T&M":
+            score = 0.25
+        elif contract_type == "2 - T&M":
+            score = 0.50
+        elif contract_type == "3 - CPFF":
+            score = 1.50
+        elif contract_type == "4 - CPFF":
+            score = 3.00
+        elif contract_type == "5 - CPIF/CPAF":
+            score = 5.00
+        elif contract_type == "6 - CPIF/CPAF":
+            score = 7.00
+        elif contract_type == "7 - CPIF/CPAF":
+            score = 9.00
+        elif contract_type == "8 - Fixed Price":
+            score = 12.00
+        elif contract_type == "9 - Fixed Price (or IRAD)":
+            score = 13.50
+        elif contract_type == "8 - Fixed Price":
+            score = 15.00
+
+    except Exception as e:
+        raise e
+
+    return score
+
+
+def map_auto_tier_score_to_tier(score):
+    """ Maps auto tiering score to auto tiering tier."""
+    auto_tier = 0
+
+    if score < 3:
+        auto_tier = 4
+    elif 3 <= score < 5:
+        auto_tier = 3
+    elif 5 <= score < 8:
+        auto_tier = 2
+    else:
+        auto_tier = 1
+
+    return auto_tier
+
+
+def calculate_auto_tier(project):
+    """Returns the auto tiering calculation."""
+
+    if project.contract_type and project.contract_value:
+
+        # Initializing variables.
+        auto_tier = 0
+        return_result = {}
+
+        # Declare weights found during the investigation done in PMO-333, 1204, 1227, and 1271.
+        w1 = 0.78
+        w2 = 0.22
+
+        contract_score = calculate_contract_score(project)
+        contract_type_score = calculate_contract_type_score(project)
+
+        auto_tier_score = w1 * contract_score + w2 * contract_type_score
+        auto_tier = map_auto_tier_score_to_tier(auto_tier_score)
+
+        try:
+            with transaction.atomic():
+                project.auto_tier = auto_tier
+                project.save()
+
+        except (IntegrityError, DatabaseError, Exception) as exc:
+            LOGGER.error("The following error: %s ocurred when saving.", exc)
+
+        return_result = {"auto_tier": project.auto_tier}
+
+        LOGGER.info(return_result)
+
+    else:
+        print("Not enough information to calculate auto-tier.")
+        return_result = {"auto_tier": None}
+
+    return return_result
+
