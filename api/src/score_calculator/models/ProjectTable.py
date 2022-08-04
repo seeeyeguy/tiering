@@ -6,6 +6,7 @@ from django.db import models, transaction, IntegrityError, DatabaseError
 from django.core.exceptions import ValidationError
 import reversion
 
+import score_calculator
 from tiering.models.pmeomdwh import PMEOMDWHMapping
 from tiering.models.crm import CRM
 from tiering.utils.crm_utils import (
@@ -213,6 +214,11 @@ class ProjectTable(models.Model):
                 # Record does not exist in PMEO, nothing to do.
                 pass
 
+            # Calculate auto-tier value.
+            self.auto_tier = score_calculator.utils.tiering_calculation.calculate_auto_tier(
+                self
+            )
+
             if save:
                 self.save_without_date_update()
 
@@ -261,6 +267,11 @@ class ProjectTable(models.Model):
             except CRM.DoesNotExist:
                 # Record does not exist in CRM, nothing to do.
                 pass
+
+            # Calculate auto-tier value.
+            self.auto_tier = score_calculator.utils.tiering_calculation.calculate_auto_tier(
+                self
+            )
 
             if save:
                 self.save_without_date_update()
