@@ -758,7 +758,8 @@ def calculate_auto_tier(project):
         # Initializing variables.
         auto_tier = 0
 
-        # Declare weights found during the investigation done in PMO-333, 1204, 1227, and 1271.
+        # Declare weights found during the investigation done in
+        # PMO-333, 1204, 1227, and 1271.
         w1 = 0.78
         w2 = 0.22
 
@@ -782,4 +783,3 @@ def calculate_auto_tier(project):
 
     else:
         print("Not enough information to calculate auto-tier value.")
-

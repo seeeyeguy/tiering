@@ -332,7 +332,7 @@ def extract_from_pim(start_date, end_date, query_url, endpoint_name):
     return results, err
 
 
-# pylint: disable=too-many-branches
+# pylint: disable=too-many-branches, too-many-statements
 def run(*args):
     """
     This script is resonsible for the PIM ingest into Tiering's
@@ -455,7 +455,7 @@ def run(*args):
             with reversion.create_revision():
 
                 # Calculate auto-tier during PIM Ingest
-                auto_tier_results = tiering_calculator.calculate_auto_tier(project)
+                tiering_calculator.calculate_auto_tier(project)
 
                 project.save()
                 reversion.set_comment(
