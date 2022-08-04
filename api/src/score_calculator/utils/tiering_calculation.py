@@ -776,3 +776,4 @@ def calculate_auto_tier(project):
         return auto_tier
 
     print("Not enough information to calculate auto-tier value.")
+    return None
