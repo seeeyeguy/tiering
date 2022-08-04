@@ -13,7 +13,7 @@ import nltk
 
 from score_calculator.models.ProjectTable import ProjectTable, SOURCE_PIMT
 from score_calculator.utils.notification import send_email
-import score_calculator.utils.tiering_calculation as tiering_calculator
+from score_calculator.utils.tiering_calculation import calculate_auto_tier
 from tiering import settings
 from tiering.controllers.job_queue import enqueue_job, retry_failed_ingest_email
 from tiering.models.IngestLog import IngestLog
@@ -455,7 +455,7 @@ def run(*args):
             with reversion.create_revision():
 
                 # Calculate auto-tier during PIM Ingest
-                tiering_calculator.calculate_auto_tier(project)
+                project.auto_tier = calculate_auto_tier(project)
 
                 project.save()
                 reversion.set_comment(

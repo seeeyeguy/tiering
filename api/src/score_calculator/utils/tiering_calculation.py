@@ -582,7 +582,7 @@ def calculate_tiering(
         project.risk = round_if_not_null(project.risk, 4)
 
         # Calculate Auto-Tier value.
-        calculate_auto_tier(project)
+        project.auto_tier = calculate_auto_tier(project)
 
         if save:
             if (
@@ -773,13 +773,7 @@ def calculate_auto_tier(project):
         # Map Auto-Tier score to Auto-Tier tier value.
         auto_tier = map_auto_tier_score_to_tier(auto_tier_score)
 
-        try:
-            with transaction.atomic():
-                project.auto_tier = auto_tier
-                project.save()
-
-        except (IntegrityError, DatabaseError, Exception) as exc:
-            LOGGER.error("The following error: %s ocurred when saving.", exc)
+        return auto_tier
 
     else:
         print("Not enough information to calculate auto-tier value.")
