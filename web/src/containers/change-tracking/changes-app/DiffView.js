@@ -1,8 +1,5 @@
 import React from "react";
-import {
-  EqualColumns,
-  TitledBox,
-} from "@pmo-common/react-components";
+import { EqualColumns, TitledBox } from "@pmo-common/react-components";
 import moment from "moment";
 
 import {
@@ -10,8 +7,8 @@ import {
   InputField,
   VibrantTitledBox,
   TextAreaField,
-} from "../../../components/StyledComponents";
-import IsActiveToggle from "../../score-calculator/calculator/IsActiveToggle";
+} from "components/StyledComponents";
+import IsActiveToggle from "containers/score-calculator/calculator/IsActiveToggle";
 
 import { PROJECT_TYPE } from "containers/score-calculator/calculator/CostFields";
 
@@ -26,11 +23,7 @@ const InputFactory = (title, key, val, diffs) => {
           disabled
         />
       ) : (
-        <InputField
-          title={title}
-          value={""}
-          disabled
-        />
+        <InputField title={title} value={""} disabled />
       )}
     </>
   );
@@ -88,6 +81,7 @@ const DiffView = ({ state, diffs }) => {
     risk,
     calculated_tier,
     final_tier,
+    auto_tier,
     proposed_tier,
     proposed_tier_justification,
     override_tier,
@@ -110,9 +104,12 @@ const DiffView = ({ state, diffs }) => {
     end_date,
   } = state;
 
-    const projectType = project_type === PROJECT_TYPE.PROGRAM
-      ? "Program" : project_type === PROJECT_TYPE.IRAD
-      ? "IR&D" : "Proposal";
+  const projectType =
+    project_type === PROJECT_TYPE.PROGRAM
+      ? "Program"
+      : project_type === PROJECT_TYPE.IRAD
+      ? "IR&D"
+      : "Proposal";
 
   return (
     <>
@@ -261,6 +258,7 @@ const DiffView = ({ state, diffs }) => {
             )}
             {InputFactory("Calculated Tier", "calculated_tier", calculated_tier, diffs)}
             {InputFactory("Final Tier", "final_tier", final_tier, diffs)}
+            {InputFactory("Auto Tier", "auto_tier", auto_tier, diffs)}
           </VibrantTitledBox>
         </>
       ) : (
@@ -370,6 +368,7 @@ const DiffView = ({ state, diffs }) => {
             )}
             {InputFactory("Calculated Tier", "calculated_tier", calculated_tier, diffs)}
             {InputFactory("Final Tier", "final_tier", final_tier, diffs)}
+            {InputFactory("Auto Tier", "auto_tier", auto_tier, diffs)}
           </VibrantTitledBox>
         </>
       )}

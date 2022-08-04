@@ -42,6 +42,7 @@ CREATE OR ALTER VIEW tiering_all_columns_static_view AS
         ,proposed_tier_justification as  PROPOSED_TIER_JUSTIFICATION
         ,override_tier as OVERRIDE_TIER
         ,final_tier as FINAL_TIER
+        ,auto_tier AS AUTO_TIER
         ,project_type as PROJECT_TYPE
         ,irad_current_fy_cost as IRAD_COST
         ,cost_score as IRAD_SCORE

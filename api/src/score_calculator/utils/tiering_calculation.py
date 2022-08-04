@@ -653,6 +653,7 @@ def calculate_tiering(
             "combined_score": None,
             "tier": None,
             "final_tier": None,
+            "auto_tier": None,
         }
 
     return return_result
@@ -666,7 +667,7 @@ def calculate_contract_score(project):
 
     try:
 
-        if contract_value < 1000000:
+        if 0 <= contract_value < 1000000:
             score = 0.00
         elif 1000000 <= contract_value < 5000000:
             score = 0.25
@@ -723,7 +724,7 @@ def calculate_contract_type_score(project):
             score = 12.00
         elif contract_type == "9 - Fixed Price (or IRAD)":
             score = 13.50
-        elif contract_type == "8 - Fixed Price":
+        elif contract_type == "10 - Fixed Price":
             score = 15.00
 
     except Exception as e:
@@ -749,22 +750,26 @@ def map_auto_tier_score_to_tier(score):
 
 
 def calculate_auto_tier(project):
-    """Returns the auto tiering calculation."""
+    """Calculate the auto tier value for the given project."""
 
+    # Calculate Auto-Tier value only if we have the required information.
     if project.contract_type and project.contract_value:
 
         # Initializing variables.
         auto_tier = 0
-        return_result = {}
 
         # Declare weights found during the investigation done in PMO-333, 1204, 1227, and 1271.
         w1 = 0.78
         w2 = 0.22
 
+        # Calculate Contract Score and Contract Type Score
         contract_score = calculate_contract_score(project)
         contract_type_score = calculate_contract_type_score(project)
 
+        # Equation to calculate Auto-Tier score with weights.
         auto_tier_score = w1 * contract_score + w2 * contract_type_score
+
+        # Map Auto-Tier score to Auto-Tier tier value.
         auto_tier = map_auto_tier_score_to_tier(auto_tier_score)
 
         try:
@@ -775,13 +780,6 @@ def calculate_auto_tier(project):
         except (IntegrityError, DatabaseError, Exception) as exc:
             LOGGER.error("The following error: %s ocurred when saving.", exc)
 
-        return_result = {"auto_tier": project.auto_tier}
-
-        LOGGER.info(return_result)
-
     else:
-        print("Not enough information to calculate auto-tier.")
-        return_result = {"auto_tier": None}
-
-    return return_result
+        print("Not enough information to calculate auto-tier value.")
 
