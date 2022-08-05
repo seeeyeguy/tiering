@@ -52,7 +52,7 @@ const ResultsTable = ({ revisions, loading }) => {
             <th>Calculated Tier</th>
             <th>Proposed Tier</th>
             <th>Final Tier</th>
-            <th>Auto Tier</th>
+            <th>Auto-Tier</th>
             <th>Last Editor</th>
             <th>Comments</th>
             <th>Last Edit Date</th>

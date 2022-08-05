@@ -454,8 +454,12 @@ def run(*args):
         for project in projects:
             with reversion.create_revision():
 
-                # Calculate auto-tier during PIM Ingest
-                project.auto_tier = calculate_auto_tier(project)
+                # Calculate auto-tier value.
+                if (
+                    project.project_type.lower() == "pgm"
+                    or project.project_type.lower() == "irad"
+                ):
+                    project.auto_tier = calculate_auto_tier(project)
 
                 project.save()
                 reversion.set_comment(

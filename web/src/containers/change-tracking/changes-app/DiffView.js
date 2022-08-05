@@ -258,7 +258,7 @@ const DiffView = ({ state, diffs }) => {
             )}
             {InputFactory("Calculated Tier", "calculated_tier", calculated_tier, diffs)}
             {InputFactory("Final Tier", "final_tier", final_tier, diffs)}
-            {InputFactory("Auto Tier", "auto_tier", auto_tier, diffs)}
+            {InputFactory("Auto-Tier", "auto_tier", auto_tier, diffs)}
           </VibrantTitledBox>
         </>
       ) : (

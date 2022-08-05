@@ -1,6 +1,6 @@
 import { useCalculateTieringQuery } from "services/api";
 import { useAppSelector } from "appStore";
-import { PROJECT_TYPE } from "../CostFields";
+import { PROJECT_TYPE } from "containers/score-calculator/calculator/CostFields";
 
 const calculateTieringKeys = {
   [PROJECT_TYPE.IRAD]: ["irad_current_fy_cost"],

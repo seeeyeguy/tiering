@@ -581,7 +581,7 @@ def calculate_tiering(
         project.impact = round_if_not_null(project.impact, 4)
         project.risk = round_if_not_null(project.risk, 4)
 
-        # Calculate Auto-Tier value if project is Program or IRAD.
+        # Calculate auto-tier value only if project is Program or IRAD.
         if (
             project.project_type.lower() == "pgm"
             or project.project_type.lower() == "irad"
@@ -738,7 +738,7 @@ def calculate_contract_type_score(project):
 
 
 def map_auto_tier_score_to_tier(score):
-    """ Maps auto tiering score to auto tiering tier."""
+    """ Maps auto-tier score to auto-tier value."""
     auto_tier = 0
 
     if score < 3:
@@ -754,27 +754,27 @@ def map_auto_tier_score_to_tier(score):
 
 
 def calculate_auto_tier(project):
-    """Calculate the auto tier value for the given project."""
+    """Calculate the auto-tier value for the given project."""
 
-    # Calculate Auto-Tier value only if we have the required information.
+    # Calculate auto-tier value only if we have the required information.
     if project.contract_type and project.contract_value:
 
-        # Initializing variables.
+        # Initialize variables.
         auto_tier = 0
 
-        # Declare weights found during the investigation done in
+        # Declare weights found during the investigations done in
         # PMO-333, 1204, 1227, and 1271.
         w1 = 0.78
         w2 = 0.22
 
-        # Calculate Contract Score and Contract Type Score
+        # Calculate contract score and contract type score.
         contract_score = calculate_contract_score(project)
         contract_type_score = calculate_contract_type_score(project)
 
-        # Equation to calculate Auto-Tier score with weights.
+        # Equation to calculate auto-tier score with weights.
         auto_tier_score = w1 * contract_score + w2 * contract_type_score
 
-        # Map Auto-Tier score to Auto-Tier tier value.
+        # Map auto-tier score to auto-tier value.
         auto_tier = map_auto_tier_score_to_tier(auto_tier_score)
 
         return auto_tier

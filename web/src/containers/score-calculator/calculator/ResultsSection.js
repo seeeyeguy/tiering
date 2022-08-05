@@ -4,15 +4,15 @@ import { faInfoCircle } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Tippy from "@tippy.js/react";
 import { isNonNil } from "utils/fieldHelpers";
-import * as TIP from "./ToolTipText";
-import { PROJECT_TYPE } from "./CostFields";
+import * as TIP from "containers/score-calculator/calculator/ToolTipText";
+import { PROJECT_TYPE } from "containers/score-calculator/calculator/CostFields";
 import {
   VibrantTitledBox,
   InputField,
   FloatRightAnchor,
   InfoField,
 } from "components/StyledComponents";
-import { useTiering } from "./hooks/useTiering";
+import { useTiering } from "containers/score-calculator/calculator/hooks/useTiering";
 
 const defaultIconColor = "var(--color-light-gray-darkest)";
 
@@ -134,7 +134,7 @@ const ResultsSection = () => {
               />
               <InfoField
                 id="auto_tier_program_irad"
-                title="Auto Tier"
+                title="Auto-Tier"
                 style={{ fontWeight: "bold" }}
                 hoverText={TIP.autoTierToolTip}
                 value={tiering?.auto_tier || "Not enough information to calculate."}
