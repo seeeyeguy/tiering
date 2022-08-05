@@ -44,7 +44,7 @@ def get_unmapped_values(unmapped_crm_values, crm_records):
         )
         mapped_competition_type = get_crm_competition_type(crm_record.competition_type)
         mapped_opportunity_type = get_crm_opportunity_type(crm_record.opportunity_type)
-        segment = get_crm_segment(crm_record.business_area)
+        mapped_segment = get_crm_segment(crm_record.business_area)
         mapped_sector = get_crm_sector(crm_record.business_area)
 
         if (
@@ -82,17 +82,18 @@ def get_unmapped_values(unmapped_crm_values, crm_records):
             unmapped_crm_values["Award Type"].append(crm_record.opportunity_type)
 
         if crm_record.business_area:
-            # Check if Segment is not SAS
-            if segment != "SAS" and (
-                crm_record.business_area not in unmapped_crm_values["Segment"]
-            ):
-                unmapped_crm_values["Segment"].append(crm_record.business_area)
-
-            # Check unmapped Sector
+            segment = crm_record.business_area
             sector = crm_record.business_area
             business_area_split = crm_record.business_area.split("/")
             if len(business_area_split) >= 2:
+                segment = business_area_split[0]
                 sector = business_area_split[1]
+
+            # Check unmapped Segment
+            if not mapped_segment and (segment not in unmapped_crm_values["Segment"]):
+                unmapped_crm_values["Segment"].append(segment)
+
+            # Check unmapped Sector
             if not mapped_sector and (sector not in unmapped_crm_values["Sector"]):
                 unmapped_crm_values["Sector"].append(sector)
 
@@ -159,7 +160,7 @@ def create_excel_with_unmapped_values(unmapped_crm_values):
         axis=1,
     )
 
-    crm_fields = crm_mappings_df["CRM Field"].unique()
+    crm_fields = sorted(crm_mappings_df["CRM Field"].unique())
 
     # Set up highlighting formatting
     highlighted = workbook.add_format({"bold": True})
@@ -268,7 +269,7 @@ def run(*args):
                     use_case="unmapped_crm_values",
                     TO=email_list,
                     message_details=email_info,
-                    force_send_email=False,
+                    force_send_email=True,
                     files=[TMP_FILE_NAME],
                 )
             except (IndexError, TypeError, Exception) as exc:
