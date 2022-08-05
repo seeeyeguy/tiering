@@ -581,8 +581,12 @@ def calculate_tiering(
         project.impact = round_if_not_null(project.impact, 4)
         project.risk = round_if_not_null(project.risk, 4)
 
-        # Calculate Auto-Tier value.
-        project.auto_tier = calculate_auto_tier(project)
+        # Calculate Auto-Tier value if project is Program or IRAD.
+        if (
+            project.project_type.lower() == "pgm"
+            or project.project_type.lower() == "irad"
+        ):
+            project.auto_tier = calculate_auto_tier(project)
 
         if save:
             if (

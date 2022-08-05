@@ -270,13 +270,6 @@ class ProjectTable(models.Model):
                 # Record does not exist in CRM, nothing to do.
                 pass
 
-            # Calculate auto-tier value. To avoid a circular dependency with the
-            # imports, the function call has to be done this way.
-            # pylint: disable=line-too-long
-            self.auto_tier = score_calculator.utils.tiering_calculation.calculate_auto_tier(
-                self
-            )
-
             if save:
                 self.save_without_date_update()
         else:

@@ -191,7 +191,6 @@ def get_query_export(request):
         "last_edited_at",
         "is_active",
         "final_tier",
-        "auto_tier",
         "calculated_tier",
         "proposed_tier",
         "override_tier",

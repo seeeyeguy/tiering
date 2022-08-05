@@ -83,16 +83,6 @@ const ResultsSection = () => {
                 disabled
                 data-testid="final_tier_proposal"
               />
-              <InfoField
-                id="auto_tier_proposal"
-                title="Auto Tier"
-                style={{ fontWeight: "bold" }}
-                hoverText={TIP.autoTierToolTip}
-                value={tiering?.auto_tier || "Not enough information to calculate."}
-                readOnly
-                disabled
-                data-testid="auto_tier_proposal"
-              />
             </>
           </EqualColumns>
         </VibrantTitledBox>
