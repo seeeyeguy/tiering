@@ -13,7 +13,6 @@ import nltk
 
 from score_calculator.models.ProjectTable import ProjectTable, SOURCE_PIMT
 from score_calculator.utils.notification import send_email
-from score_calculator.utils.tiering_calculation import calculate_auto_tier
 from tiering import settings
 from tiering.controllers.job_queue import enqueue_job, retry_failed_ingest_email
 from tiering.models.IngestLog import IngestLog
@@ -332,7 +331,7 @@ def extract_from_pim(start_date, end_date, query_url, endpoint_name):
     return results, err
 
 
-# pylint: disable=too-many-branches, too-many-statements
+# pylint: disable=too-many-branches
 def run(*args):
     """
     This script is resonsible for the PIM ingest into Tiering's
@@ -453,14 +452,6 @@ def run(*args):
         # Insert into Tiering Projects Table
         for project in projects:
             with reversion.create_revision():
-
-                # Calculate auto-tier value.
-                if (
-                    project.project_type.lower() == "pgm"
-                    or project.project_type.lower() == "irad"
-                ):
-                    project.auto_tier = calculate_auto_tier(project)
-
                 project.save()
                 reversion.set_comment(
                     "%s (%s)" % (project.last_edited_at, project.last_edited_by)
