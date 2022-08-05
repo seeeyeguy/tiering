@@ -663,35 +663,34 @@ def calculate_tiering(
     return return_result
 
 
-def calculate_contract_score(project):
+def calculate_contract_score(average_annual_contract_value):
     """Returns the contract score value."""
 
-    contract_value = project.contract_value
     score = 0
 
     try:
 
-        if 0 <= contract_value < 1000000:
+        if 0 <= average_annual_contract_value < 1000000:
             score = 0.00
-        elif 1000000 <= contract_value < 5000000:
+        elif 1000000 <= average_annual_contract_value < 5000000:
             score = 0.25
-        elif 5000000 <= contract_value < 8000000:
+        elif 5000000 <= average_annual_contract_value < 8000000:
             score = 0.50
-        elif 8000000 <= contract_value < 12000000:
+        elif 8000000 <= average_annual_contract_value < 12000000:
             score = 1.50
-        elif 12000000 <= contract_value < 17000000:
+        elif 12000000 <= average_annual_contract_value < 17000000:
             score = 3.00
-        elif 17000000 <= contract_value < 18000000:
+        elif 17000000 <= average_annual_contract_value < 18000000:
             score = 5.00
-        elif 18000000 <= contract_value < 20000000:
+        elif 18000000 <= average_annual_contract_value < 20000000:
             score = 7.00
-        elif 20000000 <= contract_value < 25000000:
+        elif 20000000 <= average_annual_contract_value < 25000000:
             score = 9.00
-        elif 25000000 <= contract_value < 30000000:
+        elif 25000000 <= average_annual_contract_value < 30000000:
             score = 12.00
-        elif 30000000 <= contract_value < 50000000:
+        elif 30000000 <= average_annual_contract_value < 50000000:
             score = 13.50
-        elif contract_value >= 50000000:
+        elif average_annual_contract_value >= 50000000:
             score = 15.00
 
     except Exception as e:
@@ -700,10 +699,9 @@ def calculate_contract_score(project):
     return score
 
 
-def calculate_contract_type_score(project):
+def calculate_contract_type_score(contract_type):
     """Returns the contract type score value."""
 
-    contract_type = project.contract_type
     score = 0
 
     try:
@@ -757,8 +755,13 @@ def calculate_auto_tier(project):
     """Calculate the auto-tier value for the given project."""
 
     # Calculate auto-tier value only if we have the required information.
-    if project.contract_type and project.contract_value:
-
+    if (
+        project.contract_type
+        and project.contract_value
+        and project.start_date
+        and project.end_date
+    ):
+        print(project)
         # Initialize variables.
         auto_tier = 0
 
@@ -767,9 +770,15 @@ def calculate_auto_tier(project):
         w1 = 0.78
         w2 = 0.22
 
+        # Calculate average annual contract value.
+        date_difference_in_days = (project.end_date - project.start_date).days
+        average_annual_contract_value = (project.contract_value) / float(
+            (date_difference_in_days) / 365
+        )
+
         # Calculate contract score and contract type score.
-        contract_score = calculate_contract_score(project)
-        contract_type_score = calculate_contract_type_score(project)
+        contract_score = calculate_contract_score(average_annual_contract_value)
+        contract_type_score = calculate_contract_type_score(project.contract_type)
 
         # Equation to calculate auto-tier score with weights.
         auto_tier_score = w1 * contract_score + w2 * contract_type_score
