@@ -535,7 +535,7 @@ def calculate_results(project, risk, impact, e_value):
 
 # On calculate_tiering function, add proposal validation and weight
 # measurements
-# pylint: disable=too-many-statements
+# pylint: disable=too-many-statements, too-many-branches
 def calculate_tiering(
     project, save=False, save_as_new=False, save_without_tracking_update=False
 ):
