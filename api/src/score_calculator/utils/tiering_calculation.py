@@ -761,7 +761,7 @@ def calculate_auto_tier(project):
         and project.start_date
         and project.end_date
     ):
-        print(project)
+
         # Initialize variables.
         auto_tier = 0
 
