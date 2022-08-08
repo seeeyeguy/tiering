@@ -269,7 +269,7 @@ def run(*args):
                     use_case="unmapped_crm_values",
                     TO=email_list,
                     message_details=email_info,
-                    force_send_email=True,
+                    force_send_email=False,
                     files=[TMP_FILE_NAME],
                 )
             except (IndexError, TypeError, Exception) as exc:
