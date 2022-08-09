@@ -4,14 +4,15 @@ import { faInfoCircle } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Tippy from "@tippy.js/react";
 import { isNonNil } from "utils/fieldHelpers";
-import * as TIP from "./ToolTipText";
-import { PROJECT_TYPE } from "./CostFields";
+import * as TIP from "containers/score-calculator/calculator/ToolTipText";
+import { PROJECT_TYPE } from "containers/score-calculator/calculator/CostFields";
 import {
   VibrantTitledBox,
   InputField,
   FloatRightAnchor,
-} from "../../../components/StyledComponents";
-import { useTiering } from "./hooks/useTiering";
+  InfoField,
+} from "components/StyledComponents";
+import { useTiering } from "containers/score-calculator/calculator/hooks/useTiering";
 
 const defaultIconColor = "var(--color-light-gray-darkest)";
 
@@ -72,15 +73,17 @@ const ResultsSection = () => {
                 />
               </div>
             </>
-            <InputField
-              id="results"
-              title="Final Tier"
-              style={{ fontWeight: "bold" }}
-              value={tiering?.final_tier || ""}
-              readOnly
-              disabled
-              data-testid="final_tier_proposal"
-            />
+            <>
+              <InputField
+                id="results"
+                title="Final Tier"
+                style={{ fontWeight: "bold" }}
+                value={tiering?.final_tier || ""}
+                readOnly
+                disabled
+                data-testid="final_tier_proposal"
+              />
+            </>
           </EqualColumns>
         </VibrantTitledBox>
       ) : (
@@ -99,38 +102,46 @@ const ResultsSection = () => {
                 data-testid="calculated_impact_program_irad"
               />
               <div>
-                <div>
-                  <Tippy
-                    content={TIP.downloadFormulasToolTip}
-                    placement="bottom-end"
-                    // style={{}}
-                    // The [,] array below tells Tippy to "use default values"
-                    // eslint-disable-next-line no-sparse-arrays
-                    delay={[,]}
+                <Tippy
+                  content={TIP.downloadFormulasToolTip}
+                  placement="bottom-end"
+                  // style={{}}
+                  // The [,] array below tells Tippy to "use default values"
+                  // eslint-disable-next-line no-sparse-arrays
+                  delay={[,]}
+                >
+                  <FloatRightAnchor
+                    className="fas fa-info-circle"
+                    href="/TieringFormulas.pdf"
+                    download="TieringFormulas.pdf"
                   >
-                    <FloatRightAnchor
-                      className="fas fa-info-circle"
-                      href="/TieringFormulas.pdf"
-                      download="TieringFormulas.pdf"
-                    >
-                      <FontAwesomeIcon
-                        className="fas"
-                        icon={faInfoCircle}
-                        style={{ color: defaultIconColor }}
-                      />
-                    </FloatRightAnchor>
-                  </Tippy>
-                </div>
-                <InputField
-                  id="resultssection_calculated_tier_program_irad"
-                  title="Calculated Tier"
-                  style={{ fontWeight: "bold" }}
-                  value={tiering?.tier || ""}
-                  readOnly
-                  disabled
-                  data-testid="calculated_tier_program_irad"
-                />
+                    <FontAwesomeIcon
+                      className="fas"
+                      icon={faInfoCircle}
+                      style={{ color: defaultIconColor }}
+                    />
+                  </FloatRightAnchor>
+                </Tippy>
               </div>
+              <InputField
+                id="resultssection_calculated_tier_program_irad"
+                title="Calculated Tier"
+                style={{ fontWeight: "bold" }}
+                value={tiering?.tier || ""}
+                readOnly
+                disabled
+                data-testid="calculated_tier_program_irad"
+              />
+              <InfoField
+                id="auto_tier_program_irad"
+                title="Auto-Tier"
+                style={{ fontWeight: "bold" }}
+                hoverText={TIP.autoTierToolTip}
+                value={tiering?.auto_tier || "Not enough information to calculate."}
+                readOnly
+                disabled
+                data-testid="auto_tier_program_irad"
+              />
             </>
             <>
               <InputField

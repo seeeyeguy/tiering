@@ -77,6 +77,7 @@ def rearrange_dataframe_columns(project_group, sheet_name, project_group_df):
         "pa_number",
         "proj_description",
         "final_tier",
+        "auto_tier",
         "calculated_tier",
         "segment",
         "sector",
@@ -129,6 +130,7 @@ def rearrange_dataframe_columns(project_group, sheet_name, project_group_df):
         "strategic",
         "sub_k_sc",
         "technical",
+        "auto_tier",
     ]
 
     # Reorder columns.
