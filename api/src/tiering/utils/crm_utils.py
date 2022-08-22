@@ -132,7 +132,14 @@ def get_crm_segment(business_area: str):
         # Check for correct format Segment/Sector/Division
         if len(business_area_split) >= NUM_SECTIONS:
             segment = business_area_split[0]
-            return segment
+            crm_tier_mapping = CRMTieringMapping.objects.filter(
+                crm_field="Segment", crm_value=segment
+            )
+            # Verify mapping exists and that there is only one mapping
+            if crm_tier_mapping and len(crm_tier_mapping) == ONE_MAPPING:
+                crm_tier_mapping = crm_tier_mapping[0]
+                if crm_tier_mapping.tiering_ui_value:
+                    return crm_tier_mapping.tiering_ui_value
     return None
 
 

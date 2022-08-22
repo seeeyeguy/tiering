@@ -457,17 +457,23 @@ def send_new_projects_email(new_projects, force_send_email=False):
 <br>There was a change made in Tiering system. The following projects were added to Tiering today (%s):
 </p>
 <table border = "1">
-<tr><th>PA</th><th>Project Name</th><th>PM</th><th>CM</th><th>FM</th><th>Contract Value</th><th>Start Date</th><th>End Date</th><th>Date Created</th></tr>
+<tr><th>PA</th><th>Project Name</th><th>Auto-Tier</th><th>PM</th><th>CM</th><th>FM</th><th>Contract Value</th><th>Start Date</th><th>End Date</th><th>Date Created</th></tr>
     """ % (
         today
     )
     # Loop through the new projects
     for n_project in new_projects:
-        # Name of the project
-        p_name = n_project.proj_description or "(Unamed)"
+
         # PA number for the new project
         pa_number = n_project.pa_number
-        # The the names and emails of the POCs of the new project
+
+        # Name of the project
+        p_name = n_project.proj_description or "(Unnamed)"
+
+        # Auto-tier value
+        auto_tier = n_project.auto_tier
+
+        # The names and emails of the POCs of the new project
         pm_name = n_project.program_manager
         cm_name = n_project.contracts_manager
         fm_name = n_project.finance_manager
@@ -477,19 +483,22 @@ def send_new_projects_email(new_projects, force_send_email=False):
 
         # Get the contract value of the new project
         contract_value = get_contract_value(pa_number)
+
         # Get start and end dates of the project
         start_date = get_start_date(pa_number)
         end_date = get_end_date(pa_number)
+
         # Date of the creation of the new project.
         date_created = n_project.last_edited_at.strftime("%m/%d/%Y")
 
         # Create html row text for the table
         html_row_text = """
-<tr><td> %s </td><td> %s </td><td> %s <br>Email: %s</td><td> %s <br>Email: %s</td><td> %s <br>Email: %s</td><td> %s </td><td> %s </td><td> %s </td><td> %s</td></tr>
+<tr><td> %s </td><td> %s </td><td> %s </td><td> %s <br>Email: %s</td><td> %s <br>Email: %s</td><td> %s <br>Email: %s</td><td> %s </td><td> %s </td><td> %s </td><td> %s</td></tr>
 
         """ % (
             pa_number,
             p_name,
+            auto_tier,
             pm_name,
             pm_email,
             cm_name,

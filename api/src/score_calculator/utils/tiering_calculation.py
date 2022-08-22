@@ -535,7 +535,7 @@ def calculate_results(project, risk, impact, e_value):
 
 # On calculate_tiering function, add proposal validation and weight
 # measurements
-# pylint: disable=too-many-statements
+# pylint: disable=too-many-statements, too-many-branches
 def calculate_tiering(
     project, save=False, save_as_new=False, save_without_tracking_update=False
 ):
@@ -580,6 +580,13 @@ def calculate_tiering(
         project.irad_proposal = round_if_not_null(project.irad_proposal, 4)
         project.impact = round_if_not_null(project.impact, 4)
         project.risk = round_if_not_null(project.risk, 4)
+
+        # Calculate auto-tier value only if project is Program or IRAD.
+        if (
+            project.project_type.lower() == "pgm"
+            or project.project_type.lower() == "irad"
+        ):
+            project.auto_tier = calculate_auto_tier(project)
 
         if save:
             if (
@@ -636,6 +643,7 @@ def calculate_tiering(
             "combined_score": project.combined_score,
             "tier": project.calculated_tier,
             "final_tier": project.final_tier,
+            "auto_tier": project.auto_tier,
         }
 
         LOGGER.info(return_result)
@@ -649,6 +657,136 @@ def calculate_tiering(
             "combined_score": None,
             "tier": None,
             "final_tier": None,
+            "auto_tier": None,
         }
 
     return return_result
+
+
+def calculate_contract_score(average_annual_contract_value):
+    """Returns the contract score value."""
+
+    score = 0
+
+    try:
+
+        if 0 <= average_annual_contract_value < 1000000:
+            score = 0.00
+        elif 1000000 <= average_annual_contract_value < 5000000:
+            score = 0.25
+        elif 5000000 <= average_annual_contract_value < 8000000:
+            score = 0.50
+        elif 8000000 <= average_annual_contract_value < 12000000:
+            score = 1.50
+        elif 12000000 <= average_annual_contract_value < 17000000:
+            score = 3.00
+        elif 17000000 <= average_annual_contract_value < 18000000:
+            score = 5.00
+        elif 18000000 <= average_annual_contract_value < 20000000:
+            score = 7.00
+        elif 20000000 <= average_annual_contract_value < 25000000:
+            score = 9.00
+        elif 25000000 <= average_annual_contract_value < 30000000:
+            score = 12.00
+        elif 30000000 <= average_annual_contract_value < 50000000:
+            score = 13.50
+        elif average_annual_contract_value >= 50000000:
+            score = 15.00
+
+    except Exception as e:
+        raise e
+
+    return score
+
+
+def calculate_contract_type_score(contract_type):
+    """Returns the contract type score value."""
+
+    score = 0
+
+    try:
+
+        if contract_type == "0 - T&M":
+            score = 0.00
+        elif contract_type == "1 - T&M":
+            score = 0.25
+        elif contract_type == "2 - T&M":
+            score = 0.50
+        elif contract_type == "3 - CPFF":
+            score = 1.50
+        elif contract_type == "4 - CPFF":
+            score = 3.00
+        elif contract_type == "5 - CPIF/CPAF":
+            score = 5.00
+        elif contract_type == "6 - CPIF/CPAF":
+            score = 7.00
+        elif contract_type == "7 - CPIF/CPAF":
+            score = 9.00
+        elif contract_type == "8 - Fixed Price":
+            score = 12.00
+        elif contract_type == "9 - Fixed Price (or IRAD)":
+            score = 13.50
+        elif contract_type == "10 - Fixed Price":
+            score = 15.00
+
+    except Exception as e:
+        raise e
+
+    return score
+
+
+def map_auto_tier_score_to_tier(score):
+    """ Maps auto-tier score to auto-tier value."""
+    auto_tier = 0
+
+    if score < 3:
+        auto_tier = 4
+    elif 3 <= score < 5:
+        auto_tier = 3
+    elif 5 <= score < 8:
+        auto_tier = 2
+    else:
+        auto_tier = 1
+
+    return auto_tier
+
+
+def calculate_auto_tier(project):
+    """Calculate the auto-tier value for the given project."""
+
+    # Calculate auto-tier value only if we have the required information.
+    if (
+        project.contract_type
+        and project.contract_value
+        and project.start_date
+        and project.end_date
+    ):
+
+        # Initialize variables.
+        auto_tier = 0
+
+        # Declare weights found during the investigations done in
+        # PMO-333, 1204, 1227, and 1271.
+        w1 = 0.78
+        w2 = 0.22
+
+        # Calculate average annual contract value.
+        date_difference_in_days = (project.end_date - project.start_date).days
+        average_annual_contract_value = (project.contract_value) / float(
+            (date_difference_in_days) / 365
+        )
+
+        # Calculate contract score and contract type score.
+        contract_score = calculate_contract_score(average_annual_contract_value)
+        contract_type_score = calculate_contract_type_score(project.contract_type)
+
+        # Equation to calculate auto-tier score with weights.
+        auto_tier_score = w1 * contract_score + w2 * contract_type_score
+
+        # Map auto-tier score to auto-tier value.
+        auto_tier = map_auto_tier_score_to_tier(auto_tier_score)
+
+        return auto_tier
+
+    print("Not enough information to calculate auto-tier value.")
+    return None
