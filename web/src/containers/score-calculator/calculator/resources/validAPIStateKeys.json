@@ -67,6 +67,7 @@
     "proposed_tier_justification",
     "override_tier",
     "final_tier",
+    "auto_tier",
     "last_edited_by",
     "is_active",
     "is_active_locked",

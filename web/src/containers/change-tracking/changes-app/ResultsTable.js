@@ -3,7 +3,7 @@ import styled from "styled-components";
 import moment from "moment";
 import PulseLoader from "react-spinners/PulseLoader";
 
-import { StyledTable } from "../../../components/StyledComponents";
+import { StyledTable } from "components/StyledComponents";
 
 const Centered = styled.div`
   position: relative;
@@ -52,6 +52,7 @@ const ResultsTable = ({ revisions, loading }) => {
             <th>Calculated Tier</th>
             <th>Proposed Tier</th>
             <th>Final Tier</th>
+            <th>Auto-Tier</th>
             <th>Last Editor</th>
             <th>Comments</th>
             <th>Last Edit Date</th>
@@ -76,15 +77,14 @@ const ResultsTable = ({ revisions, loading }) => {
             Object.entries(revisions).map(([program_name, revs]) => {
               const thisProgram = revs.map(rev => (
                 <tr
-                  onClick={() =>
-                    window.open(`/score-calculator/${rev.id}`, "_blank")
-                  }
+                  onClick={() => window.open(`/score-calculator/${rev.id}`, "_blank")}
                   title="Click to open most recent version of this Project in a new tab"
                 >
                   <td>{rev.proj_description}</td>
                   <td>{rev.calculated_tier}</td>
                   <td>{rev.proposed_tier}</td>
                   <td>{rev.final_tier}</td>
+                  <td>{rev.auto_tier}</td>
                   <td>{rev.last_edited_by}</td>
                   <CommentColumn>{rev.comments}</CommentColumn>
 

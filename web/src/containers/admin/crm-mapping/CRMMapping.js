@@ -34,6 +34,7 @@ const options = [
   { value: "Contract Type", label: "Contract Type" },
   { value: "Division", label: "Division" },
   { value: "Sector", label: "Sector" },
+  { value: "Segment", label: "Segment" },
   { value: "Sole Source", label: "Sole Source" },
 ];
 
@@ -432,12 +433,21 @@ const CRMMapping = () => {
             {renderTable("Sector")}
           </Accordion.Content>
 
-          {/* Sole Source */}
+          {/* Segment */}
           <Accordion.Title active={activeIndex === 5} index={5} onClick={setActiveTab}>
+            <Icon name="dropdown" />
+            Segment
+          </Accordion.Title>
+          <Accordion.Content active={activeIndex === 5}>
+            {renderTable("Segment")}
+          </Accordion.Content>
+
+          {/* Sole Source */}
+          <Accordion.Title active={activeIndex === 6} index={6} onClick={setActiveTab}>
             <Icon name="dropdown" />
             Sole Source
           </Accordion.Title>
-          <Accordion.Content active={activeIndex === 5}>
+          <Accordion.Content active={activeIndex === 6}>
             {renderTable("Sole Source")}
           </Accordion.Content>
         </Accordion>

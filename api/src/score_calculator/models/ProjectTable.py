@@ -6,6 +6,7 @@ from django.db import models, transaction, IntegrityError, DatabaseError
 from django.core.exceptions import ValidationError
 import reversion
 
+import score_calculator
 from tiering.models.pmeomdwh import PMEOMDWHMapping
 from tiering.models.crm import CRM
 from tiering.utils.crm_utils import (
@@ -39,6 +40,7 @@ class ProjectTable(models.Model):
 
     annual_oi_annual_gross_margin_in_millions = models.FloatField(null=True)
     annual_revenue_in_millions = models.FloatField(null=True)
+    auto_tier = models.IntegerField(null=True)
     business_unit = models.TextField(blank=True, null=True)
     calculated_tier = models.IntegerField(null=True)
     capital_proposal = models.FloatField(blank=True, null=True)
@@ -211,6 +213,13 @@ class ProjectTable(models.Model):
             except PMEOMDWHMapping.DoesNotExist:
                 # Record does not exist in PMEO, nothing to do.
                 pass
+
+            # Calculate auto-tier value. To avoid a circular dependency with the
+            # imports, the function call has to be done this way.
+            # pylint: disable=line-too-long
+            self.auto_tier = score_calculator.utils.tiering_calculation.calculate_auto_tier(
+                self
+            )
 
             if save:
                 self.save_without_date_update()

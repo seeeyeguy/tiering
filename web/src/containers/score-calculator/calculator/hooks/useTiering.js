@@ -1,6 +1,6 @@
 import { useCalculateTieringQuery } from "services/api";
 import { useAppSelector } from "appStore";
-import { PROJECT_TYPE } from "../CostFields";
+import { PROJECT_TYPE } from "containers/score-calculator/calculator/CostFields";
 
 const calculateTieringKeys = {
   [PROJECT_TYPE.IRAD]: ["irad_current_fy_cost"],
@@ -34,8 +34,10 @@ const selectFieldsOfInterest = state => {
     annual_oi_annual_gross_margin_in_millions,
     annual_revenue_in_millions,
     contract_type,
+    contract_value,
     customer,
     dependency,
+    end_date,
     irad_current_fy_cost,
     l3harris_role,
     mr,
@@ -52,6 +54,7 @@ const selectFieldsOfInterest = state => {
     segment,
     sole_source,
     solution_type,
+    start_date,
     strategic_beachhead,
     strategic_importance,
     strategic,
@@ -63,8 +66,10 @@ const selectFieldsOfInterest = state => {
     annual_oi_annual_gross_margin_in_millions,
     annual_revenue_in_millions,
     contract_type,
+    contract_value,
     customer,
     dependency,
+    end_date,
     irad_current_fy_cost,
     l3harris_role,
     mr,
@@ -81,6 +86,7 @@ const selectFieldsOfInterest = state => {
     segment,
     sole_source,
     solution_type,
+    start_date,
     strategic_beachhead,
     strategic_importance,
     strategic,
