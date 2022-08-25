@@ -11,7 +11,7 @@ from tiering.controllers.job_queue import enqueue_job
 from tiering.utils.model_utils import update_model_from_dict
 
 LOGGER = logging.getLogger(__name__)
-PROGRAM_IRAD = ["Pgm", "IRAD"]
+PROGRAM = "Pgm"
 PROPOSAL = "Proposal"
 
 
@@ -45,12 +45,10 @@ def check_pa_crm_duplicates(data, save_as_new):
     if not save_as_new:
         project_id = data["project"]
 
-        # Get if PA Number already exists for Programs/IRADs
-        if current_pa and (project_type in PROGRAM_IRAD):
+        # Get if PA Number already exists for Programs
+        if current_pa and project_type == PROGRAM:
             project_pa_exists = (
-                ProjectTable.objects.filter(
-                    pa_number=current_pa, project_type__in=PROGRAM_IRAD
-                )
+                ProjectTable.objects.filter(pa_number=current_pa, project_type=PROGRAM)
                 .exclude(id=project_id)
                 .exists()
             )
@@ -67,9 +65,9 @@ def check_pa_crm_duplicates(data, save_as_new):
 
     else:
         # Get if PA Number already exists
-        if current_pa and (project_type in PROGRAM_IRAD):
+        if current_pa and project_type == PROGRAM:
             project_pa_exists = ProjectTable.objects.filter(
-                pa_number=current_pa, project_type__in=PROGRAM_IRAD
+                pa_number=current_pa, project_type=PROGRAM
             ).exists()
 
         # Get if CRM ID already exists
@@ -109,7 +107,6 @@ def calculate_tiering(request):
     LOGGER.info("-------------------------------")
 
     for key in [
-        "irad_current_fy_cost",
         "annual_revenue_in_millions",
         "annual_oi_annual_gross_margin_in_millions",
     ]:

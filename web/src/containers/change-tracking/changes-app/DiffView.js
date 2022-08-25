@@ -66,7 +66,6 @@ const DiffView = ({ state, diffs }) => {
     project_type,
     annual_revenue_in_millions,
     annual_oi_annual_gross_margin_in_millions,
-    irad_current_fy_cost,
     last_edited_by,
     last_edited_at,
     contract_type,
@@ -104,17 +103,12 @@ const DiffView = ({ state, diffs }) => {
     end_date,
   } = state;
 
-  const projectType =
-    project_type === PROJECT_TYPE.PROGRAM
-      ? "Program"
-      : project_type === PROJECT_TYPE.IRAD
-      ? "IR&D"
-      : "Proposal";
+  const projectType = project_type === PROJECT_TYPE.PROGRAM ? "Program" : "Proposal";
 
   return (
     <>
-      {/* Programs and IRADS */}
-      {projectType === "Program" || projectType === "IR&D" ? (
+      {/* Programs */}
+      {projectType === "Program" ? (
         <>
           <TitledBox title="Project Identification">
             <div className="columns is-mobile">
@@ -182,31 +176,20 @@ const DiffView = ({ state, diffs }) => {
             {SelectFactory("Project Type", "project_type", projectType, diffs)}
           </TitledBox>
           <TitledBox title="Project Cost/Revenue">
-            {projectType === "Program" ? (
-              <>
-                {InputFactory(
-                  "Annual Revenue (Millions of Dollars)",
-                  "annual_revenue_in_millions",
-                  annual_revenue_in_millions,
-                  diffs
-                )}
-                {InputFactory(
-                  "Annual OI/Gross Margin (Millions of Dollars)",
-                  "annual_oi_annual_gross_margin_in_millions",
-                  annual_oi_annual_gross_margin_in_millions,
-                  diffs
-                )}
-              </>
-            ) : (
-              <>
-                {InputFactory(
-                  "Current FY Cost (Millions of Dollars)",
-                  "irad_current_fy_cost",
-                  irad_current_fy_cost,
-                  diffs
-                )}
-              </>
-            )}
+            <>
+              {InputFactory(
+                "Annual Revenue (Millions of Dollars)",
+                "annual_revenue_in_millions",
+                annual_revenue_in_millions,
+                diffs
+              )}
+              {InputFactory(
+                "Annual OI/Gross Margin (Millions of Dollars)",
+                "annual_oi_annual_gross_margin_in_millions",
+                annual_oi_annual_gross_margin_in_millions,
+                diffs
+              )}
+            </>
           </TitledBox>
           <TitledBox title="User Identification">
             {InputFactory("Last Edited By", "last_edited_by", last_edited_by, diffs)}

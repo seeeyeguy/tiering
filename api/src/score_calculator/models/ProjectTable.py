@@ -25,7 +25,6 @@ SOURCE_USER_ENTERED = "User-Entered"
 SOURCE_PIMT = "PIMT"
 SOURCE_CRM = "CRM"
 
-PROJECT_TYPE_IRAD = "IRAD"
 PROJECT_TYPE_PROGRAM = "Pgm"
 PROJECT_TYPE_PROPOSAL = "Proposal"
 
@@ -64,8 +63,6 @@ class ProjectTable(models.Model):
     rev_score = models.FloatField(null=True)
     impact = models.FloatField(null=True)
     international_domestic_commercial = models.TextField(blank=True, null=True)
-    irad_current_fy_cost = models.FloatField(null=True)
-    irad_proposal = models.FloatField(blank=True, null=True)
     is_active = models.BooleanField()
     is_active_locked = models.BooleanField()
     l3harris_role = models.TextField(blank=True, null=True)
@@ -142,14 +139,14 @@ class ProjectTable(models.Model):
 
     # pylint: disable=too-many-statements
     def update_external_fields(self, save=False):
-        """ Update external fields from either PMEO (Projects & IRADs) or
+        """ Update external fields from either PMEO (Programs) or
         CRM (Proposals) """
 
         # Abort if running in test mode (external tables don't exist there)
         if os.getenv("ENV") == "test":
             return self
 
-        if self.project_type in [PROJECT_TYPE_IRAD, PROJECT_TYPE_PROGRAM]:
+        if self.project_type in [PROJECT_TYPE_PROGRAM]:
             # Use PMEO MD to update fields
             try:
                 self.pa_number = str(self.pa_number).upper()

@@ -91,9 +91,7 @@ const ProjectInfo = ({
   contractValue,
   onFieldChange,
 }) => {
-  const paValid =
-    (projectType === PROJECT_TYPE.PROGRAM || projectType === PROJECT_TYPE.IRAD) &&
-    paNumber?.length > 0;
+  const paValid = projectType === PROJECT_TYPE.PROGRAM && paNumber?.length > 0;
   const [searchType, setSearchType] = React.useState("pa_number");
   const [searchTerm, setSearchTerm] = React.useState("");
   const [deleteModalVisible, setDeleteModalVisible] = React.useState(false);
@@ -571,14 +569,11 @@ const ProjectInfo = ({
           value={
             projectType === PROJECT_TYPE.PROGRAM
               ? { label: "Program", value: PROJECT_TYPE.PROGRAM }
-              : projectType === PROJECT_TYPE.IRAD
-              ? { label: "IR&D", value: PROJECT_TYPE.IRAD }
               : { label: "Proposal", value: PROJECT_TYPE.PROPOSAL }
           }
           onChange={onFieldChange("project_type")}
           options={[
             { label: "Program", value: PROJECT_TYPE.PROGRAM },
-            { label: "IR&D", value: PROJECT_TYPE.IRAD },
             { label: "Proposal", value: PROJECT_TYPE.PROPOSAL },
           ]}
           isDisabled={!(project || forceCreateNew)}

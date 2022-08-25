@@ -396,7 +396,7 @@ def fetch_project_id(request):
     """ Get the id for a project with the matching PA Number or CRM ID """
     data = json.load(request)
 
-    PROGRAM_IRAD = ["Pgm", "IRAD"]
+    PROGRAM = "Pgm"
     PROPOSAL = "Proposal"
 
     modal_pa_number = data["modal_pa_number"]
@@ -406,21 +406,17 @@ def fetch_project_id(request):
     project_opportunity_id = data["project_opportunity_id"]
 
     try:
-        # Get Program/IRAD with matching PA Number
+        # Get Program with matching PA Number
         if modal_pa_number:
             project_with_pa = ProjectTable.objects.get(
-                pa_number=modal_pa_number, project_type__in=PROGRAM_IRAD
+                pa_number=modal_pa_number, project_type=PROGRAM
             )
             if project_with_pa:
                 return JsonResponse(data=project_with_pa.id, safe=False)
 
-        elif (
-            project_pa_number
-            and project_type in PROGRAM_IRAD
-            and not modal_opportunity_id
-        ):
+        elif project_pa_number and project_type == PROGRAM and not modal_opportunity_id:
             project_with_pa = ProjectTable.objects.get(
-                pa_number=project_pa_number, project_type__in=PROGRAM_IRAD
+                pa_number=project_pa_number, project_type=PROGRAM
             )
             if project_with_pa:
                 return JsonResponse(data=project_with_pa.id, safe=False)

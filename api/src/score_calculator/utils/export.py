@@ -19,7 +19,7 @@ HYPERLINK_COLUMN = "Tiering tool entry"
 
 
 def build_sheet_for_change_tracking(project_group, sheet_name, columns, writer):
-    """ Build a sheet from a group of programs, irad or proposal. """
+    """ Build a sheet from a group of programs or proposal. """
 
     # Form dataframe and add columns.
     if not project_group:
@@ -120,8 +120,6 @@ def rearrange_dataframe_columns(project_group, sheet_name, project_group_df):
         "annual_oi_annual_gross_margin_in_millions",
         "customer",
         "dependency",
-        "irad_current_fy_cost",
-        "irad_proposal",
         "mr",
         "proposed_tier",
         "proposed_tier_justification",
@@ -179,7 +177,7 @@ def make_hyperlink_column(project_group_df):
 
 
 def build_sheet(project_group, sheet_name, writer):
-    """ Build a sheet from a group of programs, irad or proposal. """
+    """ Build a sheet from a group of programs or proposal. """
 
     # Form dataframe.
     project_group_df = pd.DataFrame(project_group)
@@ -229,8 +227,8 @@ def export_complete_project_table_plus_people():
     all_projects = ProjectTable.objects.all()
 
     # Group projects for sheets.
-    program_irad_active = []
-    program_irad_inactive = []
+    program_active = []
+    program_inactive = []
     proposal_active = []
     proposal_inactive = []
 
@@ -248,10 +246,10 @@ def export_complete_project_table_plus_people():
         )
 
         # Append the project to the correct group.
-        if project.project_type in ["IRAD", "Pgm"] and project.is_active:
-            program_irad_active.append(p_dict)
-        elif project.project_type in ["IRAD", "Pgm"] and not project.is_active:
-            program_irad_inactive.append(p_dict)
+        if project.project_type == "Pgm" and project.is_active:
+            program_active.append(p_dict)
+        elif project.project_type == "Pgm" and not project.is_active:
+            program_inactive.append(p_dict)
         elif project.project_type == "Proposal" and project.is_active:
             proposal_active.append(p_dict)
         else:
@@ -276,8 +274,8 @@ def export_complete_project_table_plus_people():
     )
 
     # Form a sheet for each group.
-    build_sheet(program_irad_active, "Program IRAD Active", writer)
-    build_sheet(program_irad_inactive, "Program IRAD Inactive", writer)
+    build_sheet(program_active, "Program Active", writer)
+    build_sheet(program_inactive, "Program Inactive", writer)
     build_sheet(proposal_active, "Proposal Active", writer)
     build_sheet(proposal_inactive, "Proposal Inactive", writer)
 

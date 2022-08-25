@@ -9,7 +9,7 @@ from dsa_auth.decorators import tiering_users_only, use_authentication
 from score_calculator.models.ProjectTable import ProjectTable
 
 LOGGER = logging.getLogger(__name__)
-PROGRAM_IRAD = ["Pgm", "IRAD"]
+PROGRAM = "Pgm"
 PROPOSAL = "Proposal"
 
 
@@ -55,11 +55,9 @@ def validate_partial_project(request):
             )
 
         matching_name = ProjectTable.objects.filter(proj_description=name)
-        matching_PA = ProjectTable.objects.filter(
-            pa_number=pa, project_type__in=PROGRAM_IRAD
-        )
+        matching_PA = ProjectTable.objects.filter(pa_number=pa, project_type=PROGRAM)
         matching_name_and_PA = ProjectTable.objects.filter(
-            proj_description=name, pa_number=pa, project_type__in=PROGRAM_IRAD
+            proj_description=name, pa_number=pa, project_type=PROGRAM
         )
 
         # For Pylint errors
@@ -91,7 +89,7 @@ def validate_partial_project(request):
             and len(matching_name_and_PA) == 0
         ):
             return_response = HttpResponse(
-                f"Another Program/IRAD with PA number '{pa}' already exists.",
+                f"Another Program with PA number '{pa}' already exists.",
                 status=status.HTTP_409_CONFLICT,
             )
 
@@ -112,7 +110,7 @@ def validate_partial_project(request):
         elif len(matching_name_and_PA) != 0:
             return_response = HttpResponse(
                 (
-                    f"Another Program/IRAD with PA number '{pa}' and name '{name}'"
+                    f"Another Program with PA number '{pa}' and name '{name}'"
                     f"already exists."
                 ),
                 status=status.HTTP_409_CONFLICT,

@@ -147,40 +147,6 @@ def empty_string_to_null(project_field):
     return project_field
 
 
-def calculate_irad_impact_score(project):
-    """Returns the irad impact score."""
-    cost = project.irad_current_fy_cost
-
-    cost = float(cost) if float(cost) < 999999 else 999998
-    cost = float(cost) if float(cost) > -999999 else -999998
-
-    try:
-        if project.segment.lower() == "sas":
-            annual_cost_score = float(
-                SasCostRange.objects.filter(low__lt=cost)
-                .filter(high__gte=cost)[0]
-                .score
-            )
-        elif project.segment.lower() == "cs":
-            annual_cost_score = float(
-                CsCostRange.objects.filter(low__lt=cost).filter(high__gte=cost)[0].score
-            )
-        elif project.segment.lower() == "ims":
-            annual_cost_score = float(
-                ImsCostRange.objects.filter(low__lt=cost)
-                .filter(high__gte=cost)[0]
-                .score
-            )
-        elif project.segment.lower() == "as":
-            annual_cost_score = float(
-                AsCostRange.objects.filter(low__lt=cost).filter(high__gte=cost)[0].score
-            )
-    except Exception as e:
-        raise e
-
-    return annual_cost_score
-
-
 def calculate_program_impact_score(project):
     """Returns the program impact score."""
     revenue = project.annual_revenue_in_millions
@@ -241,16 +207,6 @@ def calculate_program_impact_score(project):
         raise e
 
     return (0.6 * revenue_score) + (0.4 * oi_score)
-
-
-def calculate_impact(project):
-    """"Determines impact based on project type."""
-    impact = 0
-    if project.project_type.lower() == "irad":
-        impact = calculate_irad_impact_score(project)
-    elif project.project_type.lower() == "pgm":
-        impact = calculate_program_impact_score(project)
-    return impact
 
 
 def calculate_proposal_estimated_program_value(project):
@@ -323,8 +279,6 @@ def set_fields_to_numeric(project):
     project.cost_score = enforce_numeric(project.cost_score)
     project.oi_score = enforce_numeric(project.oi_score)
     project.rev_score = enforce_numeric(project.rev_score)
-    project.irad_current_fy_cost = enforce_numeric(project.irad_current_fy_cost)
-    project.irad_proposal = enforce_numeric(project.irad_proposal)
 
     LOGGER.info("Post-sanitization values")
     pprint(project.__dict__)
@@ -335,10 +289,7 @@ def project_type_info_valid(project):
 
     is_valid = True
 
-    if project.project_type.lower() == "irad" and project.irad_current_fy_cost is None:
-        is_valid = False
-        print("Invalid 1")
-    elif project.project_type.lower() == "pgm" and (
+    if project.project_type.lower() == "pgm" and (
         project.annual_revenue_in_millions is None
         or project.annual_oi_annual_gross_margin_in_millions is None
     ):
@@ -353,8 +304,8 @@ def project_type_info_valid(project):
     # Enforce numeric values on relevant fields
     set_fields_to_numeric(project)
 
-    # Verify we have values for all required fields for Program and/or IRAD
-    if project.project_type.lower() == "pgm" or project.project_type.lower() == "irad":
+    # Verify we have values for all required fields for Program.
+    if project.project_type.lower() == "pgm":
         if not (
             project.contract_type
             and project.customer
@@ -410,8 +361,8 @@ def project_type_info_valid(project):
     return is_valid
 
 
-def calculate_risk_program_irad(project):
-    """Calculate risk for programs and irad project types."""
+def calculate_risk_program(project):
+    """Calculate risk for programs project type."""
     score_contract_type = get_score_contract_type(project)
     score_customer = get_score_customer(project)
     score_schedule = get_score_schedule(project)
@@ -477,8 +428,8 @@ def get_tier_proposal(combined_score):
     return tier
 
 
-def get_tier_program_or_irad(combined_score):
-    """Get associated tier based on combined score for Programs and IRADs."""
+def get_tier_program(combined_score):
+    """Get associated tier based on combined score for Programs."""
     tier = 0
     if combined_score < 3:
         tier = 4
@@ -500,11 +451,9 @@ def calculate_results(project, risk, impact, e_value):
         # risk for proposal is used for accumulated score
         combined_score = e_value + risk
         tier = get_tier_proposal(combined_score)
-    elif (
-        project.project_type.lower() == "pgm" or project.project_type.lower() == "irad"
-    ):
+    elif project.project_type.lower() == "pgm":
         combined_score = round(impact * 0.5 + risk * 0.5)
-        tier = get_tier_program_or_irad(combined_score)
+        tier = get_tier_program(combined_score)
 
     project.risk = risk
     project.impact = impact
@@ -548,17 +497,14 @@ def calculate_tiering(
     e_value = 0
     return_result = {}
 
-    # Measurements for Program and Irad projects
+    # Measurements for Program projects
     if is_valid:
-        # Measurements for Program and Irad projects
-        if (
-            project.project_type.lower() == "pgm"
-            or project.project_type.lower() == "irad"
-        ):
-            risk = calculate_risk_program_irad(project)
-            impact = calculate_impact(project)
+        # Measurements for Program projects
+        if project.project_type.lower() == "pgm":
+            risk = calculate_risk_program(project)
+            impact = calculate_program_impact_score(project)
         # Measurements for Proposal project
-        elif project.project_type.lower() == "proposal":
+        else:
             e_value = calculate_proposal_estimated_program_value(project)
             risk = calculate_risk_proposal(project)
 
@@ -574,25 +520,15 @@ def calculate_tiering(
         project.cost_score = round_if_not_null(project.cost_score, 4)
         project.oi_score = round_if_not_null(project.oi_score, 4)
         project.rev_score = round_if_not_null(project.rev_score, 4)
-        project.irad_current_fy_cost = round_if_not_null(
-            project.irad_current_fy_cost, 4
-        )
-        project.irad_proposal = round_if_not_null(project.irad_proposal, 4)
         project.impact = round_if_not_null(project.impact, 4)
         project.risk = round_if_not_null(project.risk, 4)
 
-        # Calculate auto-tier value only if project is Program or IRAD.
-        if (
-            project.project_type.lower() == "pgm"
-            or project.project_type.lower() == "irad"
-        ):
+        # Calculate auto-tier value only if project is Program.
+        if project.project_type.lower() == "pgm":
             project.auto_tier = calculate_auto_tier(project)
 
         if save:
-            if (
-                project.project_type.lower() == "pgm"
-                or project.project_type.lower() == "irad"
-            ) and ENV != "test":
+            if project.project_type.lower() == "pgm" and ENV != "test":
                 pmeo_emails = get_pmeo_emails(str(project.pa_number))
                 project.program_manager_email = pmeo_emails["pm_email"]
                 project.contracts_manager_email = pmeo_emails["cm_email"]

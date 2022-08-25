@@ -296,8 +296,6 @@ const Calculator = ({ project_id }) => {
           <CostField
             project={state.id}
             projectType={state.project_type}
-            iradCost={state.irad_current_fy_cost?.toString()}
-            iradCostOnChange={onFieldChange("irad_current_fy_cost")}
             programRevenue={state.annual_revenue_in_millions?.toString()}
             programRevenueOnChange={onFieldChange("annual_revenue_in_millions")}
             programOI={state.annual_oi_annual_gross_margin_in_millions?.toString()}

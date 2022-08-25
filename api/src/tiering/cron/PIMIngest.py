@@ -428,9 +428,7 @@ def run(*args):
             new_project = ProjectTable(
                 proj_description=result["project_name"],
                 pa_number=result["project_id"],
-                project_type=(
-                    "IRAD" if result["contract_type"] in ("IRAD", "IR&D") else "Pgm"
-                ),
+                project_type="Pgm",
                 mp=result["major_project"],
                 segment=result["segment"],
                 sector=result["sector"],

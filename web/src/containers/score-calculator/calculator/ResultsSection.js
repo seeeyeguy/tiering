@@ -99,7 +99,7 @@ const ResultsSection = () => {
                 }
                 readOnly
                 disabled
-                data-testid="calculated_impact_program_irad"
+                data-testid="calculated_impact_program"
               />
               <div>
                 <Tippy
@@ -124,28 +124,28 @@ const ResultsSection = () => {
                 </Tippy>
               </div>
               <InputField
-                id="resultssection_calculated_tier_program_irad"
+                id="resultssection_calculated_tier_program"
                 title="Calculated Tier"
                 style={{ fontWeight: "bold" }}
                 value={tiering?.tier || ""}
                 readOnly
                 disabled
-                data-testid="calculated_tier_program_irad"
+                data-testid="calculated_tier_program"
               />
               <InfoField
-                id="auto_tier_program_irad"
+                id="auto_tier_program"
                 title="Auto-Tier"
                 style={{ fontWeight: "bold" }}
                 hoverText={TIP.autoTierToolTip}
                 value={tiering?.auto_tier || "Not enough information to calculate."}
                 readOnly
                 disabled
-                data-testid="auto_tier_program_irad"
+                data-testid="auto_tier_program"
               />
             </>
             <>
               <InputField
-                id="resultssection_calculated_risk_program_irad"
+                id="resultssection_calculated_risk_program"
                 title="Calculated Risk"
                 style={{ fontWeight: "bold" }}
                 value={
@@ -153,16 +153,16 @@ const ResultsSection = () => {
                 }
                 readOnly
                 disabled
-                data-testid="calculated_risk_program_irad"
+                data-testid="calculated_risk_program"
               />
               <InputField
-                id="resultssection_final_tier_program_irad"
+                id="resultssection_final_tier_program"
                 title="Final Tier"
                 style={{ fontWeight: "bold" }}
                 value={tiering?.final_tier || ""}
                 readOnly
                 disabled
-                data-testid="final_tier_program_irad"
+                data-testid="final_tier_program"
               />
             </>
           </EqualColumns>
