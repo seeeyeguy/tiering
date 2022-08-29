@@ -40,6 +40,52 @@ class RevisionTestCase(APITestCase):
         project_legend.annual_revenue_in_millions = 0
         project_legend.annual_oi_annual_gross_margin_in_millions = 0
 
+        project_antares = ProjectTable(
+            last_edited_at="2020-01-01T00:00:00.000Z",
+            last_edited_by="PIM Automated Ingest",
+            is_active=True,
+            is_active_locked=False,
+            opportunity_id=None,
+            contract_number=None,
+            pa_number="4NTR",
+            proj_description="Antares",
+            segment="SAS",
+            sector="Space Systems",
+            division="ISR South",
+            contracts_manager="Not Specified",
+            contracts_manager_email=None,
+            finance_manager="Not Specified",
+            finance_manager_email=None,
+            program_manager="Not Specified",
+            program_manager_email=None,
+            contract_value=200000.00,
+            start_date=None,
+            end_date=None,
+            mp=None,
+            project_type="Pgm",
+            cost_score=0.0,
+            annual_revenue_in_millions=43.185,
+            rev_score=0.25,
+            annual_oi_annual_gross_margin_in_millions=4.409,
+            oi_score=0.0,
+            contract_type="6 - CPIF/CPAF",
+            customer="9 - Very Difficult",
+            schedule="4 - Adequate Slack",
+            technical="4 - Proven but Little Harris Experience",
+            dependency="4 - Some",
+            sub_k_sc="1 - No Concerns",
+            mr="6 - Little MR",
+            strategic="6 - Important",
+            impact=0.15,
+            risk=5.20354,
+            combined_score=3,
+            calculated_tier=3,
+            proposed_tier=3,
+            final_tier=3,
+        )
+
+        tiering_calculator.calculate_tiering(project_antares, save=True)
+
         tiering_calculator.calculate_tiering(project_alexandria, save=True)
 
         tiering_calculator.calculate_tiering(project_eidolon, save=True)

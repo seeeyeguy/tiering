@@ -81,8 +81,8 @@ class TestQuery(RevisionTestCase):
         self.assertGreaterEqual(len(data), 1)
 
     def test_get_all_from_only_pim(self):
-        """ Test querying a fixture for all for programs edited by
-            PIM Automated Ingest over a date range """
+        """ Test querying a fixture for all programs edited by
+            PIM Automated Ingest over a date range. """
 
         resp = self.client.post(
             self.QUERY_CHANGED_IN_DATERANGE,
