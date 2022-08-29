@@ -8,16 +8,12 @@ import reversion
 from score_calculator.models.SummaryHelper import SummaryHelper
 from score_calculator.models.ProposalSummaryHelper import ProposalSummaryHelper
 
-from score_calculator.models.AsCostRange import AsCostRange
 from score_calculator.models.AsOiRange import AsOiRange
 from score_calculator.models.AsRevenueRange import AsRevenueRange
-from score_calculator.models.CsCostRange import CsCostRange
 from score_calculator.models.CsOiRange import CsOiRange
 from score_calculator.models.CsRevenueRange import CsRevenueRange
-from score_calculator.models.ImsCostRange import ImsCostRange
 from score_calculator.models.ImsOiRange import ImsOiRange
 from score_calculator.models.ImsRevenueRange import ImsRevenueRange
-from score_calculator.models.SasCostRange import SasCostRange
 from score_calculator.models.SasOiRange import SasOiRange
 from score_calculator.models.SasRevenueRange import SasRevenueRange
 
