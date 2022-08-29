@@ -160,7 +160,10 @@ class TestQuery(RevisionTestCase):
         self.assertGreater(len(data["diff_keys"]), 0)
 
     def test_search_single_param(self):
-        """ Test expected use case for search_projects endpoint using single query param """
+        """
+        Test expected use case for search_projects endpoint using
+        a single query param.
+        """
 
         # Test search by PA
         resp = self.client.post(self.QUERY_SEARCH, {"pa_number": "4N"}, format="json")
@@ -181,7 +184,10 @@ class TestQuery(RevisionTestCase):
         self.assertGreaterEqual(len(data["projects"]), 1)
 
     def test_search_multi_param(self):
-        """ Test expected use case for search_projects endpoint using multiple query params """
+        """
+        Test expected use case for search_projects endpoint using
+        multiple query params.
+        """
 
         # Test search by PA & Project Name
         resp = self.client.post(
