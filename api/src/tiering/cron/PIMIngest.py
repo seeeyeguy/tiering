@@ -173,6 +173,9 @@ def entry_needs_to_be_excluded(entry):
 
     """
     # Verify if entry contains a property that meets the exclusion rules.
+    if entry["contract_type"] in ("IRAD", "IR&D"):
+        return True
+
     if (
         entry["segment"] not in VALID_SEGMENTS
         or entry["contract_type"].lower() not in VALID_CONTRACT_TYPES
