@@ -1,5 +1,5 @@
 export const projectDropdowns = {
-  projects: ["PIM", "Risk Assessment", "Saucony Constellation", "Tiering"],
+  projects: ["PIM", "Risk Assessment", "Saucony Constellation"],
   contract_types: ["1 - T&M", "4 - CPFF", "6 - CPIF/CPAF", "9 - Fixed Price (or IRAD)"],
   customers: [
     "1 - Very Reasonable",
