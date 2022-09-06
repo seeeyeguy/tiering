@@ -96,6 +96,21 @@ export const calculateTiering = state => {
     .then(tagValue(`Calculated Tiering for [${state.project}]`));
 };
 
+export const calculateAutoTier = payload => {
+  const { contractType, contractValue, startDate, endDate } = payload;
+
+  return axios
+    .post(API.SCORE_CALCULATOR.v1.CALCULATE_AUTO_TIER, {
+      contract_type: contractType,
+      contract_value: contractValue,
+      start_date: startDate,
+      end_date: endDate,
+    })
+    .catch(resp => conditionallyRedirect(resp))
+    .then(resp => resp.data)
+    .then(tagValue(`Auto Calculated Tier for Program/IRAD`));
+};
+
 export const saveTiering = state => {
   const filteredState = filterCalcTierState(state);
 
