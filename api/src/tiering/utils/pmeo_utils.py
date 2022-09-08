@@ -198,6 +198,43 @@ def get_business_unit(pa_number: str) -> str:
     return business_unit
 
 
+def get_contract_type(pa_number: str) -> str:
+    """
+    Given a pa_number, return the contract_type associated
+    with it.
+
+    Return:
+    Either an empty str if the contract_type is not known, or a str
+    of the contract_type needed by the caller.
+    """
+    if not pa_number:
+        return "Not Specified"
+
+    # Initializing Contract Type to None
+    contract_type = None
+
+    try:
+        # Tries connection to PMEOMDWH Database
+        # Check if PMEO entry exists
+        pmeo_entry_exists = PMM.objects.filter(project_id=str(pa_number)).exists()
+        LOGGER.debug("PMEO Exists: %s", pmeo_entry_exists)
+        if pmeo_entry_exists:
+            # PMEO entry
+            pmeo_entry = PMM.objects.filter(project_id=str(pa_number))[0]
+            LOGGER.debug("PMEO Entry: %s", pmeo_entry)
+            # Contract Type from PMEO entry
+            contract_type = pmeo_entry.contract_type
+            LOGGER.debug("Contract Type: %s", contract_type)
+            return contract_type
+
+    except (Exception, psycopg2.Error) as error:
+        LOGGER.error("PMEOMDWH Connection failed or entry does not exist %s", error)
+
+    if contract_type is None:
+        contract_type = "Not Specified"
+    return contract_type
+
+
 def get_pmeo_fields(pa_number: str) -> str:
     """
     Given a pa_number, return the manager fields for the associated
@@ -223,6 +260,7 @@ def get_pmeo_fields(pa_number: str) -> str:
         "segment": None,
         "sector": None,
         "division": None,
+        "contract_type": None,
     }
 
     if not pa_number:
@@ -259,6 +297,9 @@ def get_pmeo_fields(pa_number: str) -> str:
 
             # Contract Value from PMEO entry
             pmeo_fields["contract_value"] = pmeo_entry.contract_value
+
+            # Contract Type from PMEO entry
+            pmeo_fields["contract_type"] = pmeo_entry.contract_type
 
             LOGGER.debug(pmeo_fields)
 

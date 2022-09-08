@@ -431,6 +431,7 @@ def run(*args):
                 project_type=(
                     "IRAD" if result["contract_type"] in ("IRAD", "IR&D") else "Pgm"
                 ),
+                contract_type=result["contract_type"],
                 mp=result["major_project"],
                 segment=result["segment"],
                 sector=result["sector"],

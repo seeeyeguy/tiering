@@ -282,6 +282,7 @@ def pmeo_data(request):
         start_date = result["start_date"]
         end_date = result["end_date"]
         contract_value = result["contract_value"]
+        contract_type = result["project_type"]
     # pylint: disable=bare-except
     except:
         finance_manager = None
@@ -294,6 +295,7 @@ def pmeo_data(request):
         start_date = None
         end_date = None
         contract_value = None
+        contract_type = None
 
     return JsonResponse(
         {
@@ -303,6 +305,7 @@ def pmeo_data(request):
             "StartDate": start_date,
             "EndDate": end_date,
             "ContractValue": contract_value,
+            "ContractType": contract_type,
             "BusinessUnit": business,
             "segment": segment,
             "sector": sector,
