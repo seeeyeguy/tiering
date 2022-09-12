@@ -3,12 +3,14 @@ import logging
 
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
+from rest_framework import serializers
 
 from dsa_auth.decorators import tiering_users_only, use_authentication
 from score_calculator.models.ProjectTable import ProjectTable, SOURCE_USER_ENTERED
 import score_calculator.utils.tiering_calculation as tiering_calculator
 from tiering.controllers.job_queue import enqueue_job
 from tiering.utils.model_utils import update_model_from_dict
+from tiering.utils.view_decorators import with_serializer
 
 LOGGER = logging.getLogger(__name__)
 PROGRAM = "Pgm"
@@ -167,3 +169,36 @@ def calculate_tiering(request):
         enqueue_job(project.id)
 
     return JsonResponse(results)
+
+
+class CalculateAutoTierRequest(serializers.Serializer):
+    """ Base Serializer for Calculate Auto Tier """
+
+    contract_type = serializers.CharField()
+    contract_value = serializers.FloatField()
+    start_date = serializers.DateTimeField()
+    end_date = serializers.DateTimeField()
+
+
+@csrf_exempt
+@use_authentication
+@tiering_users_only
+@with_serializer(CalculateAutoTierRequest)
+def calculate_auto_tier(_, body):
+    """
+    View to perform Tiering Auto-Tier Calculation for Program & IRAD
+    projects.
+    """
+
+    LOGGER.info("--- Incoming data (dict) for Auto Tier Calculation ---")
+    LOGGER.info(body)
+    LOGGER.info("-------------------------------")
+
+    auto_tier = tiering_calculator.calculate_auto_tier(
+        body["contract_type"],
+        body["contract_value"],
+        body["start_date"],
+        body["end_date"],
+    )
+
+    return JsonResponse(auto_tier, status=200, safe=False)
