@@ -29,16 +29,13 @@ const ResultsSection = () => {
   const [autoTier, setAutoTier] = React.useState(null);
 
   /*
-    This useEffect is used to retrieve the auto tier 
-    value for a Program or IRAD project type when
+    This useEffect is used to retrieve the auto-tier 
+    value for a Program project type when
     the required fields have been filled in.
   */
   React.useEffect(() => {
-    // Ensure the project_type is Program or IRAD
-    if (
-      tiering?.project_type?.toLowerCase() === "pgm" ||
-      tiering?.project_type?.toLowerCase() === "irad"
-    ) {
+    // Ensure the project_type is Program
+    if (tiering?.project_type?.toLowerCase() === "pgm") {
       // Verify the necessary attributes to perform the
       // auto tier calculation are set.
       if (

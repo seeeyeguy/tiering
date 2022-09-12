@@ -108,7 +108,7 @@ export const calculateAutoTier = payload => {
     })
     .catch(resp => conditionallyRedirect(resp))
     .then(resp => resp.data)
-    .then(tagValue(`Auto Calculated Tier for Program/IRAD`));
+    .then(tagValue(`Auto Calculated Tier for Program`));
 };
 
 export const saveTiering = state => {

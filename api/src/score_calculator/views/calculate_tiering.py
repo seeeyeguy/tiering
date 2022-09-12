@@ -186,7 +186,7 @@ class CalculateAutoTierRequest(serializers.Serializer):
 @with_serializer(CalculateAutoTierRequest)
 def calculate_auto_tier(_, body):
     """
-    View to perform Tiering Auto-Tier Calculation for Program & IRAD
+    View to perform Tiering Auto-Tier Calculation for Program
     projects.
     """
 
