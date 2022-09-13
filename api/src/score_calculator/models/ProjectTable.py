@@ -223,7 +223,7 @@ class ProjectTable(models.Model):
             # imports, the function call has to be done this way.
             # pylint: disable=line-too-long
             self.auto_tier = score_calculator.utils.tiering_calculation.calculate_auto_tier(
-                self
+                self.contract_type, self.contract_value, self.start_date, self.end_date
             )
 
             if save:

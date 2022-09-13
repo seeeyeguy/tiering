@@ -1,11 +1,14 @@
 """ Generic view decorators for view routes """
 import logging
+import json
+from typing import Type
 from functools import wraps
+from django import http
 from django.http import JsonResponse, HttpResponse
 from tiering.settings import DEBUG
 from tiering.utils.bad_request_exception import BadRequestException
 from tiering.utils.pmo_exception import PMOException
-
+from rest_framework.serializers import Serializer
 
 LOGGER = logging.getLogger(__name__)
 
@@ -46,6 +49,36 @@ def json_view(methods=None):
                 LOGGER.exception("Encountered generic exception, see details below")
 
                 return HttpResponse(message, status=500)
+
+        return wrapper
+
+    return decorator
+
+
+def with_serializer(serializer_class: Type[Serializer]):
+    """ Coerce the HTTP POST body or GET params into a form specified
+    via `serializer_class`. The body becomes available as the second
+    parameter to the view function as an OrderedDict containing keys
+    from the serializer. This decorator should appear last in the
+    decorator chain. """
+
+    def decorator(view_handler):
+        @wraps(view_handler)
+        def wrapper(request, *args, **kwargs):
+
+            # Parse the body. If request.body is empty, e.g. b'', instead provide an
+            # empty dict for json.loads to parse.
+            body = json.loads(request.body or b"{}")
+            # Parse the params, if GET request
+            if request.method == "GET":
+                body = request.GET
+            req = serializer_class(data=body)
+
+            # Verify the parameters
+            if not req.is_valid():
+                LOGGER.debug("Invalid request: %s", str(req.errors))
+                return http.JsonResponse(req.errors, status=400)
+            return view_handler(request, req.validated_data, *args, **kwargs)
 
         return wrapper
 
