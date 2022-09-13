@@ -244,6 +244,25 @@ def get_contract_type(pa_number: str) -> str:
     return contract_type
 
 
+def get_mapped_contract_type(pmeo_contract_type: str):
+    """
+    Given a PMEO Metadata project_type, return the corresponding
+    mapped contract type for the Tiering UI.
+
+    Return:
+    A string for contract_type mapping.
+    """
+
+    # Intializing mapped contract type to None
+    mapped_contract_type = None
+
+    for contract_type_option, contract_types in CONTRACT_TYPE.items():
+        if pmeo_contract_type and pmeo_contract_type in contract_types:
+            mapped_contract_type = contract_type_option
+
+    return mapped_contract_type
+
+
 def get_pmeo_fields(pa_number: str) -> str:
     """
     Given a pa_number, return the manager fields for the associated
@@ -308,12 +327,9 @@ def get_pmeo_fields(pa_number: str) -> str:
             pmeo_fields["contract_value"] = pmeo_entry.contract_value
 
             # Contract Type from PMEO entry
-            for contract_type_option, contract_types in CONTRACT_TYPE.items():
-                if (
-                    pmeo_entry.project_type
-                    and pmeo_entry.project_type in contract_types
-                ):
-                    pmeo_fields["contract_type"] = contract_type_option
+            pmeo_fields["contract_type"] = get_mapped_contract_type(
+                pmeo_entry.project_type
+            )
 
             LOGGER.debug(pmeo_fields)
 
