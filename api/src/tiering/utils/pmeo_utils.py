@@ -308,16 +308,12 @@ def get_pmeo_fields(pa_number: str) -> str:
             pmeo_fields["contract_value"] = pmeo_entry.contract_value
 
             # Contract Type from PMEO entry
-            if pmeo_entry.project_type in CONTRACT_TYPE["1 - T&M"]:
-                pmeo_fields["contract_type"] = "1 - T&M"
-            elif pmeo_entry.project_type in CONTRACT_TYPE["4 - CPFF"]:
-                pmeo_fields["contract_type"] = "4 - CPFF"
-            elif pmeo_entry.project_type in CONTRACT_TYPE["6 - CPIF/CPAF"]:
-                pmeo_fields["contract_type"] = "6 - CPIF/CPAF"
-            elif pmeo_entry.project_type in CONTRACT_TYPE["9 - Fixed Price (or IRAD)"]:
-                pmeo_fields["contract_type"] = "9 - Fixed Price (or IRAD)"
-            elif pmeo_entry.project_type is None:
-                pmeo_fields["contract_type"] = "9 - Fixed Price (or IRAD)"
+            for contract_type_option, contract_types in CONTRACT_TYPE.items():
+                if (
+                    pmeo_entry.project_type
+                    and pmeo_entry.project_type in contract_types
+                ):
+                    pmeo_fields["contract_type"] = contract_type_option
 
             LOGGER.debug(pmeo_fields)
 

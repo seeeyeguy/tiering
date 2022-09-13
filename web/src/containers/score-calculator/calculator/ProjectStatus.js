@@ -7,13 +7,6 @@ import * as TIP from "./ToolTipText";
 import { makeSelectOptions } from "../../../utils/fieldHelpers";
 import { defaultProjectDropdowns } from "./hooks/useDropdowns";
 
-export const CONTRACT_TYPE = {
-  "1 - T&M": ["T&M", "T&MH", "T&MM", "TM"],
-  "4 - CPFF": ["CP", "CP Other", "CPFF"],
-  "6 - CPIF/CPAF": ["CPAF", "CPIF"],
-  "9 - Fixed Price (or IRAD)": ["FFP", "FPAF", "FPI", "FPIF", "FPLOE", "PROGM"],
-};
-
 const StatusSelect = ({ title, hoverText, value, project, optionsArr, ...rest }) => {
   const invalid = project != null && value == null;
 
