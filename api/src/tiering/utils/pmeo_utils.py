@@ -4,6 +4,15 @@ from tiering.models.pmeomdwh import PMEOMDWHMapping as PMM
 
 LOGGER = logging.getLogger(__name__)
 
+# Mapping of all project_type (Contract Type) values in PMEO Metadata
+# to the UI dropdown options for Contract Type
+CONTRACT_TYPE = {
+    "1 - T&M": ["T&M", "T&MH", "T&MM", "TM", "T&MFP"],
+    "4 - CPFF": ["CP", "CP Other", "CPFF"],
+    "6 - CPIF/CPAF": ["CPAF", "CPIF"],
+    "9 - Fixed Price (or IRAD)": ["FP", "FFP", "FPAF", "FPI", "FPIF", "FPLOE", "PROGM"],
+}
+
 
 def get_finance_manager(pa_number: str) -> str:
     """
@@ -223,7 +232,7 @@ def get_contract_type(pa_number: str) -> str:
             pmeo_entry = PMM.objects.filter(project_id=str(pa_number))[0]
             LOGGER.debug("PMEO Entry: %s", pmeo_entry)
             # Contract Type from PMEO entry
-            contract_type = pmeo_entry.contract_type
+            contract_type = pmeo_entry.project_type
             LOGGER.debug("Contract Type: %s", contract_type)
             return contract_type
 
@@ -299,7 +308,16 @@ def get_pmeo_fields(pa_number: str) -> str:
             pmeo_fields["contract_value"] = pmeo_entry.contract_value
 
             # Contract Type from PMEO entry
-            pmeo_fields["contract_type"] = pmeo_entry.contract_type
+            if pmeo_entry.project_type in CONTRACT_TYPE["1 - T&M"]:
+                pmeo_fields["contract_type"] = "1 - T&M"
+            elif pmeo_entry.project_type in CONTRACT_TYPE["4 - CPFF"]:
+                pmeo_fields["contract_type"] = "4 - CPFF"
+            elif pmeo_entry.project_type in CONTRACT_TYPE["6 - CPIF/CPAF"]:
+                pmeo_fields["contract_type"] = "6 - CPIF/CPAF"
+            elif pmeo_entry.project_type in CONTRACT_TYPE["9 - Fixed Price (or IRAD)"]:
+                pmeo_fields["contract_type"] = "9 - Fixed Price (or IRAD)"
+            elif pmeo_entry.project_type is None:
+                pmeo_fields["contract_type"] = "9 - Fixed Price (or IRAD)"
 
             LOGGER.debug(pmeo_fields)
 

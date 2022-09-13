@@ -282,7 +282,7 @@ def pmeo_data(request):
         start_date = result["start_date"]
         end_date = result["end_date"]
         contract_value = result["contract_value"]
-        contract_type = result["project_type"]
+        contract_type = result["contract_type"]
     # pylint: disable=bare-except
     except:
         finance_manager = None
