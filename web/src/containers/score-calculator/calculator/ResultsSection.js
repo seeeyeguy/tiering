@@ -13,12 +13,62 @@ import {
   InfoField,
 } from "components/StyledComponents";
 import { useTiering } from "containers/score-calculator/calculator/hooks/useTiering";
+import { useCalculator } from "containers/score-calculator/calculator/hooks/useCalculator";
+import { calculateAutoTier } from "containers/score-calculator/calculator/api";
 
 const defaultIconColor = "var(--color-light-gray-darkest)";
 
 const ResultsSection = () => {
   // Get tiering calculation results.
   const tiering = useTiering();
+
+  // Get the Calculator state
+  const { state } = useCalculator();
+
+  // Local auto tier variable
+  const [autoTier, setAutoTier] = React.useState(null);
+
+  /*
+    This useEffect is used to retrieve the auto tier 
+    value for a Program or IRAD project type when
+    the required fields have been filled in.
+  */
+  React.useEffect(() => {
+    // Ensure the project_type is Program or IRAD
+    if (
+      tiering?.project_type?.toLowerCase() === "pgm" ||
+      tiering?.project_type?.toLowerCase() === "irad"
+    ) {
+      // Verify the necessary attributes to perform the
+      // auto tier calculation are set.
+      if (
+        state?.contract_type &&
+        state?.contract_value &&
+        state?.start_date &&
+        state?.end_date
+      ) {
+        const payload = {
+          contractType: state.contract_type,
+          contractValue: state.contract_value,
+          startDate: state.start_date,
+          endDate: state.end_date,
+        };
+        calculateAutoTier(payload).then(data => {
+          if (data) {
+            setAutoTier(data);
+          }
+        });
+      } else {
+        setAutoTier(null);
+      }
+    }
+  }, [
+    tiering?.project_type,
+    state?.contract_type,
+    state?.contract_value,
+    state?.start_date,
+    state?.end_date,
+  ]);
 
   return (
     <div className="column" style={{ paddingLeft: 0, paddingTop: 0, paddingRight: 0 }}>
@@ -137,7 +187,11 @@ const ResultsSection = () => {
                 title="Auto-Tier"
                 style={{ fontWeight: "bold" }}
                 hoverText={TIP.autoTierToolTip}
-                value={tiering?.auto_tier || "Not enough information to calculate."}
+                value={
+                  tiering?.auto_tier ||
+                  autoTier ||
+                  "Not enough information to calculate."
+                }
                 readOnly
                 disabled
                 data-testid="auto_tier_program_irad"

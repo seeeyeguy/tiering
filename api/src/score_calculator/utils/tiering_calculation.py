@@ -1,8 +1,8 @@
 import logging
 from pprint import pprint
+from django.db import transaction, IntegrityError, DatabaseError
 from dateutil import parser
 
-from django.db import transaction, IntegrityError, DatabaseError
 import reversion
 
 from score_calculator.models.SummaryHelper import SummaryHelper
@@ -586,7 +586,12 @@ def calculate_tiering(
             project.project_type.lower() == "pgm"
             or project.project_type.lower() == "irad"
         ):
-            project.auto_tier = calculate_auto_tier(project)
+            project.auto_tier = calculate_auto_tier(
+                project.contract_type,
+                project.contract_value,
+                project.start_date,
+                project.end_date,
+            )
 
         if save:
             if (
@@ -751,16 +756,11 @@ def map_auto_tier_score_to_tier(score):
     return auto_tier
 
 
-def calculate_auto_tier(project):
+def calculate_auto_tier(contract_type, contract_value, start_date, end_date):
     """Calculate the auto-tier value for the given project."""
 
     # Calculate auto-tier value only if we have the required information.
-    if (
-        project.contract_type
-        and project.contract_value
-        and project.start_date
-        and project.end_date
-    ):
+    if contract_type and contract_value and start_date and end_date:
 
         # Initialize variables.
         auto_tier = 0
@@ -771,14 +771,14 @@ def calculate_auto_tier(project):
         w2 = 0.22
 
         # Calculate average annual contract value.
-        date_difference_in_days = (project.end_date - project.start_date).days
-        average_annual_contract_value = (project.contract_value) / float(
+        date_difference_in_days = (end_date - start_date).days
+        average_annual_contract_value = (contract_value) / float(
             (date_difference_in_days) / 365
         )
 
         # Calculate contract score and contract type score.
         contract_score = calculate_contract_score(average_annual_contract_value)
-        contract_type_score = calculate_contract_type_score(project.contract_type)
+        contract_type_score = calculate_contract_type_score(contract_type)
 
         # Equation to calculate auto-tier score with weights.
         auto_tier_score = w1 * contract_score + w2 * contract_type_score
@@ -788,5 +788,5 @@ def calculate_auto_tier(project):
 
         return auto_tier
 
-    print("Not enough information to calculate auto-tier value.")
+    LOGGER.info("Not enough information to calculate auto-tier value.")
     return None
