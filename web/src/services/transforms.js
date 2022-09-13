@@ -7,6 +7,7 @@ const PMEOKeyMap = {
   StartDate: "start_date",
   EndDate: "end_date",
   ContractValue: "contract_value",
+  ContractType: "contract_type",
   BusinessUnit: "business_unit",
   segment: "segment",
   sector: "sector",
@@ -37,6 +38,7 @@ const CRMKeyMap = {
  *   start_date: string;
  *   end_date: string;
  *   contract_value: number;
+ *   contract_type: string;
  *   business_unit: string;
  *   segment: string;
  *   sector: string;

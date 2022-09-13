@@ -19,6 +19,7 @@ from tiering.utils.crm_utils import (
     get_crm_segment,
     get_email_from_name,
 )
+from tiering.utils.pmeo_utils import get_mapped_contract_type
 
 
 SOURCE_USER_ENTERED = "User-Entered"
@@ -161,6 +162,10 @@ class ProjectTable(models.Model):
                 self.sector = set_value(self.sector, pmeo_object.sector)
                 self.division = set_value(self.division, pmeo_object.division)
                 self.business_unit = set_value(self.business_unit, pmeo_object.business)
+                self.contract_type = set_value(
+                    self.contract_type,
+                    get_mapped_contract_type(pmeo_object.project_type),
+                )
 
                 self.contracts_manager = set_value(
                     self.contracts_manager, pmeo_object.contract_manager

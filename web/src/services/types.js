@@ -85,6 +85,7 @@ export type PMEOData = {
   segment: string | null,
   sector: string | null,
   division: string | null,
+  ContractType: string | null,
 };
 
 export type CRMData = {
