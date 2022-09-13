@@ -18,6 +18,7 @@ from tiering.controllers.job_queue import enqueue_job, retry_failed_ingest_email
 from tiering.models.IngestLog import IngestLog
 from tiering.settings import DEV_ENGINEERS
 from tiering.utils.pmo_exception import PMOException
+from tiering.utils.pmeo_utils import get_mapped_contract_type
 
 LOGGER = logging.getLogger(__name__)
 
@@ -332,6 +333,7 @@ def extract_from_pim(start_date, end_date, query_url, endpoint_name):
 
 
 # pylint: disable=too-many-branches
+# pylint: disable=too-many-statements
 def run(*args):
     """
     This script is resonsible for the PIM ingest into Tiering's
@@ -424,6 +426,8 @@ def run(*args):
         if "ProjectName" in project_name:
             result["project_name"] = project_name["ProjectName"]["project_name"]
 
+        mapped_contract_type = get_mapped_contract_type(result["contract_type"])
+
         if ProjectTable.objects.filter(pa_number=result["project_id"]).count() == 0:
             new_project = ProjectTable(
                 proj_description=result["project_name"],
@@ -431,6 +435,7 @@ def run(*args):
                 project_type=(
                     "IRAD" if result["contract_type"] in ("IRAD", "IR&D") else "Pgm"
                 ),
+                contract_type=mapped_contract_type,
                 mp=result["major_project"],
                 segment=result["segment"],
                 sector=result["sector"],

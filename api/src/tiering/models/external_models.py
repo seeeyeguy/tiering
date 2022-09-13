@@ -23,14 +23,16 @@ class QDWModel(ExternalModel):
     class Meta(ExternalModel.Meta):
         abstract = True
 
+
 class PMEOMDWHModel(ExternalModel):
     """A class for read-only data housed in PMEO Metadata Warehouse."""
 
     class Meta(ExternalModel.Meta):
         abstract = True
 
+
 class CRMModel(ExternalModel):
-    """A class for read-only CRM ata housed in FDW Warehouse."""
+    """A class for read-only CRM data housed in FDW Warehouse."""
 
     class Meta(ExternalModel.Meta):
         abstract = True

@@ -27,6 +27,9 @@ urlpatterns = [
         "calculate_tiering", views.calculate_tiering, name="calculate_tiering"
     ),
     path_generator(
+        "calculate_auto_tier", views.calculate_auto_tier, name="calculate_auto_tier"
+    ),
+    path_generator(
         "update_strategic_importance",
         views.update_strategic_importance,
         name="update_strategic_importance",
