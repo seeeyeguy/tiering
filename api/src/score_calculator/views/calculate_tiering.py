@@ -172,7 +172,7 @@ def calculate_tiering(request):
 
 
 class CalculateAutoTierRequest(serializers.Serializer):
-    """ Base Serializer for Calculate Auto Tier """
+    """ Base Serializer for Calculate Auto-Tier """
 
     contract_type = serializers.CharField()
     contract_value = serializers.FloatField()
@@ -190,7 +190,7 @@ def calculate_auto_tier(_, body):
     projects.
     """
 
-    LOGGER.info("--- Incoming data (dict) for Auto Tier Calculation ---")
+    LOGGER.info("--- Incoming data (dict) for Auto-Tier Calculation ---")
     LOGGER.info(body)
     LOGGER.info("-------------------------------")
 

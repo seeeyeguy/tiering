@@ -25,7 +25,7 @@ const ResultsSection = () => {
   // Get the Calculator state
   const { state } = useCalculator();
 
-  // Local auto tier variable
+  // Local auto-tier variable
   const [autoTier, setAutoTier] = React.useState(null);
 
   /*
@@ -37,7 +37,7 @@ const ResultsSection = () => {
     // Ensure the project_type is Program
     if (tiering?.project_type?.toLowerCase() === "pgm") {
       // Verify the necessary attributes to perform the
-      // auto tier calculation are set.
+      // auto-tier calculation are set.
       if (
         state?.contract_type &&
         state?.contract_value &&

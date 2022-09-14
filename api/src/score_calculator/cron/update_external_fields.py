@@ -13,7 +13,7 @@ def run(*args):
 docker-compose exec api python manage.py runscript
 score_calculator.cron.update_external_fields --script-args manual_update_programs
 
-            2) Can manually run the script for only updating Programs with the
+            2) Can manually run the script for only updating Proposals with the
             following command:
 docker-compose exec api python manage.py runscript
 score_calculator.cron.update_external_fields --script-args manual_update_proposals
