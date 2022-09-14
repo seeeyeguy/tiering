@@ -13,7 +13,7 @@ from tiering.utils.model_utils import update_model_from_dict
 from tiering.utils.view_decorators import with_serializer
 
 LOGGER = logging.getLogger(__name__)
-PROGRAM_IRAD = ["Pgm", "IRAD"]
+PROGRAM = "Pgm"
 PROPOSAL = "Proposal"
 
 
@@ -47,12 +47,10 @@ def check_pa_crm_duplicates(data, save_as_new):
     if not save_as_new:
         project_id = data["project"]
 
-        # Get if PA Number already exists for Programs/IRADs
-        if current_pa and (project_type in PROGRAM_IRAD):
+        # Get if PA Number already exists for Programs
+        if current_pa and project_type == PROGRAM:
             project_pa_exists = (
-                ProjectTable.objects.filter(
-                    pa_number=current_pa, project_type__in=PROGRAM_IRAD
-                )
+                ProjectTable.objects.filter(pa_number=current_pa, project_type=PROGRAM)
                 .exclude(id=project_id)
                 .exists()
             )
@@ -69,9 +67,9 @@ def check_pa_crm_duplicates(data, save_as_new):
 
     else:
         # Get if PA Number already exists
-        if current_pa and (project_type in PROGRAM_IRAD):
+        if current_pa and project_type == PROGRAM:
             project_pa_exists = ProjectTable.objects.filter(
-                pa_number=current_pa, project_type__in=PROGRAM_IRAD
+                pa_number=current_pa, project_type=PROGRAM
             ).exists()
 
         # Get if CRM ID already exists
@@ -111,7 +109,6 @@ def calculate_tiering(request):
     LOGGER.info("-------------------------------")
 
     for key in [
-        "irad_current_fy_cost",
         "annual_revenue_in_millions",
         "annual_oi_annual_gross_margin_in_millions",
     ]:
@@ -175,7 +172,7 @@ def calculate_tiering(request):
 
 
 class CalculateAutoTierRequest(serializers.Serializer):
-    """ Base Serializer for Calculate Auto Tier """
+    """ Base Serializer for Calculate Auto-Tier """
 
     contract_type = serializers.CharField()
     contract_value = serializers.FloatField()
@@ -189,11 +186,11 @@ class CalculateAutoTierRequest(serializers.Serializer):
 @with_serializer(CalculateAutoTierRequest)
 def calculate_auto_tier(_, body):
     """
-    View to perform Tiering Auto-Tier Calculation for Program & IRAD
+    View to perform Tiering Auto-Tier Calculation for Program
     projects.
     """
 
-    LOGGER.info("--- Incoming data (dict) for Auto Tier Calculation ---")
+    LOGGER.info("--- Incoming data (dict) for Auto-Tier Calculation ---")
     LOGGER.info(body)
     LOGGER.info("-------------------------------")
 

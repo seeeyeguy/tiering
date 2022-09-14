@@ -5,8 +5,8 @@ from rest_framework import status
 from reversion.models import Version
 
 from score_calculator.models.ProjectTable import ProjectTable
-import score_calculator.utils.tiering_calculation as tiering_calculator
 from score_calculator.views.tests.classes import RevisionTestCase
+
 
 class TestQuery(RevisionTestCase):
     """ Test the Fetch endpoints """
@@ -81,8 +81,8 @@ class TestQuery(RevisionTestCase):
         self.assertGreaterEqual(len(data), 1)
 
     def test_get_all_from_only_pim(self):
-        """ Test querying a fixture for all for programs edited by
-            PIM Automated Ingest over a date range """
+        """ Test querying a fixture for all programs edited by
+            PIM Automated Ingest over a date range. """
 
         resp = self.client.post(
             self.QUERY_CHANGED_IN_DATERANGE,
@@ -135,7 +135,9 @@ class TestQuery(RevisionTestCase):
         versions = Version.objects.get_for_object(project)
 
         resp = self.client.post(
-            self.QUERY_GET_DIFFSET, {"version_1": versions[0].id, "version_2": versions[1].id}, format="json"
+            self.QUERY_GET_DIFFSET,
+            {"version_1": versions[0].id, "version_2": versions[1].id},
+            format="json",
         )
 
         data = json.loads(resp.content)
@@ -158,7 +160,10 @@ class TestQuery(RevisionTestCase):
         self.assertGreater(len(data["diff_keys"]), 0)
 
     def test_search_single_param(self):
-        """ Test expected use case for search_projects endpoint using single query param """
+        """
+        Test expected use case for search_projects endpoint using
+        a single query param.
+        """
 
         # Test search by PA
         resp = self.client.post(self.QUERY_SEARCH, {"pa_number": "4N"}, format="json")
@@ -179,16 +184,15 @@ class TestQuery(RevisionTestCase):
         self.assertGreaterEqual(len(data["projects"]), 1)
 
     def test_search_multi_param(self):
-        """ Test expected use case for search_projects endpoint using multiple query params """
+        """
+        Test expected use case for search_projects endpoint using
+        multiple query params.
+        """
 
         # Test search by PA & Project Name
         resp = self.client.post(
             self.QUERY_SEARCH,
-            {
-                "pa_number": "4N",
-                "proj_description": "Ant",
-                "last_edited_by": "PIM",
-            },
+            {"pa_number": "4N", "proj_description": "Ant", "last_edited_by": "PIM"},
             format="json",
         )
 
@@ -212,7 +216,9 @@ class TestQuery(RevisionTestCase):
 
         # 1 and 4 represent different Projects, thus diffing them is a user error
         resp = self.client.post(
-            self.QUERY_GET_DIFFSET, {"version_1": versions_1[0].id, "version_2": versions_2[0].id}, format="json"
+            self.QUERY_GET_DIFFSET,
+            {"version_1": versions_1[0].id, "version_2": versions_2[0].id},
+            format="json",
         )
 
         self.assertEqual(resp.status_code, 400)

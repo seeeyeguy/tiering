@@ -11,7 +11,6 @@ This script is only meant to be run one time.
 from score_calculator.models.ProjectTable import ProjectTable
 
 
-PROJECT_TYPE_IRAD = "IRAD"
 PROJECT_TYPE_PROGRAM = "Pgm"
 PROJECT_TYPE_PROPOSAL = "Proposal"
 
@@ -34,23 +33,17 @@ ORG_MAPPINGS = [
     },
     # "Release Sys & Antenna Prod" => "Release Systems & Antennas Products"
     {
-        "old": [
-            ("SAS", "Mission Avionics", "Release Sys & Antenna Prod"),
-        ],
+        "old": [("SAS", "Mission Avionics", "Release Sys & Antenna Prod")],
         "new": ("SAS", "Mission Avionics", "Release Systems & Antennas Products"),
     },
     # "Intelligence and Cyber International" => "Intel & Cyber International"
     {
-        "old": [
-            ("SAS", "Intel & Cyber", "Intelligence and Cyber International"),
-        ],
+        "old": [("SAS", "Intel & Cyber", "Intelligence and Cyber International")],
         "new": ("SAS", "Intelligence & Cyber", "Intel & Cyber International"),
     },
     # "Intel & Cyber" => "Intelligence & Cyber"
     {
-        "old": [
-            ("SAS", "Intel & Cyber", "*"),
-        ],
+        "old": [("SAS", "Intel & Cyber", "*")],
         "new": ("SAS", "Intelligence & Cyber", "*"),
     },
 ]
@@ -69,17 +62,16 @@ def update_deprecated_org_values():
 
             # Update deprecated org values of active Tiering projects.
             tiering_projects_old_org = ProjectTable.objects.filter(
-                segment=old_segment,
-                sector=old_sector,
-                is_active=True,
+                segment=old_segment, sector=old_sector, is_active=True
             )
             if old_division != "*":
                 tiering_projects_old_org = tiering_projects_old_org.filter(
-                    division=old_division,
+                    division=old_division
                 )
-            print("\nProcessing %s projects for deprecated %s/%s/%s" % (
-                len(tiering_projects_old_org), old_segment, old_sector, old_division,
-            ))
+            print(
+                "\nProcessing %s projects for deprecated %s/%s/%s"
+                % (len(tiering_projects_old_org), old_segment, old_sector, old_division)
+            )
 
             for proj in tiering_projects_old_org:
                 proj.segment = new_segment
@@ -102,13 +94,10 @@ def update_deprecated_org_values():
         # Print change statistics.
         print("\nResults:")
         print(
-            "Projects changed to %s / %s / %s: %s" % (
-                new_segment,
-                new_sector,
-                new_division,
-                num_projects_updated,
-            )
+            "Projects changed to %s / %s / %s: %s"
+            % (new_segment, new_sector, new_division, num_projects_updated)
         )
+
 
 def run():
     """Invokes logic to deprecated user-provided org values of active projects."""

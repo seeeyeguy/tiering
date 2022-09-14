@@ -33,6 +33,5 @@ export function parseCostRevenueFields(project) {
       project.annual_revenue_in_millions,
       null
     ),
-    irad_current_fy_cost: parseFloatField(project.irad_current_fy_cost, null),
   };
 }

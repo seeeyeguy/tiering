@@ -77,7 +77,6 @@ class TestUpdate(APITestCase):
             "sole_source": "9 - Yes",
             "l3harris_role": "5 - Subcontract, Sub Prime",
             "direct_sales": 50000,
-            "irad_proposal": 1000000,
             "capital_proposal": 200000,
             "strategic_beachhead": "9 - Yes",
             "opportunity_type": "0 - No",
@@ -100,74 +99,6 @@ class TestUpdate(APITestCase):
         self.assertEqual(data["combined_score"], 8.875)
         self.assertEqual(data["tier"], 1)
         self.assertEqual(data["final_tier"], 1)
-
-    def testing_updated_tiering_formulas_irad(self):
-        """ Test Calculate Endpoint using a test IRAD
-            Result values are derived from what the endpoint returns today
-            (2021/08/23) and operate under the assumption that the Tiering
-            Calculation is currently correct. """
-
-        args = {
-            "project": 4,
-            "last_edited_at": "2020-04-15T16:50:14.556Z",
-            "last_edited_by": "Unknown",
-            "is_active": True,
-            "is_active_locked": False,
-            "opportunity_id": "12342",
-            "contract_number": "CN005293",
-            "pa_number": "12342",
-            "proj_description": "Legend",
-            "segment": "SAS",
-            "sector": "Electronic Warfare",
-            "division": "Defensive Solutions",
-            "contracts_manager": "Not Specified",
-            "contracts_manager_email": None,
-            "finance_manager": "Not Specified",
-            "finance_manager_email": None,
-            "program_manager": "Not Specified",
-            "program_manager_email": None,
-            "contract_value": None,
-            "start_date": "2020-11-11T17:32:39.908Z",
-            "end_date": "2020-12-12T17:32:39.908Z",
-            "mp": "SOA",
-            "project_type": "Irad",
-            "irad_current_fy_cost": "15.7",
-            "cost_score": 3.0,
-            "rev_score": 0.0,
-            "oi_score": 0.0,
-            "contract_type": "6 - CPIF/CPAF",
-            "customer": "9 - Very Difficult",
-            "schedule": "9 - No Slack",
-            "technical": "1 - Proven with Significant Harris Experience",
-            "dependency": "4 - Some",
-            "sub_k_sc": "1 - No Concerns",
-            "mr": "6 - Little MR",
-            "strategic": "4 - Some",
-            "proposal_contract_type": None,
-            "strategic_importance": None,
-            "program_type": None,
-            "solution_type": None,
-            "sole_source": None,
-            "l3harris_role": None,
-            "impact": 3.0,
-            "risk": 4.6775,
-            "combined_score": 4,
-            "proposed_tier": None,
-            "proposed_tier_justification": "Write some justification here",
-            "override_tier": None,
-        }
-
-        resp = self.client.post(self.CALCULATE_URL, args, format="json")
-
-        self.assertEqual(resp.status_code, status.HTTP_200_OK)
-
-        data = json.loads(resp.content)
-
-        self.assertEqual(data["risk"], 4.6775)
-        self.assertEqual(data["impact"], 3)
-        self.assertEqual(data["combined_score"], 4)
-        self.assertEqual(data["tier"], 3)
-        self.assertEqual(data["final_tier"], 3)
 
     def testing_updated_tiering_formulas_program(self):
         """ Test Calculate Endpoint using a test Program
@@ -307,74 +238,6 @@ class TestUpdate(APITestCase):
         self.assertEqual(data["tier"], 1)
         self.assertEqual(data["final_tier"], 1)
 
-    def test_calculation_results_irad(self):
-        """ Test Calculate Endpoint using a test IR&D
-            Result values are derived from what the endpoint returns today
-            (2020/05/15) and operate under the assumption that the Tiering
-            Calculation is currently correct. """
-
-        args = {
-            "project": 4,
-            "last_edited_at": "2020-04-15T16:50:14.556Z",
-            "last_edited_by": "Unknown",
-            "is_active": True,
-            "is_active_locked": False,
-            "opportunity_id": "12345",
-            "contract_number": "CN005293",
-            "pa_number": "12345",
-            "proj_description": "Legend",
-            "segment": "IMS",
-            "sector": "Electronic Warfare",
-            "division": "Defensive Solutions",
-            "contracts_manager": "Not Specified",
-            "contracts_manager_email": None,
-            "finance_manager": "Not Specified",
-            "finance_manager_email": None,
-            "program_manager": "Not Specified",
-            "program_manager_email": None,
-            "contract_value": None,
-            "start_date": "2020-11-11T17:32:39.908Z",
-            "end_date": "2020-12-12T17:32:39.908Z",
-            "mp": "SOA",
-            "project_type": "Irad",
-            "irad_current_fy_cost": "10.2",
-            "cost_score": 0.0,
-            "rev_score": 13.5,
-            "oi_score": 5.0,
-            "contract_type": "9 - Fixed Price (or IRAD)",
-            "customer": "4 - Fairly Reasonable",
-            "schedule": "9 - No Slack",
-            "technical": "6 - New Technology",
-            "dependency": "4 - Some",
-            "sub_k_sc": "4 - Potential Supply Issues",
-            "mr": "6 - Little MR",
-            "strategic": "6 - Important",
-            "proposal_contract_type": None,
-            "strategic_importance": None,
-            "program_type": None,
-            "solution_type": None,
-            "sole_source": None,
-            "l3harris_role": None,
-            "impact": 10.0,
-            "risk": 8.35,
-            "combined_score": 9,
-            "proposed_tier": None,
-            "proposed_tier_justification": "Write some justification here",
-            "override_tier": None,
-        }
-
-        resp = self.client.post(self.CALCULATE_URL, args, format="json")
-
-        self.assertEqual(resp.status_code, status.HTTP_200_OK)
-
-        data = json.loads(resp.content)
-
-        self.assertEqual(data["risk"], 8.35)
-        self.assertEqual(data["impact"], 9)
-        self.assertEqual(data["combined_score"], 9)
-        self.assertEqual(data["tier"], 1)
-        self.assertEqual(data["final_tier"], 1)
-
     def test_calculation_results_proposal(self):
         """ Test Calculate Endpoint using a test Proposal
             Result values are derived from what the endpoint returns today
@@ -425,7 +288,6 @@ class TestUpdate(APITestCase):
             "sole_source": "0 - No",
             "l3harris_role": "9 - Prime, Partnership, JV",
             "direct_sales": 50000,
-            "irad_proposal": 1000000,
             "capital_proposal": 200000,
             "strategic_beachhead": "9 - Yes",
             "opportunity_type": "0 - No",
@@ -477,7 +339,6 @@ class TestUpdate(APITestCase):
             "end_date": None,
             "mp": "SOA",
             "project_type": "Pgm",
-            "irad_current_fy_cost": None,
             "cost_score": 0.0,
             "annual_revenue_in_millions": 43.185,
             "rev_score": 13.5,
@@ -539,7 +400,6 @@ class TestUpdate(APITestCase):
             "end_date": None,
             "mp": "SOA",
             "project_type": "Pgm",
-            "irad_current_fy_cost": None,
             "cost_score": 0.0,
             "annual_revenue_in_millions": 43.185,
             "rev_score": 13.5,
@@ -601,7 +461,6 @@ class TestUpdate(APITestCase):
             "end_date": "2020-12-12T17:32:39.908Z",
             "mp": "SOA",
             "project_type": "Pgm",
-            "irad_current_fy_cost": None,
             "cost_score": 0.0,
             "annual_revenue_in_millions": 43.185,
             "rev_score": 13.5,
@@ -664,7 +523,6 @@ class TestUpdate(APITestCase):
             "end_date": "2020-11-11T17:32:39.908Z",
             "mp": "SOA",
             "project_type": "Pgm",
-            "irad_current_fy_cost": None,
             "cost_score": 0.0,
             "annual_revenue_in_millions": 43.185,
             "rev_score": 13.5,

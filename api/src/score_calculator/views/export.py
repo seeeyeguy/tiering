@@ -100,7 +100,7 @@ def get_query_export(request):
     # This means we're going to need to do a good bit of querying
     # and comparison.
 
-    programs_irads = []
+    programs = []
     proposals = []
     for key in results:
         # "proj_description": [<Revision>, <Revision>, <Revision>],
@@ -143,10 +143,10 @@ def get_query_export(request):
             if obj["project_type"] == "Proposal":
                 proposals.append(obj)
             else:
-                programs_irads.append(obj)
+                programs.append(obj)
 
     # Reorder columns to have more important things first
-    programs_irads_columns = [
+    programs_columns = [
         "id",
         "pa_number",
         "proj_description",
@@ -168,7 +168,6 @@ def get_query_export(request):
         "division",
         "annual_revenue_in_millions",
         "annual_oi_annual_gross_margin_in_millions",
-        "irad_current_fy_cost",
         "contract_type",
         "customer",
         "dependency",
@@ -231,9 +230,7 @@ def get_query_export(request):
         options={"remove_timezone": True, "nan_inf_to_errors": True},
     )
 
-    build_sheet_for_change_tracking(
-        programs_irads, "Programs & IRAD's", programs_irads_columns, writer
-    )
+    build_sheet_for_change_tracking(programs, "Programs", programs_columns, writer)
     build_sheet_for_change_tracking(proposals, "Proposals", proposal_columns, writer)
 
     writer.save()
