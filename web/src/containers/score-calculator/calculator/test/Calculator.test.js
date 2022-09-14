@@ -1,7 +1,7 @@
 import React from "react";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { renderWithProvider } from "test/test-utils";
-import Calculator from "containers/score-calculator/Calculator";
+import Calculator from "containers/score-calculator/calculator/Calculator";
 
 it("loads project data", async () => {
   renderWithProvider(<Calculator project_id={1} />);
@@ -22,7 +22,7 @@ it("disables button when cost field is empty", async () => {
 
   const saveButton = screen.getByText(/save to database/i);
   expect(saveButton).not.toHaveAttribute("disabled");
-  const costField = screen.getByTestId("costfields_program_revenue");
+  const costField = screen.getByTestId("program_revenue_field");
   fireEvent.change(costField, { target: { value: "" } });
   await waitFor(() => expect(saveButton).toHaveAttribute("disabled"));
 });
