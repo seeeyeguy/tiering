@@ -1,5 +1,5 @@
 """
-Script to set IRADs active field to False since they won't
+Script to set IRADs is_active field to False since they won't
 longer be a valid Tiering project type.
 """
 
@@ -11,7 +11,7 @@ LOGGER = logging.getLogger(__name__)
 
 def set_irads_inactive():
     """
-    Set IRADs active field to False.
+    Set IRADs is_active field to False.
     """
 
     rows_affected = ProjectTable.objects.filter(project_type="IRAD").update(
@@ -25,6 +25,6 @@ def run():
     Run script
     """
 
-    LOGGER.info("Launching script to set IRADs active field to False.")
+    LOGGER.info("Launching script to set IRADs is_active field to False.")
 
     set_irads_inactive()
