@@ -36,12 +36,12 @@ const IsActiveToggle = ({
               disableButton ? (
                 <FontAwesomeIcon
                   icon={faLock}
-                  title="PA Activity Status supplied by PMEO Metadata"
+                  title="PA Activity Status supplied by CRM or PMEO Metadata"
                 />
               ) : (
                   <FontAwesomeIcon
                     icon={faLockOpen}
-                    title="PA not found in PMEO Metadata, please supply Project State manually"
+                    title="PA not found in CRM or PMEO Metadata, please supply Project State manually"
                   />
                 )
             ) : (

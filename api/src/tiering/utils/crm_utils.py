@@ -223,6 +223,21 @@ def get_crm_opportunity_type(award_type_name: str):
     return None
 
 
+# def get_crm_opportunity_status(status_code_name: str):
+#     """
+#     Given a crm status code name, return the associated opportunity
+#     status.
+
+#     Return:
+#     String corresponding to the Tiering opportunity status for the
+#     provided status code name.
+#     """
+#     if status_code_name:
+#         if status_code_name in STATUS_CODE_NAME["Active"]:
+#             return
+#     return None
+
+
 def get_crm_data(crm_id: str):
     """
     Given a crm id, return crm data associated with it
@@ -245,6 +260,7 @@ def get_crm_data(crm_id: str):
     crm_entry = None
     opportunity_name = None
     opportunity_type = None
+    opportunity_status = None
     owner_name = None
     owner_email = None
 
@@ -268,6 +284,7 @@ def get_crm_data(crm_id: str):
             division = get_crm_division(crm_entry.business_area)
             opportunity_name = crm_entry.opportunity_name
             opportunity_type = get_crm_opportunity_type(crm_entry.opportunity_type)
+            opportunity_status = crm_entry.opportunity_status
             if crm_entry.estimated_value:
                 # Dividing by 1 million because this will be in a field
                 # where it states the proposed value is in 'millions'
@@ -291,6 +308,7 @@ def get_crm_data(crm_id: str):
     result["division"] = division
     result["opportunity_name"] = opportunity_name
     result["opportunity_type"] = opportunity_type
+    result["opportunity_status"] = opportunity_status
     result["owner_name"] = owner_name
     result["owner_email"] = owner_email
 

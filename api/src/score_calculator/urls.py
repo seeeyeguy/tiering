@@ -86,6 +86,9 @@ urlpatterns = [
         "check_if_pa_active", views.check_if_pa_active, name="check_if_pa_active"
     ),
     path_generator(
+        "check_if_crm_active", views.check_if_crm_active, name="check_if_crm_active"
+    ),
+    path_generator(
         "get_email_log_export", views.get_email_log_export, name="get_email_log_export"
     ),
     path_generator(

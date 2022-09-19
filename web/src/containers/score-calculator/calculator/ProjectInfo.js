@@ -16,7 +16,7 @@ import SegmentSectorDivisionMapping from "./resources/segmentSectorDivisionMappi
 import SelectProjectModal from "./SelectProjectModal";
 import CreateNewProjectModal from "./CreateNewProjectModal";
 import WarningModal from "components/WarningModal.js";
-import { deleteProject, checkIfPAActive } from "./api";
+import { deleteProject, checkIfPAActive, checkIfCRMActive } from "./api";
 import { GetIsAdmin } from "../../api";
 
 const DeleteButton = styled.button`
@@ -283,6 +283,15 @@ const ProjectInfo = ({
       }
     });
   }, [paNumber, segment]);
+
+  React.useEffect(() => {
+    checkIfCRMActive(opCrmID).then(resp => {
+      setActivityButtonLocked(resp.is_active_locked);
+      if (resp.is_active !== null) {
+        setActive(resp.is_active);
+      }
+    });
+  }, [opCrmID]);
 
   return (
     <TitledBox title="Project Identification" style={{ position: "relative" }}>

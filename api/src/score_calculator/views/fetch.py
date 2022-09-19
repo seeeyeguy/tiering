@@ -18,6 +18,7 @@ from score_calculator.models.ProposalSummaryHelper import ProposalSummaryHelper
 from score_calculator.utils.query import get_pursuit_priorities
 from score_calculator.utils.revisions import get_versions_for_project
 from tiering.controllers.pmeo_metadata import get_if_pa_active
+from tiering.controllers.crm_data import get_if_crm_active
 from tiering.utils.tabletools import get_unique
 from tiering.utils.pmeo_utils import get_pmeo_fields
 from tiering.utils.crm_utils import get_crm_data
@@ -175,6 +176,32 @@ def check_if_pa_active(request):
     pa_active = get_if_pa_active(data["pa_number"], data["segment"])
     if pa_active["is_active_locked"]:
         is_active = pa_active["is_active"]
+        is_active_locked = True
+    else:
+        is_active_locked = False
+
+    return JsonResponse(
+        data={"is_active": is_active, "is_active_locked": is_active_locked}
+    )
+
+
+@csrf_exempt
+@use_authentication
+@tiering_users_only
+def check_if_crm_active(request):
+    """
+    Checks if a given CRM ID is active according to CRM
+    data request expected to contain the key 'crm_id'
+    """
+    data = json.load(request)
+
+    # Initial assumptions/fallback case
+    is_active = None
+    is_active_locked = False
+
+    crm_active = get_if_crm_active(data["opportunity_id"])
+    if crm_active["is_active_locked"]:
+        is_active = crm_active["is_active"]
         is_active_locked = True
     else:
         is_active_locked = False
