@@ -25,8 +25,6 @@ export type CalculatorState = {
   finance_manager_email: string[] | null,
   finance_manager: string | null,
   impact: number | null,
-  irad_current_fy_cost: string | number | null,
-  irad_proposal: number | null,
   is_active_locked: boolean | null,
   is_active: boolean | null,
   l3harris_role: string | null,

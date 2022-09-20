@@ -25,22 +25,19 @@ const ResultsSection = () => {
   // Get the Calculator state
   const { state } = useCalculator();
 
-  // Local auto tier variable
+  // Local auto-tier variable
   const [autoTier, setAutoTier] = React.useState(null);
 
   /*
-    This useEffect is used to retrieve the auto tier 
-    value for a Program or IRAD project type when
+    This useEffect is used to retrieve the auto-tier 
+    value for a Program project type when
     the required fields have been filled in.
   */
   React.useEffect(() => {
-    // Ensure the project_type is Program or IRAD
-    if (
-      tiering?.project_type?.toLowerCase() === "pgm" ||
-      tiering?.project_type?.toLowerCase() === "irad"
-    ) {
+    // Ensure the project_type is Program
+    if (tiering?.project_type?.toLowerCase() === "pgm") {
       // Verify the necessary attributes to perform the
-      // auto tier calculation are set.
+      // auto-tier calculation are set.
       if (
         state?.contract_type &&
         state?.contract_value &&
@@ -149,7 +146,7 @@ const ResultsSection = () => {
                 }
                 readOnly
                 disabled
-                data-testid="calculated_impact_program_irad"
+                data-testid="calculated_impact_program"
               />
               <div>
                 <Tippy
@@ -174,16 +171,16 @@ const ResultsSection = () => {
                 </Tippy>
               </div>
               <InputField
-                id="resultssection_calculated_tier_program_irad"
+                id="resultssection_calculated_tier_program"
                 title="Calculated Tier"
                 style={{ fontWeight: "bold" }}
                 value={tiering?.tier || ""}
                 readOnly
                 disabled
-                data-testid="calculated_tier_program_irad"
+                data-testid="calculated_tier_program"
               />
               <InfoField
-                id="auto_tier_program_irad"
+                id="auto_tier_program"
                 title="Auto-Tier"
                 style={{ fontWeight: "bold" }}
                 hoverText={TIP.autoTierToolTip}
@@ -194,12 +191,12 @@ const ResultsSection = () => {
                 }
                 readOnly
                 disabled
-                data-testid="auto_tier_program_irad"
+                data-testid="auto_tier_program"
               />
             </>
             <>
               <InputField
-                id="resultssection_calculated_risk_program_irad"
+                id="resultssection_calculated_risk_program"
                 title="Calculated Risk"
                 style={{ fontWeight: "bold" }}
                 value={
@@ -207,16 +204,16 @@ const ResultsSection = () => {
                 }
                 readOnly
                 disabled
-                data-testid="calculated_risk_program_irad"
+                data-testid="calculated_risk_program"
               />
               <InputField
-                id="resultssection_final_tier_program_irad"
+                id="resultssection_final_tier_program"
                 title="Final Tier"
                 style={{ fontWeight: "bold" }}
                 value={tiering?.final_tier || ""}
                 readOnly
                 disabled
-                data-testid="final_tier_program_irad"
+                data-testid="final_tier_program"
               />
             </>
           </EqualColumns>

@@ -23,28 +23,6 @@
     },
     {
         "model": "tiering.pmeomdwhmapping",
-        "pk": 570,
-        "fields": {
-            "project_id": "4017",
-            "project_name": "Advanced Data Analytics",
-            "project_status": "active",
-            "project_type": "IRAD",
-            "cas410": "02751",
-            "contract_id": null,
-            "contract_value": "0.0",
-            "start_dt": null,
-            "end_dt": null,
-            "segment": "SAS",
-            "sector": "Space Superiority & Geospatial",
-            "division": "Geospatial",
-            "business": "National Geospatial - IA",
-            "project_manager": null,
-            "finance_manager": null,
-            "contract_manager": null
-        }
-    },
-    {
-        "model": "tiering.pmeomdwhmapping",
         "pk": 1133,
         "fields": {
             "project_id": "90TY",
