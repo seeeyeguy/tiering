@@ -42,7 +42,5 @@ def get_if_crm_active(crm_id: str):
 
         if mapped_opportunity_status == "Active":
             return {"is_active": True, "is_active locked": False}
-        else:
-            return {"is_active": False, "is_active_locked": True}
 
     return {"is_active": None, "is_active_locked": False}

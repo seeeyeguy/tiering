@@ -203,8 +203,6 @@ def check_if_crm_active(request):
     if crm_active["is_active_locked"]:
         is_active = crm_active["is_active"]
         is_active_locked = True
-    else:
-        is_active_locked = False
 
     return JsonResponse(
         data={"is_active": is_active, "is_active_locked": is_active_locked}

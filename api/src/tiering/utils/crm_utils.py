@@ -223,21 +223,7 @@ def get_crm_opportunity_type(award_type_name: str):
     return None
 
 
-# def get_crm_opportunity_status(status_code_name: str):
-#     """
-#     Given a crm status code name, return the associated opportunity
-#     status.
-
-#     Return:
-#     String corresponding to the Tiering opportunity status for the
-#     provided status code name.
-#     """
-#     if status_code_name:
-#         if status_code_name in STATUS_CODE_NAME["Active"]:
-#             return
-#     return None
-
-
+# pylint: disable=too-many-statements
 def get_crm_data(crm_id: str):
     """
     Given a crm id, return crm data associated with it
