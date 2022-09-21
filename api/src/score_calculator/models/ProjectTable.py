@@ -139,6 +139,7 @@ class ProjectTable(models.Model):
         ProjectTable._meta.get_field("last_edited_at").auto_now = True
 
     # pylint: disable=too-many-statements
+    # pylint: disable=too-many-branches
     def update_external_fields(self, save=False):
         """ Update external fields from either PMEO (Programs) or
         CRM (Proposals) """
