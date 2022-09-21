@@ -262,7 +262,7 @@ class ProjectTable(models.Model):
                 self.opportunity_type = get_crm_opportunity_type(
                     crm_object.opportunity_type
                 )
-                self.opportunity_status = crm_object.opportunity
+                self.opportunity_status = crm_object.opportunity_status
                 self.program_manager = "Not Specified"
                 self.program_manager_email = ""
                 self.bd_manager = crm_object.owner_name
