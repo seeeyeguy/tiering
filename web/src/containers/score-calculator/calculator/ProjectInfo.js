@@ -7,6 +7,12 @@ import { faSearch, faPlus, faTrashAlt } from "@fortawesome/free-solid-svg-icons"
 import axios from "axios";
 import { useGetPMEODataQuery, useGetCRMDataQuery } from "services/api";
 import API from "utils/api";
+import WarningModal from "components/WarningModal";
+import {
+  deleteProject,
+  checkIfPAActive,
+  checkIfCRMActive,
+} from "containers/score-calculator/calculator/api";
 import * as TIP from "./ToolTipText";
 import { Select, InputField, InfoField } from "../../../components/StyledComponents";
 import { PROJECT_TYPE } from "./CostFields";
@@ -15,8 +21,6 @@ import IsActiveToggle from "./IsActiveToggle";
 import SegmentSectorDivisionMapping from "./resources/segmentSectorDivisionMapping.json";
 import SelectProjectModal from "./SelectProjectModal";
 import CreateNewProjectModal from "./CreateNewProjectModal";
-import WarningModal from "components/WarningModal.js";
-import { deleteProject, checkIfPAActive } from "./api";
 import { GetIsAdmin } from "../../api";
 
 const DeleteButton = styled.button`
@@ -281,6 +285,15 @@ const ProjectInfo = ({
       }
     });
   }, [paNumber, segment]);
+
+  React.useEffect(() => {
+    checkIfCRMActive(opCrmID).then(resp => {
+      setActivityButtonLocked(resp.is_active_locked);
+      if (resp.is_active !== null) {
+        setActive(resp.is_active);
+      }
+    });
+  }, [opCrmID]);
 
   return (
     <TitledBox title="Project Identification" style={{ position: "relative" }}>

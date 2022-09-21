@@ -139,6 +139,7 @@ class ProjectTable(models.Model):
         ProjectTable._meta.get_field("last_edited_at").auto_now = True
 
     # pylint: disable=too-many-statements
+    # pylint: disable=too-many-branches
     def update_external_fields(self, save=False):
         """ Update external fields from either PMEO (Programs) or
         CRM (Proposals) """
@@ -261,6 +262,10 @@ class ProjectTable(models.Model):
                 self.opportunity_type = get_crm_opportunity_type(
                     crm_object.opportunity_type
                 )
+                if crm_object.opportunity_status == "active":
+                    self.is_active = True
+                else:
+                    self.is_active = False
                 self.program_manager = "Not Specified"
                 self.program_manager_email = ""
                 self.bd_manager = crm_object.owner_name

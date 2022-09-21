@@ -228,6 +228,14 @@ export const checkIfPAActive = (paNumber, segment) => {
     .then(resp => resp.data);
 };
 
+export const checkIfCRMActive = crmID => {
+  return axios
+    .post(API.SCORE_CALCULATOR.v1.CHECK_IF_CRM_ACTIVE, {
+      crm_id: crmID,
+    })
+    .then(resp => resp.data);
+};
+
 export const getCRMData = (crmId, projectId) => {
   return axios
     .post(API.SCORE_CALCULATOR.v1.CRM_DATA, {
