@@ -1,5 +1,8 @@
 import os
+import logging
 from tiering.models.crm import CRM
+
+LOGGER = logging.getLogger(__name__)
 
 STATUS_CODE_NAME = {
     "Active": "In Progress",
@@ -25,13 +28,9 @@ def get_if_crm_active(crm_id: str):
                 }
     """
 
-    # CRM does not work in test mode.
-    if os.getenv("ENV") == "test":
-        return {"is_active": None, "is_active_locked": False}
-
-    crm_query = CRM.objects.filter(opportunity_id=crm_id)
-    if crm_query.exists():
-        crm_row = crm_query[0]
+    crm_row = CRM.objects.filter(opportunity_id=crm_id).order_by("modified_date").last()
+    if crm_row:
+        mapped_opportunity_status = None
 
         for opportunity_status_option, opportunity_statuses in STATUS_CODE_NAME.items():
             if (
@@ -39,8 +38,11 @@ def get_if_crm_active(crm_id: str):
                 and crm_row.opportunity_status in opportunity_statuses
             ):
                 mapped_opportunity_status = opportunity_status_option
+                LOGGER.info(
+                    "\n\n\nMapped Opportunity Status: %s", mapped_opportunity_status
+                )
 
-        if mapped_opportunity_status == "Active":
-            return {"is_active": True, "is_active locked": False}
+        if mapped_opportunity_status == "Inactive":
+            return {"is_active": False, "is_active_locked": True}
 
-    return {"is_active": None, "is_active_locked": False}
+    return {"is_active": True, "is_active_locked": False}

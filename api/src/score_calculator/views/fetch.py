@@ -195,17 +195,13 @@ def check_if_crm_active(request):
     """
     data = json.load(request)
 
-    # Initial assumptions/fallback case
-    is_active = None
-    is_active_locked = False
-
-    crm_active = get_if_crm_active(data["opportunity_id"])
-    if crm_active["is_active_locked"]:
-        is_active = crm_active["is_active"]
-        is_active_locked = True
+    crm_active = get_if_crm_active(data["crm_id"])
 
     return JsonResponse(
-        data={"is_active": is_active, "is_active_locked": is_active_locked}
+        data={
+            "is_active": crm_active["is_active"],
+            "is_active_locked": crm_active["is_active_locked"],
+        }
     )
 
 
