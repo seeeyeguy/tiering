@@ -1,4 +1,3 @@
-import os
 import logging
 from tiering.models.crm import CRM
 
