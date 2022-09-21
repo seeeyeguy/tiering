@@ -99,7 +99,6 @@ class ProjectTable(models.Model):
     technical = models.TextField(blank=True, null=True)
     strategic_beachhead = models.TextField(blank=True, null=True)
     opportunity_type = models.TextField(blank=True, null=True)
-    opportunity_status = models.TextField(blank=True, null=True)
 
     def __str__(self):
         return_result = ""
@@ -262,7 +261,10 @@ class ProjectTable(models.Model):
                 self.opportunity_type = get_crm_opportunity_type(
                     crm_object.opportunity_type
                 )
-                self.opportunity_status = crm_object.opportunity_status
+                if crm_object.opportunity_status == "active":
+                    self.is_active = True
+                else:
+                    self.is_active = False
                 self.program_manager = "Not Specified"
                 self.program_manager_email = ""
                 self.bd_manager = crm_object.owner_name

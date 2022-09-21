@@ -8,6 +8,7 @@ STATUS_CODE_NAME = {
     "Inactive": [
         "Won",
         "No Bid / Abandoned by L3H",
+        "Abandoned by Harris",
         "Canceled by Customer",
         "Lost to Competitor",
         "Not Invited to Bid",
