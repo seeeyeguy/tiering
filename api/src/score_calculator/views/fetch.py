@@ -18,6 +18,7 @@ from score_calculator.models.ProposalSummaryHelper import ProposalSummaryHelper
 from score_calculator.utils.query import get_pursuit_priorities
 from score_calculator.utils.revisions import get_versions_for_project
 from tiering.controllers.pmeo_metadata import get_if_pa_active
+from tiering.controllers.crm_data import get_if_crm_active
 from tiering.utils.tabletools import get_unique
 from tiering.utils.pmeo_utils import get_pmeo_fields
 from tiering.utils.crm_utils import get_crm_data
@@ -181,6 +182,26 @@ def check_if_pa_active(request):
 
     return JsonResponse(
         data={"is_active": is_active, "is_active_locked": is_active_locked}
+    )
+
+
+@csrf_exempt
+@use_authentication
+@tiering_users_only
+def check_if_crm_active(request):
+    """
+    Checks if a given CRM ID is active according to CRM
+    data request expected to contain the key 'crm_id'
+    """
+    data = json.load(request)
+
+    crm_active = get_if_crm_active(data["crm_id"])
+
+    return JsonResponse(
+        data={
+            "is_active": crm_active["is_active"],
+            "is_active_locked": crm_active["is_active_locked"],
+        }
     )
 
 
@@ -399,7 +420,7 @@ def fetch_project_id(request):
     """ Get the id for a project with the matching PA Number or CRM ID """
     data = json.load(request)
 
-    PROGRAM_IRAD = ["Pgm", "IRAD"]
+    PROGRAM = "Pgm"
     PROPOSAL = "Proposal"
 
     modal_pa_number = data["modal_pa_number"]
@@ -409,21 +430,17 @@ def fetch_project_id(request):
     project_opportunity_id = data["project_opportunity_id"]
 
     try:
-        # Get Program/IRAD with matching PA Number
+        # Get Program with matching PA Number
         if modal_pa_number:
             project_with_pa = ProjectTable.objects.get(
-                pa_number=modal_pa_number, project_type__in=PROGRAM_IRAD
+                pa_number=modal_pa_number, project_type=PROGRAM
             )
             if project_with_pa:
                 return JsonResponse(data=project_with_pa.id, safe=False)
 
-        elif (
-            project_pa_number
-            and project_type in PROGRAM_IRAD
-            and not modal_opportunity_id
-        ):
+        elif project_pa_number and project_type == PROGRAM and not modal_opportunity_id:
             project_with_pa = ProjectTable.objects.get(
-                pa_number=project_pa_number, project_type__in=PROGRAM_IRAD
+                pa_number=project_pa_number, project_type=PROGRAM
             )
             if project_with_pa:
                 return JsonResponse(data=project_with_pa.id, safe=False)

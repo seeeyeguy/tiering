@@ -12,9 +12,7 @@ class TestProjectTable(TestCase):
         """ Test valid cases for string function """
 
         program = ProjectTable.objects.get(proj_description="Alexandria")
-        irad = ProjectTable.objects.get(proj_description="Eidolon")
-        expected_program = ("Alexandria (6C58, 61EU) "
-                            "[Unknown @ 2020-04-15 16:50:14.556000+00:00]")
-        expected_irad = "Eidolon (10LR) [Unknown @ 2020-01-01 00:00:00+00:00]"
+        expected_program = (
+            "Alexandria (6C58, 61EU) " "[Unknown @ 2020-04-15 16:50:14.556000+00:00]"
+        )
         self.assertEqual(str(program), expected_program)
-        self.assertEqual(str(irad), expected_irad)

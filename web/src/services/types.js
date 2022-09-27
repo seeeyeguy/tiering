@@ -27,8 +27,6 @@ export type Project = {
   finance_manager_email: string[] | null,
   finance_manager: string | null,
   impact: number | null,
-  irad_current_fy_cost: number | string | null,
-  irad_proposal: number | null,
   is_active_locked: boolean,
   is_active: boolean,
   l3harris_role: string | null,

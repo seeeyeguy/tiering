@@ -7,6 +7,12 @@ import { faSearch, faPlus, faTrashAlt } from "@fortawesome/free-solid-svg-icons"
 import axios from "axios";
 import { useGetPMEODataQuery, useGetCRMDataQuery } from "services/api";
 import API from "utils/api";
+import WarningModal from "components/WarningModal";
+import {
+  deleteProject,
+  checkIfPAActive,
+  checkIfCRMActive,
+} from "containers/score-calculator/calculator/api";
 import * as TIP from "./ToolTipText";
 import { Select, InputField, InfoField } from "../../../components/StyledComponents";
 import { PROJECT_TYPE } from "./CostFields";
@@ -15,8 +21,6 @@ import IsActiveToggle from "./IsActiveToggle";
 import SegmentSectorDivisionMapping from "./resources/segmentSectorDivisionMapping.json";
 import SelectProjectModal from "./SelectProjectModal";
 import CreateNewProjectModal from "./CreateNewProjectModal";
-import WarningModal from "components/WarningModal.js";
-import { deleteProject, checkIfPAActive } from "./api";
 import { GetIsAdmin } from "../../api";
 
 const DeleteButton = styled.button`
@@ -91,9 +95,7 @@ const ProjectInfo = ({
   contractValue,
   onFieldChange,
 }) => {
-  const paValid =
-    (projectType === PROJECT_TYPE.PROGRAM || projectType === PROJECT_TYPE.IRAD) &&
-    paNumber?.length > 0;
+  const paValid = projectType === PROJECT_TYPE.PROGRAM && paNumber?.length > 0;
   const [searchType, setSearchType] = React.useState("pa_number");
   const [searchTerm, setSearchTerm] = React.useState("");
   const [deleteModalVisible, setDeleteModalVisible] = React.useState(false);
@@ -283,6 +285,15 @@ const ProjectInfo = ({
       }
     });
   }, [paNumber, segment]);
+
+  React.useEffect(() => {
+    checkIfCRMActive(opCrmID).then(resp => {
+      setActivityButtonLocked(resp.is_active_locked);
+      if (resp.is_active !== null) {
+        setActive(resp.is_active);
+      }
+    });
+  }, [opCrmID]);
 
   return (
     <TitledBox title="Project Identification" style={{ position: "relative" }}>
@@ -571,14 +582,11 @@ const ProjectInfo = ({
           value={
             projectType === PROJECT_TYPE.PROGRAM
               ? { label: "Program", value: PROJECT_TYPE.PROGRAM }
-              : projectType === PROJECT_TYPE.IRAD
-              ? { label: "IR&D", value: PROJECT_TYPE.IRAD }
               : { label: "Proposal", value: PROJECT_TYPE.PROPOSAL }
           }
           onChange={onFieldChange("project_type")}
           options={[
             { label: "Program", value: PROJECT_TYPE.PROGRAM },
-            { label: "IR&D", value: PROJECT_TYPE.IRAD },
             { label: "Proposal", value: PROJECT_TYPE.PROPOSAL },
           ]}
           isDisabled={!(project || forceCreateNew)}

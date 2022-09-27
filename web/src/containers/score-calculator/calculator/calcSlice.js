@@ -35,8 +35,6 @@ const defaultState = {
   finance_manager: "Not Specified",
   finance_manager_email: null,
   impact: null,
-  irad_current_fy_cost: null,
-  irad_proposal: null,
   is_active: true,
   is_active_locked: false,
   l3harris_role: null,

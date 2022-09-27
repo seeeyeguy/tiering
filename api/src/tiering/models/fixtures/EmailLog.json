@@ -43,20 +43,6 @@
     },
     {
         "model": "tiering.emaillog",
-        "pk": 4,
-        "fields": {
-            "date_sent": "2020-09-16T19:56:14.601Z",
-            "recipients": "Chhewang.Sherpa@L3Harris.com",
-            "email_succeeded": false,
-            "case": "ingest",
-            "project": 4,
-            "pa_number": "1234",
-            "opportunity_id": null,
-            "mismatch": true
-        }
-    },
-    {
-        "model": "tiering.emaillog",
         "pk": 5,
         "fields": {
             "date_sent": "2020-09-16T19:56:23.783Z",
@@ -95,20 +81,6 @@
             "pa_number": "70AE",
             "opportunity_id": null,
             "mismatch": false
-        }
-    },
-    {
-        "model": "tiering.emaillog",
-        "pk": 8,
-        "fields": {
-            "date_sent": "2020-09-16T19:56:23.803Z",
-            "recipients": "Sabrina.Dion@L3Harris.com",
-            "email_succeeded": false,
-            "case": "ingest",
-            "project": 4,
-            "pa_number": "1234",
-            "opportunity_id": null,
-            "mismatch": true
         }
     },
     {
@@ -155,20 +127,6 @@
     },
     {
         "model": "tiering.emaillog",
-        "pk": 12,
-        "fields": {
-            "date_sent": "2020-09-16T19:56:31.201Z",
-            "recipients": "Haley.Prengaman@L3Harris.com",
-            "email_succeeded": false,
-            "case": "update",
-            "project": 4,
-            "pa_number": "1234",
-            "opportunity_id": null,
-            "mismatch": true
-        }
-    },
-    {
-        "model": "tiering.emaillog",
         "pk": 13,
         "fields": {
             "date_sent": "2020-09-16T19:56:39.863Z",
@@ -211,20 +169,6 @@
     },
     {
         "model": "tiering.emaillog",
-        "pk": 16,
-        "fields": {
-            "date_sent": "2020-09-16T19:56:39.887Z",
-            "recipients": "Michael.C.Mullings@L3Harris.com",
-            "email_succeeded": false,
-            "case": "update",
-            "project": 4,
-            "pa_number": "1234",
-            "opportunity_id": null,
-            "mismatch": true
-        }
-    },
-    {
-        "model": "tiering.emaillog",
         "pk": 17,
         "fields": {
             "date_sent": "2020-09-16T19:56:45.829Z",
@@ -263,20 +207,6 @@
             "pa_number": "70AE",
             "opportunity_id": null,
             "mismatch": false
-        }
-    },
-    {
-        "model": "tiering.emaillog",
-        "pk": 20,
-        "fields": {
-            "date_sent": "2020-09-16T19:56:45.849Z",
-            "recipients": "Kevin.Davis@L3Harris.com",
-            "email_succeeded": false,
-            "case": "ingest",
-            "project": 4,
-            "pa_number": "1234",
-            "opportunity_id": null,
-            "mismatch": true
         }
     }
 ]

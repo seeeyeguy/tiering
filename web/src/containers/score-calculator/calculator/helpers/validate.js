@@ -2,7 +2,7 @@ import { first } from "utils/arrays";
 import { parseFloatField } from "utils/fieldHelpers";
 import { PROJECT_TYPE } from "../CostFields";
 
-const requiredIradPrgmKeys = [
+const requiredProgramKeys = [
   "proj_description",
   "sector",
   "segment",
@@ -45,7 +45,7 @@ export const validateRequiredProperties = state => {
   const keys =
     state.project_type === PROJECT_TYPE.PROPOSAL
       ? requiredProposalKeys
-      : requiredIradPrgmKeys;
+      : requiredProgramKeys;
   const missingField = first(keys, key => !state[key]);
   if (missingField) {
     return { valid: false, message: `Required field, ${missingField}, is null/falsey` };
@@ -82,24 +82,6 @@ export const validateRevenue = state => {
 };
 
 /**
- * Verify cost field(s) are present and valid in `state`.
- *
- * @param state Calculator state object.
- */
-export const validateCost = state => {
-  const { irad_current_fy_cost } = state;
-
-  if (parseFloatField(irad_current_fy_cost) === null) {
-    return {
-      valid: false,
-      message: `Invalid cost field(s).`,
-    };
-  }
-
-  return { valid: true, message: "ok" };
-};
-
-/**
  * Verify cost/revenue field(s) are present and valid in `state`.
  *
  * @remarks
@@ -109,13 +91,12 @@ export const validateCost = state => {
  */
 export const validateCostRevenue = state => {
   const { project_type } = state;
+
   if (project_type === PROJECT_TYPE.PROPOSAL) {
     return validateProposalValue(state);
   }
-  if (project_type === PROJECT_TYPE.PROGRAM) {
-    return validateRevenue(state);
-  }
-  return validateCost(state);
+
+  return validateRevenue(state);
 };
 
 /**

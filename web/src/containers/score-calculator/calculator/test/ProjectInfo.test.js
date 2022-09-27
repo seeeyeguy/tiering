@@ -39,7 +39,7 @@ test("render the fields in project info", () => {
 
 test("render the values of the fields in project info", () => {
   // Setting projectType to Proposal initially
-  // Note: the only change is that when projectType is Program/IRAD it
+  // Note: the only change is that when projectType is Program it
   // will render an input field for Program Manager instead of BD Manager
   // when it is a Proposal
   const { rerender } = renderWithProvider(
@@ -69,12 +69,6 @@ test("render the values of the fields in project info", () => {
 
   // Switch to Program
   rerender(<ProjectInfo projectType={PROJECT_TYPE.PROGRAM} {...props} />);
-  expect(screen.getByTestId("projectinfo_program_manager")).toHaveValue(
-    "Not Specified"
-  );
-
-  // Switch to IRAD
-  rerender(<ProjectInfo projectType={PROJECT_TYPE.IRAD} {...props} />);
   expect(screen.getByTestId("projectinfo_program_manager")).toHaveValue(
     "Not Specified"
   );

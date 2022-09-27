@@ -44,7 +44,6 @@ const EMPTY_PROJECT = {
   sector: "Electronic Warfare",
   segment: "SAS",
   project_type: "Pgm",
-  irad_current_fy_cost: null,
   annual_revenue_in_millions: null,
   annual_oi_annual_gross_margin_in_millions: null,
   opportunity_id: null,
@@ -91,9 +90,7 @@ const SmallChangeQueryPanel = ({
   const [rightRevision, setRightRevision] = React.useState(null);
 
   const [leftRevisionView, setLeftRevisionView] = React.useState(EMPTY_PROJECT);
-  const [rightRevisionView, setRightRevisionView] = React.useState(
-    EMPTY_PROJECT
-  );
+  const [rightRevisionView, setRightRevisionView] = React.useState(EMPTY_PROJECT);
   const [diffs, setDiffs] = React.useState([]);
 
   React.useEffect(() => {
@@ -150,11 +147,9 @@ const SmallChangeQueryPanel = ({
     } else setRightRevisionView(EMPTY_PROJECT);
 
     if (leftRevision && rightRevision) {
-      API.getDiffByIDs(leftRevision.version_id, rightRevision.version_id).then(
-        data => {
-          data ? setDiffs(data.diff_keys) : setDiffs([]);
-        }
-      );
+      API.getDiffByIDs(leftRevision.version_id, rightRevision.version_id).then(data => {
+        data ? setDiffs(data.diff_keys) : setDiffs([]);
+      });
     }
   }, [leftRevision, rightRevision]);
 
@@ -182,10 +177,7 @@ const SmallChangeQueryPanel = ({
             />
           </div>
           <div className="column is-3">
-            <SelectQueryType
-              queryType={queryType}
-              setQueryType={setQueryType}
-            />
+            <SelectQueryType queryType={queryType} setQueryType={setQueryType} />
           </div>
           <div className="column is-3">
             <SelectSource source={source} setSource={setSource} />
