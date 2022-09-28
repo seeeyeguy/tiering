@@ -3,7 +3,6 @@ import { useAppSelector } from "appStore";
 import { PROJECT_TYPE } from "containers/score-calculator/calculator/CostFields";
 
 const calculateTieringKeys = {
-  [PROJECT_TYPE.IRAD]: ["irad_current_fy_cost"],
   [PROJECT_TYPE.PROGRAM]: [
     "annual_revenue_in_millions",
     "annual_oi_annual_gross_margin_in_millions",
@@ -38,7 +37,6 @@ const selectFieldsOfInterest = state => {
     customer,
     dependency,
     end_date,
-    irad_current_fy_cost,
     l3harris_role,
     mr,
     opportunity_id,
@@ -70,7 +68,6 @@ const selectFieldsOfInterest = state => {
     customer,
     dependency,
     end_date,
-    irad_current_fy_cost,
     l3harris_role,
     mr,
     opportunity_id,

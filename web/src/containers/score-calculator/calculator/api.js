@@ -108,7 +108,7 @@ export const calculateAutoTier = payload => {
     })
     .catch(resp => conditionallyRedirect(resp))
     .then(resp => resp.data)
-    .then(tagValue(`Auto Calculated Tier for Program/IRAD`));
+    .then(tagValue(`Auto Calculated Tier for Program`));
 };
 
 export const saveTiering = state => {
@@ -224,6 +224,14 @@ export const checkIfPAActive = (paNumber, segment) => {
     .post(API.SCORE_CALCULATOR.v1.CHECK_IF_PA_ACTIVE, {
       pa_number: paNumber,
       segment,
+    })
+    .then(resp => resp.data);
+};
+
+export const checkIfCRMActive = crmID => {
+  return axios
+    .post(API.SCORE_CALCULATOR.v1.CHECK_IF_CRM_ACTIVE, {
+      crm_id: crmID,
     })
     .then(resp => resp.data);
 };

@@ -6,34 +6,34 @@ def run(*args):
     on project type) for all Projects in Tiering.
 
     PMO-937: Updated script to enable the use of the script to manually update
-            only 'Programs/IRAD' project types or only 'Proposal' project types.
+            only 'Programs' project types or only 'Proposal' project types.
 
-            1) Can manually run the script for only updating Programs/IRADs with the
+            1) Can manually run the script for only updating Programs with the
             following command:
 docker-compose exec api python manage.py runscript
-score_calculator.cron.update_external_fields --script-args manual_update_programs_irads
+score_calculator.cron.update_external_fields --script-args manual_update_programs
 
-            2) Can manually run the script for only updating Programs/IRADs with the
+            2) Can manually run the script for only updating Proposals with the
             following command:
 docker-compose exec api python manage.py runscript
 score_calculator.cron.update_external_fields --script-args manual_update_proposals
     """
 
-    if "manual_update_programs_irads" in args:
+    if "manual_update_programs" in args:
         projects = ProjectTable.objects.exclude(project_type=PROJECT_TYPE_PROPOSAL)
-        print("Updating Programs/IRADs project types only")
+        print("Updating Programs project type only")
 
     elif "manual_update_proposals" in args:
         projects = ProjectTable.objects.filter(project_type=PROJECT_TYPE_PROPOSAL)
-        print("Updating Proposals project types only")
+        print("Updating Proposals project type only")
 
     else:
         projects = ProjectTable.objects.all()
-        print("Updating Programs, IRADS and Proposals project types")
+        print("Updating Programs and Proposals project types")
         print(
             """
-            * Please add '--script-args manual_update_programs_irads' to manually
-            update Programs/IRADs only.
+            * Please add '--script-args manual_update_programs' to manually
+            update Programs only.
 
             * Please add '--script-args manual_update_proposals' to manually
             update Proposals only

@@ -26,16 +26,37 @@ TWO_PARAMETERS = 2
 TMP_FILE_NAME = "/tmp/crm_tiering_mapping_with_unmapped_values.xlsx"
 
 
-def get_unmapped_values(unmapped_crm_values, crm_records):
+def append_unmapped_value(value_to_append, crm_field, unmapped_crm_values):
+    """
+    Adds unmapped CRM value to dictionary if does not already exist.
+
+    Parameters:
+    * value_to_append: Unmapped CRM value (e.g. crm_record.contract_type)
+    * crm_field: String of CRM Field (e.g. "Contract Type")
+    * unmapped_crm_values: Current dictionary of unmapped CRM values
+
+    Returns:
+    * Updated dictionary of unmapped CRM values
+    """
+
+    if value_to_append not in unmapped_crm_values[crm_field]:
+        unmapped_crm_values[crm_field].append(value_to_append)
+
+    return unmapped_crm_values
+
+
+def get_unmapped_values(unmapped_crm_values, crm_ids_unmapped_values, crm_records):
     """
     Looks at each CRM record and finds any CRM values we are not mapping
 
     Parameters:
     * unmapped_crm_values: Dictionary of unmapped CRM values
+    * crm_ids_unmapped_values: Dictionary of CRM IDs and their unmapped CRM values
     * crm_records: List of CRM records to search through
 
     Returns:
-    * Updated list of unmapped CRM values
+    * Dictionary of unmapped CRM values
+    * Dictionary of CRM IDs and their corresponding unmapped CRM values
     """
     for crm_record in crm_records:
         mapped_contract_type = get_crm_contract_type(crm_record.contract_type)
@@ -47,40 +68,47 @@ def get_unmapped_values(unmapped_crm_values, crm_records):
         mapped_segment = get_crm_segment(crm_record.business_area)
         mapped_sector = get_crm_sector(crm_record.business_area)
 
+        # Check unmapped values for Contract Type
         if (
             crm_record.contract_type
             and (crm_record.contract_type not in IGNORED_CONTRACT_TYPES)
             and (mapped_contract_type is None)
-            and (crm_record.contract_type not in unmapped_crm_values["Contract Type"])
         ):
-            unmapped_crm_values["Contract Type"].append(crm_record.contract_type)
-
-        if (
-            crm_record.business_arrange
-            and (mapped_business_arrange is None)
-            and (
-                crm_record.business_arrange
-                not in unmapped_crm_values["Business Arrangement"]
+            crm_ids_unmapped_values[crm_record.opportunity_id].append(
+                f"Contract Type: {crm_record.contract_type}"
             )
-        ):
-            unmapped_crm_values["Business Arrangement"].append(
-                crm_record.business_arrange
+            unmapped_crm_values = append_unmapped_value(
+                crm_record.contract_type, "Contract Type", unmapped_crm_values
             )
 
-        if (
-            crm_record.competition_type
-            and (mapped_competition_type is None)
-            and (crm_record.competition_type not in unmapped_crm_values["Sole Source"])
-        ):
-            unmapped_crm_values["Sole Source"].append(crm_record.competition_type)
+        # Check unmapped values for Business Arrangment
+        if crm_record.business_arrange and (mapped_business_arrange is None):
+            crm_ids_unmapped_values[crm_record.opportunity_id].append(
+                f"Business Arrange: {crm_record.business_arrange}"
+            )
+            unmapped_crm_values = append_unmapped_value(
+                crm_record.business_arrange, "Business Arrangement", unmapped_crm_values
+            )
 
-        if (
-            crm_record.opportunity_type
-            and (mapped_opportunity_type is None)
-            and (crm_record.opportunity_type not in unmapped_crm_values["Award Type"])
-        ):
-            unmapped_crm_values["Award Type"].append(crm_record.opportunity_type)
+        # Check unmapped values for Competition Type
+        if crm_record.competition_type and (mapped_competition_type is None):
+            crm_ids_unmapped_values[crm_record.opportunity_id].append(
+                f"Competition Type: {crm_record.competition_type}"
+            )
+            unmapped_crm_values = append_unmapped_value(
+                crm_record.competition_type, "Sole Source", unmapped_crm_values
+            )
 
+        # Check unmapped values for Award Type
+        if crm_record.opportunity_type and (mapped_opportunity_type is None):
+            crm_ids_unmapped_values[crm_record.opportunity_id].append(
+                f"Opportunity Type: {crm_record.opportunity_type}"
+            )
+            unmapped_crm_values = append_unmapped_value(
+                crm_record.opportunity_type, "Award Type", unmapped_crm_values
+            )
+
+        # Check unmapped values for Business Area (Segment and Sector)
         if crm_record.business_area:
             segment = crm_record.business_area
             sector = crm_record.business_area
@@ -90,14 +118,29 @@ def get_unmapped_values(unmapped_crm_values, crm_records):
                 sector = business_area_split[1]
 
             # Check unmapped Segment
-            if not mapped_segment and (segment not in unmapped_crm_values["Segment"]):
-                unmapped_crm_values["Segment"].append(segment)
+            if not mapped_segment:
+                crm_ids_unmapped_values[crm_record.opportunity_id].append(
+                    f"Segment: {segment}"
+                )
+                unmapped_crm_values = append_unmapped_value(
+                    segment, "Segment", unmapped_crm_values
+                )
 
             # Check unmapped Sector
-            if not mapped_sector and (sector not in unmapped_crm_values["Sector"]):
-                unmapped_crm_values["Sector"].append(sector)
+            if not mapped_sector:
+                crm_ids_unmapped_values[crm_record.opportunity_id].append(
+                    f"Sector: {sector}"
+                )
+                unmapped_crm_values = append_unmapped_value(
+                    sector, "Sector", unmapped_crm_values
+                )
 
-    return unmapped_crm_values
+            if crm_ids_unmapped_values[crm_record.opportunity_id]:
+                crm_ids_unmapped_values[crm_record.opportunity_id].append(
+                    f"BD Manager: {crm_record.owner_name}"
+                )
+
+    return unmapped_crm_values, crm_ids_unmapped_values
 
 
 def get_date_range(args):
@@ -236,6 +279,8 @@ def run(*args):
 
         # Will store CRM values that are not mapped
         unmapped_crm_values = defaultdict(list)
+        # Will store CRM IDs and any corresponding unmapped CRM values
+        crm_ids_unmapped_values = defaultdict(list)
 
         # Get the start_date and end_date for the CRM date range query
         start_date, end_date = get_date_range(args)
@@ -247,7 +292,9 @@ def run(*args):
 
         LOGGER.info("CRM records in range: %s", len(crm_records))
 
-        unmapped_crm_values = get_unmapped_values(unmapped_crm_values, crm_records)
+        unmapped_crm_values, crm_ids_unmapped_values = get_unmapped_values(
+            unmapped_crm_values, crm_ids_unmapped_values, crm_records
+        )
 
         # If there are unmapped CRM values, then send an email to the development team
         if unmapped_crm_values:
@@ -259,6 +306,14 @@ def run(*args):
                 email_info = ""
                 for key in unmapped_crm_values:
                     email_info = f"{email_info}\n{key}: {unmapped_crm_values[key]}"
+
+                email_info = f"{email_info}\n\nCRM IDs with their unmapped values:"
+
+                for key in crm_ids_unmapped_values:
+                    if crm_ids_unmapped_values[key]:
+                        email_info = (
+                            f"{email_info}\n{key}: {crm_ids_unmapped_values[key]}"
+                        )
 
                 # Copy current mappings excel to a temp excel file and add
                 # unmapped values

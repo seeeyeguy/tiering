@@ -26,7 +26,6 @@ SOURCE_USER_ENTERED = "User-Entered"
 SOURCE_PIMT = "PIMT"
 SOURCE_CRM = "CRM"
 
-PROJECT_TYPE_IRAD = "IRAD"
 PROJECT_TYPE_PROGRAM = "Pgm"
 PROJECT_TYPE_PROPOSAL = "Proposal"
 
@@ -65,8 +64,6 @@ class ProjectTable(models.Model):
     rev_score = models.FloatField(null=True)
     impact = models.FloatField(null=True)
     international_domestic_commercial = models.TextField(blank=True, null=True)
-    irad_current_fy_cost = models.FloatField(null=True)
-    irad_proposal = models.FloatField(blank=True, null=True)
     is_active = models.BooleanField()
     is_active_locked = models.BooleanField()
     l3harris_role = models.TextField(blank=True, null=True)
@@ -142,15 +139,16 @@ class ProjectTable(models.Model):
         ProjectTable._meta.get_field("last_edited_at").auto_now = True
 
     # pylint: disable=too-many-statements
+    # pylint: disable=too-many-branches
     def update_external_fields(self, save=False):
-        """ Update external fields from either PMEO (Projects & IRADs) or
+        """ Update external fields from either PMEO (Programs) or
         CRM (Proposals) """
 
         # Abort if running in test mode (external tables don't exist there)
         if os.getenv("ENV") == "test":
             return self
 
-        if self.project_type in [PROJECT_TYPE_IRAD, PROJECT_TYPE_PROGRAM]:
+        if self.project_type in [PROJECT_TYPE_PROGRAM]:
             # Use PMEO MD to update fields
             try:
                 self.pa_number = str(self.pa_number).upper()
@@ -264,6 +262,10 @@ class ProjectTable(models.Model):
                 self.opportunity_type = get_crm_opportunity_type(
                     crm_object.opportunity_type
                 )
+                if crm_object.opportunity_status == "active":
+                    self.is_active = True
+                else:
+                    self.is_active = False
                 self.program_manager = "Not Specified"
                 self.program_manager_email = ""
                 self.bd_manager = crm_object.owner_name

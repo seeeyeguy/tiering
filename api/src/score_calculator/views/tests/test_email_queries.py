@@ -1,10 +1,7 @@
 import json
 
 from django.urls import reverse
-from rest_framework import status
 from rest_framework.test import APITestCase
-
-from score_calculator.views.tests.classes import RevisionTestCase
 
 
 class TestEmailQueries(APITestCase):
@@ -21,8 +18,11 @@ class TestEmailQueries(APITestCase):
         """ Test searching the email log """
 
         resp1 = self.client.post(
-            self.QUERY_SEARCH_EMAIL_LOG, 
-            {"startDate": "2000-01-01 00:00:00 EST", "endDate": "3000-01-01 00:00:00 EST"},
+            self.QUERY_SEARCH_EMAIL_LOG,
+            {
+                "startDate": "2000-01-01 00:00:00 EST",
+                "endDate": "3000-01-01 00:00:00 EST",
+            },
             format="json",
         )
 

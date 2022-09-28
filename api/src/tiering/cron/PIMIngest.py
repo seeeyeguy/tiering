@@ -174,6 +174,9 @@ def entry_needs_to_be_excluded(entry):
 
     """
     # Verify if entry contains a property that meets the exclusion rules.
+    if entry["contract_type"] in ("IRAD", "IR&D"):
+        return True
+
     if (
         entry["segment"] not in VALID_SEGMENTS
         or entry["contract_type"].lower() not in VALID_CONTRACT_TYPES
@@ -432,9 +435,7 @@ def run(*args):
             new_project = ProjectTable(
                 proj_description=result["project_name"],
                 pa_number=result["project_id"],
-                project_type=(
-                    "IRAD" if result["contract_type"] in ("IRAD", "IR&D") else "Pgm"
-                ),
+                project_type="Pgm",
                 contract_type=mapped_contract_type,
                 mp=result["major_project"],
                 segment=result["segment"],

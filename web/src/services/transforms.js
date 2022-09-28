@@ -95,13 +95,11 @@ export function projectDataTransform(result) {
   const {
     annual_oi_annual_gross_margin_in_millions: oi,
     annual_revenue_in_millions: revenue,
-    irad_current_fy_cost: cost,
   } = result;
 
   return {
     ...result,
     annual_oi_annual_gross_margin_in_millions: parseFloatField(oi),
     annual_revenue_in_millions: parseFloatField(revenue),
-    irad_current_fy_cost: parseFloatField(cost),
   };
 }

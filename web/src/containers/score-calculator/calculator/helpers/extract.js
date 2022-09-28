@@ -3,7 +3,6 @@ import { parseFloatField, isNonNil } from "utils/fieldHelpers";
 const getDefaultCostRevenueFields = () => ({
   annual_oi_annual_gross_margin_in_millions: null,
   annual_revenue_in_millions: null,
-  irad_current_fy_cost: null,
 });
 
 /**
@@ -19,7 +18,6 @@ export function extractCostRevenue(state) {
       state?.annual_oi_annual_gross_margin_in_millions
     ),
     annual_revenue_in_millions: parseFloatField(state?.annual_revenue_in_millions),
-    irad_current_fy_cost: parseFloatField(state?.irad_current_fy_cost),
   };
 }
 

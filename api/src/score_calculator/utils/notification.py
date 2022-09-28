@@ -179,7 +179,7 @@ def send_email(
         email = ""
 
         # Check whether it is a project or proposal.
-        if project.project_type in ["IRAD", "Pgm"]:
+        if project.project_type == "Pgm":
             name = project.program_manager
             email = project.program_manager_email
 

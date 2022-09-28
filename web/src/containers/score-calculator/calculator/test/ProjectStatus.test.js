@@ -15,7 +15,7 @@ const props = {
   onFieldChange: jest.fn(),
 };
 
-test("renders all program/irad status fields with the correct values", () => {
+test("renders all program status fields with the correct values", () => {
   renderWithProvider(<ProjectStatus project={{ id: 1 }} {...props} />);
   waitFor(() => expect(screen.getAllByText(/9/)).toHaveLength(8));
 });

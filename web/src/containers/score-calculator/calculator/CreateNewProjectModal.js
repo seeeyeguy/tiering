@@ -34,7 +34,6 @@ const Link = styled.a`
 
 const projectTypeOptionsMap = {
   [PROJECT_TYPE.PROGRAM]: "Program",
-  [PROJECT_TYPE.IRAD]: "IR&D",
   [PROJECT_TYPE.PROPOSAL]: "Proposal",
 };
 
@@ -77,14 +76,9 @@ const CreateNewProjectModal = ({
   // Also checks if current PA Number or CRM ID already exist when saving.
   function checkForEmptyOrExistingFields() {
     let retVal = false;
-    if (
-      !paSaveSuccess &&
-      !paNumber &&
-      !crmId &&
-      (projectType === PROJECT_TYPE.PROGRAM || projectType === PROJECT_TYPE.IRAD)
-    ) {
+    if (!paSaveSuccess && !paNumber && !crmId && projectType === PROJECT_TYPE.PROGRAM) {
       setWarningText(
-        `Error: Cannot save, another Program/IRAD with current PA number 
+        `Error: Cannot save, another Program with current PA number 
         '${projectPaNumber}' already exists.`
       );
       setShowRedirectButton(true);
@@ -102,8 +96,7 @@ const CreateNewProjectModal = ({
       setShowRedirectButton(true);
       retVal = true;
     } else if (
-      (modalProjectType === PROJECT_TYPE.PROGRAM ||
-        modalProjectType === PROJECT_TYPE.IRAD) &&
+      modalProjectType === PROJECT_TYPE.PROGRAM &&
       (!paNumber || !projectName || paNumber.trim() === "" || projectName.trim() === "")
     ) {
       setWarningText("Error: Neither name nor PA may be blank!");
@@ -210,7 +203,6 @@ const CreateNewProjectModal = ({
             onChange={({ value }) => setModalProjectType(value)}
             options={[
               { label: "Program", value: PROJECT_TYPE.PROGRAM },
-              { label: "IR&D", value: PROJECT_TYPE.IRAD },
               { label: "Proposal", value: PROJECT_TYPE.PROPOSAL },
             ]}
             debounce

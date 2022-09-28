@@ -32,7 +32,6 @@ CREATE OR ALTER VIEW tiering_all_columns_static_view AS
         ,l3harris_role as L3HARRIS_ROLE_TEXT
         ,sole_source as SOLE_SOURCE_TEXT
         ,direct_sales as DS_BP
-        ,irad_proposal as IRAD_PROPOSAL
         ,capital_proposal as CAPITAL_PROPOSAL
         ,impact as IMPACT
         ,risk as RISK
@@ -44,7 +43,6 @@ CREATE OR ALTER VIEW tiering_all_columns_static_view AS
         ,final_tier as FINAL_TIER
         ,auto_tier AS AUTO_TIER
         ,project_type as PROJECT_TYPE
-        ,irad_current_fy_cost as IRAD_COST
         ,cost_score as IRAD_SCORE
         ,is_active as IS_ACTIVE
         ,last_edited_by as LAST_EDITED_BY
