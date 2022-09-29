@@ -1,0 +1,140 @@
+import os
+from datetime import datetime
+
+from django.db import transaction, IntegrityError, DatabaseError
+from django.db.models import Q
+
+import pandas as pd
+
+from score_calculator.models.ProjectTable import (
+    ProjectTable,
+    PROJECT_TYPE_PROPOSAL,
+    LOGGER,
+)
+from score_calculator.models.PursuitPrioritiesHelper import (
+    PursuitPrioritiesHelper as PPH,
+)
+from score_calculator.utils.notification import send_email
+from tiering.settings import BASE_DIR
+
+VALID_OVERRIDE_TIERS = [1, 2, 3, 4]
+
+# REQUIRED_INPUT_COLUMNS
+REQUIRED_TIER_OVERRIDE_COLUMNS = [
+    "PA Number",
+    "Override Tier",
+    "Override Justification",
+]
+
+
+def validate_tier_override_excel_file(excel_file_path):
+    """ Determines if formatting of tier override file
+        matches expected format.
+
+        Accepts:
+        * excel_file_path: Path of the Excel file 
+
+        Returns:
+        * True if Excel file has required columns and no
+        blank entries, False otherwise
+        * String describing formatting issue (if any)
+    """
+
+    # Check if file path is valid.
+    if not os.path.isfile(excel_file_path):
+        return False, f"Invalid file path: {excel_file_path}"
+
+    # Check if file is Excel.
+    file_ext = os.path.splitext(excel_file_path)[1]
+    if file_ext not in (".xlsx", ".xls", ".xlsm"):
+        return False, f"Invalid file extension: {file_ext}"
+
+    excel_data_df = pd.read_excel(excel_file_path)
+
+    # Check if required columns are present.
+    for col in REQUIRED_TIER_OVERRIDE_COLUMNS:
+        if col not in excel_data_df.columns:
+            return False, f"Missing column {col}"
+
+    # Errors past this point are content-based errors
+    err_msg = ""
+
+    # Check if null values are present in required columns.
+    # Checking only required columns, get number of nulls per column,
+    # then get sum of all columns' null counts.
+    num_blanks = int(excel_data_df[REQUIRED_TIER_OVERRIDE_COLUMNS].isnull().sum().sum())
+    if num_blanks > 0:
+        err_msg = f"{num_blanks} blanks in required columns"
+
+    # Check for duplicate PA Numbers.
+    if err_msg == "":
+        excel_data_dedup_df = excel_data_df[REQUIRED_TIER_OVERRIDE_COLUMNS[:-2]]
+        excel_data_dedup_df = excel_data_dedup_df.drop_duplicates()
+        if len(excel_data_dedup_df) != len(excel_data_df):
+            err_msg = "Excel file has duplicate PA Numbers."
+
+    # Validate values for Override Tiers.
+    if err_msg == "":
+        valid_override_tiers = set(VALID_OVERRIDE_TIERS)
+        observed_override_tiers = list(excel_data_df["Override Tier"].unique())
+        val_diff = set(observed_override_tiers).difference(valid_override_tiers)
+        if len(val_diff) > 0:
+            err_msg = f"Invalid values for Override Tier present: {val_diff}."
+
+    valid_status = err_msg == ""
+    return valid_status, err_msg
+
+
+# pylint: disable=too-many-branches
+def populate_from_tier_override_import(excel_file_path, delete_file):
+    """ Set the override_tier field of projects on Excel file
+        to the specified Override Tier.
+
+        Accepts:
+        * excel_file_path: Path of the excel file used for
+                           updating the strategic importance
+                           of matching ProjectTable instances.
+
+        Returns:
+        * None
+    """
+
+    population_failed = False
+
+    # Ensure Excel file meets format expectations.
+    LOGGER.info("Tier Override Import - Populating from file: %s", excel_file_path)
+    check, error_message = validate_tier_override_excel_file(excel_file_path)
+    LOGGER.info("File validation status: %s", str(check))
+    if not check:
+        LOGGER.info("\t%s", error_message)
+        population_failed = True
+
+    if not population_failed:
+
+        # Read contents.
+        try:
+            excel_data_df = pd.read_excel(
+                excel_file_path, usecols=REQUIRED_TIER_OVERRIDE_COLUMNS
+            )
+        except Exception as exc:
+            LOGGER.error("Error reading Tier Override Import Excel file: %s", exc)
+
+        if delete_file:
+            os.remove(excel_file_path)
+
+        # Tranform the Excel data to list of records.
+        final_tier_override_records = excel_data_df.to_dict(orient="records")
+
+        for record in final_tier_override_records:
+            try:
+
+                # Using atomic block to ensure every db operation is completed safely.
+                with transaction.atomic():
+                    # Get project with PA Number specified for that record
+                    # and update the override_tier field.
+                    ProjectTable.objects.filter(pa_number=record["PA Number"]).update(
+                        override_tier=record["Override Tier"]
+                    )
+
+            except (IntegrityError, DatabaseError, Exception) as exc:
+                LOGGER.error("Final tier override failed - error: %s", exc)

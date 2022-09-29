@@ -52,6 +52,7 @@ const api = {
       EXPORT_PURSUIT_PRIORITES: "/score_calculator/v1/get_pursuit_priorities_export",
       FETCH_STRATEGIC_IMPORTANCE:
         "/score_calculator/v1/fetch_project_strategic_importance",
+      TIER_OVERRIDE_IMPORT: "/score_calculator/v1/tier_override_import",
       FETCH_PROJECT_ID: "/score_calculator/v1/fetch_project_id",
     },
   },
