@@ -1,43 +1,45 @@
 import os
-from datetime import datetime
+import logging
 
 from django.db import transaction, IntegrityError, DatabaseError
 from django.db.models import Q
 
 import pandas as pd
 
-from score_calculator.models.ProjectTable import (
-    ProjectTable,
-    PROJECT_TYPE_PROPOSAL,
-    LOGGER,
-)
-from score_calculator.models.PursuitPrioritiesHelper import (
-    PursuitPrioritiesHelper as PPH,
-)
-from score_calculator.utils.notification import send_email
+from score_calculator.models.ProjectTable import ProjectTable
+
 from tiering.settings import BASE_DIR
+
+TIER_OVERRIDE_IMPORT_FILE_PATH = os.path.join(
+    BASE_DIR, "score_calculator/cron/resources/Tier Override Import.xlsx"
+)
 
 VALID_OVERRIDE_TIERS = [1, 2, 3, 4]
 
-# REQUIRED_INPUT_COLUMNS
-REQUIRED_TIER_OVERRIDE_COLUMNS = [
+# Required Tier Override Import columns.
+REQUIRED_TIER_OVERRIDE_IMPORT_COLUMNS = [
     "PA Number",
     "Override Tier",
     "Override Justification",
 ]
 
 
+LOGGER = logging.getLogger(__name__)
+
+
 def validate_tier_override_excel_file(excel_file_path):
-    """ Determines if formatting of tier override file
-        matches expected format.
+    """
+    Determines if formatting of Tier Override Import file
+    matches expected format.
 
-        Accepts:
-        * excel_file_path: Path of the Excel file 
+    Accepts:
+    * excel_file_path: Path of the Excel file 
 
-        Returns:
-        * True if Excel file has required columns and no
-        blank entries, False otherwise
-        * String describing formatting issue (if any)
+    Returns:
+    * True if Excel file has required columns and no
+    blank entries, False otherwise.
+    * String describing formatting issue (if any).
+
     """
 
     # Check if file path is valid.
@@ -52,34 +54,36 @@ def validate_tier_override_excel_file(excel_file_path):
     excel_data_df = pd.read_excel(excel_file_path)
 
     # Check if required columns are present.
-    for col in REQUIRED_TIER_OVERRIDE_COLUMNS:
+    for col in REQUIRED_TIER_OVERRIDE_IMPORT_COLUMNS:
         if col not in excel_data_df.columns:
             return False, f"Missing column {col}"
 
-    # Errors past this point are content-based errors
+    # Errors past this point are content-based errors.
     err_msg = ""
 
     # Check if null values are present in required columns.
     # Checking only required columns, get number of nulls per column,
     # then get sum of all columns' null counts.
-    num_blanks = int(excel_data_df[REQUIRED_TIER_OVERRIDE_COLUMNS].isnull().sum().sum())
+    num_blanks = int(
+        excel_data_df[REQUIRED_TIER_OVERRIDE_IMPORT_COLUMNS].isnull().sum().sum()
+    )
     if num_blanks > 0:
         err_msg = f"{num_blanks} blanks in required columns"
 
     # Check for duplicate PA Numbers.
     if err_msg == "":
-        excel_data_dedup_df = excel_data_df[REQUIRED_TIER_OVERRIDE_COLUMNS[:-2]]
+        excel_data_dedup_df = excel_data_df[REQUIRED_TIER_OVERRIDE_IMPORT_COLUMNS[:-2]]
         excel_data_dedup_df = excel_data_dedup_df.drop_duplicates()
         if len(excel_data_dedup_df) != len(excel_data_df):
             err_msg = "Excel file has duplicate PA Numbers."
 
-    # Validate values for Override Tiers.
+    # Validate values in Override Tier column.
     if err_msg == "":
         valid_override_tiers = set(VALID_OVERRIDE_TIERS)
         observed_override_tiers = list(excel_data_df["Override Tier"].unique())
         val_diff = set(observed_override_tiers).difference(valid_override_tiers)
         if len(val_diff) > 0:
-            err_msg = f"Invalid values for Override Tier present: {val_diff}."
+            err_msg = f"Invalid values for Override Tier column present: {val_diff}."
 
     valid_status = err_msg == ""
     return valid_status, err_msg
@@ -114,7 +118,7 @@ def populate_from_tier_override_import(excel_file_path, delete_file):
         # Read contents.
         try:
             excel_data_df = pd.read_excel(
-                excel_file_path, usecols=REQUIRED_TIER_OVERRIDE_COLUMNS
+                excel_file_path, usecols=REQUIRED_TIER_OVERRIDE_IMPORT_COLUMNS
             )
         except Exception as exc:
             LOGGER.error("Error reading Tier Override Import Excel file: %s", exc)
@@ -137,4 +141,4 @@ def populate_from_tier_override_import(excel_file_path, delete_file):
                     )
 
             except (IntegrityError, DatabaseError, Exception) as exc:
-                LOGGER.error("Final tier override failed - error: %s", exc)
+                LOGGER.error("Tier Override Import failed - error: %s", exc)

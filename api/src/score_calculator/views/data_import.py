@@ -1,4 +1,3 @@
-import os
 import logging
 from datetime import timedelta
 
@@ -58,7 +57,7 @@ def update_strategic_importance_wrapper(user_file, excel_file_path, user_email_l
 
 
 @job_decorator("default")
-def override_final_tier_wrapper(user_file, excel_file_path):
+def tier_override_import_wrapper(user_file, excel_file_path):
     """
     Callable RQ task to call override_final_tier()
 
@@ -75,8 +74,7 @@ def override_final_tier_wrapper(user_file, excel_file_path):
         copy_file_to_destination(user_file, excel_file_path)
         populate_from_tier_override_import(excel_file_path, delete_file=False)
     except Exception as err:
-        # If the exception has not been handled by this point, well gee... log it.
-        LOGGER.error("Error in final tier override from file:\n%s", str(err))
+        LOGGER.error("Error in Tier Override Import from file:\n%s", str(err))
 
 
 def copy_file_to_destination(user_file, dest_filepath):
@@ -207,10 +205,10 @@ def tier_override_import(request):
         ):
             job.delete()
 
-    # Schedule new job to override final tier.
+    # Schedule new job to override tier.
     scheduler.enqueue_in(
-        timedelta(seconds=10),
-        override_final_tier_wrapper,
+        timedelta(minutes=1),
+        tier_override_import_wrapper,
         f,
         dest_filename,
         meta={"job_name": TIER_OVERRIDE_IMPORT_JOB_NAME},
