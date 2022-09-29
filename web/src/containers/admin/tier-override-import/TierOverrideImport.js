@@ -33,7 +33,7 @@ const TierOverrideImport = () => {
               <li>Upload one file at a time.</li>
               <li>
                 <b> Required columns: </b>
-                PA Number, Override Tier, and Override Justification.
+                PA Number, Proposed Tier, and Proposed Tier Justification.
               </li>
               <li>Please wait ~1 minute after uploading to process file.</li>
             </ul>
@@ -46,7 +46,7 @@ const TierOverrideImport = () => {
         </Column>
       </TitledBox>
       <FileUploader
-        dropzoneId={"dropzoneFinalTierOverride"}
+        dropzoneId={"dropzoneTierOverrideImport"}
         fileZoneMessage={DROPZONE_MSG}
         setUploading={setIsFileUploading}
         uploadUrl={api.SCORE_CALCULATOR.v1.TIER_OVERRIDE_IMPORT}

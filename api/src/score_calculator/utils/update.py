@@ -18,8 +18,8 @@ VALID_OVERRIDE_TIERS = [1, 2, 3, 4]
 # Required Tier Override Import columns.
 REQUIRED_TIER_OVERRIDE_IMPORT_COLUMNS = [
     "PA Number",
-    "Override Tier",
-    "Override Justification",
+    "Proposed Tier",
+    "Proposed Tier Justification",
 ]
 
 
@@ -76,13 +76,13 @@ def validate_tier_override_excel_file(excel_file_path):
         if len(excel_data_dedup_df) != len(excel_data_df):
             err_msg = "Excel file has duplicate PA Numbers."
 
-    # Validate values in Override Tier column.
+    # Validate values in Proposed Tier column.
     if err_msg == "":
         valid_override_tiers = set(VALID_OVERRIDE_TIERS)
-        observed_override_tiers = list(excel_data_df["Override Tier"].unique())
+        observed_override_tiers = list(excel_data_df["Proposed Tier"].unique())
         val_diff = set(observed_override_tiers).difference(valid_override_tiers)
         if len(val_diff) > 0:
-            err_msg = f"Invalid values for Override Tier column present: {val_diff}."
+            err_msg = f"Invalid values for Proposed Tier column present: {val_diff}."
 
     valid_status = err_msg == ""
     return valid_status, err_msg
@@ -90,13 +90,13 @@ def validate_tier_override_excel_file(excel_file_path):
 
 # pylint: disable=too-many-branches
 def populate_from_tier_override_import(excel_file_path, delete_file):
-    """ Set the override_tier field of projects on Excel file
-        to the specified Override Tier.
+    """ Set the proposed_tier and proposed_tier_justification fields
+        of projects on Excel file to the specified values.
 
         Accepts:
-        * excel_file_path: Path of the excel file used for
-                           updating the strategic importance
-                           of matching ProjectTable instances.
+        * excel_file_path: Path of the excel file used for updating the
+                           proposed tier and proposed tier justification
+                           of the matching ProjectTable instances.
 
         Returns:
         * None
@@ -126,17 +126,20 @@ def populate_from_tier_override_import(excel_file_path, delete_file):
             os.remove(excel_file_path)
 
         # Tranform the Excel data to list of records.
-        final_tier_override_records = excel_data_df.to_dict(orient="records")
+        tier_override_import_records = excel_data_df.to_dict(orient="records")
 
-        for record in final_tier_override_records:
+        for record in tier_override_import_records:
             try:
 
                 # Using atomic block to ensure every db operation is completed safely.
                 with transaction.atomic():
                     # Get project with PA Number specified for that record
-                    # and update the override_tier field.
+                    # and update the proposed_tier and proposed_tier_justification fields.
                     ProjectTable.objects.filter(pa_number=record["PA Number"]).update(
-                        override_tier=record["Override Tier"]
+                        proposed_tier=record["Proposed Tier"],
+                        proposed_tier_justification=record[
+                            "Proposed Tier Justification"
+                        ],
                     )
 
             except (IntegrityError, DatabaseError, Exception) as exc:

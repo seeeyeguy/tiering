@@ -57,7 +57,7 @@ def update_strategic_importance_wrapper(user_file, excel_file_path, user_email_l
 @job_decorator("default")
 def tier_override_import_wrapper(user_file, excel_file_path):
     """
-    Callable RQ task to call override_final_tier()
+    Callable RQ task to call populate_from_tier_override_import()
 
     Params:
     * user_file: User-specified file specified by request
@@ -180,7 +180,7 @@ def validate_strategic_importance(request):
 @use_authentication
 @tiering_admins_only
 def tier_override_import(request):
-    """ View to import override tier. """
+    """ View to import override proposed tier and proposed tier justification. """
 
     LOGGER.info(
         "Incoming file upload request: %s, request.POST: %s", request, request.POST
