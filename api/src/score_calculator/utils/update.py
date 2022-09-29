@@ -2,7 +2,6 @@ import os
 import logging
 
 from django.db import transaction, IntegrityError, DatabaseError
-from django.db.models import Q
 
 import pandas as pd
 
@@ -33,7 +32,7 @@ def validate_tier_override_excel_file(excel_file_path):
     matches expected format.
 
     Accepts:
-    * excel_file_path: Path of the Excel file 
+    * excel_file_path: Path of the Excel file
 
     Returns:
     * True if Excel file has required columns and no

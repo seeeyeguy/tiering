@@ -19,8 +19,6 @@ from score_calculator.utils.update import (
     TIER_OVERRIDE_IMPORT_FILE_PATH,
     populate_from_tier_override_import,
 )
-from tiering.settings import BASE_DIR
-
 
 LOGGER = logging.getLogger(__name__)
 
