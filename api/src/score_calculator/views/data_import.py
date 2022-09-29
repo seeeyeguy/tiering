@@ -15,7 +15,7 @@ from score_calculator.cron.pursuit_priority_ingest import (
     validate_strategic_importance_excel_file,
 )
 
-from score_calculator.utils.update import (
+from score_calculator.utils.tier_override_import import (
     TIER_OVERRIDE_IMPORT_FILE_PATH,
     populate_from_tier_override_import,
 )
