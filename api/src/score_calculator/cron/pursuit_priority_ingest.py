@@ -18,7 +18,7 @@ from score_calculator.utils.notification import send_email
 from tiering.settings import BASE_DIR
 
 
-IMPORT_EXCEL_FILE_PATH = os.path.join(
+PURSUIT_PRIORITY_IMPORT_FILE_PATH = os.path.join(
     BASE_DIR, "score_calculator/cron/resources/Pursuit Priority.xlsx"
 )
 
@@ -391,7 +391,9 @@ def validate_strategic_importance_excel_file(excel_file_path):
 def run():
     """ This script is used for manually triggering the ingest
         of strategic importance values for existing Proposals
-        utilizing the file located in the IMPORT_EXCEL_FILE_PATH.
+        utilizing the file located in the PURSUIT_PRIORITY_IMPORT_FILE_PATH.
     """
-    populate_pursuit_priorities_from_excel_file(IMPORT_EXCEL_FILE_PATH, [], False)
+    populate_pursuit_priorities_from_excel_file(
+        PURSUIT_PRIORITY_IMPORT_FILE_PATH, [], False
+    )
     update_strategic_importance_from_priorities()

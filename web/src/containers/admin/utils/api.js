@@ -194,6 +194,16 @@ export const fetchStrategicImportance = () => {
   );
 };
 
+export const validateTierOverride = () => {
+  return axios
+    .post(API.SCORE_CALCULATOR.v1.VALIDATE_TIER_OVERRIDE, {
+      responseType: "blob",
+    })
+    .then(resp => {
+      return resp;
+    });
+};
+
 export const getPIMIngestStats = () => {
   return axios.get(API.TIERING.v1.GET_PIM_INGEST_STATS).then(({ data }) => {
     return {

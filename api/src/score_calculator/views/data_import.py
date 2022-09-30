@@ -9,7 +9,7 @@ from django_rq import job as job_decorator
 from dsa_auth.decorators import tiering_admins_only, use_authentication
 
 from score_calculator.cron.pursuit_priority_ingest import (
-    IMPORT_EXCEL_FILE_PATH,
+    PURSUIT_PRIORITY_IMPORT_FILE_PATH,
     populate_pursuit_priorities_from_excel_file,
     update_strategic_importance_from_priorities,
     validate_strategic_importance_excel_file,
@@ -18,6 +18,7 @@ from score_calculator.cron.pursuit_priority_ingest import (
 from score_calculator.utils.tier_override_import import (
     TIER_OVERRIDE_IMPORT_FILE_PATH,
     populate_from_tier_override_import,
+    validate_tier_override_excel_file,
 )
 
 LOGGER = logging.getLogger(__name__)
@@ -109,7 +110,7 @@ def update_strategic_importance(request):
 
     f = request.FILES["file"]
 
-    dest_filename = IMPORT_EXCEL_FILE_PATH
+    dest_filename = PURSUIT_PRIORITY_IMPORT_FILE_PATH
     copy_file_to_destination(f, dest_filename)
 
     use_email = getattr(request, "user") and (str(request.user) != "AnonymousUser")
@@ -152,7 +153,7 @@ def validate_strategic_importance(request):
     """ View to validate format of user-provided Excel file with updated
         opportunity priorities."""
 
-    filepath = IMPORT_EXCEL_FILE_PATH
+    filepath = PURSUIT_PRIORITY_IMPORT_FILE_PATH
     LOGGER.info("--- Validating Strategic Importance Updates ---")
     LOGGER.info(request)
     LOGGER.info(filepath)
@@ -213,3 +214,34 @@ def tier_override_import(request):
     )
 
     return HttpResponse(status=200)
+
+
+@csrf_exempt
+@use_authentication
+@tiering_admins_only
+def validate_tier_override(request):
+    """ View to validate format of user-provided Excel file with tier
+        override."""
+
+    filepath = TIER_OVERRIDE_IMPORT_FILE_PATH
+    LOGGER.info("--- Validating Tier Override ---")
+    LOGGER.info(request)
+    LOGGER.info(filepath)
+    LOGGER.info("------------------------------------------------")
+
+    check = False
+    err_msg = ""
+
+    if filepath != "":
+        try:
+            check, err_msg = validate_tier_override_excel_file(filepath)
+            LOGGER.info("File validation status: %s", str(check))
+            if not check:
+                LOGGER.info("\t%s", err_msg)
+        except Exception as err:
+            LOGGER.error("Error in tier override validation:\n%s", str(err))
+            return HttpResponse(status=502)
+    else:
+        return HttpResponse(status=404)
+
+    return JsonResponse({"status": check, "error": err_msg})
