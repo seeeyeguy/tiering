@@ -26,7 +26,7 @@ const TierOverrideImport = () => {
 
   const [isFileUploading, setIsFileUploading] = React.useState(false);
 
-  // OnClick function for Pursuit Priorites validate button
+  // OnClick function for Tier Override validate button.
   const validateTierOverrideImport = () => {
     setButtonTierOverrideValidate(BUTTON_STATE.PROCESSING);
     API.validateTierOverride().then(async resp => {
