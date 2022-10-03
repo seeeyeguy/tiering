@@ -142,8 +142,9 @@ def populate_from_tier_override_import(excel_file_path, delete_file):
                         "Proposed Tier Justification"
                     ]
 
-                    # Replace Final Tier with Proposed Tier only if it's next in priority.
-                    # Final Tier Priority = Override Tier > Proposed Tier > Calculated Tier > Auto Tier
+                    # Replace Final Tier with Proposed Tier only if it's next
+                    # in priority. Final Tier Priority = Override Tier >
+                    # Proposed Tier > Calculated Tier > Auto Tier
                     if not project.override_tier:
                         project.final_tier = record["Proposed Tier"]
 
