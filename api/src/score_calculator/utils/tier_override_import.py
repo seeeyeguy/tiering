@@ -133,14 +133,22 @@ def populate_from_tier_override_import(excel_file_path, delete_file):
 
                 # Using atomic block to ensure every db operation is completed safely.
                 with transaction.atomic():
+
                     # Get project with PA Number specified for that record and
                     # update the proposed_tier and proposed_tier_justification fields.
-                    ProjectTable.objects.filter(pa_number=record["PA Number"]).update(
-                        proposed_tier=record["Proposed Tier"],
-                        proposed_tier_justification=record[
-                            "Proposed Tier Justification"
-                        ],
-                    )
+                    project = ProjectTable.objects.get(pa_number=record["PA Number"])
+                    project.proposed_tier = record["Proposed Tier"]
+                    project.proposed_tier_justification = record[
+                        "Proposed Tier Justification"
+                    ]
+
+                    # Replace Final Tier with Proposed Tier only if it's next in priority.
+                    # Final Tier Priority = Override Tier > Proposed Tier > Calculated Tier > Auto Tier
+                    if not project.override_tier:
+                        project.final_tier = record["Proposed Tier"]
+
+                    # Save project with new values.
+                    project.save()
 
             except (IntegrityError, DatabaseError, Exception) as exc:
                 LOGGER.error("Tier Override Import failed - error: %s", exc)
