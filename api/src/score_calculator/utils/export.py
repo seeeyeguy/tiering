@@ -16,6 +16,7 @@ MODE = getenv("MODE", "dev")
 HOST_NAME = getenv("HOST_NAME")
 PORT_WEB = getenv("PORT_WEB")
 HYPERLINK_COLUMN = "Tiering tool entry"
+AUTO_TIER_CALCULATION_COLUMN = "Auto-Tier Calculation"
 
 
 def build_sheet_for_change_tracking(project_group, sheet_name, columns, writer):
@@ -176,6 +177,21 @@ def make_hyperlink_column(project_group_df):
     return project_group_df
 
 
+def add_auto_tier_calculation(project_group_df):
+    """ Create Excel column with auto-tier calculation used. """
+
+    project_group_df.insert(18, AUTO_TIER_CALCULATION_COLUMN, "")
+
+    for index, _ in project_group_df.iterrows():
+        contract_type = project_group_df["contract_type"][index]
+        if contract_type:
+            project_group_df.loc[index, AUTO_TIER_CALCULATION_COLUMN] = "CV/PoP/CT"
+        else:
+            project_group_df.loc[index, AUTO_TIER_CALCULATION_COLUMN] = "CV/PoP"
+
+    return project_group_df
+
+
 def build_sheet(project_group, sheet_name, writer):
     """ Build a sheet from a group of programs or proposal. """
 
@@ -206,8 +222,12 @@ def build_sheet(project_group, sheet_name, writer):
 
     project_group_df = make_hyperlink_column(project_group_df)
 
-    # Remove id column
+    # Remove id column.
     project_group_df.drop("id", axis=1, inplace=True)
+
+    # Add auto-tier calculation used column.
+    if "Program" in sheet_name:
+        project_group_df = add_auto_tier_calculation(project_group_df)
 
     # Create sheet.
     project_group_df.to_excel(writer, sheet_name=sheet_name, index=False)
