@@ -8,7 +8,6 @@ const requiredProgramKeys = [
   "segment",
   "project_type",
   "division",
-  "contract_type",
   "customer",
   "dependency",
   "mr",
