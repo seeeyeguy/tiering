@@ -180,7 +180,7 @@ def make_hyperlink_column(project_group_df):
 def add_auto_tier_calculation(project_group_df):
     """ Create Excel column with auto-tier calculation used. """
 
-    project_group_df.insert(18, AUTO_TIER_CALCULATION_COLUMN, "")
+    project_group_df.insert(17, AUTO_TIER_CALCULATION_COLUMN, "")
 
     for index, _ in project_group_df.iterrows():
         contract_type = project_group_df["contract_type"][index]
