@@ -1,6 +1,6 @@
 import { first } from "utils/arrays";
 import { parseFloatField } from "utils/fieldHelpers";
-import { PROJECT_TYPE } from "../CostFields";
+import { PROJECT_TYPE } from "containers/score-calculator/calculator/CostFields";
 
 const requiredProgramKeys = [
   "proj_description",
