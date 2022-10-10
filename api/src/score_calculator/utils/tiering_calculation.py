@@ -699,44 +699,39 @@ def calculate_auto_tier(contract_type, contract_value, start_date, end_date):
         # Calculate average annual contract value.
         date_difference_in_days = (end_date - start_date).days
 
-        if date_difference_in_days > 0:
-            average_annual_contract_value = (contract_value) / float(
-                (date_difference_in_days) / 365
-            )
-
-            # Calculate contract score.
-            contract_score = calculate_contract_score(average_annual_contract_value)
-
-            if contract_type:
-
-                LOGGER.info("Calculating auto-tier value with contract type.")
-
-                # Declare weights found during the investigations done in
-                # PMO-333, 1204, 1227, and 1271.
-                w1 = 0.78
-                w2 = 0.22
-
-                # Calculate contract type score.
-                contract_type_score = calculate_contract_type_score(contract_type)
-
-                # Equation to calculate auto-tier score with contract type.
-                auto_tier_score = w1 * contract_score + w2 * contract_type_score
-
-            else:
-
-                LOGGER.info("Calculating auto-tier value without contract type.")
-
-                # Equation to calculate auto-tier score without contract type.
-                auto_tier_score = contract_score
-
-            # Map auto-tier score to auto-tier value.
-            auto_tier = map_auto_tier_score_to_tier(auto_tier_score)
-
-            return auto_tier
-
-        LOGGER.info(
-            "Start and end date cannot be the same to calculate auto-tier value."
+        average_annual_contract_value = (contract_value) / float(
+            (date_difference_in_days) / 365
         )
+
+        # Calculate contract score.
+        contract_score = calculate_contract_score(average_annual_contract_value)
+
+        if contract_type:
+
+            LOGGER.info("Calculating auto-tier value with contract type.")
+
+            # Declare weights found during the investigations done in
+            # PMO-333, 1204, 1227, and 1271.
+            w1 = 0.78
+            w2 = 0.22
+
+            # Calculate contract type score.
+            contract_type_score = calculate_contract_type_score(contract_type)
+
+            # Equation to calculate auto-tier score with contract type.
+            auto_tier_score = w1 * contract_score + w2 * contract_type_score
+
+        else:
+
+            LOGGER.info("Calculating auto-tier value without contract type.")
+
+            # Equation to calculate auto-tier score without contract type.
+            auto_tier_score = contract_score
+
+        # Map auto-tier score to auto-tier value.
+        auto_tier = map_auto_tier_score_to_tier(auto_tier_score)
+
+        return auto_tier
 
     LOGGER.info("Not enough information to calculate auto-tier value.")
     return None
