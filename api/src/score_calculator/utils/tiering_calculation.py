@@ -303,8 +303,7 @@ def project_type_info_valid(project):
     # Verify we have values for all required fields for Program.
     if project.project_type.lower() == "pgm":
         if not (
-            project.contract_type
-            and project.customer
+            project.customer
             and project.schedule
             and project.technical
             and project.dependency
@@ -316,7 +315,6 @@ def project_type_info_valid(project):
             is_valid = False
             print("Invalid 4")
             print("project.proj_description = %s" % str(project.proj_description))
-            print("project.contract_type = %s" % str(project.contract_type))
             print("project.customer = %s" % str(project.customer))
             print("project.schedule = %s" % str(project.schedule))
             print("project.technical = %s" % str(project.technical))
@@ -497,7 +495,8 @@ def calculate_tiering(
     if is_valid:
         # Measurements for Program projects
         if project.project_type.lower() == "pgm":
-            risk = calculate_risk_program(project)
+            if project.contract_type:
+                risk = calculate_risk_program(project)
             impact = calculate_program_impact_score(project)
         # Measurements for Proposal project
         else:
