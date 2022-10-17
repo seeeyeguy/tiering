@@ -37,7 +37,7 @@ const sleep = (ms = 3000) => {
 };
 
 const Calculator = ({ project_id }) => {
-  const { state, project, oldName, tiering, mutations } = useCalculator(project_id);
+  const { state, project, oldName, mutations } = useCalculator(project_id);
   const { projectDropdowns, proposalDropdowns } = useDropdowns();
   const user = useAppSelector(s => s.auth.user);
   const [searchModalVisible, setSearchModalVisible] = useState(false);
@@ -122,6 +122,17 @@ const Calculator = ({ project_id }) => {
       return true;
     }
     return false;
+  };
+
+  const finalTierValue = () => {
+    if (state.override_tier) {
+      return state.override_tier;
+    } else if (state.proposed_tier && state.proposed_tier_justification) {
+      return state.proposed_tier;
+    } else if (state.calculated_tier) {
+      return state.calculated_tier;
+    }
+    return state.auto_tier;
   };
 
   const saveAsNewTiering = async () => {
@@ -350,13 +361,7 @@ const Calculator = ({ project_id }) => {
               onFieldChange={onFieldChange}
             />
           )}
-          <ResultsSection
-            project_type={state.project_type}
-            impact={tiering?.impact}
-            risk={tiering?.risk}
-            tier={tiering?.tier}
-            finalTier={tiering?.final_tier}
-          />
+          <ResultsSection />
           <Comment
             comments={state.comments}
             CommentOnChange={onFieldChange("comments")}
@@ -365,6 +370,8 @@ const Calculator = ({ project_id }) => {
             proposedTier={state.proposed_tier}
             proposedTierJustification={state.proposed_tier_justification}
             overrideTier={state.override_tier}
+            finalTier={finalTierValue()}
+            projectId={state.id}
             onFieldChange={onFieldChange}
           />
         </div>
@@ -414,7 +421,7 @@ const Calculator = ({ project_id }) => {
         onClick={onSaveClicked}
         status={saveBtnStatus}
       >
-        Save to Database
+        Save All Fields
       </Button>
       <ToastContainer />
       {/* Passing `true` to saveToDatabase forces API to create a

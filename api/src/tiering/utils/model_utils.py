@@ -14,13 +14,18 @@ def is_simple_editable_field(field):
     )
 
 
-def update_model_from_dict(instance, attrs, commit=False):
+def update_model_from_dict(instance, attrs, commit=False, overrideOnly=False):
     """ Update a Django Model using a dictionary.
         Only saves if you pass commit=True """
 
-    allowed_field_names = {
-        f.name for f in instance._meta.get_fields() if is_simple_editable_field(f)
-    }
+    allowed_field_names = []
+
+    if overrideOnly:
+        allowed_field_names = attrs.keys()
+    else:
+        allowed_field_names = {
+            f.name for f in instance._meta.get_fields() if is_simple_editable_field(f)
+        }
 
     for attr, val in attrs.items():
         if attr in allowed_field_names:
