@@ -8,6 +8,7 @@ import IngestInformation from "containers/admin/ingest-information/IngestInforma
 import PursuitPriority from "containers/admin/pursuit-priority/PursuitPriority";
 import TieringExports from "containers/admin/tiering-exports/TieringExports";
 import CRMMapping from "containers/admin/crm-mapping/CRMMapping";
+import TierOverrideImport from "containers/admin/tier-override-import/TierOverrideImport";
 
 const StyledPageBackground = styled(PageBackground)`
   background-color: var(--color-light-grey-light) !important;
@@ -87,6 +88,17 @@ export default function TieringLayout({ ...props }) {
               <CRMMapping />
             </Accordion.Content>
 
+            <Accordion.Title
+              active={activeIndex === 5}
+              index={5}
+              onClick={setActiveTab}
+            >
+              <Icon name="dropdown" />
+              Tier Override Import
+            </Accordion.Title>
+            <Accordion.Content active={activeIndex == 5}>
+              <TierOverrideImport />
+            </Accordion.Content>
           </Accordion>
         </StyledPageBackground>
       </div>
