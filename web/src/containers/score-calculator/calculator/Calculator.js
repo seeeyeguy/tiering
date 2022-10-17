@@ -361,7 +361,7 @@ const Calculator = ({ project_id }) => {
               onFieldChange={onFieldChange}
             />
           )}
-          <ResultsSection />
+          <ResultsSection finalTier={finalTierValue()} />
           <Comment
             comments={state.comments}
             CommentOnChange={onFieldChange("comments")}
