@@ -136,7 +136,9 @@ def populate_from_tier_override_import(excel_file_path, delete_file):
 
                     # Get project with PA Number specified for that record and
                     # update the proposed_tier and proposed_tier_justification fields.
-                    project = ProjectTable.objects.get(pa_number=record["PA Number"])
+                    project = ProjectTable.objects.get(
+                        pa_number=record["PA Number"], project_type="Pgm"
+                    )
                     project.proposed_tier = record["Proposed Tier"]
                     project.proposed_tier_justification = record[
                         "Proposed Tier Justification"

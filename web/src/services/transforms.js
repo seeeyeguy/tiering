@@ -51,9 +51,14 @@ export function pmeoDataTransform(result) {
   }
   const values = Object.entries(result);
   return values.reduce((acc, [key, value]) => {
-    if (isNonNil(value)) {
+    if (key === "ContractType") {
       const mappedKey = PMEOKeyMap[key];
       return { ...acc, [mappedKey]: value };
+    } else {
+      if (isNonNil(value)) {
+        const mappedKey = PMEOKeyMap[key];
+        return { ...acc, [mappedKey]: value };
+      }
     }
     return acc;
   }, {});

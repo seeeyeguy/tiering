@@ -303,8 +303,7 @@ def project_type_info_valid(project):
     # Verify we have values for all required fields for Program.
     if project.project_type.lower() == "pgm":
         if not (
-            project.contract_type
-            and project.customer
+            project.customer
             and project.schedule
             and project.technical
             and project.dependency
@@ -316,7 +315,6 @@ def project_type_info_valid(project):
             is_valid = False
             print("Invalid 4")
             print("project.proj_description = %s" % str(project.proj_description))
-            print("project.contract_type = %s" % str(project.contract_type))
             print("project.customer = %s" % str(project.customer))
             print("project.schedule = %s" % str(project.schedule))
             print("project.technical = %s" % str(project.technical))
@@ -497,7 +495,8 @@ def calculate_tiering(
     if is_valid:
         # Measurements for Program projects
         if project.project_type.lower() == "pgm":
-            risk = calculate_risk_program(project)
+            if project.contract_type:
+                risk = calculate_risk_program(project)
             impact = calculate_program_impact_score(project)
         # Measurements for Proposal project
         else:
@@ -692,28 +691,42 @@ def calculate_auto_tier(contract_type, contract_value, start_date, end_date):
     """Calculate the auto-tier value for the given project."""
 
     # Calculate auto-tier value only if we have the required information.
-    if contract_type and contract_value and start_date and end_date:
+    if contract_value and start_date and end_date:
 
         # Initialize variables.
         auto_tier = 0
 
-        # Declare weights found during the investigations done in
-        # PMO-333, 1204, 1227, and 1271.
-        w1 = 0.78
-        w2 = 0.22
-
         # Calculate average annual contract value.
         date_difference_in_days = (end_date - start_date).days
+
         average_annual_contract_value = (contract_value) / float(
             (date_difference_in_days) / 365
         )
 
-        # Calculate contract score and contract type score.
+        # Calculate contract score.
         contract_score = calculate_contract_score(average_annual_contract_value)
-        contract_type_score = calculate_contract_type_score(contract_type)
 
-        # Equation to calculate auto-tier score with weights.
-        auto_tier_score = w1 * contract_score + w2 * contract_type_score
+        if contract_type:
+
+            LOGGER.info("Calculating auto-tier value with contract type.")
+
+            # Declare weights found during the investigations done in
+            # PMO-333, 1204, 1227, and 1271.
+            w1 = 0.78
+            w2 = 0.22
+
+            # Calculate contract type score.
+            contract_type_score = calculate_contract_type_score(contract_type)
+
+            # Equation to calculate auto-tier score with contract type.
+            auto_tier_score = w1 * contract_score + w2 * contract_type_score
+
+        else:
+
+            LOGGER.info("Calculating auto-tier value without contract type.")
+
+            # Equation to calculate auto-tier score without contract type.
+            auto_tier_score = contract_score
 
         # Map auto-tier score to auto-tier value.
         auto_tier = map_auto_tier_score_to_tier(auto_tier_score)

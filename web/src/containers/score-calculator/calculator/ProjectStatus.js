@@ -2,20 +2,26 @@
 import React from "react";
 import { EqualColumns, TitledBox } from "@pmo-common/react-components";
 import { useLoadProjectDropdownsQuery } from "services/api";
-import { InfoField } from "../../../components/StyledComponents";
-import * as TIP from "./ToolTipText";
-import { makeSelectOptions } from "../../../utils/fieldHelpers";
-import { defaultProjectDropdowns } from "./hooks/useDropdowns";
+import { InfoField } from "components/StyledComponents";
+import * as TIP from "containers/score-calculator/calculator/ToolTipText";
+import { makeSelectOptions } from "utils/fieldHelpers";
+import { defaultProjectDropdowns } from "containers/score-calculator/calculator/hooks/useDropdowns";
 
-const StatusSelect = ({ title, hoverText, value, project, optionsArr, ...rest }) => {
-  const invalid = project != null && value == null;
-
+const StatusSelect = ({
+  title,
+  hoverText,
+  value,
+  className,
+  project,
+  optionsArr,
+  ...rest
+}) => {
   return (
     <InfoField
       title={title}
       hoverText={hoverText}
       isSelect
-      className={invalid ? "is-invalid" : ""}
+      className={className}
       isClearable={false}
       options={makeSelectOptions(optionsArr)}
       value={value ? { label: value, value } : null}
@@ -61,6 +67,7 @@ const ProjectStatus = ({
             title="Customer"
             hoverText={TIP.customerToolTip}
             value={customer}
+            className={project?.customer ? "is-invalid" : ""}
             project={project}
             optionsArr={dropdowns.customers}
             onChange={onFieldChange("customer")}
@@ -71,6 +78,7 @@ const ProjectStatus = ({
             title="Schedule"
             hoverText={TIP.scheduleToolTip}
             value={schedule}
+            className={project?.schedule ? "is-invalid" : ""}
             project={project}
             optionsArr={dropdowns.schedules}
             onChange={onFieldChange("schedule")}
@@ -81,6 +89,7 @@ const ProjectStatus = ({
             title="Technical"
             hoverText={TIP.technicalToolTip}
             value={technical}
+            className={project?.technical ? "is-invalid" : ""}
             project={project}
             optionsArr={dropdowns.technicals}
             onChange={onFieldChange("technical")}
@@ -93,6 +102,7 @@ const ProjectStatus = ({
             title="Dependency"
             hoverText={TIP.dependencyToolTip}
             value={dependency}
+            className={project?.dependency ? "is-invalid" : ""}
             project={project}
             optionsArr={dropdowns.dependencies}
             onChange={onFieldChange("dependency")}
@@ -104,6 +114,7 @@ const ProjectStatus = ({
             title="Sub K/SC"
             hoverText={TIP.subKSCToolTip}
             value={sub_k_sc}
+            className={project?.sub_k_sc ? "is-invalid" : ""}
             project={project}
             optionsArr={dropdowns.subkscs}
             onChange={onFieldChange("sub_k_sc")}
@@ -115,6 +126,7 @@ const ProjectStatus = ({
             title="MR"
             hoverText={TIP.mrToolTip}
             value={mr}
+            className={project?.mr ? "is-invalid" : ""}
             project={project}
             optionsArr={dropdowns.mrs}
             onChange={onFieldChange("mr")}
@@ -127,6 +139,7 @@ const ProjectStatus = ({
             inputId="strategic"
             hoverText={TIP.strategicToolTip}
             value={strategic}
+            className={project?.strategic ? "is-invalid" : ""}
             project={project}
             optionsArr={dropdowns.strategics}
             onChange={onFieldChange("strategic")}
