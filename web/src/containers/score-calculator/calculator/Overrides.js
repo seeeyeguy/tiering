@@ -59,7 +59,7 @@ const Overrides = ({
       return true;
     }
 
-    // If override tier provided, ensure a justification is provided as well.
+    // If proposed tier is provided, ensure a justification is provided as well.
     if (proposedTier && !proposedTierJustification) {
       console.log(`Disabling override save, tier proposed without justification.`);
       return true;
