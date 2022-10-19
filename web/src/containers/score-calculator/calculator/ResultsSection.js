@@ -18,7 +18,7 @@ import { calculateAutoTier } from "containers/score-calculator/calculator/api";
 
 const defaultIconColor = "var(--color-light-gray-darkest)";
 
-const ResultsSection = () => {
+const ResultsSection = ({ finalTier }) => {
   // Get tiering calculation results.
   const tiering = useTiering();
 
@@ -120,7 +120,7 @@ const ResultsSection = () => {
                 id="results"
                 title="Final Tier"
                 style={{ fontWeight: "bold" }}
-                value={tiering?.final_tier || ""}
+                value={tiering?.final_tier || finalTier || ""}
                 readOnly
                 disabled
                 data-testid="final_tier_proposal"
@@ -205,7 +205,7 @@ const ResultsSection = () => {
                 id="resultssection_final_tier_program"
                 title="Final Tier"
                 style={{ fontWeight: "bold" }}
-                value={tiering?.final_tier || ""}
+                value={tiering?.final_tier || finalTier || ""}
                 readOnly
                 disabled
                 data-testid="final_tier_program"

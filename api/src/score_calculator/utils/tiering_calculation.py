@@ -547,30 +547,7 @@ def calculate_tiering(
                 project.save_without_date_update()
 
             else:
-
-                try:
-
-                    with transaction.atomic():
-                        # Save using django-reversion revision block
-                        # See following for more information:
-                        # https://django-reversion.readthedocs.io/en/stable/api.html
-                        with reversion.create_revision():
-                            if save_as_new:
-                                # Force Django to perform an Insert
-                                # rather than an update
-                                project.save(force_insert=True)
-                                print(f"Saved new project! ID is now '{project.id}'")
-
-                            else:
-                                # Allow Django to determine insert vs update itself
-                                project.save()
-
-                            reversion.set_comment(
-                                "%s (%s)"
-                                % (project.last_edited_at, project.last_edited_by)
-                            )
-                except (IntegrityError, DatabaseError, Exception) as exc:
-                    LOGGER.error("The following error: %s ocurred when saving.", exc)
+                save_project(project, save_as_new)
 
         return_result = {
             "id": project.id,
@@ -735,3 +712,36 @@ def calculate_auto_tier(contract_type, contract_value, start_date, end_date):
 
     LOGGER.info("Not enough information to calculate auto-tier value.")
     return None
+
+
+def save_project(project, save_as_new=False):
+    """
+    Given a project, save it to the ProjectTable database.
+
+    Params:
+        * project (ProjectTable object): Instance of a project to save
+        * save_as_new: (bool): Default false, determines whether to save a new project
+          to database or save an existing project.
+    """
+    try:
+        with transaction.atomic():
+            # Save using django-reversion revision block
+            # See following for more information:
+            # https://django-reversion.readthedocs.io/en/stable/api.html
+            with reversion.create_revision():
+                if save_as_new:
+                    # Force Django to perform an Insert
+                    # rather than an update
+                    project.save(force_insert=True)
+                    print(f"Saved new project! ID is now '{project.id}'")
+
+                else:
+                    # Allow Django to determine insert vs update itself
+                    project.save()
+
+                reversion.set_comment(
+                    "%s (%s)" % (project.last_edited_at, project.last_edited_by)
+                )
+
+    except (IntegrityError, DatabaseError, Exception) as exc:
+        LOGGER.error("The following error: %s ocurred when saving.", exc)

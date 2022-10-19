@@ -55,6 +55,7 @@ const api = {
       TIER_OVERRIDE_IMPORT: "/score_calculator/v1/tier_override_import",
       VALIDATE_TIER_OVERRIDE: "/score_calculator/v1/validate_tier_override",
       FETCH_PROJECT_ID: "/score_calculator/v1/fetch_project_id",
+      SAVE_OVERRIDE_TIER: "/score_calculator/v1/save_override_tier",
     },
   },
   CHANGE_TRACKING: {
