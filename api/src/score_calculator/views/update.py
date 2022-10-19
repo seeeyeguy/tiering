@@ -66,7 +66,7 @@ def save_override_tier(request):
         # Get if project already exists
         project = ProjectTable.objects.get(id=project_id)
 
-        update_model_from_dict(project, data, commit=False, overrideOnly=True)
+        update_model_from_dict(project, data, commit=False, update_certain_fields=True)
 
         save_project(project, save_as_new=False)
 

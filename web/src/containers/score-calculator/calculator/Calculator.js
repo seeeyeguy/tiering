@@ -132,7 +132,6 @@ const Calculator = ({ project_id }) => {
     } else if (state.calculated_tier) {
       return state.calculated_tier;
     }
-    return state.auto_tier;
   };
 
   const saveAsNewTiering = async () => {
