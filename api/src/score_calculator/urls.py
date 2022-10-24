@@ -106,7 +106,18 @@ urlpatterns = [
         views.validate_partial_proposal_project,
         name="validate_partial_proposal_project",
     ),
+    path_generator(
+        "tier_override_import", views.tier_override_import, name="tier_override_import"
+    ),
+    path_generator(
+        "validate_tier_override",
+        views.validate_tier_override,
+        name="validate_tier_override",
+    ),
     path_generator("delete_project", views.delete_project, name="delete_project"),
     path_generator("fetch_project_id", views.fetch_project_id, name="fetch_project_id"),
+    path_generator(
+        "save_override_tier", views.save_override_tier, name="save_override_tier"
+    ),
     path("django-rq/", include("django_rq.urls")),
 ]
