@@ -242,7 +242,7 @@ def build_sheet(project_group, sheet_name, writer):
 def export_complete_project_table_plus_people():
     """ Generate data dump of Tiering table + Contract/Program/Finance Managers """
 
-    FILE_NAME = "tiering_complete_export_*.xlsx"
+    FILE_NAME = "tiering_complete_export*.xlsx"
     PATH = "/tmp/"
 
     # Since the export has a timestamp at the end, there's no way of replacing

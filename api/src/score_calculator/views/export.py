@@ -370,7 +370,7 @@ def export_complete_project_table_plus_people(request):
     Export data dump of Tiering table + Contract/Program/Finance Managers.
     """
 
-    FILE_NAME = "tiering_complete_export_*.xlsx"
+    FILE_NAME = "tiering_complete_export*.xlsx"
     PATH = "/tmp/"
 
     # Get a list of all the file paths in the specified directory that contain
