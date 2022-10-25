@@ -18,8 +18,9 @@ from score_calculator.utils.revisions import query_changes_in_daterange
 from score_calculator.utils.query import filter_email_log, get_pursuit_priorities
 from score_calculator.utils.export import build_sheet_for_change_tracking
 from score_calculator.utils.export import (
-    export_complete_project_table_plus_people as export_complete_project_table_plus_people_func,
+    export_complete_project_table_plus_people as generate_complete_tiering_table,
 )
+
 from tiering.utils.email_utils import get_missing_program_contracts_manager
 from tiering.utils.excel_utils import autofit_columns, str_to_error
 from tiering.utils.pmo_exception import PMOException
@@ -353,7 +354,7 @@ def generate_complete_projects_export(request):
     table + Contract/Program/Finance Managers.
     """
 
-    if not export_complete_project_table_plus_people_func():
+    if not generate_complete_tiering_table():
         return HttpResponse(
             "Failed to generate Complete Tiering Table.", status=500, safe=False
         )
