@@ -112,10 +112,7 @@ export const getMissingExport = () => {
 export const generateCompleteExcelExport = () => {
   return axios
     .post(API.SCORE_CALCULATOR.v1.GENERATE_COMPLETE_DATA_EXPORT)
-    .catch(resp => conditionallyRedirect(resp))
-    .then(resp => resp.data)
     .then(resp => {
-      console.log(" - Generated Complete Tiering Table Export - ");
       return resp;
     });
 };

@@ -21,11 +21,15 @@ const TieringExports = () => {
   const generateCompleteExcelExport = () => {
     setGenerateButtonExportAllStatus(BUTTON_STATE.PROCESSING);
     API.generateCompleteExcelExport()
-      .then(async () =>
-        setGenerateButtonExportAllStatus(BUTTON_STATE.DOWNLOAD_COMPLETE)
-      )
-      .then(async () => await sleep(200))
-      .then(() => setGenerateButtonExportAllStatus(BUTTON_STATE.STANDBY));
+      .then(() => setGenerateButtonExportAllStatus(BUTTON_STATE.PROCESS_SUCCESS))
+      .then(async () => await sleep(2000))
+      .then(() => setGenerateButtonExportAllStatus(BUTTON_STATE.STANDBY))
+      .catch(async err => {
+        console.error(`ERROR: ${err}`);
+        setGenerateButtonExportAllStatus(BUTTON_STATE.PROCESS_FAILED);
+        await sleep(2000);
+        setGenerateButtonExportAllStatus(BUTTON_STATE.STANDBY);
+      });
   };
   const downloadCompleteExcelExport = () => {
     setButtonExportAllStatus(BUTTON_STATE.PROCESSING);
