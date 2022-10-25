@@ -1,5 +1,6 @@
 import json
 import logging
+import glob
 
 from django.views.decorators.csrf import csrf_exempt
 from django.http import HttpResponse
@@ -16,6 +17,9 @@ from dsa_auth.decorators import (
 from score_calculator.utils.revisions import query_changes_in_daterange
 from score_calculator.utils.query import filter_email_log, get_pursuit_priorities
 from score_calculator.utils.export import build_sheet_for_change_tracking
+from score_calculator.utils.export import (
+    export_complete_project_table_plus_people as export_complete_project_table_plus_people_script,
+)
 from tiering.utils.email_utils import get_missing_program_contracts_manager
 from tiering.utils.excel_utils import autofit_columns, str_to_error
 from tiering.utils.pmo_exception import PMOException
@@ -343,13 +347,39 @@ def get_missing_pm_export(request):
 @csrf_exempt
 @use_authentication
 @tiering_admins_only
+def generate_complete_projects_export(request):
+    """
+    Generate a new data dump of Tiering
+    table + Contract/Program/Finance Managers.
+    """
+
+    if not export_complete_project_table_plus_people_script():
+        return HttpResponse(
+            "Failed to generate Complete Tiering Table.", status=500, safe=False
+        )
+
+    return HttpResponse(status=200)
+
+
+@csrf_exempt
+@use_authentication
+@tiering_admins_only
 def export_complete_project_table_plus_people(request):
     """ Generate data dump of Tiering table + Contract/Program/Finance Managers """
 
-    FILE_NAME = "tiering_complete_export.xlsx"
-    TMP_FILE_NAME = f"/tmp/{FILE_NAME}"
+    FILE_NAME = "tiering_complete_export_*.xlsx"
+    PATH = "/tmp/"
 
-    return create_file_download_http_response(TMP_FILE_NAME)
+    # Get a list of all the file paths that contain the export name in the specified directory.
+    file_list = glob.glob(f"{PATH}{FILE_NAME}")
+
+    # There should only be one export file.
+    if len(file_list) > 1:
+        LOGGER.error("Error exporting data.")
+        return HttpResponse("Error exporting data.", status=500, safe=False)
+
+    file_name = file_list[0]
+    return create_file_download_http_response(file_name)
 
 
 @csrf_exempt

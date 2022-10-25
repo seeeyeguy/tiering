@@ -92,6 +92,11 @@ urlpatterns = [
         "get_email_log_export", views.get_email_log_export, name="get_email_log_export"
     ),
     path_generator(
+        "generate_complete_projects_export",
+        views.generate_complete_projects_export,
+        name="generate_complete_projects_export",
+    ),
+    path_generator(
         "get_complete_projects_export",
         views.export_complete_project_table_plus_people,
         name="get_complete_projects_export",
