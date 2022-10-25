@@ -18,7 +18,7 @@ from score_calculator.utils.revisions import query_changes_in_daterange
 from score_calculator.utils.query import filter_email_log, get_pursuit_priorities
 from score_calculator.utils.export import build_sheet_for_change_tracking
 from score_calculator.utils.export import (
-    export_complete_project_table_plus_people as export_complete_project_table_plus_people_script,
+    export_complete_project_table_plus_people as export_complete_project_table_plus_people_func,
 )
 from tiering.utils.email_utils import get_missing_program_contracts_manager
 from tiering.utils.excel_utils import autofit_columns, str_to_error
@@ -353,7 +353,7 @@ def generate_complete_projects_export(request):
     table + Contract/Program/Finance Managers.
     """
 
-    if not export_complete_project_table_plus_people_script():
+    if not export_complete_project_table_plus_people_func():
         return HttpResponse(
             "Failed to generate Complete Tiering Table.", status=500, safe=False
         )
@@ -365,15 +365,19 @@ def generate_complete_projects_export(request):
 @use_authentication
 @tiering_admins_only
 def export_complete_project_table_plus_people(request):
-    """ Generate data dump of Tiering table + Contract/Program/Finance Managers """
+    """
+    Export data dump of Tiering table + Contract/Program/Finance Managers.
+    """
 
     FILE_NAME = "tiering_complete_export_*.xlsx"
     PATH = "/tmp/"
 
-    # Get a list of all the file paths that contain the export name in the specified directory.
+    # Get a list of all the file paths in the specified directory that contain
+    # the export name.
     file_list = glob.glob(f"{PATH}{FILE_NAME}")
 
-    # There should only be one export file.
+    # At this point, there should only be one export file since old exports
+    # should've been removed.
     if len(file_list) > 1:
         LOGGER.error("Error exporting data.")
         return HttpResponse("Error exporting data.", status=500, safe=False)

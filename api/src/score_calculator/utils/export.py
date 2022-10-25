@@ -245,15 +245,20 @@ def export_complete_project_table_plus_people():
     FILE_NAME = "tiering_complete_export_*.xlsx"
     PATH = "/tmp/"
 
-    # Get a list of all the file paths that contain the export name in the specified directory.
+    # Since the export has a timestamp at the end, there's no way of replacing
+    # it without knowing the exact timestamp. Also, we shouldn't leave old
+    # exports in the temporary directory. For this reason, get a list of all
+    # the file paths in the specified directory that contain the export name
+    # and remove them (old export).
     file_list = glob.glob(f"{PATH}{FILE_NAME}")
 
-    # Iterate over the list of filepaths and remove each file (old export).
+    # Iterate over the list of file paths found and remove each file. These are
+    # old exports that we need to remove.
     for file_path in file_list:
         try:
             os.remove(file_path)
-        except:
-            LOGGER.exception("Error while deleting old export : ", file_path)
+        except Exception as err:
+            LOGGER.exception("Error while deleting old export: %s", str(err))
             return False
 
     curr_date = datetime.now()
