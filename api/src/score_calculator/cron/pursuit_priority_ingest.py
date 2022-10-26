@@ -18,7 +18,7 @@ from score_calculator.utils.notification import send_email
 from tiering.settings import BASE_DIR
 
 
-IMPORT_EXCEL_FILE_PATH = os.path.join(
+PURSUIT_PRIORITY_IMPORT_FILE_PATH = os.path.join(
     BASE_DIR, "score_calculator/cron/resources/Pursuit Priority.xlsx"
 )
 
@@ -37,11 +37,7 @@ STRATEGIC_IMPORTANCE_SCORE_MAP = {
 }
 
 # REQUIRED_INPUT_COLUMNS
-REQUIRED_STRATEGIC_IMPORTANCE_COLUMNS = [
-    "Sector",
-    "Opportunity Name",
-    "Priority Level"
-]
+REQUIRED_STRATEGIC_IMPORTANCE_COLUMNS = ["Sector", "Opportunity Name", "Priority Level"]
 
 LOWEST_STRATEGIC_IMPORTANCE = "1 - Very Low"
 
@@ -49,9 +45,7 @@ SEND_SUCCESS_EMAIL = False
 
 # pylint: disable=too-many-branches
 def populate_pursuit_priorities_from_excel_file(
-    excel_file_path,
-    email_list,
-    delete_file=False,
+    excel_file_path, email_list, delete_file=False
 ):
     """ Populates the tiering_strategic_importance_helper table
         with contents from an Excel file with opportunity priorities.
@@ -95,8 +89,7 @@ def populate_pursuit_priorities_from_excel_file(
 
         for record in priority_records:
             preexisting_record = PPH.objects.filter(
-                sector=record["Sector"],
-                opportunity_name=record["Opportunity Name"],
+                sector=record["Sector"], opportunity_name=record["Opportunity Name"]
             ).first()
             if preexisting_record:
                 if preexisting_record.priority_level != record["Priority Level"]:
@@ -130,8 +123,7 @@ def populate_pursuit_priorities_from_excel_file(
                     LOGGER.info("%s (%s)", timestamp, str(email_list))
         except (IntegrityError, DatabaseError, Exception) as exc:
             LOGGER.error(
-                "Populating Strategic Importance table failed - error: %s",
-                exc,
+                "Populating Strategic Importance table failed - error: %s", exc
             )
             population_failed = True
             error_message = f"{error_message} Error:{exc}"
@@ -182,7 +174,7 @@ def populate_pursuit_priorities_from_excel_file(
             )
 
 
-def update_stragic_importance_from_priorities():
+def update_strategic_importance_from_priorities():
     """ Updates the strategic importance, when applicable,
         of Tiering projects with the priorities in the
         Strategic Importance table.
@@ -392,14 +384,16 @@ def validate_strategic_importance_excel_file(excel_file_path):
         if len(val_diff) > 0:
             err_msg = f"Invalid values for Priority Level present: {val_diff}."
 
-    valid_status = (err_msg == "")
+    valid_status = err_msg == ""
     return valid_status, err_msg
 
 
 def run():
     """ This script is used for manually triggering the ingest
         of strategic importance values for existing Proposals
-        utilizing the file located in the IMPORT_EXCEL_FILE_PATH.
+        utilizing the file located in the PURSUIT_PRIORITY_IMPORT_FILE_PATH.
     """
-    populate_pursuit_priorities_from_excel_file(IMPORT_EXCEL_FILE_PATH, [], False)
-    update_stragic_importance_from_priorities()
+    populate_pursuit_priorities_from_excel_file(
+        PURSUIT_PRIORITY_IMPORT_FILE_PATH, [], False
+    )
+    update_strategic_importance_from_priorities()

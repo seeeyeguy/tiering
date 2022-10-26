@@ -20,7 +20,7 @@ it("disables button when cost field is empty", async () => {
     )
   );
 
-  const saveButton = screen.getByText(/save to database/i);
+  const saveButton = screen.getByText(/save all fields/i);
   expect(saveButton).not.toHaveAttribute("disabled");
   const costField = screen.getByTestId("program_revenue_field");
   fireEvent.change(costField, { target: { value: "" } });

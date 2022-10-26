@@ -18,14 +18,14 @@ import { calculateAutoTier } from "containers/score-calculator/calculator/api";
 
 const defaultIconColor = "var(--color-light-gray-darkest)";
 
-const ResultsSection = () => {
+const ResultsSection = ({ finalTier }) => {
   // Get tiering calculation results.
   const tiering = useTiering();
 
-  // Get the Calculator state
+  // Get the Calculator state.
   const { state } = useCalculator();
 
-  // Local auto-tier variable
+  // Local auto-tier variable.
   const [autoTier, setAutoTier] = React.useState(null);
 
   /*
@@ -38,12 +38,7 @@ const ResultsSection = () => {
     if (tiering?.project_type?.toLowerCase() === "pgm") {
       // Verify the necessary attributes to perform the
       // auto-tier calculation are set.
-      if (
-        state?.contract_type &&
-        state?.contract_value &&
-        state?.start_date &&
-        state?.end_date
-      ) {
+      if (state?.contract_value && state?.start_date && state?.end_date) {
         const payload = {
           contractType: state.contract_type,
           contractValue: state.contract_value,
@@ -125,7 +120,7 @@ const ResultsSection = () => {
                 id="results"
                 title="Final Tier"
                 style={{ fontWeight: "bold" }}
-                value={tiering?.final_tier || ""}
+                value={tiering?.final_tier || finalTier || ""}
                 readOnly
                 disabled
                 data-testid="final_tier_proposal"
@@ -210,7 +205,7 @@ const ResultsSection = () => {
                 id="resultssection_final_tier_program"
                 title="Final Tier"
                 style={{ fontWeight: "bold" }}
-                value={tiering?.final_tier || ""}
+                value={tiering?.final_tier || finalTier || ""}
                 readOnly
                 disabled
                 data-testid="final_tier_program"

@@ -108,7 +108,7 @@ export const calculateAutoTier = payload => {
     })
     .catch(resp => conditionallyRedirect(resp))
     .then(resp => resp.data)
-    .then(tagValue(`Auto Calculated Tier for Program`));
+    .then(tagValue(`Auto-Calculated Tier for Program`));
 };
 
 export const saveTiering = state => {
@@ -142,6 +142,27 @@ export const saveAsNewTiering = state => {
     .catch(resp => conditionallyRedirect(resp))
     .then(resp => resp.data)
     .then(tagValue(`Saved NEW Tiering for [${state.project}]`));
+};
+
+export const saveOverrideTier = payload => {
+  const {
+    proposedTier,
+    proposedTierJustification,
+    overrideTier,
+    finalTier,
+    projectId,
+  } = payload;
+
+  return axios
+    .post(API.SCORE_CALCULATOR.v1.SAVE_OVERRIDE_TIER, {
+      proposed_tier: proposedTier,
+      proposed_tier_justification: proposedTierJustification,
+      override_tier: overrideTier,
+      final_tier: finalTier,
+      project_id: projectId,
+    })
+    .catch(resp => conditionallyRedirect(resp))
+    .then(resp => resp.data);
 };
 
 export const validateOverride = password => {
