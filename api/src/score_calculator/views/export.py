@@ -36,11 +36,13 @@ LOGGER = logging.getLogger(__name__)
 
 NUM_MIN_DELAY = 1  # Time in minutes to schedule jobs.
 COMPLETE_TIERING_TABLE_EXPORT_JOB_NAME = "complete_tiering_table_export"
+TMP_DIR = "/tmp/"
 
 # Helper ripped from CAC codebase
 # https://lnsvr0329.gcsd.harris.com:8443/bitbucket/projects/DSA/repos/common-activity-code/browse/api/src/wbs_mgmt/views/wbs_doc.py?at=refs%2Fheads%2Fdev
-def create_file_download_http_response(f):
+def create_file_download_http_response(path_to_dir, file_name):
     """ Create http response for downloading excel file"""
+    f = "".join([path_to_dir, file_name])
     if f.endswith(".xlsx") or f.endswith(".xls"):
         with open(f, "rb") as fileptr:
             response = HttpResponse(
@@ -50,7 +52,7 @@ def create_file_download_http_response(f):
                     "officedocument.spreadsheetml.sheet"
                 ),
             )
-            response["Content-Disposition"] = 'attachment; filename="%s"' % str(f[5:])
+            response["Content-Disposition"] = 'attachment; filename="%s"' % file_name
             LOGGER.info("Sending File(%s) to Client", f)
             return response
 
@@ -250,7 +252,7 @@ def get_query_export(request):
 
     LOGGER.info("Generating %s...", TMP_FILE_NAME)
 
-    return create_file_download_http_response(TMP_FILE_NAME)
+    return create_file_download_http_response(TMP_DIR, TMP_FILE_NAME[5:])
 
 
 @csrf_exempt
@@ -318,7 +320,7 @@ def get_email_log_export(request):
 
     LOGGER.info(emails_pdf)
 
-    return create_file_download_http_response(TMP_FILE_NAME)
+    return create_file_download_http_response(TMP_DIR, TMP_FILE_NAME[5:])
 
 
 @csrf_exempt
@@ -350,7 +352,7 @@ def get_missing_pm_export(request):
 
     LOGGER.info(emails_pdf)
 
-    return create_file_download_http_response(TMP_FILE_NAME)
+    return create_file_download_http_response(TMP_DIR, TMP_FILE_NAME[5:])
 
 
 @job_decorator("default")
@@ -409,11 +411,11 @@ def export_complete_project_table_plus_people(request):
     """
 
     FILE_NAME = "tiering_complete_export*.xlsx"
-    PATH = os.path.join(BASE_DIR, "score_calculator/cron/resources")
+    PATH = os.path.join(BASE_DIR, "score_calculator/cron/resources/")
 
     # Get a list of all the file paths in the specified directory that contain
     # the export name.
-    file_list = glob.glob(f"{PATH}/{FILE_NAME}")
+    file_list = glob.glob(f"{PATH}{FILE_NAME}")
 
     # At this point, there should only be one export file since old exports
     # should've been removed.
@@ -421,8 +423,8 @@ def export_complete_project_table_plus_people(request):
         LOGGER.error("Error exporting data.")
         return HttpResponse("Error exporting data.", status=500, safe=False)
 
-    file_name = file_list[0]
-    return create_file_download_http_response(file_name)
+    file = file_list[0]
+    return create_file_download_http_response(PATH, file[37:])
 
 
 @csrf_exempt
@@ -469,4 +471,4 @@ def get_pursuit_priorities_export(request):
 
     LOGGER.info(priorities_pdf)
 
-    return create_file_download_http_response(TMP_FILE_NAME)
+    return create_file_download_http_response(TMP_DIR, TMP_FILE_NAME[5:])
