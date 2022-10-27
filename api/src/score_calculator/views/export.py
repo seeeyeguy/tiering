@@ -25,6 +25,8 @@ from score_calculator.utils.export import (
     export_complete_project_table_plus_people as generate_complete_tiering_table,
 )
 
+from tiering.settings import BASE_DIR
+
 from tiering.utils.email_utils import get_missing_program_contracts_manager
 from tiering.utils.excel_utils import autofit_columns, str_to_error
 from tiering.utils.pmo_exception import PMOException
@@ -34,8 +36,6 @@ LOGGER = logging.getLogger(__name__)
 
 NUM_MIN_DELAY = 1  # Time in minutes to schedule jobs.
 COMPLETE_TIERING_TABLE_EXPORT_JOB_NAME = "complete_tiering_table_export"
-
-from tiering.settings import BASE_DIR
 
 # Helper ripped from CAC codebase
 # https://lnsvr0329.gcsd.harris.com:8443/bitbucket/projects/DSA/repos/common-activity-code/browse/api/src/wbs_mgmt/views/wbs_doc.py?at=refs%2Fheads%2Fdev
@@ -377,12 +377,6 @@ def generate_complete_projects_export(request):
     table + Contract/Program/Finance Managers in the
     background.
     """
-
-    LOGGER.info(
-        "Incoming request to generate Complete Tiering Table Export: %s, request.POST: %s",
-        request,
-        request.POST,
-    )
 
     scheduler = django_rq.get_scheduler("default")
 

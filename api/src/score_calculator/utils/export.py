@@ -261,7 +261,6 @@ def export_complete_project_table_plus_people():
             os.remove(file_path)
         except Exception as err:
             LOGGER.exception("Error while deleting old export: %s", str(err))
-            return False
 
     curr_date = datetime.now()
     curr_date_formatted = curr_date.strftime("%m-%d-%Y_%H-%M-%S")
@@ -331,5 +330,3 @@ def export_complete_project_table_plus_people():
         "Export complete tiering table script ran at %s.",
         datetime.now().astimezone(timezone("EST")).strftime("%m-%d-%Y %I %M%p %Z"),
     )
-
-    return True
