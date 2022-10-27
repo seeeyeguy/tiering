@@ -12,6 +12,8 @@ from xlsxwriter.utility import xl_rowcol_to_cell
 from score_calculator.models.ProjectTable import ProjectTable
 from tiering.utils.excel_utils import autofit_columns, apply_color_diff
 
+from tiering.settings import BASE_DIR
+
 LOGGER = logging.getLogger(__name__)
 MODE = os.getenv("MODE", "dev")
 HOST_NAME = os.getenv("HOST_NAME")
@@ -243,14 +245,14 @@ def export_complete_project_table_plus_people():
     """ Generate data dump of Tiering table + Contract/Program/Finance Managers """
 
     FILE_NAME = "tiering_complete_export*.xlsx"
-    PATH = "/tmp/"
+    PATH = os.path.join(BASE_DIR, "score_calculator/cron/resources")
 
     # Since the export has a timestamp at the end, there's no way of replacing
     # it without knowing the exact timestamp. Also, we shouldn't leave old
     # exports in the temporary directory. For this reason, get a list of all
     # the file paths in the specified directory that contain the export name
-    # and remove them (old export).
-    file_list = glob.glob(f"{PATH}{FILE_NAME}")
+    # and remove them (old exports).
+    file_list = glob.glob(f"{PATH}/{FILE_NAME}")
 
     # Iterate over the list of file paths found and remove each file. These are
     # old exports that we need to remove.
@@ -264,7 +266,7 @@ def export_complete_project_table_plus_people():
     curr_date = datetime.now()
     curr_date_formatted = curr_date.strftime("%m-%d-%Y_%H-%M-%S")
     FILE_NAME = f"tiering_complete_export_{curr_date_formatted}.xlsx"
-    PATH = f"/tmp/{FILE_NAME}"
+    PATH = os.path.join(BASE_DIR, "score_calculator/cron/resources", FILE_NAME)
 
     all_projects = ProjectTable.objects.all()
 
