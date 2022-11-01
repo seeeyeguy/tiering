@@ -33,7 +33,8 @@
     "Strategic Missions",
     "Surveillance & Automation (ADS-B)",
     "Surveillance Solutions",
-    "Tactical Missions"
+    "Tactical Missions",
+    "Telemetry & RF"
   ],
   "tiers": [
     1,
