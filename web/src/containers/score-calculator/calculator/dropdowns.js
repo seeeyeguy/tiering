@@ -36,7 +36,7 @@ export const dropdownNormalizer = keys => {
  * Create a map of default dropdown options.
  */
 export const getDefaultProjectOptions = state => ({
-  contract_type: last(state?.contract_types) ?? "",
+  contract_type: "",
   customer: last(state?.customers) ?? "",
   dependency: last(state?.dependencies) ?? "",
   mr: last(state?.mrs) ?? "",
