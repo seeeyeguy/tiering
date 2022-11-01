@@ -21,7 +21,7 @@ const TieringExports = () => {
   const generateCompleteExcelExport = () => {
     setGenerateButtonExportAllStatus(BUTTON_STATE.PROCESSING);
     API.generateCompleteExcelExport()
-      .then(() => setGenerateButtonExportAllStatus(BUTTON_STATE.PROCESS_SUCCESS))
+      .then(() => setGenerateButtonExportAllStatus(BUTTON_STATE.PROCESS_STARTED))
       .then(async () => await sleep(2000))
       .then(() => setGenerateButtonExportAllStatus(BUTTON_STATE.STANDBY))
       .catch(async err => {
