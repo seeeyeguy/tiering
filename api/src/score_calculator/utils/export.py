@@ -1,6 +1,7 @@
-from os import getenv
+import os
 from datetime import datetime
 import logging
+import glob
 from pytz import timezone
 
 from django.forms.models import model_to_dict
@@ -11,10 +12,12 @@ from xlsxwriter.utility import xl_rowcol_to_cell
 from score_calculator.models.ProjectTable import ProjectTable
 from tiering.utils.excel_utils import autofit_columns, apply_color_diff
 
+from tiering.settings import BASE_DIR
+
 LOGGER = logging.getLogger(__name__)
-MODE = getenv("MODE", "dev")
-HOST_NAME = getenv("HOST_NAME")
-PORT_WEB = getenv("PORT_WEB")
+MODE = os.getenv("MODE", "dev")
+HOST_NAME = os.getenv("HOST_NAME")
+PORT_WEB = os.getenv("PORT_WEB")
 HYPERLINK_COLUMN = "Tiering tool entry"
 AUTO_TIER_CALCULATION_COLUMN = "Auto-Tier Calculation"
 
@@ -241,8 +244,28 @@ def build_sheet(project_group, sheet_name, writer):
 def export_complete_project_table_plus_people():
     """ Generate data dump of Tiering table + Contract/Program/Finance Managers """
 
-    FILE_NAME = "tiering_complete_export.xlsx"
-    TMP_FILE_NAME = f"/tmp/{FILE_NAME}"
+    FILE_NAME = "tiering_complete_export*.xlsx"
+    PATH = os.path.join(BASE_DIR, "score_calculator/cron/resources")
+
+    # Since the export has a timestamp at the end, there's no way of replacing
+    # it without knowing the exact timestamp. Also, we shouldn't leave old
+    # exports in the temporary directory. For this reason, get a list of all
+    # the file paths in the specified directory that contain the export name
+    # and remove them (old exports).
+    file_list = glob.glob(f"{PATH}/{FILE_NAME}")
+
+    # Iterate over the list of file paths found and remove each file. These are
+    # old exports that we need to remove.
+    for file_path in file_list:
+        try:
+            os.remove(file_path)
+        except Exception as err:
+            LOGGER.exception("Error while deleting old export: %s", str(err))
+
+    curr_date = datetime.now()
+    curr_date_formatted = curr_date.strftime("%m-%d-%Y_%H-%M-%S")
+    FILE_NAME = f"tiering_complete_export_{curr_date_formatted}.xlsx"
+    PATH = os.path.join(BASE_DIR, "score_calculator/cron/resources", FILE_NAME)
 
     all_projects = ProjectTable.objects.all()
 
@@ -288,7 +311,7 @@ def export_complete_project_table_plus_people():
 
     # pylint: disable=abstract-class-instantiated
     writer = pd.ExcelWriter(
-        TMP_FILE_NAME,
+        PATH,
         engine="xlsxwriter",
         options={"remove_timezone": True, "nan_inf_to_errors": True},
     )
@@ -301,7 +324,7 @@ def export_complete_project_table_plus_people():
 
     writer.save()
 
-    LOGGER.info("Dataframe formed, columns reordered, sorted & excel was created.")
+    LOGGER.info("Dataframe formed, columns reordered, sorted & Excel file was created.")
 
     LOGGER.info(
         "Export complete tiering table script ran at %s.",

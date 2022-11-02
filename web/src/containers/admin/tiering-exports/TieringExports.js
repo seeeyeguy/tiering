@@ -7,6 +7,10 @@ import DownloadButton from "containers/admin/utils/components/DownloadButton";
 import { sleep } from "containers/admin/utils/utils";
 
 const TieringExports = () => {
+  const [
+    buttonGenerateExportAllStatus,
+    setGenerateButtonExportAllStatus,
+  ] = React.useState(BUTTON_STATE.STANDBY);
   const [buttonExportAllStatus, setButtonExportAllStatus] = React.useState(
     BUTTON_STATE.STANDBY
   );
@@ -14,6 +18,19 @@ const TieringExports = () => {
     BUTTON_STATE.STANDBY
   );
 
+  const generateCompleteExcelExport = () => {
+    setGenerateButtonExportAllStatus(BUTTON_STATE.PROCESSING);
+    API.generateCompleteExcelExport()
+      .then(() => setGenerateButtonExportAllStatus(BUTTON_STATE.PROCESS_STARTED))
+      .then(async () => await sleep(2000))
+      .then(() => setGenerateButtonExportAllStatus(BUTTON_STATE.STANDBY))
+      .catch(async err => {
+        console.error(`ERROR: ${err}`);
+        setGenerateButtonExportAllStatus(BUTTON_STATE.PROCESS_FAILED);
+        await sleep(2000);
+        setGenerateButtonExportAllStatus(BUTTON_STATE.STANDBY);
+      });
+  };
   const downloadCompleteExcelExport = () => {
     setButtonExportAllStatus(BUTTON_STATE.PROCESSING);
     API.getCompleteExport()
@@ -32,6 +49,12 @@ const TieringExports = () => {
   return (
     <>
       <EqualColumns>
+        <DownloadButton
+          title="Generate Complete Tiering Table Export"
+          downloadButtonOnClick={generateCompleteExcelExport}
+          color="is-warning"
+          status={buttonGenerateExportAllStatus}
+        />
         <DownloadButton
           title="Export Complete Tiering Table"
           downloadButtonOnClick={downloadCompleteExcelExport}

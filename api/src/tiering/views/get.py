@@ -35,6 +35,7 @@ LOGGER = logging.getLogger(__name__)
 
 NUM_MIN_DELAY = 1
 GET_UNMAPPED_DIVISIONS_JOB_NAME = "get_unmapped_divisions"
+TMP_DIR = "/tmp/"
 
 
 @csrf_exempt
@@ -196,7 +197,7 @@ def get_crm_mapping_export(request):
 
     writer.save()
 
-    return create_file_download_http_response(TMP_FILE_NAME)
+    return create_file_download_http_response(TMP_DIR, TMP_FILE_NAME[5:])
 
 
 @job_decorator("default")

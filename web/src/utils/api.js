@@ -45,6 +45,8 @@ const api = {
       DELETE_PROJECT: "/score_calculator/v1/delete_project",
       CHECK_IF_PA_ACTIVE: "/score_calculator/v1/check_if_pa_active",
       CHECK_IF_CRM_ACTIVE: "/score_calculator/v1/check_if_crm_active",
+      GENERATE_COMPLETE_DATA_EXPORT:
+        "/score_calculator/v1/generate_complete_projects_export",
       COMPLETE_DATA_EXPORT: "/score_calculator/v1/get_complete_projects_export",
       UPDATE_STRATEGIC_IMPORTANCE: "/score_calculator/v1/update_strategic_importance",
       VALIDATE_STRATEGIC_IMPORTANCE:

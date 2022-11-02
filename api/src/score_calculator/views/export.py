@@ -1,10 +1,15 @@
+import os
 import json
 import logging
+import glob
+from datetime import timedelta
 
 from django.views.decorators.csrf import csrf_exempt
 from django.http import HttpResponse
 from dateutil.parser import parse
 import pandas as pd
+import django_rq
+from django_rq import job as job_decorator
 
 from reversion.models import Version
 
@@ -16,6 +21,12 @@ from dsa_auth.decorators import (
 from score_calculator.utils.revisions import query_changes_in_daterange
 from score_calculator.utils.query import filter_email_log, get_pursuit_priorities
 from score_calculator.utils.export import build_sheet_for_change_tracking
+from score_calculator.utils.export import (
+    export_complete_project_table_plus_people as generate_complete_tiering_table,
+)
+
+from tiering.settings import BASE_DIR
+
 from tiering.utils.email_utils import get_missing_program_contracts_manager
 from tiering.utils.excel_utils import autofit_columns, str_to_error
 from tiering.utils.pmo_exception import PMOException
@@ -23,11 +34,15 @@ from tiering.utils.pmo_exception import PMOException
 
 LOGGER = logging.getLogger(__name__)
 
+NUM_MIN_DELAY = 1  # Time in minutes to schedule jobs.
+COMPLETE_TIERING_TABLE_EXPORT_JOB_NAME = "complete_tiering_table_export"
+TMP_DIR = "/tmp/"
 
 # Helper ripped from CAC codebase
 # https://lnsvr0329.gcsd.harris.com:8443/bitbucket/projects/DSA/repos/common-activity-code/browse/api/src/wbs_mgmt/views/wbs_doc.py?at=refs%2Fheads%2Fdev
-def create_file_download_http_response(f):
+def create_file_download_http_response(path_to_dir, file_name):
     """ Create http response for downloading excel file"""
+    f = "".join([path_to_dir, file_name])
     if f.endswith(".xlsx") or f.endswith(".xls"):
         with open(f, "rb") as fileptr:
             response = HttpResponse(
@@ -37,7 +52,7 @@ def create_file_download_http_response(f):
                     "officedocument.spreadsheetml.sheet"
                 ),
             )
-            response["Content-Disposition"] = 'attachment; filename="%s"' % str(f[5:])
+            response["Content-Disposition"] = 'attachment; filename="%s"' % file_name
             LOGGER.info("Sending File(%s) to Client", f)
             return response
 
@@ -237,7 +252,7 @@ def get_query_export(request):
 
     LOGGER.info("Generating %s...", TMP_FILE_NAME)
 
-    return create_file_download_http_response(TMP_FILE_NAME)
+    return create_file_download_http_response(TMP_DIR, TMP_FILE_NAME[5:])
 
 
 @csrf_exempt
@@ -305,7 +320,7 @@ def get_email_log_export(request):
 
     LOGGER.info(emails_pdf)
 
-    return create_file_download_http_response(TMP_FILE_NAME)
+    return create_file_download_http_response(TMP_DIR, TMP_FILE_NAME[5:])
 
 
 @csrf_exempt
@@ -337,19 +352,79 @@ def get_missing_pm_export(request):
 
     LOGGER.info(emails_pdf)
 
-    return create_file_download_http_response(TMP_FILE_NAME)
+    return create_file_download_http_response(TMP_DIR, TMP_FILE_NAME[5:])
+
+
+@job_decorator("default")
+def complete_projects_export_wrapper():
+    """
+    Callable RQ task to call generate_complete_tiering_table()
+
+    Returns:
+    * None
+
+    """
+    try:
+        generate_complete_tiering_table()
+    except Exception as err:
+        LOGGER.error("Error in Generate Complete Tiering Table:\n%s", str(err))
+
+
+@csrf_exempt
+@use_authentication
+@tiering_admins_only
+def generate_complete_projects_export(request):
+    """
+    Schedule job to generate a new data dump of Tiering
+    table + Contract/Program/Finance Managers in the
+    background.
+    """
+
+    scheduler = django_rq.get_scheduler("default")
+
+    # Ensure that only one of these jobs is running at a time.
+    # Delete older jobs.
+    jobs = scheduler.get_jobs()
+    for job in jobs:
+        if (
+            "job_name" in job.meta
+            and job.meta["job_name"] == COMPLETE_TIERING_TABLE_EXPORT_JOB_NAME
+        ):
+            job.delete()
+
+    # Schedule new job to generate export.
+    scheduler.enqueue_in(
+        timedelta(minutes=1),
+        complete_projects_export_wrapper,
+        meta={"job_name": COMPLETE_TIERING_TABLE_EXPORT_JOB_NAME},
+    )
+
+    return HttpResponse(status=200)
 
 
 @csrf_exempt
 @use_authentication
 @tiering_admins_only
 def export_complete_project_table_plus_people(request):
-    """ Generate data dump of Tiering table + Contract/Program/Finance Managers """
+    """
+    Export data dump of Tiering table + Contract/Program/Finance Managers.
+    """
 
-    FILE_NAME = "tiering_complete_export.xlsx"
-    TMP_FILE_NAME = f"/tmp/{FILE_NAME}"
+    FILE_NAME = "tiering_complete_export*.xlsx"
+    PATH = os.path.join(BASE_DIR, "score_calculator/cron/resources/")
 
-    return create_file_download_http_response(TMP_FILE_NAME)
+    # Get a list of all the file paths in the specified directory that contain
+    # the export name.
+    file_list = glob.glob(f"{PATH}{FILE_NAME}")
+
+    # At this point, there should only be one export file since old exports
+    # should've been removed.
+    if len(file_list) > 1:
+        LOGGER.error("Error exporting data.")
+        return HttpResponse("Error exporting data.", status=500, safe=False)
+
+    file = file_list[0]
+    return create_file_download_http_response(PATH, file[37:])
 
 
 @csrf_exempt
@@ -396,4 +471,4 @@ def get_pursuit_priorities_export(request):
 
     LOGGER.info(priorities_pdf)
 
-    return create_file_download_http_response(TMP_FILE_NAME)
+    return create_file_download_http_response(TMP_DIR, TMP_FILE_NAME[5:])

@@ -109,6 +109,14 @@ export const getMissingExport = () => {
     });
 };
 
+export const generateCompleteExcelExport = () => {
+  return axios
+    .post(API.SCORE_CALCULATOR.v1.GENERATE_COMPLETE_DATA_EXPORT)
+    .then(resp => {
+      return resp;
+    });
+};
+
 export const getCompleteExport = () => {
   return axios
     .post(
