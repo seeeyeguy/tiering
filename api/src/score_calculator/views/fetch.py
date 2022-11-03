@@ -31,7 +31,6 @@ LOGGER = logging.getLogger(__name__)
 
 TMP_DIR = "/tmp/"
 
-
 ###################
 # Helper functions
 ###################

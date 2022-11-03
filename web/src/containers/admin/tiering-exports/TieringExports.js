@@ -74,7 +74,7 @@ const TieringExports = () => {
             downloadButtonOnClick={refreshCompleteTieringTableReport}
             color="is-warning"
             status={refreshButtonStatus}
-          />{" "}
+          />
           {lastUpdated ? (
             <PulledLeftItalics>{`Last updated ${lastUpdated}`}</PulledLeftItalics>
           ) : (

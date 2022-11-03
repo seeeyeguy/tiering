@@ -374,9 +374,8 @@ def refresh_complete_tiering_table_report_wrapper():
 @tiering_admins_only
 def refresh_complete_tiering_table_report(request):
     """
-    Schedule job to generate a new data dump of Tiering
-    table + Contract/Program/Finance Managers in the
-    background.
+    Schedule job refresh the complete tiering table report
+    in the background.
     """
 
     scheduler = django_rq.get_scheduler("default")
@@ -391,7 +390,7 @@ def refresh_complete_tiering_table_report(request):
         ):
             job.delete()
 
-    # Schedule new job to generate export.
+    # Schedule new job to refresh complete tiering table report.
     scheduler.enqueue_in(
         timedelta(minutes=1),
         refresh_complete_tiering_table_report_wrapper,
