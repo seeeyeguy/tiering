@@ -21,8 +21,8 @@ const TieringExports = () => {
 
   const [lastUpdated, setLastUpdated] = React.useState("");
 
-  // When page loads, fetch complete Tiering table
-  // report timestamp.
+  // When page loads, fetch Complete Tiering Table
+  // Report timestamp.
   React.useEffect(() => {
     API.fetchCompleteTieringTableReportTimestamp()
       .then(resp => resp.data)

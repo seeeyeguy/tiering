@@ -488,8 +488,12 @@ def fetch_complete_tiering_table_report_timestamp(request):
     # At this point, there should only be one export file since old exports
     # should've been removed.
     if len(file_list) > 1:
-        LOGGER.error("Error getting last updated date.")
-        return HttpResponse("Error getting last updated date.", status=500, safe=False)
+        LOGGER.error("Error getting Complete Tiering Table Report timestamp.")
+        return HttpResponse(
+            "Error getting Complete Tiering Table Report timestamp.",
+            status=500,
+            safe=False,
+        )
 
     if len(file_list) == 0:
         return JsonResponse({"last_updated": None}, safe=False)

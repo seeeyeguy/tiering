@@ -366,7 +366,7 @@ def refresh_complete_tiering_table_report_wrapper():
     try:
         generate_complete_tiering_table_report()
     except Exception as err:
-        LOGGER.error("Error in Generate Complete Tiering Table:\n%s", str(err))
+        LOGGER.error("Error in Refresh Complete Tiering Table Report:\n%s", str(err))
 
 
 @csrf_exempt
