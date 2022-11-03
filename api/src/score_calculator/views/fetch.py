@@ -495,6 +495,5 @@ def fetch_complete_tiering_table_report_timestamp(request):
         return JsonResponse({"last_updated": None}, safe=False)
 
     file_name = file_list[0]
-    return JsonResponse(
-        {"last_updated": " ".join([file_name[29:39], file_name[40:48]])}, safe=False
-    )
+    return JsonResponse({"last_updated": file_name[29:48]}, safe=False)
+

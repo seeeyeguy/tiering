@@ -27,9 +27,9 @@ const TieringExports = () => {
     API.fetchCompleteTieringTableReportTimestamp()
       .then(resp => resp.data)
       .then(resp => {
-        if (resp.lastUpdated !== null) {
+        if (resp.last_updated) {
           var timestamp = moment
-            .utc(resp.last_updated, "MM-DD-YYYY HH-mm-ss")
+            .utc(resp.last_updated, "MM-DD-YYYY_HH-mm-ss")
             .local()
             .calendar();
           setLastUpdated(timestamp);
