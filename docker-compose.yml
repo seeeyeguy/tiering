@@ -93,6 +93,8 @@ services:
             - ./api/src:/app/
             # This volume is for fixing SSL CA Certs inside the container
             - /etc/ssl/certs/ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt:ro
+            # Mount temporary directory into container
+            - /tmp/:/tmp/
 
     worker:
         image: tiering/api-dev:${USER}
@@ -135,6 +137,8 @@ services:
             - ./api/src:/app/
             # This volume is for fixing SSL CA Certs inside the container
             - /etc/ssl/certs/ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt:ro
+            # Mount temporary directory into container
+            - /tmp/:/tmp/
 
     scheduler:
         image: tiering/api-dev:${USER}
@@ -172,6 +176,8 @@ services:
             - ./api/src:/app/
             # This volume is for fixing SSL CA Certs inside the container
             - /etc/ssl/certs/ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt:ro
+            # Mount temporary directory into container
+            - /tmp/:/tmp/
 
     # Node-based React Webapp Development Server
     web:

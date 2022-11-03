@@ -1,16 +1,17 @@
 import React from "react";
+import moment from "moment";
 import { EqualColumns } from "@pmo-common/react-components";
 
 import { BUTTON_STATE } from "components/Button";
+import { PulledLeftItalics } from "components/StyledComponents";
 import * as API from "containers/admin/utils/api";
 import DownloadButton from "containers/admin/utils/components/DownloadButton";
 import { sleep } from "containers/admin/utils/utils";
 
 const TieringExports = () => {
-  const [
-    buttonGenerateExportAllStatus,
-    setGenerateButtonExportAllStatus,
-  ] = React.useState(BUTTON_STATE.STANDBY);
+  const [refreshButtonStatus, setRefreshButtonStatus] = React.useState(
+    BUTTON_STATE.STANDBY
+  );
   const [buttonExportAllStatus, setButtonExportAllStatus] = React.useState(
     BUTTON_STATE.STANDBY
   );
@@ -18,17 +19,35 @@ const TieringExports = () => {
     BUTTON_STATE.STANDBY
   );
 
-  const generateCompleteExcelExport = () => {
-    setGenerateButtonExportAllStatus(BUTTON_STATE.PROCESSING);
-    API.generateCompleteExcelExport()
-      .then(() => setGenerateButtonExportAllStatus(BUTTON_STATE.PROCESS_STARTED))
+  const [lastUpdated, setLastUpdated] = React.useState("");
+
+  // When page loads, fetch complete Tiering table
+  // report timestamp.
+  React.useEffect(() => {
+    API.fetchCompleteTieringTableReportTimestamp()
+      .then(resp => resp.data)
+      .then(resp => {
+        if (resp.lastUpdated !== null) {
+          var timestamp = moment
+            .utc(resp.last_updated, "MM-DD-YYYY HH-mm-ss")
+            .local()
+            .calendar();
+          setLastUpdated(timestamp);
+        }
+      });
+  }, []);
+
+  const refreshCompleteTieringTableReport = () => {
+    setRefreshButtonStatus(BUTTON_STATE.PROCESSING);
+    API.refreshCompleteTieringTableReport()
+      .then(() => setRefreshButtonStatus(BUTTON_STATE.PROCESS_STARTED))
       .then(async () => await sleep(2000))
-      .then(() => setGenerateButtonExportAllStatus(BUTTON_STATE.STANDBY))
+      .then(() => setRefreshButtonStatus(BUTTON_STATE.STANDBY))
       .catch(async err => {
         console.error(`ERROR: ${err}`);
-        setGenerateButtonExportAllStatus(BUTTON_STATE.PROCESS_FAILED);
+        setRefreshButtonStatus(BUTTON_STATE.PROCESS_FAILED);
         await sleep(2000);
-        setGenerateButtonExportAllStatus(BUTTON_STATE.STANDBY);
+        setRefreshButtonStatus(BUTTON_STATE.STANDBY);
       });
   };
   const downloadCompleteExcelExport = () => {
@@ -49,12 +68,19 @@ const TieringExports = () => {
   return (
     <>
       <EqualColumns>
-        <DownloadButton
-          title="Generate Complete Tiering Table Export"
-          downloadButtonOnClick={generateCompleteExcelExport}
-          color="is-warning"
-          status={buttonGenerateExportAllStatus}
-        />
+        <>
+          <DownloadButton
+            title="Refresh Complete Tiering Table Report"
+            downloadButtonOnClick={refreshCompleteTieringTableReport}
+            color="is-warning"
+            status={refreshButtonStatus}
+          />{" "}
+          {lastUpdated ? (
+            <PulledLeftItalics>{`Last updated ${lastUpdated}`}</PulledLeftItalics>
+          ) : (
+            ""
+          )}
+        </>
         <DownloadButton
           title="Export Complete Tiering Table"
           downloadButtonOnClick={downloadCompleteExcelExport}

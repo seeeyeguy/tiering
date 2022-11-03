@@ -92,14 +92,19 @@ urlpatterns = [
         "get_email_log_export", views.get_email_log_export, name="get_email_log_export"
     ),
     path_generator(
-        "generate_complete_projects_export",
-        views.generate_complete_projects_export,
-        name="generate_complete_projects_export",
+        "refresh_complete_tiering_table_report",
+        views.refresh_complete_tiering_table_report,
+        name="refresh_complete_tiering_table_report",
     ),
     path_generator(
         "get_complete_projects_export",
         views.export_complete_project_table_plus_people,
         name="get_complete_projects_export",
+    ),
+    path_generator(
+        "fetch_complete_tiering_table_report_timestamp",
+        views.fetch_complete_tiering_table_report_timestamp,
+        name="fetch_complete_tiering_table_report_timestamp",
     ),
     path_generator(
         "validate_partial_project",

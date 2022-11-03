@@ -45,9 +45,11 @@ const api = {
       DELETE_PROJECT: "/score_calculator/v1/delete_project",
       CHECK_IF_PA_ACTIVE: "/score_calculator/v1/check_if_pa_active",
       CHECK_IF_CRM_ACTIVE: "/score_calculator/v1/check_if_crm_active",
-      GENERATE_COMPLETE_DATA_EXPORT:
-        "/score_calculator/v1/generate_complete_projects_export",
+      REFRESH_COMPLETE_TIERING_TABLE_REPORT:
+        "/score_calculator/v1/refresh_complete_tiering_table_report",
       COMPLETE_DATA_EXPORT: "/score_calculator/v1/get_complete_projects_export",
+      FETCH_COMPLETE_TIERING_TABLE_REPORT_TIMESTAMP:
+        "/score_calculator/v1/fetch_complete_tiering_table_report_timestamp",
       UPDATE_STRATEGIC_IMPORTANCE: "/score_calculator/v1/update_strategic_importance",
       VALIDATE_STRATEGIC_IMPORTANCE:
         "/score_calculator/v1/validate_strategic_importance",
