@@ -478,6 +478,7 @@ def fetch_project_id(request):
 @use_authentication
 @tiering_admins_only
 def fetch_complete_tiering_table_report_timestamp(request):
+    """ Get the timestamp of the generated complete tiering table report. """
     FILE_NAME = "tiering_complete_export*.xlsx"
     PATH = os.path.join(BASE_DIR, TMP_DIR)
 
@@ -498,4 +499,3 @@ def fetch_complete_tiering_table_report_timestamp(request):
     return JsonResponse(
         {"last_updated": " ".join([file_name[29:39], file_name[40:48]])}, safe=False
     )
-
