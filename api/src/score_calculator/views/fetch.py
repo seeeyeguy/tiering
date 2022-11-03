@@ -500,4 +500,3 @@ def fetch_complete_tiering_table_report_timestamp(request):
 
     file_name = file_list[0]
     return JsonResponse({"last_updated": file_name[29:48]}, safe=False)
-
