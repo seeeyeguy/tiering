@@ -24,9 +24,8 @@ from score_calculator.utils.export import build_sheet_for_change_tracking
 from score_calculator.utils.export import (
     export_complete_project_table_plus_people as generate_complete_tiering_table_report,
 )
-
+from score_calculator.utils.export import generate_summarized_project_table
 from tiering.settings import BASE_DIR
-
 from tiering.utils.email_utils import get_missing_program_contracts_manager
 from tiering.utils.excel_utils import autofit_columns, str_to_error
 from tiering.utils.pmo_exception import PMOException
@@ -423,6 +422,27 @@ def export_complete_project_table_plus_people(request):
 
     TMP_FILE_NAME = file_list[0]
     return create_file_download_http_response(TMP_FILE_NAME)
+
+
+@csrf_exempt
+@use_authentication
+@tiering_admins_only
+def export_summarized_project_table(request):
+    """
+    Generate paired down export of Tiering table for active Programs only with fewer
+    columns.
+    """
+
+    FILE_NAME = "tiering_summarized_export.xlsx"
+
+    try:
+        generate_summarized_project_table()
+    except Exception as err:
+        LOGGER.error(
+            "Error occurred when trying to generate summarized project table: %s", err
+        )
+
+    return create_file_download_http_response(TMP_DIR, FILE_NAME)
 
 
 @csrf_exempt

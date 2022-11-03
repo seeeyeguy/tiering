@@ -149,6 +149,30 @@ export const fetchCompleteTieringTableReportTimestamp = () => {
     });
 };
 
+export const getSummarizedExport = () => {
+  return axios
+    .post(
+      API.SCORE_CALCULATOR.v1.SUMMARIZED_DATA_EXPORT,
+      {},
+      {
+        responseType: "blob",
+      }
+    )
+    .catch(resp => conditionallyRedirect(resp))
+    .then(resp => {
+      const filename = resp.headers["content-disposition"]
+        .split("filename=")[1]
+        .replace(/"/g, "");
+      const blob = new Blob([resp.data], {
+        type: "application/vnd.ms-excel;charset=utf-8",
+      });
+      saveAs(blob, filename);
+    })
+    .catch(err => {
+      console.log(err);
+    });
+};
+
 export const getPursuitPrioritesExport = () => {
   console.log("--- GET PURSUIT PRIORITIES EXPORT ---");
 

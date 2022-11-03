@@ -18,6 +18,9 @@ const TieringExports = () => {
   const [buttonMissingStatus, setButtonMissingStatus] = React.useState(
     BUTTON_STATE.STANDBY
   );
+  const [buttonSummarizedStatus, setbuttonSummarizedStatus] = React.useState(
+    BUTTON_STATE.STANDBY
+  );
 
   const [lastUpdated, setLastUpdated] = React.useState("");
 
@@ -64,6 +67,13 @@ const TieringExports = () => {
       .then(async () => await sleep(200))
       .then(() => setButtonMissingStatus(BUTTON_STATE.STANDBY));
   };
+  const downloadSummarizedExcelExport = () => {
+    setbuttonSummarizedStatus(BUTTON_STATE.PROCESS_STARTED);
+    API.getSummarizedExport()
+      .then(() => setbuttonSummarizedStatus(BUTTON_STATE.DOWNLOAD_COMPLETE))
+      .then(async () => await sleep(1000))
+      .then(() => setbuttonSummarizedStatus(BUTTON_STATE.STANDBY));
+  };
 
   return (
     <>
@@ -86,11 +96,18 @@ const TieringExports = () => {
           color="is-warning"
           status={buttonExportAllStatus}
         />
+      </EqualColumns>
+      <EqualColumns>
         <DownloadButton
           title="Export Missing Contact Info"
           color="is-info"
           downloadButtonOnClick={downloadMissingExcelExport}
           status={buttonMissingStatus}
+        />
+        <DownloadButton
+          title="Export Summarized Tiering Table"
+          downloadButtonOnClick={downloadSummarizedExcelExport}
+          status={buttonSummarizedStatus}
         />
       </EqualColumns>
     </>

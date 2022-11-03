@@ -331,3 +331,161 @@ def export_complete_project_table_plus_people():
         "Export complete tiering table script ran at %s.",
         datetime.now().astimezone(timezone("EST")).strftime("%m-%d-%Y %I %M%p %Z"),
     )
+
+
+def summarize_export_columns(project_group_df):
+    """ Copy specific program columns and rename them for summarized excel export. """
+
+    summarized_columns = {
+        "Tiering tool entry": "Tiering tool entry",
+        "pa_number": "PA Number",
+        "proj_description": "Description",
+        "auto_tier": "Estimated Tier",
+        "calculated_tier": "Calculated Tier",
+        "final_tier": "Final Tier",
+        "proposed_tier": "Proposed Tier",
+        "proposed_tier_justification": "Justification for Override",
+        "override_tier": "Override Tier",
+        "segment": "Segment",
+        "sector": "Sector",
+        "division": "Division",
+        "program_manager": "PM",
+        "last_edited_at": "Last Edited",
+    }
+
+    # Create hyperlink column before copying dataframe
+    project_group_df = make_hyperlink_column(project_group_df)
+
+    # Create copy of dataframe with only summarized excel columns
+    # Note: We are not using copy(deep=True), so modifications to this dataframe will
+    # be reflected in the original dataframe (project_group_df).
+    summarized_project_df = project_group_df[summarized_columns.keys()].copy()
+
+    # Rename columns to not be Project Table field names
+    summarized_project_df = summarized_project_df.rename(columns=summarized_columns)
+
+    return summarized_project_df
+
+
+def apply_summarized_highlight(workbook, worksheet, summarized_project_df):
+    """
+    Apply highlight formatting to "Final Tier" and "Last Edited At" columns of the
+    summarized tiering excel export.
+    """
+
+    # Set up highlight formatting for Final Tier column.
+    final_tier_highlight = workbook.add_format({"pattern": 1, "border": 1})
+    final_tier_highlight.set_font_color("brown")
+    final_tier_highlight.set_bg_color("#FFCCCB")  # light red
+
+    final_tier_row_index = 1
+    final_tier_column_index = summarized_project_df.columns.get_loc("Final Tier")
+
+    # Iterate through each value of the Final Tier column.
+    for final_tier in summarized_project_df["Final Tier"]:
+        # If current cell is NaN, change value to "Not Tiered" and apply highlight.
+        if pd.isna(final_tier):
+            cell = xl_rowcol_to_cell(final_tier_row_index, final_tier_column_index)
+            worksheet.write(cell, "Not Tiered", final_tier_highlight)
+
+        final_tier_row_index += 1
+
+    # Set up highlight formatting for Last Edited At column.
+    # There needs to be separate formatting for each highlight or changes to the format
+    # will overwrite current highlighting settings.
+    last_edited_highlight_red = workbook.add_format({"pattern": 1, "border": 1})
+    last_edited_highlight_red.set_bg_color("red")
+
+    last_edited_highlight_yellow = workbook.add_format({"pattern": 1, "border": 1})
+    last_edited_highlight_yellow.set_bg_color("yellow")
+
+    last_edited_highlight_green = workbook.add_format({"pattern": 1, "border": 1})
+    last_edited_highlight_green.set_bg_color("green")
+
+    today = datetime.now().astimezone(timezone("UTC"))
+    last_edited_row_index = 1
+    last_edited_column_index = summarized_project_df.columns.get_loc("Last Edited")
+
+    # Iterate through each value of the Last Edited column.
+    for last_edited_date in summarized_project_df["Last Edited"]:
+        date_difference = (today - last_edited_date).days
+        cell = xl_rowcol_to_cell(last_edited_row_index, last_edited_column_index)
+
+        # Depending on how old the last_edited_date is, apply corresponding highlight.
+        if date_difference >= 365:
+            worksheet.write(
+                cell, last_edited_date.strftime("%Y-%m-%d"), last_edited_highlight_red
+            )
+        elif 300 <= date_difference < 365:
+            worksheet.write(
+                cell,
+                last_edited_date.strftime("%Y-%m-%d"),
+                last_edited_highlight_yellow,
+            )
+        else:
+            worksheet.write(
+                cell, last_edited_date.strftime("%Y-%m-%d"), last_edited_highlight_green
+            )
+
+        last_edited_row_index += 1
+
+
+def build_summarized_sheet(project_group, sheet_name, writer):
+    """ Build a sheet from a group of active programs for summarized export. """
+
+    # Form dataframe.
+    project_group_df = pd.DataFrame(project_group)
+
+    # Pair down dataframe to only have certain columns.
+    summarized_project_df = summarize_export_columns(project_group_df)
+
+    # Create sheet.
+    summarized_project_df.to_excel(writer, sheet_name=sheet_name, index=False)
+
+    workbook = writer.book
+    worksheet = writer.sheets[sheet_name]
+
+    # Apply cell updates and highlights to Calculated Tier and Last Edited columns.
+    apply_summarized_highlight(workbook, worksheet, summarized_project_df)
+
+    # Auto fit columns.
+    autofit_columns(summarized_project_df, worksheet, workbook)
+
+
+def generate_summarized_project_table():
+    """
+    Generate paired down export of Tiering table for active Programs with fewer
+    columns.
+    """
+
+    FILE_NAME = "tiering_summarized_export.xlsx"
+    TMP_FILE_NAME = f"/tmp/{FILE_NAME}"
+
+    active_programs = ProjectTable.objects.filter(project_type="Pgm", is_active=True)
+
+    active_programs_list = []
+
+    LOGGER.info(
+        "Getting project data for %d active programs...", active_programs.count()
+    )
+
+    for project in active_programs:
+        p_dict = project.__dict__
+        active_programs_list.append(p_dict)
+
+    # pylint: disable=abstract-class-instantiated
+    writer = pd.ExcelWriter(
+        TMP_FILE_NAME,
+        engine="xlsxwriter",
+        options={"remove_timezone": True, "nan_inf_to_errors": True},
+    )
+
+    # Build sheet for summarized export for active programs.
+    build_summarized_sheet(active_programs_list, "Program Active", writer)
+
+    writer.save()
+
+    LOGGER.info(
+        "Export summarized tiering table script ran at %s.",
+        datetime.now().astimezone(timezone("EST")).strftime("%m-%d-%Y %I %M%p %Z"),
+    )
