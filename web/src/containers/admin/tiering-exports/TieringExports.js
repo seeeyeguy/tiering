@@ -67,20 +67,19 @@ const TieringExports = () => {
 
   return (
     <>
+      {lastUpdated ? (
+        <PulledLeftItalics>{`Export Table last updated ${lastUpdated}`}</PulledLeftItalics>
+      ) : (
+        ""
+      )}
+      <br />
       <EqualColumns>
-        <>
-          <DownloadButton
-            title="Refresh Complete Tiering Table Report"
-            downloadButtonOnClick={refreshCompleteTieringTableReport}
-            color="is-warning"
-            status={refreshButtonStatus}
-          />
-          {lastUpdated ? (
-            <PulledLeftItalics>{`Last updated ${lastUpdated}`}</PulledLeftItalics>
-          ) : (
-            ""
-          )}
-        </>
+        <DownloadButton
+          title="Refresh Complete Tiering Table Report"
+          downloadButtonOnClick={refreshCompleteTieringTableReport}
+          color="is-warning"
+          status={refreshButtonStatus}
+        />
         <DownloadButton
           title="Export Complete Tiering Table"
           downloadButtonOnClick={downloadCompleteExcelExport}
