@@ -279,7 +279,6 @@ const ProjectInfo = ({
 
   React.useEffect(() => {
     if (projectType === PROJECT_TYPE.PROGRAM) {
-      console.log(toggleState);
       checkIfPAActive(paNumber, segment).then(resp => {
         setActivityButtonLocked(resp.is_active_locked);
         if (resp.is_active !== null) {
@@ -291,7 +290,6 @@ const ProjectInfo = ({
 
   React.useEffect(() => {
     if (projectType === PROJECT_TYPE.PROPOSAL) {
-      console.log(toggleState);
       checkIfCRMActive(opCrmID).then(resp => {
         setActivityButtonLocked(resp.is_active_locked);
         if (resp.is_active !== null) {
