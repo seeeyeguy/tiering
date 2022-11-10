@@ -543,7 +543,9 @@ const ProjectInfo = ({
             id="projectinfo_contract_value"
             title="Contract Value"
             hoverText={TIP.contractValueToolTip}
-            value={contractValue || "Not Specified"}
+            value={
+              contractValue ? `$${contractValue.toLocaleString()}` : "Not Specified"
+            }
             onChange={onFieldChange("contract_value")}
             debounce
             readOnly
