@@ -20,6 +20,7 @@ HOST_NAME = os.getenv("HOST_NAME")
 PORT_WEB = os.getenv("PORT_WEB")
 HYPERLINK_COLUMN = "Tiering tool entry"
 AUTO_TIER_CALCULATION_COLUMN = "Auto-Tier Calculation"
+TMP_DIR = "/tmp/"
 
 
 def build_sheet_for_change_tracking(project_group, sheet_name, columns, writer):
@@ -245,14 +246,14 @@ def export_complete_project_table_plus_people():
     """ Generate data dump of Tiering table + Contract/Program/Finance Managers """
 
     FILE_NAME = "tiering_complete_export*.xlsx"
-    PATH = os.path.join(BASE_DIR, "score_calculator/cron/resources")
+    PATH = os.path.join(BASE_DIR, TMP_DIR)
 
     # Since the export has a timestamp at the end, there's no way of replacing
     # it without knowing the exact timestamp. Also, we shouldn't leave old
     # exports in the temporary directory. For this reason, get a list of all
     # the file paths in the specified directory that contain the export name
     # and remove them (old exports).
-    file_list = glob.glob(f"{PATH}/{FILE_NAME}")
+    file_list = glob.glob(f"{PATH}{FILE_NAME}")
 
     # Iterate over the list of file paths found and remove each file. These are
     # old exports that we need to remove.
@@ -265,7 +266,7 @@ def export_complete_project_table_plus_people():
     curr_date = datetime.now()
     curr_date_formatted = curr_date.strftime("%m-%d-%Y_%H-%M-%S")
     FILE_NAME = f"tiering_complete_export_{curr_date_formatted}.xlsx"
-    PATH = os.path.join(BASE_DIR, "score_calculator/cron/resources", FILE_NAME)
+    PATH = os.path.join(BASE_DIR, TMP_DIR, FILE_NAME)
 
     all_projects = ProjectTable.objects.all()
 

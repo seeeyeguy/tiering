@@ -101,6 +101,14 @@ export const FloatRightAnchor = styled.a`
   float: right;
 `;
 
+export const PulledLeftItalics = styled.div`
+  padding-top: 0.2em;
+  font-style: italic;
+  width: 100%;
+  color: var(--color-medium-grey-lightest);
+  text-align: left;
+`;
+
 export const PulledRightItalics = styled.div`
   padding-top: 0.2em;
   font-style: italic;

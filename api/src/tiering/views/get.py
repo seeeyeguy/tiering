@@ -197,7 +197,7 @@ def get_crm_mapping_export(request):
 
     writer.save()
 
-    return create_file_download_http_response(TMP_DIR, TMP_FILE_NAME[5:])
+    return create_file_download_http_response(TMP_FILE_NAME)
 
 
 @job_decorator("default")

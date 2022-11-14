@@ -1,5 +1,7 @@
+import os
 import logging
 import json
+import glob
 from functools import cmp_to_key
 
 from django.forms.models import model_to_dict
@@ -23,8 +25,11 @@ from tiering.utils.tabletools import get_unique
 from tiering.utils.pmeo_utils import get_pmeo_fields
 from tiering.utils.crm_utils import get_crm_data
 
+from tiering.settings import BASE_DIR
+
 LOGGER = logging.getLogger(__name__)
 
+TMP_DIR = "/tmp/"
 
 ###################
 # Helper functions
@@ -466,3 +471,32 @@ def fetch_project_id(request):
         return JsonResponse(data={})
 
     return None
+
+
+@csrf_exempt
+@use_authentication
+@tiering_admins_only
+def fetch_complete_tiering_table_report_timestamp(request):
+    """ Get the timestamp of the generated complete tiering table report. """
+    FILE_NAME = "tiering_complete_export*.xlsx"
+    PATH = os.path.join(BASE_DIR, TMP_DIR)
+
+    # Get a list of all the file paths in the specified directory that contain
+    # the export name.
+    file_list = glob.glob(f"{PATH}{FILE_NAME}")
+
+    # At this point, there should only be one export file since old exports
+    # should've been removed.
+    if len(file_list) > 1:
+        LOGGER.error("Error getting Complete Tiering Table Report timestamp.")
+        return HttpResponse(
+            "Error getting Complete Tiering Table Report timestamp.",
+            status=500,
+            safe=False,
+        )
+
+    if len(file_list) == 0:
+        return JsonResponse({"last_updated": None}, safe=False)
+
+    file_name = file_list[0]
+    return JsonResponse({"last_updated": file_name[29:48]}, safe=False)
