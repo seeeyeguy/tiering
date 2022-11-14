@@ -13,15 +13,15 @@ import {
   checkIfPAActive,
   checkIfCRMActive,
 } from "containers/score-calculator/calculator/api";
-import * as TIP from "./ToolTipText";
-import { Select, InputField, InfoField } from "../../../components/StyledComponents";
-import { PROJECT_TYPE } from "./CostFields";
-import { isNonNil, makeSelectOptions } from "../../../utils/fieldHelpers";
-import IsActiveToggle from "./IsActiveToggle";
-import SegmentSectorDivisionMapping from "./resources/segmentSectorDivisionMapping.json";
-import SelectProjectModal from "./SelectProjectModal";
-import CreateNewProjectModal from "./CreateNewProjectModal";
-import { GetIsAdmin } from "../../api";
+import * as TIP from "containers/score-calculator/calculator/ToolTipText";
+import { Select, InputField, InfoField } from "components/StyledComponents";
+import { PROJECT_TYPE } from "containers/score-calculator/calculator/CostFields";
+import { isNonNil, makeSelectOptions } from "utils/fieldHelpers";
+import IsActiveToggle from "containers/score-calculator/calculator/IsActiveToggle";
+import SegmentSectorDivisionMapping from "containers/score-calculator/calculator/resources/segmentSectorDivisionMapping.json";
+import SelectProjectModal from "containers/score-calculator/calculator/SelectProjectModal";
+import CreateNewProjectModal from "containers/score-calculator/calculator/CreateNewProjectModal";
+import { GetIsAdmin } from "containers/api";
 
 const DeleteButton = styled.button`
   position: absolute !important;
@@ -278,21 +278,25 @@ const ProjectInfo = ({
   }, []);
 
   React.useEffect(() => {
-    checkIfPAActive(paNumber, segment).then(resp => {
-      setActivityButtonLocked(resp.is_active_locked);
-      if (resp.is_active !== null) {
-        setActive(resp.is_active);
-      }
-    });
+    if (projectType === PROJECT_TYPE.PROGRAM) {
+      checkIfPAActive(paNumber, segment).then(resp => {
+        setActivityButtonLocked(resp.is_active_locked);
+        if (resp.is_active !== null) {
+          setActive(resp.is_active);
+        }
+      });
+    }
   }, [paNumber, segment]);
 
   React.useEffect(() => {
-    checkIfCRMActive(opCrmID).then(resp => {
-      setActivityButtonLocked(resp.is_active_locked);
-      if (resp.is_active !== null) {
-        setActive(resp.is_active);
-      }
-    });
+    if (projectType === PROJECT_TYPE.PROPOSAL) {
+      checkIfCRMActive(opCrmID).then(resp => {
+        setActivityButtonLocked(resp.is_active_locked);
+        if (resp.is_active !== null) {
+          setActive(resp.is_active);
+        }
+      });
+    }
   }, [opCrmID]);
 
   return (
