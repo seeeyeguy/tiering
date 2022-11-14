@@ -109,9 +109,9 @@ export const getMissingExport = () => {
     });
 };
 
-export const generateCompleteExcelExport = () => {
+export const refreshCompleteTieringTableReport = () => {
   return axios
-    .post(API.SCORE_CALCULATOR.v1.GENERATE_COMPLETE_DATA_EXPORT)
+    .post(API.SCORE_CALCULATOR.v1.REFRESH_COMPLETE_TIERING_TABLE_REPORT)
     .then(resp => {
       return resp;
     });
@@ -138,6 +138,14 @@ export const getCompleteExport = () => {
     })
     .catch(err => {
       console.log(err);
+    });
+};
+
+export const fetchCompleteTieringTableReportTimestamp = () => {
+  return axios
+    .get(API.SCORE_CALCULATOR.v1.FETCH_COMPLETE_TIERING_TABLE_REPORT_TIMESTAMP)
+    .then(resp => {
+      return resp;
     });
 };
 
