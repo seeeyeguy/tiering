@@ -449,6 +449,9 @@ def export_summarized_project_table(request):
         LOGGER.error(
             "Error occurred when trying to generate summarized project table: %s", err
         )
+        return HttpResponse(
+            f"Error exporting summarized project table: {err}", status=500
+        )
 
     return create_file_download_http_response(TMP_FILE_NAME)
 
