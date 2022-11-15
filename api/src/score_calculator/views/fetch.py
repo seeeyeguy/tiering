@@ -29,6 +29,8 @@ from tiering.settings import BASE_DIR
 
 LOGGER = logging.getLogger(__name__)
 
+MODE = os.getenv("MODE", "dev")
+COMPOSE_PROJECT_NAME = os.getenv("COMPOSE_PROJECT_NAME")
 TMP_DIR = "/tmp/"
 
 ###################
@@ -478,25 +480,29 @@ def fetch_project_id(request):
 @tiering_admins_only
 def fetch_complete_tiering_table_report_timestamp(request):
     """ Get the timestamp of the generated complete tiering table report. """
-    FILE_NAME = "tiering_complete_export*.xlsx"
+
+    compose_project_formatted = COMPOSE_PROJECT_NAME.strip('"')
+    file_name_search = ""
+    if MODE == "prod":
+        file_name_search = "tiering_complete_export_*.xlsx"
+    else:
+        file_name_search = f"{compose_project_formatted}_complete_export_*.xlsx"
     PATH = os.path.join(BASE_DIR, TMP_DIR)
 
     # Get a list of all the file paths in the specified directory that contain
     # the export name.
-    file_list = glob.glob(f"{PATH}{FILE_NAME}")
+    file_list = glob.glob(f"{PATH}{file_name_search}")
 
     # At this point, there should only be one export file since old exports
     # should've been removed.
     if len(file_list) > 1:
         LOGGER.error("Error getting Complete Tiering Table Report timestamp.")
         return HttpResponse(
-            "Error getting Complete Tiering Table Report timestamp.",
-            status=500,
-            safe=False,
+            "Error getting Complete Tiering Table Report timestamp.", status=500
         )
 
     if len(file_list) == 0:
         return JsonResponse({"last_updated": None}, safe=False)
 
     file_name = file_list[0]
-    return JsonResponse({"last_updated": file_name[29:48]}, safe=False)
+    return JsonResponse({"last_updated": file_name[-24:-5]}, safe=False)

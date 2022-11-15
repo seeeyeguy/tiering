@@ -33,6 +33,7 @@ services:
       - ENV=staging
       - USE_SIGN_IN=true
       - USE_HTTPS=true
+      - COMPOSE_PROJECT_NAME=${COMPOSE_PROJECT_NAME}
       - DB_HOST=${DB_HOST}
       - DB_PASSWORD=${DB_PASSWORD}
       - PORT_DB=${PORT_DB}
@@ -88,6 +89,7 @@ services:
       - ENV=staging
       - USE_SIGN_IN=true
       - USE_HTTPS=true
+      - COMPOSE_PROJECT_NAME=${COMPOSE_PROJECT_NAME}
       - DB_HOST=${DB_HOST}
       - DB_PASSWORD=${DB_PASSWORD}
       - PORT_DB=${PORT_DB}
@@ -128,6 +130,7 @@ services:
       - ENV=staging
       - USE_SIGN_IN=true
       - USE_HTTPS=true
+      - COMPOSE_PROJECT_NAME=${COMPOSE_PROJECT_NAME}
       - DB_HOST=${DB_HOST}
       - DB_PASSWORD=${DB_PASSWORD}
       - PORT_DB=${PORT_DB}

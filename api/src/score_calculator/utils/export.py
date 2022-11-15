@@ -18,6 +18,7 @@ LOGGER = logging.getLogger(__name__)
 MODE = os.getenv("MODE", "dev")
 HOST_NAME = os.getenv("HOST_NAME")
 PORT_WEB = os.getenv("PORT_WEB")
+COMPOSE_PROJECT_NAME = os.getenv("COMPOSE_PROJECT_NAME")
 HYPERLINK_COLUMN = "Tiering tool entry"
 AUTO_TIER_CALCULATION_COLUMN = "Auto-Tier Calculation"
 TMP_DIR = "/tmp/"
@@ -245,15 +246,31 @@ def build_sheet(project_group, sheet_name, writer):
 def export_complete_project_table_plus_people():
     """ Generate data dump of Tiering table + Contract/Program/Finance Managers """
 
-    FILE_NAME = "tiering_complete_export*.xlsx"
-    PATH = os.path.join(BASE_DIR, TMP_DIR)
+    file_name = ""
+    file_name_search = ""
+    compose_project_formatted = COMPOSE_PROJECT_NAME.strip('"')
+
+    curr_date = datetime.now()
+    curr_date_formatted = curr_date.strftime("%m-%d-%Y_%H-%M-%S")
+
+    if MODE == "prod":
+        file_name = f"tiering_complete_export_{curr_date_formatted}.xlsx"
+        file_name_search = "tiering_complete_export_*.xlsx"
+    else:
+        file_name = (
+            f"{compose_project_formatted}_complete_export_{curr_date_formatted}.xlsx"
+        )
+        file_name_search = f"{compose_project_formatted}_complete_export_*.xlsx"
+
+    PATH = os.path.join(BASE_DIR, TMP_DIR, file_name)
+    SEARCH_PATH = os.path.join(BASE_DIR, TMP_DIR, file_name_search)
 
     # Since the export has a timestamp at the end, there's no way of replacing
     # it without knowing the exact timestamp. Also, we shouldn't leave old
     # exports in the temporary directory. For this reason, get a list of all
     # the file paths in the specified directory that contain the export name
     # and remove them (old exports).
-    file_list = glob.glob(f"{PATH}{FILE_NAME}")
+    file_list = glob.glob(f"{SEARCH_PATH}")
 
     # Iterate over the list of file paths found and remove each file. These are
     # old exports that we need to remove.
@@ -262,11 +279,6 @@ def export_complete_project_table_plus_people():
             os.remove(file_path)
         except Exception as err:
             LOGGER.exception("Error while deleting old export: %s", str(err))
-
-    curr_date = datetime.now()
-    curr_date_formatted = curr_date.strftime("%m-%d-%Y_%H-%M-%S")
-    FILE_NAME = f"tiering_complete_export_{curr_date_formatted}.xlsx"
-    PATH = os.path.join(BASE_DIR, TMP_DIR, FILE_NAME)
 
     all_projects = ProjectTable.objects.all()
 
@@ -390,7 +402,7 @@ def apply_summarized_highlight(workbook, worksheet, summarized_project_df):
 
         final_tier_row_index += 1
 
-    # Set up highlight formatting for Last Edited At column.
+    # Set up highlight formatting for Last Edited column.
     # There needs to be separate formatting for each highlight or changes to the format
     # will overwrite current highlighting settings.
     last_edited_highlight_red = workbook.add_format({"pattern": 1, "border": 1})
@@ -459,7 +471,7 @@ def generate_summarized_project_table():
     """
 
     FILE_NAME = "tiering_summarized_export.xlsx"
-    TMP_FILE_NAME = f"/tmp/{FILE_NAME}"
+    TMP_FILE_NAME = f"{TMP_DIR}{FILE_NAME}"
 
     active_programs = ProjectTable.objects.filter(project_type="Pgm", is_active=True)
 

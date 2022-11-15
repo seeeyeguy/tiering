@@ -24,6 +24,7 @@ ENV = os.getenv("ENV") or ""
 
 SECRET_KEY = os.getenv("SECRET_KEY", "a_bad_key")
 ALLOWED_HOSTS = ["0.0.0.0", "uspby1lnhdped04.gcsd.harris.com", "uspby1lnhdped04", "api"]
+COMPOSE_PROJECT_NAME = os.getenv("COMPOSE_PROJECT_NAME")
 HOST_NAME = os.getenv("HOST_NAME")
 PORT_WEB = os.getenv("PORT_WEB")
 PORT_API = os.getenv("PORT_API")
