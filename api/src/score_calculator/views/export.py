@@ -24,9 +24,8 @@ from score_calculator.utils.export import build_sheet_for_change_tracking
 from score_calculator.utils.export import (
     export_complete_project_table_plus_people as generate_complete_tiering_table_report,
 )
-
+from score_calculator.utils.export import generate_summarized_project_table
 from tiering.settings import BASE_DIR
-
 from tiering.utils.email_utils import get_missing_program_contracts_manager
 from tiering.utils.excel_utils import autofit_columns, str_to_error
 from tiering.utils.pmo_exception import PMOException
@@ -34,6 +33,8 @@ from tiering.utils.pmo_exception import PMOException
 
 LOGGER = logging.getLogger(__name__)
 
+MODE = os.getenv("MODE", "dev")
+COMPOSE_PROJECT_NAME = os.getenv("COMPOSE_PROJECT_NAME")
 NUM_MIN_DELAY = 1  # Time in minutes to schedule jobs.
 REFRESH_COMPLETE_TIERING_TABLE_REPORT_JOB_NAME = "refresh_complete_tiering_table_report"
 TMP_DIR = "/tmp/"
@@ -408,20 +409,50 @@ def export_complete_project_table_plus_people(request):
     Export data dump of Tiering table + Contract/Program/Finance Managers.
     """
 
-    FILE_NAME = "tiering_complete_export*.xlsx"
+    file_name_search = ""
+    compose_project_formatted = COMPOSE_PROJECT_NAME.strip('"')
     PATH = os.path.join(BASE_DIR, TMP_DIR)
+
+    if MODE == "prod":
+        file_name_search = "tiering_complete_export_*.xlsx"
+    else:
+        file_name_search = f"{compose_project_formatted}_complete_export_*.xlsx"
 
     # Get a list of all the file paths in the specified directory that contain
     # the export name.
-    file_list = glob.glob(f"{PATH}{FILE_NAME}")
+    file_list = glob.glob(f"{PATH}{file_name_search}")
 
     # At this point, there should only be one export file since old exports
     # should've been removed.
     if len(file_list) > 1:
         LOGGER.error("Error exporting data.")
-        return HttpResponse("Error exporting data.", status=500, safe=False)
+        return HttpResponse("Error exporting data.", status=500)
 
-    TMP_FILE_NAME = file_list[0]
+    export_file = file_list[0]
+    return create_file_download_http_response(export_file)
+
+
+@csrf_exempt
+@use_authentication
+@tiering_admins_only
+def export_summarized_project_table(request):
+    """
+    Generate paired down export of Tiering table for active Programs only with fewer
+    columns.
+    """
+
+    TMP_FILE_NAME = f"{TMP_DIR}tiering_summarized_export.xlsx"
+
+    try:
+        generate_summarized_project_table()
+    except Exception as err:
+        LOGGER.error(
+            "Error occurred when trying to generate summarized project table: %s", err
+        )
+        return HttpResponse(
+            f"Error exporting summarized project table: {err}", status=500
+        )
+
     return create_file_download_http_response(TMP_FILE_NAME)
 
 

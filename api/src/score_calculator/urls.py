@@ -107,6 +107,11 @@ urlpatterns = [
         name="fetch_complete_tiering_table_report_timestamp",
     ),
     path_generator(
+        "export_summarized_project_table",
+        views.export_summarized_project_table,
+        name="export_summarized_project_table",
+    ),
+    path_generator(
         "validate_partial_project",
         views.validate_partial_project,
         name="validate_partial_project",

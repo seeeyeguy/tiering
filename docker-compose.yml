@@ -49,6 +49,7 @@ services:
             - ENV=dev
             - USE_SIGN_IN=false
             - USE_HTTPS=false
+            - COMPOSE_PROJECT_NAME=${COMPOSE_PROJECT_NAME}
             - PORT_DB=${PORT_DB}
             - DB_USER=${DB_USER}
             - DB_NAME=${DB_NAME}
@@ -109,6 +110,7 @@ services:
             - ENV=dev
             - USE_SIGN_IN=false
             - USE_HTTPS=false
+            - COMPOSE_PROJECT_NAME=${COMPOSE_PROJECT_NAME}
             - PORT_DB=${PORT_DB}
             - DB_USER=${DB_USER}
             - DB_NAME=${DB_NAME}
@@ -153,6 +155,7 @@ services:
             - ENV=dev
             - USE_SIGN_IN=false
             - USE_HTTPS=false
+            - COMPOSE_PROJECT_NAME=${COMPOSE_PROJECT_NAME}
             - PORT_DB=${PORT_DB}
             - DB_USER=${DB_USER}
             - DB_NAME=${DB_NAME}
