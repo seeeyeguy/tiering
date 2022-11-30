@@ -1,7 +1,7 @@
 from django.db import models
 
 
-class PMEOMDTieringMapping(models):
+class PMEOMDTieringMapping(models.Model):
     """Schema of PMEOMDTieringMappingTable, which maps CRM
     values to Tiering UI values. """
 
