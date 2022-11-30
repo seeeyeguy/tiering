@@ -162,8 +162,7 @@ class ProjectTable(models.Model):
                 self.segment = set_value(self.segment, pmeo_object.segment)
                 self.sector = set_value(self.sector, pmeo_object.sector)
                 self.division = set_value(
-                    self.division,
-                    get_mapped_division(pmeo_object.division)
+                    self.division, get_mapped_division(pmeo_object.division)
                 )
                 self.business_unit = set_value(self.business_unit, pmeo_object.business)
                 self.contract_type = set_value(

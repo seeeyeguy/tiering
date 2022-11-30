@@ -216,6 +216,7 @@ def get_business_unit(pa_number: str) -> str:
         business_unit = "Not Specified"
     return business_unit
 
+
 def get_mapped_division(division: str) -> str:
     """
     Given a division, return the corresponding
