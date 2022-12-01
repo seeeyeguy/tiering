@@ -2,10 +2,10 @@ from django.db import models
 
 
 class PMEOMDTieringMapping(models.Model):
-    """Schema of PMEOMDTieringMappingTable, which maps CRM
+    """Schema of PMEOMDTieringMappingTable, which maps PMEO
     values to Tiering UI values. """
 
-    pmeo_field = models.CharField(max_legnth=50)
+    pmeo_field = models.CharField(max_length=50)
     pmeo_value = models.TextField()
     tiering_ui_value = models.TextField
 

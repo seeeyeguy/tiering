@@ -13,10 +13,10 @@ CONTRACT_TYPE = {
     "9 - Fixed Price (or IRAD)": ["FP", "FFP", "FPAF", "FPI", "FPIF", "FPLOE", "PROGM"],
 }
 
-# UPDATED_MAPPINGS is a mapping of old and new divisions. The "old"
-# element is a deprecated division name. The "new" element is a
-# new division name. Projects with an "old" division will have their
-# value updated to that of the "new" division.
+# UPDATED_DIVISION_MAPPINGS is a mapping of old and new divisions.
+# The "old" element is a deprecated division name. The "new" element
+# is a new division name. Projects with an "old" division will have
+# their value updated to that of the "new" division.
 UPDATED_DIVISION_MAPPINGS = {
     "Release Systems & Antennas Products": "RSAT",
     "Space Superiority (Ground)": "Space Superiority",
