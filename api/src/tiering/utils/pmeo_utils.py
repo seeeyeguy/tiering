@@ -18,9 +18,12 @@ CONTRACT_TYPE = {
 # is a new division name. Projects with an "old" division will have
 # their value updated to that of the "new" division.
 UPDATED_DIVISION_MAPPINGS = {
-    "Release Systems & Antennas Products": "RSAT",
-    "Space Superiority (Ground)": "Space Superiority",
-    "Telemetry & RF": "Telemetry & RF Products",
+    "RSAT": "Release Systems & Antennas Products",
+    "Space Superiority": "Space Superiority (Ground)",
+    "Telemetry & RF Products": [
+        "Telemetry & RF",
+        "Telemetry & RF Products (San Diego)",
+    ],
 }
 
 
@@ -228,7 +231,7 @@ def get_mapped_division(division: str) -> str:
     # Intializing mapped_division to division
     mapped_division = division
 
-    for old_division_mapping, new_division_mapping in UPDATED_DIVISION_MAPPINGS.items():
+    for new_division_mapping, old_division_mapping in UPDATED_DIVISION_MAPPINGS.items():
         if division and division in old_division_mapping:
             mapped_division = new_division_mapping
 
