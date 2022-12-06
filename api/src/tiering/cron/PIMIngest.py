@@ -25,7 +25,7 @@ from tiering.utils.pmeo_utils import get_mapped_contract_type
 LOGGER = logging.getLogger(__name__)
 
 FIRST_EVER_DATE = parser.parse(
-    "06/01/2022"
+    "06/01/2020"
 )  # First date we care about PIM programs for
 VALID_SEGMENTS = ["SAS"]  # Segments we want data for
 VALID_CONTRACT_TYPES = [
