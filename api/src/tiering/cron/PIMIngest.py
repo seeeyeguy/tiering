@@ -25,7 +25,7 @@ from tiering.utils.pmeo_utils import get_mapped_contract_type
 LOGGER = logging.getLogger(__name__)
 
 FIRST_EVER_DATE = parser.parse(
-    "06/01/2020"
+    "06/01/2022"
 )  # First date we care about PIM programs for
 VALID_SEGMENTS = ["SAS"]  # Segments we want data for
 VALID_CONTRACT_TYPES = [
@@ -75,7 +75,8 @@ PA_FORMATS_TO_EXCLUDE = [
 ]  # PA formats that we want to exclude.
 SECTORS_TO_EXCLUDE = ["Space and Airborne Segment HQ"]  # Sectors we want to exclude.
 REMOVE_DIVISIONS_THAT_CONTAIN = [
-    "HQ"
+    "HQ",
+    "Other",
 ]  # Divisions that include these strings will be exluded.
 
 # PIM endpoints
