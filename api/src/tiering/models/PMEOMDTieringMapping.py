@@ -7,7 +7,7 @@ class PMEOMDTieringMapping(models.Model):
 
     pmeo_field = models.CharField(max_length=50)
     pmeo_value = models.TextField()
-    tiering_ui_value = models.TextField
+    tiering_ui_value = models.TextField()
 
     class Meta:
         """ Meta of the PMEOMDTieringMapping class. """
