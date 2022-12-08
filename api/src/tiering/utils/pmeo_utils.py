@@ -13,6 +13,19 @@ CONTRACT_TYPE = {
     "9 - Fixed Price (or IRAD)": ["FP", "FFP", "FPAF", "FPI", "FPIF", "FPLOE", "PROGM"],
 }
 
+# UPDATED_DIVISION_MAPPINGS is a mapping of old and new divisions.
+# The "old" element is a deprecated division name. The "new" element
+# is a new division name. Projects with an "old" division will have
+# their value updated to that of the "new" division.
+UPDATED_DIVISION_MAPPINGS = {
+    "RSAT": "Release Systems & Antennas Products",
+    "Space Superiority": "Space Superiority (Ground)",
+    "Telemetry & RF Products": [
+        "Telemetry & RF",
+        "Telemetry & RF Products (San Diego)",
+    ],
+}
+
 
 def get_finance_manager(pa_number: str) -> str:
     """
@@ -207,6 +220,24 @@ def get_business_unit(pa_number: str) -> str:
     return business_unit
 
 
+def get_mapped_division(division: str) -> str:
+    """
+    Given a division, return the corresponding
+    mapped_division for the Tiering UI.
+
+    Return:
+    A string for mapped_division.
+    """
+    # Intializing mapped_division to division
+    mapped_division = division
+
+    for new_division_mapping, old_division_mapping in UPDATED_DIVISION_MAPPINGS.items():
+        if division and division in old_division_mapping:
+            mapped_division = new_division_mapping
+
+    return mapped_division
+
+
 def get_contract_type(pa_number: str) -> str:
     """
     Given a pa_number, return the contract_type associated
@@ -317,7 +348,7 @@ def get_pmeo_fields(pa_number: str) -> str:
             pmeo_fields["business"] = pmeo_entry.business
             pmeo_fields["segment"] = pmeo_entry.segment
             pmeo_fields["sector"] = pmeo_entry.sector
-            pmeo_fields["division"] = pmeo_entry.division
+            pmeo_fields["division"] = get_mapped_division(pmeo_entry.division)
 
             # Date fields from PMEO entry
             pmeo_fields["start_date"] = pmeo_entry.start_dt
