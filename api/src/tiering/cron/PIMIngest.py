@@ -75,7 +75,8 @@ PA_FORMATS_TO_EXCLUDE = [
 ]  # PA formats that we want to exclude.
 SECTORS_TO_EXCLUDE = ["Space and Airborne Segment HQ"]  # Sectors we want to exclude.
 REMOVE_DIVISIONS_THAT_CONTAIN = [
-    "HQ"
+    "HQ",
+    "Other",
 ]  # Divisions that include these strings will be exluded.
 
 # PIM endpoints
