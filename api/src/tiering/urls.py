@@ -56,6 +56,21 @@ urlpatterns = [
         name="update_crm_mappings",
     ),
     path(
+        "tiering/v1/get_email_settings",
+        views.get_email_settings,
+        name="get_email_settings",
+    ),
+    path(
+        "tiering/v1/update_email_setting",
+        views.update_email_setting,
+        name="update_email_setting",
+    ),
+    path(
+        "tiering/v1/clear_email_queue",
+        views.clear_email_queue,
+        name="clear_email_queue",
+    ),
+    path(
         "tiering/v1/upsert_crm_mapping",
         views.upsert_crm_mapping,
         name="upsert_crm_mapping",

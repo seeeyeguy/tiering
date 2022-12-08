@@ -470,8 +470,9 @@ def generate_summarized_project_table():
     columns.
     """
 
+    compose_project_formatted = COMPOSE_PROJECT_NAME.strip('"')
     FILE_NAME = "tiering_summarized_export.xlsx"
-    TMP_FILE_NAME = f"{TMP_DIR}{FILE_NAME}"
+    TMP_FILE_NAME = f"{TMP_DIR}{compose_project_formatted}_{FILE_NAME}"
 
     active_programs = ProjectTable.objects.filter(project_type="Pgm", is_active=True)
 

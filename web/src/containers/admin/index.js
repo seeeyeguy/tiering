@@ -9,6 +9,7 @@ import PursuitPriority from "containers/admin/pursuit-priority/PursuitPriority";
 import TieringExports from "containers/admin/tiering-exports/TieringExports";
 import CRMMapping from "containers/admin/crm-mapping/CRMMapping";
 import TierOverrideImport from "containers/admin/tier-override-import/TierOverrideImport";
+import EmailSettings from "containers/admin/email-settings/EmailSettings";
 
 const StyledPageBackground = styled(PageBackground)`
   background-color: var(--color-light-grey-light) !important;
@@ -28,6 +29,7 @@ export default function TieringLayout({ ...props }) {
       <div>
         <StyledPageBackground className="box no-box-shadow">
           <Accordion fluid styled>
+            {/* Tiering Exports */}
             <Accordion.Title
               active={activeIndex === 0}
               index={0}
@@ -40,6 +42,7 @@ export default function TieringLayout({ ...props }) {
               <TieringExports />
             </Accordion.Content>
 
+            {/* Email Log */}
             <Accordion.Title
               active={activeIndex === 1}
               index={1}
@@ -52,6 +55,7 @@ export default function TieringLayout({ ...props }) {
               <EmailLogViewer />
             </Accordion.Content>
 
+            {/* Pursuit Priority */}
             <Accordion.Title
               active={activeIndex === 2}
               index={2}
@@ -64,6 +68,7 @@ export default function TieringLayout({ ...props }) {
               <PursuitPriority />
             </Accordion.Content>
 
+            {/* Ingest Information */}
             <Accordion.Title
               active={activeIndex === 3}
               index={3}
@@ -76,6 +81,7 @@ export default function TieringLayout({ ...props }) {
               <IngestInformation />
             </Accordion.Content>
 
+            {/* CRM Mapping */}
             <Accordion.Title
               active={activeIndex === 4}
               index={4}
@@ -88,6 +94,7 @@ export default function TieringLayout({ ...props }) {
               <CRMMapping />
             </Accordion.Content>
 
+            {/* Tier Override Import */}
             <Accordion.Title
               active={activeIndex === 5}
               index={5}
@@ -98,6 +105,19 @@ export default function TieringLayout({ ...props }) {
             </Accordion.Title>
             <Accordion.Content active={activeIndex == 5}>
               <TierOverrideImport />
+            </Accordion.Content>
+
+            {/* Email Settings */}
+            <Accordion.Title
+              active={activeIndex === 6}
+              index={6}
+              onClick={setActiveTab}
+            >
+              <Icon name="dropdown" />
+              Email Settings
+            </Accordion.Title>
+            <Accordion.Content active={activeIndex == 6}>
+              <EmailSettings />
             </Accordion.Content>
           </Accordion>
         </StyledPageBackground>

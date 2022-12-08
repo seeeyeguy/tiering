@@ -9,17 +9,21 @@ from django_rq import job as job_decorator
 
 from dsa_auth.decorators import tiering_admins_only, use_authentication
 from tiering.models.CRMTieringMapping import CRMTieringMapping
+from tiering.models.EmailSettings import EmailSettings
 from tiering.scripts.load_crm_tiering_mappings import (
     CRM_TIERING_MAPPING_EXCEL,
     update_crm_mappings_from_excel,
 )
 from tiering.utils.crm_exceptions import CRMMappingUpsertError
+from tiering.utils.email_settings_exceptions import EmailSettingsUpsertError
 
 
 LOGGER = logging.getLogger(__name__)
 
 NUM_MIN_DELAY = 1  # Minutes to schedule CRM Mapping update
 CRM_MAPPING_IMPORT_JOB_NAME = "crm_mapping_update"
+FAILED_UPDATE_JOB_NAME = "retry_failed_update"
+FAILED_INGEST_JOB_NAME = "retry_failed_ingest"
 
 
 def copy_user_crm_mapping_file(user_file, dest_filepath=CRM_TIERING_MAPPING_EXCEL):
@@ -139,6 +143,110 @@ def upsert_crm_mapping(request):
 
     except KeyError as exc:
         LOGGER.error("An error occurred when upserting a crm mapping: %s", exc)
+
+
+@csrf_exempt
+@use_authentication
+@tiering_admins_only
+def update_email_setting(request):
+    """
+    Update an instance of an email setting in the EmailSetting database.
+
+    Accepts:
+        * request: dict(
+            "setting_id": int,
+            "email_type": string,
+            "role": string,
+            "send_email_to_role": bool,
+          )
+
+    Returns:
+        * dict(
+            "id": int,
+            "email_type": string,
+            "role": string,
+            "send_email_to_role": bool,
+          )
+    """
+
+    try:
+
+        data = json.load(request)
+
+        setting_id = data["setting_id"]
+        email_type = data["email_type"]
+        role = data["role"]
+        send_email_to_role = data["send_email_to_role"]
+
+        # Verify we are not updating a setting with any null values.
+        if not (setting_id and email_type and role):
+            raise EmailSettingsUpsertError(
+                "Can't update an email setting with an empty string for any values."
+            )
+
+        # Find setting with matching id to update
+        email_setting_to_update = EmailSettings.objects.filter(id=setting_id)
+
+        # Update existing mapping with matching id if no duplicate mapping found
+        if email_setting_to_update.exists():
+            email_setting_to_update.update(
+                email_type=email_type, role=role, send_email_to_role=send_email_to_role
+            )
+
+            # Get newly updated mapping
+            email_setting = EmailSettings.objects.get(id=setting_id)
+
+            return JsonResponse(
+                data={
+                    "id": email_setting.id,
+                    "email_type": email_setting.email_type,
+                    "role": email_setting.role,
+                    "send_email_to_role": email_setting.send_email_to_role,
+                }
+            )
+
+        return HttpResponse(status=400)
+
+    except KeyError as exc:
+        LOGGER.error("An error occurred when updating an email setting: %s", exc)
+
+
+@csrf_exempt
+@use_authentication
+@tiering_admins_only
+def clear_email_queue(request):
+    """
+    Clear all instances of a retry email in the scheduler's queue
+
+    Accepts:
+        * request: dict(email_type: string)
+
+    Returns:
+        * dict(num_jobs_cleared: int)
+    """
+
+    try:
+        data = json.load(request)
+        email_type = data["email_type"]
+        job_name = ""
+        num_jobs_cleared = 0
+
+        if email_type == "update":
+            job_name = FAILED_UPDATE_JOB_NAME
+        elif email_type == "ingest":
+            job_name = FAILED_INGEST_JOB_NAME
+
+        scheduler = django_rq.get_scheduler("default")
+        jobs = scheduler.get_jobs()
+        for job in jobs:
+            if "job_name" in job.meta and job.meta["job_name"] == job_name:
+                job.delete()
+                num_jobs_cleared += 1
+
+        return JsonResponse(data={"num_jobs_cleared": num_jobs_cleared})
+
+    except KeyError as exc:
+        LOGGER.error("An error occurred when clearing email queue: %s", exc)
 
 
 @job_decorator("default")

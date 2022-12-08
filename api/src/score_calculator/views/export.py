@@ -232,7 +232,10 @@ def get_query_export(request):
 
     PREFIX = "%s_PROJECTS" % ("NEW" if new_only else "CHANGED")
 
-    TMP_FILE_NAME = "/tmp/%s_%s_TO_%s.xls" % (
+    compose_project_formatted = COMPOSE_PROJECT_NAME.strip('"')
+
+    TMP_FILE_NAME = "/tmp/%s_%s_%s_TO_%s.xls" % (
+        compose_project_formatted,
         PREFIX,
         str(start_date)[0:10],
         str(end_date)[0:10],
@@ -441,7 +444,10 @@ def export_summarized_project_table(request):
     columns.
     """
 
-    TMP_FILE_NAME = f"{TMP_DIR}tiering_summarized_export.xlsx"
+    compose_project_formatted = COMPOSE_PROJECT_NAME.strip('"')
+    TMP_FILE_NAME = (
+        f"{TMP_DIR}{compose_project_formatted}_tiering_summarized_export.xlsx"
+    )
 
     try:
         generate_summarized_project_table()

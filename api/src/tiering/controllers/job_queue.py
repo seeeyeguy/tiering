@@ -11,6 +11,8 @@ from score_calculator.utils.notification import send_email
 from tiering.utils.pmo_exception import PMOException
 
 LOGGER = logging.getLogger(__name__)
+FAILED_UPDATE_JOB_NAME = "retry_failed_update"
+FAILED_INGEST_JOB_NAME = "retry_failed_ingest"
 
 
 @job_decorator("default")
@@ -30,7 +32,13 @@ def send_email_wrapper(project_id):
         if not success:
             # No recipient for email. Try again in 1 day.
             enqueue_job(
-                project_id, delay=timedelta(days=1), job_function=send_email_wrapper
+                project_id,
+                delay=timedelta(days=1),
+                job_function=send_email_wrapper,
+                job_function_args={
+                    "project_id": project_id,
+                    "job_name": FAILED_UPDATE_JOB_NAME,
+                },
             )
 
     except pyodbc_error as ex:
@@ -43,8 +51,10 @@ def send_email_wrapper(project_id):
 
 @job_decorator("default")
 def retry_failed_ingest_email(project_id):
-    """ RQ job to retry failed ingest email.
-        Queues up another instance of itself on failure. """
+    """
+    RQ job to retry failed ingest email.
+    Queues up another instance of itself on failure.
+    """
 
     try:
         project = ProjectTable.objects.get(pk=project_id)
@@ -58,6 +68,10 @@ def retry_failed_ingest_email(project_id):
                 project_id,
                 delay=timedelta(days=1),
                 job_function=retry_failed_ingest_email,
+                job_function_args={
+                    "project_id": project_id,
+                    "job_name": FAILED_INGEST_JOB_NAME,
+                },
             )
 
     except pyodbc_error as ex:

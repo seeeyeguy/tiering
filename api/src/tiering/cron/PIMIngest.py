@@ -97,6 +97,7 @@ METHOD_NOT_ALLOWED = 405
 IM_A_TEAPOT = 418
 INTERNAL_SERVER_ERROR = 500
 BAD_GATEWAY = 502
+FAILED_INGEST_JOB_NAME = "retry_failed_ingest"
 
 # These constants are being commented out because of an SSL error
 # from NLTK that is preventing Tiering from ingesting new projects.
@@ -479,7 +480,7 @@ def run(*args):
                     "%s (%s)" % (project.last_edited_at, project.last_edited_by)
                 )
                 try:
-                    success = send_email(project, "ingest")
+                    success = send_email(project, use_case="ingest")
                 except (IndexError, TypeError, Exception):
                     success = False
 
@@ -489,6 +490,10 @@ def run(*args):
                         project.id,
                         delay=timedelta(days=1),
                         job_function=retry_failed_ingest_email,
+                        job_function_args={
+                            "project_id": project.id,
+                            "job_name": FAILED_INGEST_JOB_NAME,
+                        },
                     )
 
         # Insert into Ingest Logging Table
