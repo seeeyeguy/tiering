@@ -20,7 +20,7 @@ from tiering.controllers.job_queue import enqueue_job, retry_failed_ingest_email
 from tiering.models.IngestLog import IngestLog
 from tiering.settings import DEV_ENGINEERS
 from tiering.utils.pmo_exception import PMOException
-from tiering.utils.pmeo_utils import get_mapped_contract_type
+from tiering.utils.pmeo_utils import get_mapped_contract_type, get_mapped_division
 
 LOGGER = logging.getLogger(__name__)
 
@@ -445,6 +445,7 @@ def run(*args):
             result["project_name"] = project_name["ProjectName"]["project_name"]
 
         mapped_contract_type = get_mapped_contract_type(result["contract_type"])
+        mapped_division = get_mapped_division(result["division"])
 
         if ProjectTable.objects.filter(pa_number=result["project_id"]).count() == 0:
             new_project = ProjectTable(
@@ -455,7 +456,7 @@ def run(*args):
                 mp=result["major_project"],
                 segment=result["segment"],
                 sector=result["sector"],
-                division=result["division"],
+                division=mapped_division,
                 last_edited_by="PIM Automated Ingest",
                 is_active=True,
                 is_active_locked=False,

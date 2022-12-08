@@ -19,7 +19,7 @@
       "Military Displays",
       "Military Avionics",
       "Randtron",
-      "Release Systems & Antennas Products"
+      "RSAT"
     ],
     "Mission Networks": [
       "Managed Services (FTI)",
@@ -28,10 +28,10 @@
     "Space Systems": [
       "Infrastructure & Electronics",
       "ISR",
-      "Space Superiority (Ground)",
+      "Space Superiority",
       "Space Warfighting",
       "Spectral Solutions",
-      "Telemetry & RF"
+      "Telemetry & RF Products"
     ]
   }
 }
