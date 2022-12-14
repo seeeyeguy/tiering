@@ -134,6 +134,7 @@ services:
             - HOST_NAME=${HOST_NAME}
             - PORT_WEB=${PORT_WEB}
             - PORT_API=${PORT_API}
+            - DEV_ENGINEERS=${DEV_ENGINEERS}
         volumes:
             # Mount local development files into container
             - ./api/src:/app/
@@ -174,6 +175,7 @@ services:
             - HOST_NAME=${HOST_NAME}
             - PORT_WEB=${PORT_WEB}
             - PORT_API=${PORT_API}
+            - DEV_ENGINEERS=${DEV_ENGINEERS}
         volumes:
             # Mount local development files into container
             - ./api/src:/app/

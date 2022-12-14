@@ -1,0 +1,155 @@
+[
+    {
+        "model": "tiering.emailsettings",
+        "pk": 1,
+        "fields": {
+          "email_type": "update",
+          "role": "Program Manager",
+          "send_email_to_role": true
+        }
+    },
+    {
+        "model": "tiering.emailsettings",
+        "pk": 2,
+        "fields": {
+          "email_type": "update",
+          "role": "Contracts Manager",
+          "send_email_to_role": true
+        }
+    },
+    {
+        "model": "tiering.emailsettings",
+        "pk": 3,
+        "fields": {
+          "email_type": "update",
+          "role": "Boots",
+          "send_email_to_role": false
+        }
+    },
+    {
+        "model": "tiering.emailsettings",
+        "pk": 4,
+        "fields": {
+          "email_type": "update",
+          "role": "SAS Offer Management",
+          "send_email_to_role": true
+        }
+    },
+    {
+        "model": "tiering.emailsettings",
+        "pk": 5,
+        "fields": {
+          "email_type": "update",
+          "role": "Dev Engineers",
+          "send_email_to_role": false
+        }
+    },
+    {
+        "model": "tiering.emailsettings",
+        "pk": 6,
+        "fields": {
+          "email_type": "ingest",
+          "role": "Program Manager",
+          "send_email_to_role": true
+        }
+    },
+    {
+        "model": "tiering.emailsettings",
+        "pk": 7,
+        "fields": {
+          "email_type": "ingest",
+          "role": "Contracts Manager",
+          "send_email_to_role": true
+        }
+    },
+    {
+        "model": "tiering.emailsettings",
+        "pk": 8,
+        "fields": {
+          "email_type": "ingest",
+          "role": "Boots",
+          "send_email_to_role": false
+        }
+    },
+    {
+        "model": "tiering.emailsettings",
+        "pk": 9,
+        "fields": {
+          "email_type": "ingest",
+          "role": "SAS Offer Management",
+          "send_email_to_role": true
+        }
+    },
+    {
+        "model": "tiering.emailsettings",
+        "pk": 10,
+        "fields": {
+          "email_type": "ingest",
+          "role": "Dev Engineers",
+          "send_email_to_role": false
+        }
+    },
+    {
+        "model": "tiering.emailsettings",
+        "pk": 11,
+        "fields": {
+          "email_type": "request_update",
+          "role": "Program Manager",
+          "send_email_to_role": true
+        }
+    },
+    {
+        "model": "tiering.emailsettings",
+        "pk": 12,
+        "fields": {
+          "email_type": "request_update",
+          "role": "Contracts Manager",
+          "send_email_to_role": true
+        }
+    },
+    {
+        "model": "tiering.emailsettings",
+        "pk": 13,
+        "fields": {
+          "email_type": "request_update",
+          "role": "Boots",
+          "send_email_to_role": false
+        }
+    },
+    {
+        "model": "tiering.emailsettings",
+        "pk": 14,
+        "fields": {
+          "email_type": "request_update",
+          "role": "SAS Offer Management",
+          "send_email_to_role": true
+        }
+    },
+    {
+        "model": "tiering.emailsettings",
+        "pk": 15,
+        "fields": {
+          "email_type": "request_update",
+          "role": "Dev Engineers",
+          "send_email_to_role": false
+        }
+    },
+    {
+        "model": "tiering.emailsettings",
+        "pk": 16,
+        "fields": {
+          "email_type": "project_added",
+          "role": "Boots",
+          "send_email_to_role": true
+        }
+    },
+    {
+        "model": "tiering.emailsettings",
+        "pk": 17,
+        "fields": {
+          "email_type": "project_added",
+          "role": "SAS Offer Management",
+          "send_email_to_role": true
+        }
+    }
+]

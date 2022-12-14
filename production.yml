@@ -112,6 +112,7 @@ services:
       - HOST_NAME=${HOST_NAME}
       - PORT_WEB=${PORT_WEB}
       - PORT_API=${PORT_API}
+      - DEV_ENGINEERS=${DEV_ENGINEERS}
     volumes:
       - /scratchnobackup/ssl/tiering/:/etc/tiering/ssl/
       - /etc/ssl/certs/ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt:ro
@@ -148,6 +149,7 @@ services:
       - HOST_NAME=${HOST_NAME}
       - PORT_WEB=${PORT_WEB}
       - PORT_API=${PORT_API}
+      - DEV_ENGINEERS=${DEV_ENGINEERS}
     volumes:
       - /scratchnobackup/ssl/tiering/:/etc/tiering/ssl/
       - /etc/ssl/certs/ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt:ro

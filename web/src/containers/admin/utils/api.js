@@ -285,6 +285,42 @@ export const upsertCRMMapping = (
     });
 };
 
+export const getEmailSettings = () => {
+  console.log("--- GET EMAIL SETTINGS ---");
+
+  return axios.get(API.TIERING.v1.GET_EMAIL_SETTINGS).then(({ data }) => data);
+};
+
+export const updateEmailSetting = (id, emailType, role, sendEmailToRole) => {
+  return axios
+    .post(API.TIERING.v1.UPDATE_EMAIL_SETTING, {
+      setting_id: id,
+      email_type: emailType,
+      role: role,
+      send_email_to_role: sendEmailToRole,
+    })
+    .then(({ data }) => {
+      return {
+        id: data.id,
+        emailType: data.email_type,
+        role: data.role,
+        sendEmailToRole: data.send_email_to_role,
+      };
+    });
+};
+
+export const clearEmailQueue = emailType => {
+  return axios
+    .post(API.TIERING.v1.CLEAR_EMAIL_QUEUE, {
+      email_type: emailType,
+    })
+    .then(({ data }) => {
+      return {
+        numEmailsCleared: data,
+      };
+    });
+};
+
 export const validateDuplicateCRMMapping = (id, crmValue) => {
   return axios
     .post(API.TIERING.v1.VALIDATE_DUPLICATE_CRM_MAPPING, {

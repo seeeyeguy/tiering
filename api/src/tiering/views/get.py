@@ -16,6 +16,7 @@ from score_calculator.utils.notification import send_email
 from score_calculator.views.export import create_file_download_http_response
 from tiering.models.IngestLog import IngestLog
 from tiering.models.CRMTieringMapping import CRMTieringMapping
+from tiering.models.EmailSettings import EmailSettings
 from tiering.utils.connection_utils import (
     get_connections_status,
     PMEO_CONN,
@@ -325,3 +326,30 @@ def get_unmapped_crm_divisions(request):
     except Exception as err:
         LOGGER.error("Error in getting unmapped CRM divisions:\n%s", err)
         return HttpResponse(status=502)
+
+
+@csrf_exempt
+@use_authentication
+@tiering_admins_only
+def get_email_settings(request):
+    """
+    Get JSON representation of EmailSettings table contents.
+
+    Accepts: N/A
+
+    Returns:
+        * dict(data: list(EmailSettings dict))
+    """
+
+    ret = []
+
+    # Get all email settings from the database
+    email_settings = EmailSettings.objects.order_by("email_type").all()
+
+    # Convert django model to dictionary
+    for setting in email_settings:
+        settings_dict = model_to_dict(setting)
+        ret.append(settings_dict)
+
+    LOGGER.info("ret: %s", ret)
+    return JsonResponse(data=ret, safe=False)

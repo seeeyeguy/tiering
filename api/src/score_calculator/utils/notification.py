@@ -1,4 +1,5 @@
 from ast import literal_eval
+import json
 
 from pathlib import Path
 from email.mime.base import MIMEBase
@@ -10,14 +11,17 @@ import logging
 import smtplib
 from datetime import date
 import re
-from tiering.settings import SERVER, FROM, PORT
+from tiering.settings import SERVER, FROM, PORT, DEV_ENGINEERS
 from tiering.models.EmailLog import EmailLog
+from tiering.models.EmailSettings import EmailSettings
 
 from tiering.utils.pmeo_utils import get_start_date, get_end_date, get_contract_value
 from tiering.utils.pmo_exception import PMOException
 
 
 LOGGER = logging.getLogger(__name__)
+SAS_EMAIL = "SAS_Offer_Mgmt@l3harris.com"
+BOOTS_EMAIL = "boots@l3harris.com"
 
 
 def last_names_match(name, email):
@@ -66,17 +70,13 @@ def last_names_match(name, email):
     return False
 
 
-def get_email_recipients(project) -> list:
-    """ Construct list repr of email recipeints using fields in
-        Project object """
+def get_email_recipients(project, email_settings) -> list:
+    """ Construct list representations of email recipients based on email settings. """
 
     # Unfortunately some emails in Tiering take the form
     # 'FIRST.LAST@L3Harris.com', while others take the form
     # '["FIRST.LAST@L3Harris.com"]'. I don't know what we'll settle on,
     # so I'm handling both cases.
-    pm_list = []
-    cm_list = []
-
     # Calling literal_eval on a plain string causes a ValueError
     # This was tested by passing an email address, like below example:
     # >>> literal_eval("Steven.Rohr@L3Harris.com")
@@ -88,19 +88,37 @@ def get_email_recipients(project) -> list:
     #     raise ValueError('malformed node or string: ' + repr(node))
     # ValueError: malformed node or string: <_ast.BinOp object at 0x7f9d5ef20f28>
 
-    if project.program_manager_email:
-        try:
-            pm_list = literal_eval(project.program_manager_email)
-        except ValueError:
-            pm_list = [project.program_manager_email]
+    to_list = []
+    cc_list = []
 
-    if project.contracts_manager_email:
-        try:
-            cm_list = literal_eval(project.contracts_manager_email)
-        except ValueError:
-            cm_list = [project.contracts_manager_email]
+    for setting in email_settings:
+        if setting.send_email_to_role:
+            # Add Program Manager as email recipient
+            if setting.role == "Program Manager" and project.program_manager_email:
+                try:
+                    to_list += literal_eval(project.program_manager_email)
+                except ValueError:
+                    to_list.append(project.program_manager_email)
+            # Add Contracts Manager as email recipient
+            if setting.role == "Contracts Manager" and project.contracts_manager_email:
+                try:
+                    to_list += literal_eval(project.contracts_manager_email)
+                except ValueError:
+                    to_list.append(project.contracts_manager_email)
+            # Add Boots email as email recipient
+            if setting.role == "Boots":
+                if setting.email_type == "project_added":
+                    to_list.append(BOOTS_EMAIL)
+                else:
+                    cc_list.append(BOOTS_EMAIL)
+            # Add SAS Offer Management as email recipient
+            if setting.role == "SAS Offer Management":
+                cc_list.append(SAS_EMAIL)
+            # Add DEV ENGINEERS as email recipient
+            if setting.role == "Dev Engineers":
+                cc_list += json.loads(DEV_ENGINEERS)
 
-    return pm_list + cm_list
+    return to_list, cc_list
 
 
 # pylint: disable=too-many-branches, too-many-statements, too-many-arguments
@@ -153,25 +171,10 @@ def send_email(
             status=400,
         )
 
-    # Concat the lists so everyone gets notified at the same time; A list of
-    # recipients is required by the SMTP library
+    # Avoid TO parameter default value of empty list.
     if TO is None:
-        try:
-            TO: list = get_email_recipients(project)
-        except Exception:
-            LOGGER.info("Couldn't generate list of emails for project: %s", project)
-
-    # Stakeholders requested noop on empty recipient list
-    if not TO:
-        EmailLog.objects.create(
-            recipients=str(TO),
-            email_succeeded=False,
-            case=use_case,
-            project=project,
-            pa_number=project.pa_number,
-            opportunity_id=project.opportunity_id,
-        )
-        return False
+        TO = []
+    CC = []
 
     # If the manager name and the manager email don't match, don't send.
     if use_case in ("ingest", "crm_ingest", "update", "request_update"):
@@ -202,11 +205,6 @@ def send_email(
             # Return false to not send email.
             return False
 
-    CC = (
-        ["SAS_Offer_Mgmt@l3harris.com"]
-        if MODE == "prod" and not force_send_email
-        else []
-    )
     if use_case not in (
         "pim_failure",
         "crm_failure",
@@ -221,12 +219,15 @@ def send_email(
         url = f"https://usmlb1pmeo1p.rootforest.com/score-calculator/{project.id}"
 
     message = MIMEMultipart("alternative")
-    message["From"] = FROM
-    message["To"] = ";".join(TO)
-    message["Cc"] = ";".join(CC)
 
-    # If use case is update in tiering then send specific template to program managers
+    # Case: A project in Tiering was saved, a new project was added, or a project was
+    # marked inactive. This is also the default case of send_email().
     if use_case == "update":
+        update_email_settings = EmailSettings.objects.filter(email_type="update")
+        to_list, cc_list = get_email_recipients(project, update_email_settings)
+        TO += to_list
+        CC += cc_list
+
         message[
             "Subject"
         ] = f"Notification of changes to '{project.proj_description}' in Tiering system"
@@ -272,6 +273,11 @@ Thank you
         """
     # Case: project imported from PIM or CRM
     elif use_case in ("ingest", "crm_ingest"):
+        ingest_email_settings = EmailSettings.objects.filter(email_type="ingest")
+        to_list, cc_list = get_email_recipients(project, ingest_email_settings)
+        TO += to_list
+        CC += cc_list
+
         message["Subject"] = (
             "Tiering requires more information "
             f"about your project '{project.proj_description}'"
@@ -293,6 +299,13 @@ Thank you
         """
     # Case: Project not edited in last 12 months
     elif use_case == "request_update":
+        request_update_email_settings = EmailSettings.objects.filter(
+            email_type="request_update"
+        )
+        to_list, cc_list = get_email_recipients(project, request_update_email_settings)
+        TO += to_list
+        CC += cc_list
+
         message[
             "Subject"
         ] = f"""Tiering requires an update to project '{project.proj_description}'"""
@@ -352,10 +365,25 @@ Thank you
     else:
         print("use_case not valid")
         raise ValueError
-    if MODE == "prod" and not force_send_email:
-        TO = TO + ["SAS_Offer_Mgmt@l3harris.com"]
+
+    # Stakeholders requested noop on empty recipient list
+    if not TO:
+        EmailLog.objects.create(
+            recipients=str(TO),
+            email_succeeded=False,
+            case=use_case,
+            project=project,
+            pa_number=project.pa_number,
+            opportunity_id=project.opportunity_id,
+        )
+        return False
+
     email_message = MIMEText(text, "plain")
     message.attach(email_message)
+
+    message["From"] = FROM
+    message["To"] = ";".join(TO)
+    message["Cc"] = ";".join(CC)
 
     # Add attachment(s) to email
     if files:
@@ -375,6 +403,7 @@ Thank you
         LOGGER.info("\n\nEmail to send:")
         LOGGER.info("FROM: %s", FROM)
         LOGGER.info("TO: %s", ";".join(TO))
+        LOGGER.info("CC: %s", ";".join(CC))
         LOGGER.info(text)
         LOGGER.info("\n\n")
 
@@ -441,13 +470,14 @@ def send_new_projects_email(new_projects, force_send_email=False):
     # Use case of the email.
     use_case = "project_added"
 
-    CC = (
-        ["SAS_Offer_Mgmt@l3harris.com"]
-        if MODE == "prod" and not force_send_email
-        else []
+    TO = []
+    CC = []
+    project_added_email_settings = EmailSettings.objects.filter(
+        email_type="project_added"
     )
-
-    TO = ["boots@l3harris.com"] if MODE == "prod" and not force_send_email else []
+    to_list, cc_list = get_email_recipients(None, project_added_email_settings)
+    TO += to_list
+    CC += cc_list
 
     # Today's date
     today = date.today().strftime("%m/%d/%Y")
@@ -529,16 +559,13 @@ def send_new_projects_email(new_projects, force_send_email=False):
     message["Cc"] = ";".join(CC)
     message["Subject"] = f"Notification of new projects added in Tiering system {today}"
 
-    if MODE == "prod" and not force_send_email:
-        TO = TO + ["SAS_Offer_Mgmt@l3harris.com"]
-
     if force_send_email or (MODE == "prod" and ENV != "test"):
         with smtplib.SMTP(SERVER, PORT) as server:
             server.sendmail(FROM, TO, message.as_string())
     else:
         LOGGER.info("\n\nEmail to send:")
         LOGGER.info("FROM: %s", FROM)
-        LOGGER.info("TO: %s CC: %s", ";".join(TO), ";".join(CC))
+        LOGGER.info("TO: %s", ";".join(TO))
         LOGGER.info("%s \n\n", html_text)
 
     # Create EmailLogs
