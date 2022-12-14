@@ -237,7 +237,9 @@ Hello,
 
 There was a change made in Tiering system for the project "{NAME}" ({project.pa_number}) by {project.last_edited_by} on {TIME}. 
 You can view this project at the following URL: {url}
-If you are not the manager for this project then please email {FROM} to inform us of this error.
+If you are not the manager for this project then please update PeopleSoft, Forecast SI, or other sources.
+
+Any Questions email SAS_Offer_Mgmt@L3Harris.com
 
 Thank you
         """
@@ -283,7 +285,9 @@ Hello,
 
 Your project "{NAME}" ({project_identifier}) was added to Tiering on {TIME}. 
 You can view this project at the following URL: {url}
-If you are not the manager for this project then please email {FROM} to inform us of this error.
+If you are not the manager for this project then please update PeopleSoft, Forecast SI, or other sources.
+
+Any Questions email SAS_Offer_Mgmt@L3Harris.com
 
 Thank you
         """
@@ -301,7 +305,9 @@ Your project "{NAME}" ({project.pa_number}) is marked active in Tieirng, but has
 Please log into Tiering, ensure all information is up to date and accurate, and press the "Save" button at the bottom of the screen.
 Until the project is updated, you will continue to recieve these emails every month. 
 You can view this project at the following URL: {url}
-If you are not the manager for this project then please email {FROM} to inform us of this error.
+If you are not the manager for this project then please update PeopleSoft, Forecast SI, or other sources.
+
+Any Questions email SAS_Offer_Mgmt@L3Harris.com
 
 Thank you
         """
