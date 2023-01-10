@@ -6,3 +6,5 @@ from tiering.models.CRMIngestLog import CRMIngestLog
 from tiering.models.CRMTieringMapping import CRMTieringMapping
 from tiering.models.PMEOMDTieringMapping import PMEOMDTieringMapping
 from tiering.models.EmailSettings import EmailSettings
+from tiering.models.PIMIngestFilters import PIMIngestFilters
+from tiering.models.UsePIMIngestFilters import UsePIMIngestFilters

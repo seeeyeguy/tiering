@@ -18,66 +18,19 @@ from score_calculator.utils.notification import send_email
 from tiering import settings
 from tiering.controllers.job_queue import enqueue_job, retry_failed_ingest_email
 from tiering.models.IngestLog import IngestLog
+from tiering.models.PIMIngestFilters import PIMIngestFilters
+from tiering.models.UsePIMIngestFilters import UsePIMIngestFilters
 from tiering.settings import DEV_ENGINEERS
 from tiering.utils.pmo_exception import PMOException
 from tiering.utils.pmeo_utils import get_mapped_contract_type, get_mapped_division
 
 LOGGER = logging.getLogger(__name__)
 
-FIRST_EVER_DATE = parser.parse(
-    "06/01/2020"
-)  # First date we care about PIM programs for
-VALID_SEGMENTS = ["SAS"]  # Segments we want data for
-VALID_CONTRACT_TYPES = [
-    x.lower()
-    for x in [
-        "CP",
-        "CP Other",
-        "CPAF",
-        "CPFF",
-        "CPIF",
-        "FFP",
-        "FPAF",
-        "FPI",
-        "FPIF",
-        "FPLOE",
-        "PROGM",
-        "T&M",
-        "T&MH",
-        "T&MM",
-        "TM",
-    ]
-]  # Contract types we want to ingest PIM rows for. Case insensitive.
-REMOVE_PAS_THAT_CONTAIN = [
-    "HFM",
-    "_ADJ",
-    "RFADJ",
-    "_ELIM",
-    "profit",
-    "SGP",
-    "-TRL",
-    "NBI",
-    "RevRec",
-    "Closeout",
-    "CloseOut",
-    "CLST",
-    "CLOSE",
-    "NBU",
-]  # PAs that contain these strings will be excluded.
-REMOVE_SPECIAL_PAS_THAT_CONTAIN = [
-    "Adj",
-    "ADJ",
-    "Agg",
-]  # PAs that contain these strings will be excluded if they meet specific criteria.
-PA_FORMATS_TO_EXCLUDE = [
-    re.compile(r"N.*\..*"),
-    re.compile(r"PD.*"),
-]  # PA formats that we want to exclude.
-SECTORS_TO_EXCLUDE = ["Space and Airborne Segment HQ"]  # Sectors we want to exclude.
-REMOVE_DIVISIONS_THAT_CONTAIN = [
-    "HQ",
-    "Other",
-]  # Divisions that include these strings will be exluded.
+# First date we care about PIM programs for
+FIRST_EVER_DATE = parser.parse("06/01/2020")
+
+# PA formats that we want to exclude.
+PA_FORMATS_TO_EXCLUDE = [re.compile(r"N.*\..*"), re.compile(r"PD.*")]
 
 # PIM endpoints
 PIM_DEPLOYMENT = "http://uspby1lnhdped02.gcsd.harris.com:9312"
@@ -168,56 +121,180 @@ def get_next_date_range():
 #     return words
 
 
-# pylint: disable=too-many-return-statements
-# pylint: disable=too-many-branches
-def entry_needs_to_be_excluded(entry):
+def populate_pim_filters():
     """
-    Given an entry, return True if the entry must be excluded
-    from the ingest by testing its properties with the rules
+    Populates the PIM filters based on the contents of the PIMIngestFilters table.
+
+    Accepts:
+        * N/A
+
+    Returns:
+        * Dictionary of PIM filters.
+    """
+
+    valid_segments = []
+    valid_contract_types = []
+    invalid_pas = []
+    invalid_special_pas = []
+    invalid_divisions = []
+    invalid_sectors = []
+
+    # Segments we want data for.
+    for valid_segment in PIMIngestFilters.objects.filter(pim_filter="Valid Segments"):
+        valid_segments.append(valid_segment.pim_filter_value)
+
+    # Contract types we want to ingest PIM rows for. Case insensitive.
+    for valid_contract_type in PIMIngestFilters.objects.filter(
+        pim_filter="Valid Contract Types"
+    ):
+        valid_contract_types.append(valid_contract_type.pim_filter_value)
+
+    # PAs that contain these strings will be excluded.
+    for invalid_pa in PIMIngestFilters.objects.filter(pim_filter="Invalid PA strings"):
+        invalid_pas.append(invalid_pa.pim_filter_value)
+
+    # PAs that contain these strings will be excluded if they meet specific criteria.
+    for invalid_special_pa in PIMIngestFilters.objects.filter(
+        pim_filter="Special Invalid PA strings"
+    ):
+        invalid_special_pas.append(invalid_special_pa.pim_filter_value)
+
+    # Divisions that include these strings will be exluded.
+    for invalid_division in PIMIngestFilters.objects.filter(
+        pim_filter="Invalid Divisions"
+    ):
+        invalid_divisions.append(invalid_division.pim_filter_value)
+
+    # Sectors we want to exclude.
+    for invalid_sector in PIMIngestFilters.objects.filter(pim_filter="Invalid Sectors"):
+        invalid_sectors.append(invalid_sector.pim_filter_value)
+
+    return {
+        "valid_segments": valid_segments,
+        "valid_contract_types": valid_contract_types,
+        "invalid_pas": invalid_pas,
+        "invalid_special_pas": invalid_special_pas,
+        "invalid_divisions": invalid_divisions,
+        "invalid_sectors": invalid_sectors,
+    }
+
+
+def use_ingest_filter(entry_value, pim_filter_values, filter_to_ingest):
+    """
+    Given an entry value, return True if the entry must be excluded from the
+    ingest by testing its properties against a filter's contraints.
+
+    Parameters:
+    entry_value: A field of a PIM project. e.g. segment, project_id, etc.
+    pim_filter_values: A list(string) of values for a single filter.
+
+    Return:
+    True if the entry contains a property that meets the
+    exclusion rule of the given filter.
+    False otherwise
+    """
+
+    for current_value in pim_filter_values:
+        # Filtering for values we want to ingest.
+        # Used for filtering Segment and Contract Type.
+        if filter_to_ingest:
+            pim_filter_values = [value.lower() for value in pim_filter_values]
+            if entry_value.lower() not in pim_filter_values:
+                return True
+        # Filtering for values we do not want to ingest.
+        # Used for filtering PA Number, Sector, and Division.
+        else:
+            if entry_value.lower() == current_value.lower():
+                return True
+
+    return False
+
+
+def entry_needs_to_be_excluded(entry, pim_filters):
+    """
+    Given an entry and a list of pim filters, return True if the entry must be
+    excluded from the ingest by testing its properties with the rules
     for exclusion.
 
     Parameters:
     entry: A dictionary containing a PIM project.
+    pim_filters: A dictionary containing ingest constraints.
 
     Return:
     True if the entry contains a property that meets one of the
     exclusion rules and therefore must be excluded from the ingest,
     False otherwise
-
     """
+
     # Verify if entry contains a property that meets the exclusion rules.
+    exclude_entry = False
+
     if entry["contract_type"] in ("IRAD", "IR&D"):
-        return True
+        exclude_entry = True
 
     if (
-        entry["segment"] not in VALID_SEGMENTS
-        or entry["contract_type"].lower() not in VALID_CONTRACT_TYPES
-    ):
-        return True
+        UsePIMIngestFilters.objects.filter(pim_filter="Valid Segments")
+        .first()
+        .use_pim_filter
+    ) and not exclude_entry:
+        exclude_entry = use_ingest_filter(
+            entry["segment"], pim_filters["valid_segments"], True
+        )
 
-    for filter_out_pa in REMOVE_PAS_THAT_CONTAIN:
-        if filter_out_pa.lower() in entry["project_id"].lower():
-            return True
+    if (
+        UsePIMIngestFilters.objects.filter(pim_filter="Valid Contract Types")
+        .first()
+        .use_pim_filter
+    ) and not exclude_entry:
+        exclude_entry = use_ingest_filter(
+            entry["contract_type"], pim_filters["valid_contract_types"], True
+        )
 
-    for filter_out_special_pa in REMOVE_SPECIAL_PAS_THAT_CONTAIN:
-        if filter_out_special_pa in entry["project_id"]:
-            # pylint: disable=no-else-return
+    if (
+        UsePIMIngestFilters.objects.filter(pim_filter="Invalid PA strings")
+        .first()
+        .use_pim_filter
+    ) and not exclude_entry:
+        exclude_entry = use_ingest_filter(
+            entry["project_id"], pim_filters["invalid_pas"], False
+        )
+
+    if (
+        UsePIMIngestFilters.objects.filter(pim_filter="Special Invalid PA strings")
+        .first()
+        .use_pim_filter
+    ) and not exclude_entry:
+        if entry["project_id"] in pim_filters["invalid_special_pas"]:
             if len(entry["project_id"]) == 4 or len(entry["project_id"]) == 5:
                 return False
-            else:
+            return True
+
+    if (
+        UsePIMIngestFilters.objects.filter(pim_filter="Invalid Formats")
+        .first()
+        .use_pim_filter
+    ) and not exclude_entry:
+        for filter_out_pa_format in PA_FORMATS_TO_EXCLUDE:
+            if filter_out_pa_format.search(entry["project_id"]) is not None:
                 return True
 
-    for filter_out_pa_format in PA_FORMATS_TO_EXCLUDE:
-        if filter_out_pa_format.search(entry["project_id"]) is not None:
-            return True
+    if (
+        UsePIMIngestFilters.objects.filter(pim_filter="Invalid Divisions")
+        .first()
+        .use_pim_filter
+    ) and not exclude_entry:
+        exclude_entry = use_ingest_filter(
+            entry["division"], pim_filters["invalid_divisions"], False
+        )
 
-    for filter_out_division in REMOVE_DIVISIONS_THAT_CONTAIN:
-        if filter_out_division.lower() in entry["division"].lower():
-            return True
-
-    for filter_out_sector in SECTORS_TO_EXCLUDE:
-        if entry["sector"].lower() == filter_out_sector.lower():
-            return True
+    if (
+        UsePIMIngestFilters.objects.filter(pim_filter="Invalid Sectors")
+        .first()
+        .use_pim_filter
+    ) and not exclude_entry:
+        exclude_entry = use_ingest_filter(
+            entry["sector"], pim_filters["invalid_sectors"], False
+        )
 
     # These checks are being commented out because of an SSL error
     # from NLTK that is preventing Tiering from ingesting new projects.
@@ -240,7 +317,7 @@ def entry_needs_to_be_excluded(entry):
     #     ):
     #         return True
 
-    return False
+    return exclude_entry
 
 
 def get_ingest_exception(response, endpoint_name, start_date, end_date):
@@ -367,6 +444,9 @@ def run(*args):
     # Get the date ranges for the PIM API request.
     start_date, end_date = get_next_date_range()
 
+    # Populate PIM filters with data from PIMIngestFilters table.
+    pim_filters = populate_pim_filters()
+
     # Re-run the PIM ingest script. This will add new projects from PIM to
     # Tiering and send email notifications to managers.
     # Don't run the PIM ingest script if in development mode to hopefully lower
@@ -436,7 +516,7 @@ def run(*args):
             # Could not get name, just use PA as name
             project_name = result["project_id"]
 
-        skip = entry_needs_to_be_excluded(result)
+        skip = entry_needs_to_be_excluded(result, pim_filters)
 
         if skip:
             continue

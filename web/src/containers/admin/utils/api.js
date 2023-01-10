@@ -254,6 +254,61 @@ export const getPIMIngestStats = () => {
   });
 };
 
+export const getPIMFilters = () => {
+  console.log("--- GET PIM FILTERS ---");
+
+  return axios.get(API.TIERING.v1.GET_PIM_FILTERS).then(({ data }) => data);
+};
+
+export const getUsePIMFilters = () => {
+  console.log("--- GET USE PIM FILTERS ---");
+
+  return axios.get(API.TIERING.v1.GET_USE_PIM_FILTERS).then(({ data }) => data);
+};
+
+export const updateUsePIMFilter = (id, pimFilter, usePimFilter) => {
+  return axios
+    .post(API.TIERING.v1.UPDATE_USE_PIM_FILTER, {
+      use_filter_id: id,
+      pim_filter: pimFilter,
+      use_pim_filter: usePimFilter,
+    })
+    .then(({ data }) => {
+      return {
+        id: data.id,
+        pimFilter: data.pim_filter,
+        usePimFilter: data.use_pim_filter,
+      };
+    });
+};
+
+export const upsertPIMFilter = (id, pimFilter, pimFilterValue, deleteFilter) => {
+  return axios
+    .post(API.TIERING.v1.UPSERT_PIM_FILTER, {
+      filter_id: id,
+      pim_filter: pimFilter,
+      pim_filter_value: pimFilterValue,
+      delete_filter: deleteFilter,
+    })
+    .then(({ data }) => {
+      return {
+        id: data.id,
+        pimFilter: data.pim_filter,
+        pimFilterValue: data.pim_filter_value,
+      };
+    });
+};
+
+export const validateDuplicatePIMFilter = (id, pimFilter, pimFilterValue) => {
+  return axios
+    .post(API.TIERING.v1.VALIDATE_DUPLICATE_PIM_FILTER, {
+      filter_id: id,
+      pim_filter: pimFilter,
+      pim_filter_value: pimFilterValue,
+    })
+    .then(({ data }) => data);
+};
+
 export const getCRMMappings = () => {
   console.log("--- GET CRM MAPPINGS ---");
 

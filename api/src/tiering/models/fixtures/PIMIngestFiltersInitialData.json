@@ -1,0 +1,306 @@
+[
+    {
+        "model": "tiering.pimingestfilters",
+        "pk": 1,
+        "fields": {
+          "pim_filter": "Valid Segments",
+          "pim_filter_value": "SAS"
+        }
+    },
+    {
+        "model": "tiering.pimingestfilters",
+        "pk": 2,
+        "fields": {
+          "pim_filter": "Valid Contract Types",
+          "pim_filter_value": "CP"
+        }
+    },
+    {
+        "model": "tiering.pimingestfilters",
+        "pk": 3,
+        "fields": {
+          "pim_filter": "Valid Contract Types",
+          "pim_filter_value": "CP Other"
+        }
+    },
+    {
+        "model": "tiering.pimingestfilters",
+        "pk": 4,
+        "fields": {
+          "pim_filter": "Valid Contract Types",
+          "pim_filter_value": "CPAF"
+        }
+    },
+    {
+        "model": "tiering.pimingestfilters",
+        "pk": 5,
+        "fields": {
+          "pim_filter": "Valid Contract Types",
+          "pim_filter_value": "CPFF"
+        }
+    },
+    {
+        "model": "tiering.pimingestfilters",
+        "pk": 6,
+        "fields": {
+          "pim_filter": "Valid Contract Types",
+          "pim_filter_value": "CPIF"
+        }
+    },
+    {
+        "model": "tiering.pimingestfilters",
+        "pk": 2,
+        "fields": {
+          "pim_filter": "Valid Contract Types",
+          "pim_filter_value": "FFP"
+        }
+    },
+    {
+        "model": "tiering.pimingestfilters",
+        "pk": 7,
+        "fields": {
+          "pim_filter": "Valid Contract Types",
+          "pim_filter_value": "FPAF"
+        }
+    },
+    {
+        "model": "tiering.pimingestfilters",
+        "pk": 8,
+        "fields": {
+          "pim_filter": "Valid Contract Types",
+          "pim_filter_value": "FPI"
+        }
+    },
+    {
+        "model": "tiering.pimingestfilters",
+        "pk": 9,
+        "fields": {
+          "pim_filter": "Valid Contract Types",
+          "pim_filter_value": "FPIF"
+        }
+    },
+    {
+        "model": "tiering.pimingestfilters",
+        "pk": 10,
+        "fields": {
+          "pim_filter": "Valid Contract Types",
+          "pim_filter_value": "FPLOE"
+        }
+    },
+    {
+        "model": "tiering.pimingestfilters",
+        "pk": 11,
+        "fields": {
+          "pim_filter": "Valid Contract Types",
+          "pim_filter_value": "PROGM"
+        }
+    },
+    {
+        "model": "tiering.pimingestfilters",
+        "pk": 12,
+        "fields": {
+          "pim_filter": "Valid Contract Types",
+          "pim_filter_value": "T&M"
+        }
+    },
+    {
+        "model": "tiering.pimingestfilters",
+        "pk": 13,
+        "fields": {
+          "pim_filter": "Valid Contract Types",
+          "pim_filter_value": "T&MH"
+        }
+    },
+    {
+        "model": "tiering.pimingestfilters",
+        "pk": 14,
+        "fields": {
+          "pim_filter": "Valid Contract Types",
+          "pim_filter_value": "T&MM"
+        }
+    },
+    {
+        "model": "tiering.pimingestfilters",
+        "pk": 15,
+        "fields": {
+          "pim_filter": "Valid Contract Types",
+          "pim_filter_value": "TM"
+        }
+    },
+    {
+        "model": "tiering.pimingestfilters",
+        "pk": 16,
+        "fields": {
+          "pim_filter": "Invalid PA strings",
+          "pim_filter_value": "HFM"
+        }
+    },
+    {
+        "model": "tiering.pimingestfilters",
+        "pk": 17,
+        "fields": {
+          "pim_filter": "Invalid PA strings",
+          "pim_filter_value": "_ADJ"
+        }
+    },
+    {
+        "model": "tiering.pimingestfilters",
+        "pk": 18,
+        "fields": {
+          "pim_filter": "Invalid PA strings",
+          "pim_filter_value": "RFADJ"
+        }
+    },
+    {
+        "model": "tiering.pimingestfilters",
+        "pk": 19,
+        "fields": {
+          "pim_filter": "Invalid PA strings",
+          "pim_filter_value": "_ELIM"
+        }
+    },
+    {
+        "model": "tiering.pimingestfilters",
+        "pk": 20,
+        "fields": {
+          "pim_filter": "Invalid PA strings",
+          "pim_filter_value": "profit"
+        }
+    },
+    {
+        "model": "tiering.pimingestfilters",
+        "pk": 21,
+        "fields": {
+          "pim_filter": "Invalid PA strings",
+          "pim_filter_value": "SGP"
+        }
+    },
+    {
+        "model": "tiering.pimingestfilters",
+        "pk": 22,
+        "fields": {
+          "pim_filter": "Invalid PA strings",
+          "pim_filter_value": "-TRL"
+        }
+    },
+    {
+        "model": "tiering.pimingestfilters",
+        "pk": 23,
+        "fields": {
+          "pim_filter": "Invalid PA strings",
+          "pim_filter_value": "NBI"
+        }
+    },
+    {
+        "model": "tiering.pimingestfilters",
+        "pk": 24,
+        "fields": {
+          "pim_filter": "Invalid PA strings",
+          "pim_filter_value": "RevRec"
+        }
+    },
+    {
+        "model": "tiering.pimingestfilters",
+        "pk": 25,
+        "fields": {
+          "pim_filter": "Invalid PA strings",
+          "pim_filter_value": "Closeout"
+        }
+    },
+    {
+        "model": "tiering.pimingestfilters",
+        "pk": 26,
+        "fields": {
+          "pim_filter": "Invalid PA strings",
+          "pim_filter_value": "CloseOut"
+        }
+    },
+    {
+        "model": "tiering.pimingestfilters",
+        "pk": 27,
+        "fields": {
+          "pim_filter": "Invalid PA strings",
+          "pim_filter_value": "CLST"
+        }
+    },
+    {
+        "model": "tiering.pimingestfilters",
+        "pk": 28,
+        "fields": {
+          "pim_filter": "Invalid PA strings",
+          "pim_filter_value": "CLOSE"
+        }
+    },
+    {
+        "model": "tiering.pimingestfilters",
+        "pk": 29,
+        "fields": {
+          "pim_filter": "Invalid PA strings",
+          "pim_filter_value": "NBU"
+        }
+    },
+    {
+        "model": "tiering.pimingestfilters",
+        "pk": 30,
+        "fields": {
+          "pim_filter": "Special Invalid PA strings",
+          "pim_filter_value": "Adj"
+        }
+    },
+    {
+        "model": "tiering.pimingestfilters",
+        "pk": 31,
+        "fields": {
+          "pim_filter": "Special Invalid PA strings",
+          "pim_filter_value": "ADJ"
+        }
+    },
+    {
+        "model": "tiering.pimingestfilters",
+        "pk": 32,
+        "fields": {
+          "pim_filter": "Special Invalid PA strings",
+          "pim_filter_value": "Agg"
+        }
+    },
+    {
+        "model": "tiering.pimingestfilters",
+        "pk": 33,
+        "fields": {
+          "pim_filter": "Invalid Divisions",
+          "pim_filter_value": "HQ"
+        }
+    },
+    {
+        "model": "tiering.pimingestfilters",
+        "pk": 34,
+        "fields": {
+          "pim_filter": "Invalid Divisions",
+          "pim_filter_value": "Other"
+        }
+    },
+    {
+        "model": "tiering.pimingestfilters",
+        "pk": 35,
+        "fields": {
+          "pim_filter": "Invalid Sectors",
+          "pim_filter_value": "Space and Airborne Segment HQ"
+        }
+    },
+    {
+        "model": "tiering.pimingestfilters",
+        "pk": 36,
+        "fields": {
+          "pim_filter": "Invalid Formats",
+          "pim_filter_value": "N.*\\..*"
+        }
+    },
+    {
+        "model": "tiering.pimingestfilters",
+        "pk": 37,
+        "fields": {
+          "pim_filter": "Invalid Formats",
+          "pim_filter_value": "PD.*"
+        }
+    }
+]

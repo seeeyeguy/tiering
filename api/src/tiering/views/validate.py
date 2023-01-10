@@ -5,6 +5,7 @@ from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 
 from dsa_auth.decorators import tiering_admins_only, use_authentication
+from tiering.models.PIMIngestFilters import PIMIngestFilters
 from tiering.models.CRMTieringMapping import CRMTieringMapping
 from tiering.scripts.load_crm_tiering_mappings import (
     CRM_TIERING_MAPPING_EXCEL,
@@ -66,4 +67,36 @@ def validate_duplicate_crm_mapping(request):
 
     except Exception as err:
         LOGGER.error("Error when validating CRM Mapping: %s", err)
+        return HttpResponse(400)
+
+
+@csrf_exempt
+@use_authentication
+@tiering_admins_only
+def validate_duplicate_pim_filter(request):
+    """ View to determine any duplicate PIM filters. """
+
+    data = json.load(request)
+
+    try:
+
+        filter_id = data["filter_id"]
+        pim_filter = data["pim_filter"]
+        pim_filter_value = data["pim_filter_value"]
+
+        # Look for duplicate filter with matching fields, excluding the current
+        # filter itself.
+        matching_pim_filter = PIMIngestFilters.objects.filter(
+            pim_filter=pim_filter, pim_filter_value=pim_filter_value
+        ).exclude(id=filter_id)
+
+        # Do not add if duplicate filter or if trying to add/update/delete an
+        # Invalid Formats filter.
+        if matching_pim_filter or pim_filter == "Invalid Formats":
+            return HttpResponse(400)
+
+        return HttpResponse(200)
+
+    except Exception as err:
+        LOGGER.error("Error when validating PIM Filter: %s", err)
         return HttpResponse(400)

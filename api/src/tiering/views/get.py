@@ -15,6 +15,8 @@ from dsa_auth.decorators import tiering_admins_only, use_authentication
 from score_calculator.utils.notification import send_email
 from score_calculator.views.export import create_file_download_http_response
 from tiering.models.IngestLog import IngestLog
+from tiering.models.PIMIngestFilters import PIMIngestFilters
+from tiering.models.UsePIMIngestFilters import UsePIMIngestFilters
 from tiering.models.CRMTieringMapping import CRMTieringMapping
 from tiering.models.EmailSettings import EmailSettings
 from tiering.utils.connection_utils import (
@@ -126,6 +128,59 @@ def get_pim_ingest_stats(request):
         LOGGER.error("No valid entry found on IngestLog table")
 
     return ingest_stats
+
+
+@csrf_exempt
+@use_authentication
+@tiering_admins_only
+def get_pim_filters(request):
+    """
+    Get JSON representation of PIMIngestFilters table contents.
+
+    Accepts: N/A
+
+    Returns:
+        * dict(data: list(PIMIngestFilters dict))
+    """
+
+    ret = []
+
+    # Get all email settings from the database
+    pim_filters = PIMIngestFilters.objects.order_by("pim_filter").all()
+
+    # Convert django model to dictionary
+    for pim_filter in pim_filters:
+        filters_dict = model_to_dict(pim_filter)
+        ret.append(filters_dict)
+
+    return JsonResponse(data=ret, safe=False)
+
+
+@csrf_exempt
+@use_authentication
+@tiering_admins_only
+def get_use_pim_filters(request):
+    """
+    Get JSON representation of UsePIMIngestFilters table contents.
+
+    Accepts: N/A
+
+    Returns:
+        * dict(data: list(UsePIMIngestFilters dict))
+    """
+
+    ret = []
+
+    # Get all email settings from the database
+    use_pim_filters = UsePIMIngestFilters.objects.all()
+
+    # Convert django model to dictionary
+    for use_pim_filter in use_pim_filters:
+        use_filters_dict = model_to_dict(use_pim_filter)
+        ret.append(use_filters_dict)
+
+    LOGGER.info("ret: %s", ret)
+    return JsonResponse(data=ret, safe=False)
 
 
 @csrf_exempt
