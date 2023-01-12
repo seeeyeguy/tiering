@@ -195,24 +195,24 @@ def use_ingest_filter(entry_value, pim_filter_values, current_pim_filter):
     * False otherwise
     """
 
-    valid_filter_types = ["Valid Segments", "Valid Contract Types"]
-    invalid_filter_types = ["Invalid Sectors", "Invalid Divisions"]
+    filter_types_to_ingest = ["Valid Segments", "Valid Contract Types"]
+    invalid_filter_to_exclude = ["Invalid Sectors"]
 
     for current_value in pim_filter_values:
         # Filtering for values we want to ingest.
         # Used for filtering Segment and Contract Type.
-        if current_pim_filter in valid_filter_types:
+        if current_pim_filter in filter_types_to_ingest:
             pim_filter_values = [value.lower() for value in pim_filter_values]
             if entry_value.lower() not in pim_filter_values:
                 return True
 
         # Filtering for values we do not want to ingest.
-        # Used for filtering Sector, and Division.
-        elif current_pim_filter in invalid_filter_types:
+        # Used for filtering Sector
+        elif current_pim_filter in invalid_filter_to_exclude:
             if entry_value.lower() in current_value.lower():
                 return True
-
-        # Filtering for if project PA Number contains invalid PA strings.
+        # Filtering for if current value contains an invalid string.
+        # Used for PA Number, Special PA Number, and Division.
         elif current_value.lower() in entry_value.lower():
             if current_pim_filter == "Special Invalid PA strings" and (
                 len(entry_value) == 4 or len(entry_value) == 5
@@ -307,7 +307,7 @@ def entry_needs_to_be_excluded(entry, pim_filters):
         .use_pim_filter
     ) and not exclude_entry:
         exclude_entry = use_ingest_filter(
-            entry["division"], pim_filters["invalid_divisions"], "Invalid Divisions"
+            entry["division"], pim_filters["invalid_divisions"], ""
         )
 
     # Invalid Sectors filter

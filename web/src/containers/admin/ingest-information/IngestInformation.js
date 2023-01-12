@@ -49,8 +49,8 @@ const options = [
   { value: "Valid Segments", label: "Valid Segments" },
   { value: "Valid Contract Types", label: "Valid Contract Types" },
   { value: "Invalid PA strings", label: "Invalid PA strings" },
-  { value: "Special invalid PA strings", label: "Special invalid PA strings" },
-  { value: "Invalid Division strings", label: "Invalid Division strings" },
+  { value: "Special Invalid PA strings", label: "Special Invalid PA strings" },
+  { value: "Invalid Divisions", label: "Invalid Divisions" },
   { value: "Invalid Sectors", label: "Invalid Sectors" },
 ];
 
