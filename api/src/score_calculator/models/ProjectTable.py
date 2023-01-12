@@ -28,6 +28,7 @@ SOURCE_CRM = "CRM"
 
 PROJECT_TYPE_PROGRAM = "Pgm"
 PROJECT_TYPE_PROPOSAL = "Proposal"
+PROJECT_TYPE_IRAD = "IRAD"
 
 MILL = 1000000
 
@@ -281,6 +282,10 @@ class ProjectTable(models.Model):
 
             if save:
                 self.save_without_date_update()
+
+        elif self.project_type in [PROJECT_TYPE_IRAD]:
+            return self
+
         else:
             # Invalid project type, should never happen at time of writing this code.
             raise ValidationError(
