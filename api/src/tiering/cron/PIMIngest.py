@@ -179,33 +179,47 @@ def populate_pim_filters():
     }
 
 
-def use_ingest_filter(entry_value, pim_filter_values, filter_to_ingest):
+def use_ingest_filter(entry_value, pim_filter_values, current_pim_filter):
     """
     Given an entry value, return True if the entry must be excluded from the
     ingest by testing its properties against a filter's contraints.
 
     Parameters:
-    entry_value: A field of a PIM project. e.g. segment, project_id, etc.
-    pim_filter_values: A list(string) of values for a single filter.
+    * entry_value: A field of a PIM project. e.g. segment, project_id, etc.
+    * pim_filter_values: A list(string) of values for a single filter.
+    * current_pim_filter: The type of PIM Filter we are checking for.
 
     Return:
-    True if the entry contains a property that meets the
+    * True if the entry contains a property that meets the
     exclusion rule of the given filter.
-    False otherwise
+    * False otherwise
     """
+
+    valid_filter_types = ["Valid Segments", "Valid Contract Types"]
+    invalid_filter_types = ["Invalid Sectors", "Invalid Divisions"]
 
     for current_value in pim_filter_values:
         # Filtering for values we want to ingest.
         # Used for filtering Segment and Contract Type.
-        if filter_to_ingest:
+        if current_pim_filter in valid_filter_types:
             pim_filter_values = [value.lower() for value in pim_filter_values]
             if entry_value.lower() not in pim_filter_values:
                 return True
+
         # Filtering for values we do not want to ingest.
-        # Used for filtering PA Number, Sector, and Division.
-        else:
-            if entry_value.lower() == current_value.lower():
+        # Used for filtering Sector, and Division.
+        elif current_pim_filter in invalid_filter_types:
+            if entry_value.lower() in current_value.lower():
                 return True
+
+        # Filtering for if project PA Number contains invalid PA strings.
+        elif current_value.lower() in entry_value.lower():
+            if current_pim_filter == "Special Invalid PA strings" and (
+                len(entry_value) == 4 or len(entry_value) == 5
+            ):
+                return False
+
+            return True
 
     return False
 
@@ -232,43 +246,51 @@ def entry_needs_to_be_excluded(entry, pim_filters):
     if entry["contract_type"] in ("IRAD", "IR&D"):
         exclude_entry = True
 
+    # Valid Segments filter
     if (
         UsePIMIngestFilters.objects.filter(pim_filter="Valid Segments")
         .first()
         .use_pim_filter
     ) and not exclude_entry:
         exclude_entry = use_ingest_filter(
-            entry["segment"], pim_filters["valid_segments"], True
+            entry["segment"], pim_filters["valid_segments"], "Valid Segments"
         )
 
+    # Valid Contract Types filter
     if (
         UsePIMIngestFilters.objects.filter(pim_filter="Valid Contract Types")
         .first()
         .use_pim_filter
     ) and not exclude_entry:
         exclude_entry = use_ingest_filter(
-            entry["contract_type"], pim_filters["valid_contract_types"], True
+            entry["contract_type"],
+            pim_filters["valid_contract_types"],
+            "Valid Contract Types",
         )
 
+    # Invalid PA strings filter
     if (
         UsePIMIngestFilters.objects.filter(pim_filter="Invalid PA strings")
         .first()
         .use_pim_filter
     ) and not exclude_entry:
         exclude_entry = use_ingest_filter(
-            entry["project_id"], pim_filters["invalid_pas"], False
+            entry["project_id"], pim_filters["invalid_pas"], ""
         )
 
+    # Special Invalid PA strings filter
     if (
         UsePIMIngestFilters.objects.filter(pim_filter="Special Invalid PA strings")
         .first()
         .use_pim_filter
     ) and not exclude_entry:
-        if entry["project_id"] in pim_filters["invalid_special_pas"]:
-            if len(entry["project_id"]) == 4 or len(entry["project_id"]) == 5:
-                return False
-            return True
+        exclude_entry = use_ingest_filter(
+            entry["project_id"],
+            pim_filters["invalid_special_pas"],
+            "Special Invalid PA strings",
+        )
 
+    # Invalid PA formats filter
     if (
         UsePIMIngestFilters.objects.filter(pim_filter="Invalid Formats")
         .first()
@@ -278,22 +300,24 @@ def entry_needs_to_be_excluded(entry, pim_filters):
             if filter_out_pa_format.search(entry["project_id"]) is not None:
                 return True
 
+    # Invalid Divisions filter
     if (
         UsePIMIngestFilters.objects.filter(pim_filter="Invalid Divisions")
         .first()
         .use_pim_filter
     ) and not exclude_entry:
         exclude_entry = use_ingest_filter(
-            entry["division"], pim_filters["invalid_divisions"], False
+            entry["division"], pim_filters["invalid_divisions"], "Invalid Divisions"
         )
 
+    # Invalid Sectors filter
     if (
         UsePIMIngestFilters.objects.filter(pim_filter="Invalid Sectors")
         .first()
         .use_pim_filter
     ) and not exclude_entry:
         exclude_entry = use_ingest_filter(
-            entry["sector"], pim_filters["invalid_sectors"], False
+            entry["sector"], pim_filters["invalid_sectors"], "Invalid Sectors"
         )
 
     # These checks are being commented out because of an SSL error
