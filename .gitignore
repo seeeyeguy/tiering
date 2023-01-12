@@ -19,3 +19,4 @@ devscript_*
 
 node_modules
 appendonly.aof
+redis-data/
