@@ -676,9 +676,12 @@ def calculate_auto_tier(contract_type, contract_value, start_date, end_date):
         # Calculate average annual contract value.
         date_difference_in_days = (end_date - start_date).days
 
-        average_annual_contract_value = (contract_value) / float(
-            (date_difference_in_days) / 365
-        )
+        if date_difference_in_days == 0:
+            average_annual_contract_value = 0
+        else:
+            average_annual_contract_value = (contract_value) / float(
+                (date_difference_in_days) / 365
+            )
 
         # Calculate contract score.
         contract_score = calculate_contract_score(average_annual_contract_value)

@@ -1,4 +1,7 @@
+import logging
 from score_calculator.models.ProjectTable import PROJECT_TYPE_PROPOSAL, ProjectTable
+
+LOGGER = logging.getLogger(__name__)
 
 
 def run(*args):
@@ -41,4 +44,15 @@ score_calculator.cron.update_external_fields --script-args manual_update_proposa
         )
 
     for project in projects:
-        project.update_external_fields(save=True)
+
+        try:
+            LOGGER.info("Updating project with id: %s", {project.id})
+            project.update_external_fields(save=True)
+
+        except Exception as exc:
+            LOGGER.error(
+                """The following error: %s occurred when attempting
+                to update project with id: %s""",
+                exc,
+                {project.id},
+            )
