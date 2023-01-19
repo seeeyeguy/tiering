@@ -41,4 +41,13 @@ score_calculator.cron.update_external_fields --script-args manual_update_proposa
         )
 
     for project in projects:
-        project.update_external_fields(save=True)
+
+        try:
+            print(f"Updating project with id: {project.id}")
+            project.update_external_fields(save=True)
+
+        except Exception as exc:
+            print(
+                f"""The following error: {exc} occurred when
+                attempting to update project with id: {project.id}"""
+            )
