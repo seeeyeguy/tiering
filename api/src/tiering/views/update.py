@@ -212,9 +212,7 @@ def upsert_pim_filter(request):
                 )
 
                 # Get newly updated filter.
-                updated_filter = PIMIngestFilters.objects.get(
-                    id=filter_id, pim_filter_value=pim_filter_value
-                )
+                updated_filter = PIMIngestFilters.objects.get(id=filter_id)
 
                 return JsonResponse(
                     data={
@@ -241,7 +239,7 @@ def upsert_pim_filter(request):
         return HttpResponse(status=400)
 
     except KeyError as exc:
-        LOGGER.error("An error occurred when upserting a crm mapping: %s", exc)
+        LOGGER.error("An error occurred when upserting a pim filter: %s", exc)
 
 
 @csrf_exempt

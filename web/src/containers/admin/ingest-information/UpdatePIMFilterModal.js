@@ -34,27 +34,25 @@ export function UpdatePIMFilterModal({
   filterId,
   pimFilter,
   pimFilterValue,
-  options,
   visible,
   updateAction,
   buttonCancelAction,
 }) {
-  const [modalFilter, setModalFilter] = React.useState(pimFilter);
   const [modalFilterValue, setModalFilterValue] = React.useState(pimFilterValue);
   const [errorText, setErrorText] = React.useState("");
   const [disableUpdateButton, setDisableUpdateButton] = React.useState(false);
 
   React.useEffect(() => {
-    if (pimFilter !== modalFilter || pimFilterValue !== modalFilterValue) {
-      API.validateDuplicatePIMFilter(filterId, modalFilter, modalFilterValue).then(
+    if (pimFilterValue !== modalFilterValue) {
+      API.validateDuplicatePIMFilter(filterId, pimFilter, modalFilterValue).then(
         data => {
-          if (modalFilter && modalFilterValue) {
+          if (modalFilterValue) {
             if (data === 200) {
               setDisableUpdateButton(false);
               setErrorText("");
             } else if (data === 400) {
               setDisableUpdateButton(true);
-              setErrorText(`Filter value for '${modalFilter}' already exists.`);
+              setErrorText(`Filter value for '${modalFilterValue}' already exists.`);
             }
           } else {
             setDisableUpdateButton(true);
@@ -66,7 +64,7 @@ export function UpdatePIMFilterModal({
       setDisableUpdateButton(true);
       setErrorText("No changes made to filter.");
     }
-  }, [modalFilter, modalFilterValue]);
+  }, [modalFilterValue]);
 
   return (
     <>
@@ -99,38 +97,24 @@ export function UpdatePIMFilterModal({
                 <TextEmphasis>{errorText}</TextEmphasis>
               </div>
             ) : null}
-            <EqualColumns>
-              <Select
-                title={"Filter"}
-                value={{
-                  value: modalFilter || pimFilter,
-                  label: modalFilter || pimFilter,
-                }}
-                onChange={opt => {
-                  setModalFilter(opt.value);
-                }}
-                options={options}
-                isClearable={false}
-              />
-              <InputField
-                title="Filter Value"
-                value={pimFilterValue || modalFilterValue}
-                onChange={e => {
-                  setModalFilterValue(e.target.value);
-                }}
-                placeholder="Enter Filter value"
-                debounceTimeout={200}
-                debounce
-                haverstable={0}
-              />
-            </EqualColumns>
+            <InputField
+              title="Filter Value"
+              value={pimFilterValue || modalFilterValue}
+              onChange={e => {
+                setModalFilterValue(e.target.value);
+              }}
+              placeholder="Enter Filter value"
+              debounceTimeout={200}
+              debounce
+              haverstable={0}
+            />
           </section>
           <footer className="modal-card-foot">
             <EqualColumns style={{ width: "100%" }}>
               <button
                 className={`button is-fullwidth is-${bulmaColor}`}
                 onClick={() => {
-                  updateAction(filterId, modalFilter, modalFilterValue);
+                  updateAction(filterId, pimFilter, modalFilterValue);
                   setModalFilterValue(modalFilterValue);
                 }}
                 disabled={disableUpdateButton}

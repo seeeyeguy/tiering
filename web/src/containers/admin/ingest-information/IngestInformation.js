@@ -269,31 +269,36 @@ const IngestInformation = () => {
         <tr key={i}>
           <td>{filter.pimFilterValue}</td>
           <td>
-            <StyledButton
-              className="button is-small"
-              onClick={() => {
-                setRenderUpdateModal(true);
-                setUpdateIndex(i);
-              }}
-            >
-              Update
-            </StyledButton>
-            <span> </span>
-            <StyledButton
-              className="button is-small is-danger"
-              onClick={() => {
-                setRenderDeleteModal(true);
-                setDeleteIndex(i);
-              }}
-            >
-              Delete
-            </StyledButton>
+            {filter.pimFilter != "Invalid Formats" ? (
+              <>
+                <StyledButton
+                  className="button is-small"
+                  onClick={() => {
+                    setRenderUpdateModal(true);
+                    setUpdateIndex(i);
+                  }}
+                >
+                  Update
+                </StyledButton>
+                <span> </span>
+                <StyledButton
+                  className="button is-small is-danger"
+                  onClick={() => {
+                    setRenderDeleteModal(true);
+                    setDeleteIndex(i);
+                  }}
+                >
+                  Delete
+                </StyledButton>
+              </>
+            ) : (
+              <></>
+            )}
             {renderUpdateModal && (
               <UpdatePIMFilterModal
                 filterId={filter.id}
                 pimFilter={filter.pimFilter}
                 pimFilterValue={filter.pimFilterValue}
-                options={options}
                 visible={updateIndex === i}
                 updateAction={(filterId, pimFilter, pimFilterValue) => {
                   updatePimFilter(filterId, pimFilter, pimFilterValue);
@@ -479,6 +484,51 @@ const IngestInformation = () => {
                 allowed since it uses regular expressions and needs to be tested before
                 it is implemented. However, turning this filter on or off works.
               </li>
+              <ul>
+                <li>
+                  <p>
+                    <b>Valid Segments: </b>
+                    If ingested program's segment is not in this list, the program is
+                    filtered out.
+                  </p>
+                </li>
+                <li>
+                  <p>
+                    <b>Valid Contract Types: </b>
+                    If ingested program's contract type is not in this list, the program
+                    is filtered out.
+                  </p>
+                </li>
+                <li>
+                  <p>
+                    <b>Invalid PA strings: </b>
+                    If ingested program's PA Number contains any string in this list,
+                    the program is filtered out.
+                  </p>
+                </li>
+                <li>
+                  <p>
+                    <b>Special Invalid PA strings: </b>
+                    If ingested program's PA Number contains any string in this list,
+                    the program is filtered out, unless the PA Number is specifically 4
+                    or 5 characters long.
+                  </p>
+                </li>
+                <li>
+                  <p>
+                    <b>Invalid Division strings: </b>
+                    If ingested program's division contains any string in this list, the
+                    program is filtered out.
+                  </p>
+                </li>
+                <li>
+                  <p>
+                    <b>Invalid Sectors: </b>
+                    If ingested program's sector is in this list, the program is
+                    filtered out.
+                  </p>
+                </li>
+              </ul>
             </ul>
           </span>
         </Column>
@@ -505,6 +555,7 @@ const IngestInformation = () => {
           />
           <DownloadButton
             title="Add PIM Filter"
+            style={{ marginTop: "1.25rem", fontSize: "1.25em" }}
             onClick={() => {
               addPimFilter();
               setPimFilterValue("");

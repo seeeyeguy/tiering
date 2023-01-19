@@ -275,7 +275,7 @@ def entry_needs_to_be_excluded(entry, pim_filters):
         .use_pim_filter
     ) and not exclude_entry:
         exclude_entry = use_ingest_filter(
-            entry["project_id"], pim_filters["invalid_pas"], ""
+            entry["project_id"], pim_filters["invalid_pas"], "Invalid PA strings"
         )
 
     # Special Invalid PA strings filter
@@ -307,7 +307,7 @@ def entry_needs_to_be_excluded(entry, pim_filters):
         .use_pim_filter
     ) and not exclude_entry:
         exclude_entry = use_ingest_filter(
-            entry["division"], pim_filters["invalid_divisions"], ""
+            entry["division"], pim_filters["invalid_divisions"], "Invalid Divisions"
         )
 
     # Invalid Sectors filter
