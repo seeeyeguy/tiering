@@ -3,6 +3,7 @@ from score_calculator.models.ProjectTable import PROJECT_TYPE_PROPOSAL, ProjectT
 
 LOGGER = logging.getLogger(__name__)
 
+
 def run(*args):
     """ Update external fields (currently provided by CRM or PMEO depending
     on project type) for all Projects in Tiering.
@@ -51,5 +52,7 @@ score_calculator.cron.update_external_fields --script-args manual_update_proposa
         except Exception as exc:
             LOGGER.error(
                 """The following error: %s occurred when attempting
-                to update project with id: %s""", exc, {project.id}
+                to update project with id: %s""",
+                exc,
+                {project.id},
             )

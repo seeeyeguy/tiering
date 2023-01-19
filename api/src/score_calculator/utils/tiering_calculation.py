@@ -713,7 +713,6 @@ def calculate_auto_tier(contract_type, contract_value, start_date, end_date):
 
         return auto_tier
 
-
     LOGGER.info("Not enough information to calculate auto-tier value.")
     return None
 
