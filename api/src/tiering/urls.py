@@ -27,6 +27,12 @@ urlpatterns = [
         views.get_pim_ingest_stats,
         name="get_pim_ingest_stats",
     ),
+    path("tiering/v1/get_pim_filters", views.get_pim_filters, name="get_pim_filters"),
+    path(
+        "tiering/v1/get_use_pim_filters",
+        views.get_use_pim_filters,
+        name="get_use_pim_filters",
+    ),
     path(
         "tiering/v1/get_crm_mapping_export",
         views.get_crm_mapping_export,
@@ -34,6 +40,11 @@ urlpatterns = [
     ),
     path(
         "tiering/v1/get_crm_mappings", views.get_crm_mappings, name="get_crm_mappings"
+    ),
+    path(
+        "tiering/v1/validate_duplicate_pim_filter",
+        views.validate_duplicate_pim_filter,
+        name="validate_duplicate_pim_filter",
     ),
     path(
         "tiering/v1/validate_duplicate_crm_mapping",
@@ -69,6 +80,16 @@ urlpatterns = [
         "tiering/v1/clear_email_queue",
         views.clear_email_queue,
         name="clear_email_queue",
+    ),
+    path(
+        "tiering/v1/upsert_pim_filter",
+        views.upsert_pim_filter,
+        name="upsert_pim_filter",
+    ),
+    path(
+        "tiering/v1/update_use_pim_filter",
+        views.update_use_pim_filter,
+        name="update_use_pim_filter",
     ),
     path(
         "tiering/v1/upsert_crm_mapping",

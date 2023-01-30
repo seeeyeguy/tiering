@@ -8,12 +8,15 @@ import django_rq
 from django_rq import job as job_decorator
 
 from dsa_auth.decorators import tiering_admins_only, use_authentication
+from tiering.models.PIMIngestFilters import PIMIngestFilters
+from tiering.models.UsePIMIngestFilters import UsePIMIngestFilters
 from tiering.models.CRMTieringMapping import CRMTieringMapping
 from tiering.models.EmailSettings import EmailSettings
 from tiering.scripts.load_crm_tiering_mappings import (
     CRM_TIERING_MAPPING_EXCEL,
     update_crm_mappings_from_excel,
 )
+from tiering.utils.pim_filter_exceptions import PIMIngestFiltersUpsertError
 from tiering.utils.crm_exceptions import CRMMappingUpsertError
 from tiering.utils.email_settings_exceptions import EmailSettingsUpsertError
 
@@ -143,6 +146,156 @@ def upsert_crm_mapping(request):
 
     except KeyError as exc:
         LOGGER.error("An error occurred when upserting a crm mapping: %s", exc)
+
+
+@csrf_exempt
+@use_authentication
+@tiering_admins_only
+def upsert_pim_filter(request):
+    """
+    Create/Update/Delete an instance of a PIM filter in the db
+
+    Accepts:
+        * request dict(
+              filter_id: int,
+              pim_filter: string
+              pim_filter_value: string
+              delete_filter: bool
+        )
+
+    Returns:
+        * if deleting a filter:
+            dict(id: int)
+        * if adding/updating a filter:
+            dict(
+                id: int,
+                pim_filter: string,
+                pim_filter_value: string,
+            )
+    """
+
+    try:
+
+        data = json.load(request)
+
+        filter_id = data["filter_id"]
+        pim_filter = data["pim_filter"]
+        pim_filter_value = data["pim_filter_value"].strip()
+        delete_filter = data["delete_filter"]
+
+        # Delete existing filter from the database.
+        if delete_filter and filter_id:
+            PIMIngestFilters.objects.filter(id=filter_id).delete()
+            return JsonResponse(data={"id": filter_id}, safe=False)
+
+        # Verify we are not creating/updating a filter with any empty strings.
+        if not (pim_filter and pim_filter_value):
+            raise PIMIngestFiltersUpsertError(
+                "Can't create/update a filter with an empty string for any values."
+            )
+
+        # Find filter with matching pim filter and pim filter value, excluding the
+        # current filter itself.
+        matching_pim_filter = PIMIngestFilters.objects.filter(
+            pim_filter=pim_filter, pim_filter_value=pim_filter_value
+        ).exclude(id=filter_id)
+
+        # Update existing filter.
+        if filter_id:
+            # Check if there is an existing filter with matching id.
+            filter_to_update = PIMIngestFilters.objects.filter(id=filter_id)
+
+            # Update existing filter with matching id if no duplicate filter found.
+            if filter_to_update.exists() and not matching_pim_filter.exists():
+                filter_to_update.update(
+                    pim_filter=pim_filter, pim_filter_value=pim_filter_value
+                )
+
+                # Get newly updated filter.
+                updated_filter = PIMIngestFilters.objects.get(id=filter_id)
+
+                return JsonResponse(
+                    data={
+                        "id": updated_filter.id,
+                        "pim_filter": updated_filter.pim_filter,
+                        "pim_filter_value": updated_filter.pim_filter_value,
+                    }
+                )
+
+        # Create new filter.
+        if not matching_pim_filter.exists():
+            new_filter = PIMIngestFilters.objects.create(
+                pim_filter=pim_filter, pim_filter_value=pim_filter_value
+            )
+
+            return JsonResponse(
+                data={
+                    "id": new_filter.id,
+                    "pim_filter": new_filter.pim_filter,
+                    "pim_filter_value": new_filter.pim_filter_value,
+                }
+            )
+
+        return HttpResponse(status=400)
+
+    except KeyError as exc:
+        LOGGER.error("An error occurred when upserting a pim filter: %s", exc)
+
+
+@csrf_exempt
+@use_authentication
+@tiering_admins_only
+def update_use_pim_filter(request):
+    """
+    Update a boolean value of the UsePIMIngestFilters database.
+
+    Accepts:
+        * request: dict(
+            "use_filter_id": int,
+            "pim_filter": string,
+            "use_pim_filter": bool,
+          )
+
+    Returns:
+        * dict(
+            "id": int,
+            "pim_filter": string,
+            "use_pim_filter": bool,
+          )
+    """
+
+    try:
+
+        data = json.load(request)
+
+        use_filter_id = data["use_filter_id"]
+        pim_filter = data["pim_filter"]
+        use_pim_filter = data["use_pim_filter"]
+
+        # Find PIM filter with matching id to update
+        use_filter_to_update = UsePIMIngestFilters.objects.filter(id=use_filter_id)
+
+        # Update existing PIM filter with matching id
+        if use_filter_to_update.exists():
+            use_filter_to_update.update(
+                pim_filter=pim_filter, use_pim_filter=use_pim_filter
+            )
+
+            # Get newly updated mapping
+            use_filter = UsePIMIngestFilters.objects.get(id=use_filter_id)
+
+            return JsonResponse(
+                data={
+                    "id": use_filter.id,
+                    "pim_filter": use_filter.pim_filter,
+                    "use_pim_filter": use_filter.use_pim_filter,
+                }
+            )
+
+        return HttpResponse(status=400)
+
+    except KeyError as exc:
+        LOGGER.error("An error occurred when updating usage of a PIM Filter: %s", exc)
 
 
 @csrf_exempt
