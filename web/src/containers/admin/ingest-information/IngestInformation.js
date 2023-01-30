@@ -341,7 +341,6 @@ const IngestInformation = () => {
             filter.usePimFilter = !filter.usePimFilter;
             updateUsePimFilter(filter.id, filter.pimFilter, filter.usePimFilter);
           }}
-          // slider={true}
           toggle={true}
         />
       );
@@ -479,11 +478,6 @@ const IngestInformation = () => {
                 To delete a PIM Filter, press the "Delete" button next to the filter and
                 confirm deletion.
               </li>
-              <li>
-                Note: Adding/Updating/Deleting a filter for Invalid Formats is not
-                allowed since it uses regular expressions and needs to be tested before
-                it is implemented. However, turning this filter on or off works.
-              </li>
               <ul>
                 <li>
                   <p>
@@ -526,6 +520,14 @@ const IngestInformation = () => {
                     <b>Invalid Sectors: </b>
                     If ingested program's sector is in this list, the program is
                     filtered out.
+                  </p>
+                </li>
+                <li>
+                  <p>
+                    <b>Invalid Formats: </b>
+                    Adding/Updating/Deleting a filter for Invalid Formats is not allowed
+                    since it uses regular expressions and needs to be tested before it
+                    is implemented. However, turning this filter on or off works.
                   </p>
                 </li>
               </ul>
