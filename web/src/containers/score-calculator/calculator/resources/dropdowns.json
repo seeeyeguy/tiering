@@ -1,5 +1,6 @@
 {
   "sector": [
+    "ADG",
     "Electronic Warfare",
     "Intelligence & Cyber",
     "Mission Avionics",
@@ -13,6 +14,8 @@
   ],
   "division": [
     "Applied Technologies (ATI)",
+    "AS&T (AST)",
+    "ComCept (COM)",
     "CyTerra",
     "Datron",
     "Defensive Solutions",
@@ -27,6 +30,7 @@
     "Mission Solutions",
     "Randtron",
     "RSAT",
+    "Sonoma (SEO)",
     "Space Superiority",
     "Space Warfighting",
     "Spectral Solutions",
