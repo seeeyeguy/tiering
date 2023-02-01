@@ -57,6 +57,7 @@ const ProjectStatus = ({
             title="Contract Type"
             hoverText={TIP.contractTypeToolTip}
             value={contractType}
+            className={!contractType ? "is-invalid" : ""}
             project={project}
             optionsArr={dropdowns.contract_types}
             onChange={onFieldChange("contract_type")}

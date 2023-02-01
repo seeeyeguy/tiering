@@ -8,13 +8,6 @@ const requiredProgramKeys = [
   "segment",
   "project_type",
   "division",
-  "customer",
-  "dependency",
-  "mr",
-  "schedule",
-  "strategic",
-  "sub_k_sc",
-  "technical",
   "last_edited_by",
 ];
 
@@ -50,52 +43,6 @@ export const validateRequiredProperties = state => {
     return { valid: false, message: `Required field, ${missingField}, is null/falsey` };
   }
   return { valid: true, message: "ok" };
-};
-
-export const validateProposalValue = state => {
-  const { annual_revenue_in_millions: rev } = state;
-
-  if (parseFloatField(rev) === null) {
-    return { valid: false, message: "Invalid proposal value." };
-  }
-
-  return { valid: true, message: "ok" };
-};
-
-/**
- * Verify revenue field(s) are present and valid in `state`.
- *
- * @param state Calculator state object.
- */
-export const validateRevenue = state => {
-  const {
-    annual_oi_annual_gross_margin_in_millions: oi,
-    annual_revenue_in_millions: rev,
-  } = state;
-
-  if (parseFloatField(oi) === null || parseFloatField(rev) === null) {
-    return { valid: false, message: "Invalid revenue value(s)." };
-  }
-
-  return { valid: true, message: "ok" };
-};
-
-/**
- * Verify cost/revenue field(s) are present and valid in `state`.
- *
- * @remarks
- * This function does not attempt to coerce fields to type `number`.
- *
- * @param state Calcualtor state object.
- */
-export const validateCostRevenue = state => {
-  const { project_type } = state;
-
-  if (project_type === PROJECT_TYPE.PROPOSAL) {
-    return validateProposalValue(state);
-  }
-
-  return validateRevenue(state);
 };
 
 /**

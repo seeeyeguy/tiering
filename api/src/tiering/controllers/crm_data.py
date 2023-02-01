@@ -38,9 +38,6 @@ def get_if_crm_active(crm_id: str):
                 and crm_row.opportunity_status in opportunity_statuses
             ):
                 mapped_opportunity_status = opportunity_status_option
-                LOGGER.info(
-                    "\n\n\nMapped Opportunity Status: %s", mapped_opportunity_status
-                )
 
         if mapped_opportunity_status == "Inactive":
             return {"is_active": False, "is_active_locked": True}

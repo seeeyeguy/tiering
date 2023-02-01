@@ -152,7 +152,7 @@ const Overrides = ({
             onChange={onFieldChange("override_tier")}
             disabled={!userIsAdmin}
           />
-          <Button
+          {/* <Button
             id="calculator_save_button"
             style={{ fontSize: "1.3em" }}
             color="is-warning"
@@ -161,7 +161,7 @@ const Overrides = ({
             status={saveBtnStatus}
           >
             Save Override/Proposed Tier Only
-          </Button>
+          </Button> */}
         </>
       ) : (
         <></>

@@ -1,5 +1,5 @@
 {
-  "calculateTiering": [
+  "saveTiering": [
     "opportunity_id",
     "contract_number",
     "project",
@@ -71,6 +71,35 @@
     "is_active_locked",
     "forceCreateNew",
     "comments",
+    "strategic_beachhead",
+    "opportunity_type"
+  ],
+  "calculateTiering": [
+    "project",
+    "project_type",
+    "proposed_tier",
+    "proposed_tier_justification",
+    "override_tier",
+    "segment",
+    "contract_value",
+    "start_date",
+    "end_date",
+    "annual_revenue_in_millions",
+    "annual_oi_annual_gross_margin_in_millions",
+    "contract_type",
+    "customer",
+    "schedule",
+    "technical",
+    "dependency",
+    "sub_k_sc",
+    "mr",
+    "strategic",
+    "proposal_contract_type",
+    "strategic_importance",
+    "program_type",
+    "solution_type",
+    "sole_source",
+    "l3harris_role",
     "strategic_beachhead",
     "opportunity_type"
   ]

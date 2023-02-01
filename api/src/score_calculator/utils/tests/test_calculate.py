@@ -1,7 +1,7 @@
 from django.test import TestCase
 
 from score_calculator.models.ProjectTable import ProjectTable
-from score_calculator.utils.tiering_calculation import calculate_tiering
+from score_calculator.utils.tiering_calculation import calculate_tiering, save_tiering
 
 
 class TestCalculate(TestCase):
@@ -42,7 +42,14 @@ class TestCalculate(TestCase):
         # the following line will throw an error.
         # No error being thrown is enough to verify bug
         # not present
-        results = calculate_tiering(project, save=True)
+        results = calculate_tiering(project)
+        project.risk = results["risk"]
+        project.impact = results["impact"]
+        project.combined_score = results["combined_score"]
+        project.calculated_tier = results["calculated_tier"]
+        project.final_tier = results["final_tier"]
+        project.auto_tier = results["auto_tier"]
+        save_tiering(project)
         self.assertEqual(type(results), dict)
 
     def test_calculate_proposal(self):
@@ -62,7 +69,14 @@ class TestCalculate(TestCase):
         # the following line will throw an error.
         # No error being thrown is enough to verify bug
         # not present
-        results = calculate_tiering(project, save=True)
+        results = calculate_tiering(project)
+        project.risk = results["risk"]
+        project.impact = results["impact"]
+        project.combined_score = results["combined_score"]
+        project.calculated_tier = results["calculated_tier"]
+        project.final_tier = results["final_tier"]
+        project.auto_tier = results["auto_tier"]
+        save_tiering(project)
         self.assertEqual(type(results), dict)
 
     def test_calculate_big_decimal(self):
@@ -81,5 +95,12 @@ class TestCalculate(TestCase):
         # the following line will throw an error.
         # No error being thrown is enough to verify bug
         # not present
-        results = calculate_tiering(project, save=True)
+        results = calculate_tiering(project)
+        project.risk = results["risk"]
+        project.impact = results["impact"]
+        project.combined_score = results["combined_score"]
+        project.calculated_tier = results["calculated_tier"]
+        project.final_tier = results["final_tier"]
+        project.auto_tier = results["auto_tier"]
+        save_tiering(project)
         self.assertEqual(type(results), dict)

@@ -90,16 +90,40 @@ def check_pa_crm_duplicates(data, save_as_new):
 @tiering_users_only
 def calculate_tiering(request):
     """
-    View to perform Tiering Calculation & saving of new/edited projects.
-    Endpoint also kicks off Post-Save workflows concerning emails.
+    View to perform Tiering Calculation of new/edited projects.
     """
 
     data = json.load(request)
-    save = data["save"] if "save" in data else False
 
-    data = remove_keys_from_dict(data, ["save"])
+    for key in [
+        "annual_revenue_in_millions",
+        "annual_oi_annual_gross_margin_in_millions",
+    ]:
+        if key not in data or data[key] == "NaN" or not data[key]:
+            data[key] = None
+        elif data[key] is not None:
+            data[key] = float(data[key])
+
+    project = ProjectTable(**data)
+
+    results = tiering_calculator.calculate_tiering(project)
+
+    return JsonResponse(results)
+
+
+@csrf_exempt
+@use_authentication
+@tiering_users_only
+def save_tiering(request):
+    """
+    View to perform Tiering saving of new/edited projects.
+    Endpoint also kicks off Post-Save workflows concerning emails.
+    """
+    data = json.load(request)
 
     save_as_new = False
+    results = {}
+
     if "forceCreateNew" in data and data["forceCreateNew"]:
         save_as_new = True
         data = remove_keys_from_dict(data, ["project", "forceCreateNew"])
@@ -108,25 +132,16 @@ def calculate_tiering(request):
     LOGGER.info(data)
     LOGGER.info("-------------------------------")
 
-    for key in [
-        "annual_revenue_in_millions",
-        "annual_oi_annual_gross_margin_in_millions",
-    ]:
-        if key not in data or data[key] == "NaN":
-            data[key] = None
-        elif data[key] is not None:
-            data[key] = float(data[key])
-
     LOGGER.info("save_as_new = %s", save_as_new)
+
+    # Check for duplicate PA Number or CRM ID
+    duplicates_exist = check_pa_crm_duplicates(data, save_as_new)
+
+    if duplicates_exist:
+        return duplicates_exist
 
     if not save_as_new:
         try:
-
-            # Check for duplicate PA Number or CRM ID
-            duplicates_exist = check_pa_crm_duplicates(data, save_as_new)
-
-            if duplicates_exist:
-                return duplicates_exist
 
             project_id = data["project"]
 
@@ -140,6 +155,8 @@ def calculate_tiering(request):
 
             update_model_from_dict(project, data, commit=False)
 
+            results = tiering_calculator.save_tiering(project)
+
         except ProjectTable.DoesNotExist:
             data = remove_keys_from_dict(data, ["save", "project"])
 
@@ -150,25 +167,16 @@ def calculate_tiering(request):
 
             project = ProjectTable(**data)
 
-    if save_as_new:
-        # Check for duplicate PA Number or CRM ID
-        duplicates_exist = check_pa_crm_duplicates(data, save_as_new)
-
-        if duplicates_exist:
-            return duplicates_exist
-
+    else:
         # Ensure this is a __new__ project
         data = remove_keys_from_dict(data, ["project"])
         project = ProjectTable(**data)
 
-    results = tiering_calculator.calculate_tiering(
-        project, save=save, save_as_new=save_as_new
-    )
+        results = tiering_calculator.save_tiering(project, save_as_new)
 
-    if save:
-        enqueue_job(project.id)
+    enqueue_job(project.id)
 
-    return JsonResponse(results)
+    return JsonResponse(results, safe=False)
 
 
 class CalculateAutoTierRequest(serializers.Serializer):

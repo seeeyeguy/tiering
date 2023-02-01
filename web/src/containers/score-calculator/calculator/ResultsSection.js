@@ -18,7 +18,7 @@ import { calculateAutoTier } from "containers/score-calculator/calculator/api";
 
 const defaultIconColor = "var(--color-light-gray-darkest)";
 
-const ResultsSection = ({ finalTier }) => {
+const ResultsSection = () => {
   // Get tiering calculation results.
   const tiering = useTiering();
 
@@ -27,6 +27,21 @@ const ResultsSection = ({ finalTier }) => {
 
   // Local auto-tier variable.
   const [autoTier, setAutoTier] = React.useState(null);
+
+  const finalTierValue = () => {
+    if (state.override_tier) {
+      return state.override_tier;
+    } else if (state.proposed_tier && state.proposed_tier_justification) {
+      return state.proposed_tier;
+    } else if (tiering?.calculated_tier) {
+      return tiering?.calculated_tier;
+    }
+    if (tiering?.project_type === PROJECT_TYPE.PROGRAM) {
+      return tiering?.auto_tier || autoTier;
+    }
+
+    return null;
+  };
 
   /*
     This useEffect is used to retrieve the auto-tier 
@@ -108,7 +123,7 @@ const ResultsSection = ({ finalTier }) => {
                   id="resultssection_calculated_tier_proposal"
                   title="Calculated Tier"
                   style={{ fontWeight: "bold" }}
-                  value={tiering?.tier || ""}
+                  value={tiering?.calculated_tier || ""}
                   readOnly
                   disabled
                   data-testid="calculated_tier_proposal"
@@ -120,7 +135,7 @@ const ResultsSection = ({ finalTier }) => {
                 id="results"
                 title="Final Tier"
                 style={{ fontWeight: "bold" }}
-                value={tiering?.final_tier || finalTier || ""}
+                value={finalTierValue() || ""}
                 readOnly
                 disabled
                 data-testid="final_tier_proposal"
@@ -169,7 +184,7 @@ const ResultsSection = ({ finalTier }) => {
                 id="resultssection_calculated_tier_program"
                 title="Calculated Tier"
                 style={{ fontWeight: "bold" }}
-                value={tiering?.tier || ""}
+                value={tiering?.calculated_tier || ""}
                 readOnly
                 disabled
                 data-testid="calculated_tier_program"
@@ -205,7 +220,7 @@ const ResultsSection = ({ finalTier }) => {
                 id="resultssection_final_tier_program"
                 title="Final Tier"
                 style={{ fontWeight: "bold" }}
-                value={tiering?.final_tier || finalTier || ""}
+                value={finalTierValue() || ""}
                 readOnly
                 disabled
                 data-testid="final_tier_program"

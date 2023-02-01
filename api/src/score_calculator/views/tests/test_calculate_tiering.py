@@ -9,6 +9,7 @@ class TestUpdate(APITestCase):
     """ Test the Transition endpoint """
 
     CALCULATE_URL = reverse("calculate_tiering")
+    SAVE_URL = reverse("save_tiering")
     fixtures = [
         "score_calculator/views/tests/fixtures/projects.json",
         "score_calculator/models/fixtures/AsCostRange.json",
@@ -34,7 +35,6 @@ class TestUpdate(APITestCase):
             Calculation is currently correct. """
 
         args = {
-            "project": 5,
             "last_edited_at": "2020-08-21T16:50:14.556Z",
             "last_edited_by": "Developer",
             "is_active": True,
@@ -97,7 +97,7 @@ class TestUpdate(APITestCase):
         self.assertEqual(data["risk"], 4.975)
         self.assertEqual(data["impact"], 0)
         self.assertEqual(data["combined_score"], 8.875)
-        self.assertEqual(data["tier"], 1)
+        self.assertEqual(data["calculated_tier"], 1)
         self.assertEqual(data["final_tier"], 1)
 
     def testing_updated_tiering_formulas_program(self):
@@ -107,7 +107,6 @@ class TestUpdate(APITestCase):
             Calculation is currently correct. """
 
         args = {
-            "project": 4,
             "last_edited_at": "2020-04-15T16:50:14.556Z",
             "last_edited_by": "Unknown",
             "is_active": True,
@@ -166,7 +165,7 @@ class TestUpdate(APITestCase):
         self.assertEqual(data["risk"], 5.6425)
         self.assertEqual(data["impact"], 10)
         self.assertEqual(data["combined_score"], 8)
-        self.assertEqual(data["tier"], 1)
+        self.assertEqual(data["calculated_tier"], 1)
         self.assertEqual(data["final_tier"], 1)
 
     def test_calculation_results(self):
@@ -176,7 +175,6 @@ class TestUpdate(APITestCase):
             Calculation is currently correct. """
 
         args = {
-            "project": 4,
             "last_edited_at": "2020-04-15T16:50:14.556Z",
             "last_edited_by": "Unknown",
             "is_active": True,
@@ -235,7 +233,7 @@ class TestUpdate(APITestCase):
         self.assertEqual(data["risk"], 8.35)
         self.assertEqual(data["impact"], 10)
         self.assertEqual(data["combined_score"], 9)
-        self.assertEqual(data["tier"], 1)
+        self.assertEqual(data["calculated_tier"], 1)
         self.assertEqual(data["final_tier"], 1)
 
     def test_calculation_results_proposal(self):
@@ -245,7 +243,6 @@ class TestUpdate(APITestCase):
             Calculation is currently correct. """
 
         args = {
-            "project": 5,
             "last_edited_at": "2020-08-21T16:50:14.556Z",
             "last_edited_by": "Developer",
             "is_active": True,
@@ -308,7 +305,7 @@ class TestUpdate(APITestCase):
         self.assertEqual(data["risk"], 9.75)
         self.assertEqual(data["impact"], 0)
         self.assertEqual(data["combined_score"], 12.45)
-        self.assertEqual(data["tier"], 1)
+        self.assertEqual(data["calculated_tier"], 1)
         self.assertEqual(data["final_tier"], 1)
 
     def test_save_new(self):
@@ -364,11 +361,10 @@ class TestUpdate(APITestCase):
             "proposed_tier": 2,
             "proposed_tier_justification": "Write some justification here",
             "override_tier": None,
-            "save": True,
             "forceCreateNew": True,
         }
 
-        resp = self.client.post(self.CALCULATE_URL, args, format="json")
+        resp = self.client.post(self.SAVE_URL, args, format="json")
 
         self.assertEqual(resp.status_code, status.HTTP_200_OK)
         self.assertNotEqual(json.loads(resp.content)["id"], original_id)
@@ -428,7 +424,7 @@ class TestUpdate(APITestCase):
             "save": True,
         }
 
-        resp = self.client.post(self.CALCULATE_URL, args, format="json")
+        resp = self.client.post(self.SAVE_URL, args, format="json")
 
         self.assertEqual(resp.status_code, status.HTTP_200_OK)
 
@@ -488,7 +484,7 @@ class TestUpdate(APITestCase):
             "override_tier": None,
         }
 
-        resp = self.client.post(self.CALCULATE_URL, args, format="json")
+        resp = self.client.post(self.SAVE_URL, args, format="json")
 
         self.assertEqual(resp.status_code, status.HTTP_200_OK)
 
@@ -550,7 +546,7 @@ class TestUpdate(APITestCase):
             "override_tier": 4,
         }
 
-        resp = self.client.post(self.CALCULATE_URL, args, format="json")
+        resp = self.client.post(self.SAVE_URL, args, format="json")
 
         self.assertEqual(resp.status_code, status.HTTP_200_OK)
 
