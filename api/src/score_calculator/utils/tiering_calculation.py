@@ -606,11 +606,6 @@ def save_tiering(project, save_as_new=False, save_without_tracking_update=False)
         crm_email = get_crm_email(str(project.opportunity_id))
         project.bd_manager_email = crm_email
 
-    # Set final tier based on tier priority.
-    project.final_tier = get_final_tier(
-        project, project.calculated_tier, project.auto_tier
-    )
-
     if save_without_tracking_update:
         # This save operation should not trigger a last_edited_at/by update
         # or creation of a new revision.
