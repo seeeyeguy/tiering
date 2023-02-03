@@ -1,7 +1,11 @@
 from rest_framework.test import APITestCase
 
 from score_calculator.models.ProjectTable import ProjectTable
-from score_calculator.utils.tiering_calculation import calculate_tiering, save_tiering
+from score_calculator.utils.tiering_calculation import (
+    calculate_tiering,
+    save_tiering,
+    set_calculation_results,
+)
 
 
 class RevisionTestCase(APITestCase):
@@ -24,7 +28,7 @@ class RevisionTestCase(APITestCase):
         "score_calculator/models/fixtures/SummaryHelper.json",
     ]
 
-    # pylint: disable=R0201, too-many-statements # Method could be a function (no-self-use)
+    # pylint: disable=R0201 # Method could be a function (no-self-use)
     def setUp(self):
         """ Overload of 'init' method to generate fixture data """
         project_alexandria = ProjectTable.objects.get(proj_description="Alexandria")
@@ -85,49 +89,26 @@ class RevisionTestCase(APITestCase):
         )
 
         antares_results = calculate_tiering(project_antares)
-        project_antares.risk = antares_results["risk"]
-        project_antares.impact = antares_results["impact"]
-        project_antares.combined_score = antares_results["combined_score"]
-        project_antares.calculated_tier = antares_results["calculated_tier"]
-        project_antares.final_tier = antares_results["final_tier"]
-        project_antares.auto_tier = antares_results["auto_tier"]
+        project_antares = set_calculation_results(project_antares, antares_results)
         save_tiering(project_antares)
 
         alexandria_results = calculate_tiering(project_alexandria)
-        project_alexandria.risk = alexandria_results["risk"]
-        project_alexandria.impact = alexandria_results["impact"]
-        project_alexandria.combined_score = alexandria_results["combined_score"]
-        project_alexandria.calculated_tier = alexandria_results["calculated_tier"]
-        project_alexandria.final_tier = alexandria_results["final_tier"]
-        project_alexandria.auto_tier = alexandria_results["auto_tier"]
+        project_alexandria = set_calculation_results(
+            project_alexandria, alexandria_results
+        )
         save_tiering(project_alexandria)
 
         eidolon_results = calculate_tiering(project_eidolon)
-        project_eidolon.risk = eidolon_results["risk"]
-        project_eidolon.impact = eidolon_results["impact"]
-        project_eidolon.combined_score = eidolon_results["combined_score"]
-        project_eidolon.calculated_tier = eidolon_results["calculated_tier"]
-        project_eidolon.final_tier = eidolon_results["final_tier"]
-        project_eidolon.auto_tier = eidolon_results["auto_tier"]
+        project_eidolon = set_calculation_results(project_eidolon, eidolon_results)
         save_tiering(project_eidolon)
 
         legend_results = calculate_tiering(project_legend)
-        project_legend.risk = legend_results["risk"]
-        project_legend.impact = legend_results["impact"]
-        project_legend.combined_score = legend_results["combined_score"]
-        project_legend.calculated_tier = legend_results["calculated_tier"]
-        project_legend.final_tier = legend_results["final_tier"]
-        project_legend.auto_tier = legend_results["auto_tier"]
+        project_legend = set_calculation_results(project_legend, legend_results)
         save_tiering(project_legend)
 
         project_legend.annual_revenue_in_millions = 10
         project_legend.annual_oi_annual_gross_margin_in_millions = 10
 
         legend_results = calculate_tiering(project_legend)
-        project_legend.risk = legend_results["risk"]
-        project_legend.impact = legend_results["impact"]
-        project_legend.combined_score = legend_results["combined_score"]
-        project_legend.calculated_tier = legend_results["calculated_tier"]
-        project_legend.final_tier = legend_results["final_tier"]
-        project_legend.auto_tier = legend_results["auto_tier"]
+        project_legend = set_calculation_results(project_legend, legend_results)
         save_tiering(project_legend)

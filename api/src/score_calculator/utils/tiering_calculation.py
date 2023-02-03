@@ -567,7 +567,8 @@ def save_tiering(project, save_as_new=False, save_without_tracking_update=False)
         * save_without_tracking_update: bool
 
     Returns:
-        * project
+        * id: int
+        * final_tier: int
     """
 
     # Enforce numeric values on relevant fields
@@ -605,6 +606,11 @@ def save_tiering(project, save_as_new=False, save_without_tracking_update=False)
     elif project.project_type.lower() == "proposal" and ENV != "test":
         crm_email = get_crm_email(str(project.opportunity_id))
         project.bd_manager_email = crm_email
+
+    # Set final tier based on tier priority.
+    project.final_tier = get_final_tier(
+        project, project.calculated_tier, project.auto_tier
+    )
 
     if save_without_tracking_update:
         # This save operation should not trigger a last_edited_at/by update
@@ -792,3 +798,34 @@ def save_project(project, save_as_new=False):
 
     except (IntegrityError, DatabaseError, Exception) as exc:
         LOGGER.error("The following error: %s ocurred when saving.", exc)
+
+
+def set_calculation_results(project, calculation_results):
+    """
+    Sets the calculation results of the current project.
+    This should be run after the calculate_tiering() function.
+
+    Accepts:
+        * project: ProjectTable instance containing project data
+        * calculation_results: dict {
+              id: int,
+              risk: float,
+              impact: float,
+              combined_score: float,
+              calculated_tier: int,
+              final_tier: int,
+              auto_tier: int,
+          }
+
+    Returns:
+        * project: ProjectTable instance with updated calculation results
+    """
+
+    project.risk = calculation_results["risk"]
+    project.impact = calculation_results["impact"]
+    project.combined_score = calculation_results["combined_score"]
+    project.calculated_tier = calculation_results["calculated_tier"]
+    project.final_tier = calculation_results["final_tier"]
+    project.auto_tier = calculation_results["auto_tier"]
+
+    return project

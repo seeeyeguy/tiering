@@ -152,7 +152,11 @@ const Overrides = ({
             onChange={onFieldChange("override_tier")}
             disabled={!userIsAdmin}
           />
-          {/* <Button
+          {/* 
+            This button is being removed due to obsolete functionality,
+            overwritten by PMO-1689. This button and its functionality should be
+            properly removed in another story.
+           <Button
             id="calculator_save_button"
             style={{ fontSize: "1.3em" }}
             color="is-warning"
@@ -161,7 +165,8 @@ const Overrides = ({
             status={saveBtnStatus}
           >
             Save Override/Proposed Tier Only
-          </Button> */}
+          </Button> 
+          */}
         </>
       ) : (
         <></>

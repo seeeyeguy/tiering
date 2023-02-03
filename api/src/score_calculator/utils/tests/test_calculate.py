@@ -1,7 +1,11 @@
 from django.test import TestCase
 
 from score_calculator.models.ProjectTable import ProjectTable
-from score_calculator.utils.tiering_calculation import calculate_tiering, save_tiering
+from score_calculator.utils.tiering_calculation import (
+    calculate_tiering,
+    save_tiering,
+    set_calculation_results,
+)
 
 
 class TestCalculate(TestCase):
@@ -43,12 +47,7 @@ class TestCalculate(TestCase):
         # No error being thrown is enough to verify bug
         # not present
         results = calculate_tiering(project)
-        project.risk = results["risk"]
-        project.impact = results["impact"]
-        project.combined_score = results["combined_score"]
-        project.calculated_tier = results["calculated_tier"]
-        project.final_tier = results["final_tier"]
-        project.auto_tier = results["auto_tier"]
+        project = set_calculation_results(project, results)
         save_tiering(project)
         self.assertEqual(type(results), dict)
 
@@ -70,12 +69,7 @@ class TestCalculate(TestCase):
         # No error being thrown is enough to verify bug
         # not present
         results = calculate_tiering(project)
-        project.risk = results["risk"]
-        project.impact = results["impact"]
-        project.combined_score = results["combined_score"]
-        project.calculated_tier = results["calculated_tier"]
-        project.final_tier = results["final_tier"]
-        project.auto_tier = results["auto_tier"]
+        project = set_calculation_results(project, results)
         save_tiering(project)
         self.assertEqual(type(results), dict)
 
@@ -96,11 +90,6 @@ class TestCalculate(TestCase):
         # No error being thrown is enough to verify bug
         # not present
         results = calculate_tiering(project)
-        project.risk = results["risk"]
-        project.impact = results["impact"]
-        project.combined_score = results["combined_score"]
-        project.calculated_tier = results["calculated_tier"]
-        project.final_tier = results["final_tier"]
-        project.auto_tier = results["auto_tier"]
+        project = set_calculation_results(project, results)
         save_tiering(project)
         self.assertEqual(type(results), dict)
