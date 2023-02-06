@@ -36,6 +36,7 @@ const api = {
     v1: {
       FETCH_PROJECT_DATA: "/score_calculator/v1/fetch_project_data",
       CALCULATE_TIERING: "/score_calculator/v1/calculate_tiering",
+      SAVE_TIERING: "/score_calculator/v1/save_tiering",
       CALCULATE_AUTO_TIER: "/score_calculator/v1/calculate_auto_tier",
       PMEO_DATA: "/score_calculator/v1/pmeo_data",
       CRM_DATA: "/score_calculator/v1/crm_data",

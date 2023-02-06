@@ -1,6 +1,7 @@
 import { useCalculateTieringQuery } from "services/api";
 import { useAppSelector } from "appStore";
 import { PROJECT_TYPE } from "containers/score-calculator/calculator/CostFields";
+import { calculateAutoTier } from "containers/score-calculator/calculator/api";
 
 const calculateTieringKeys = {
   [PROJECT_TYPE.PROGRAM]: [
@@ -9,21 +10,6 @@ const calculateTieringKeys = {
     "project_type",
   ],
   [PROJECT_TYPE.PROPOSAL]: ["annual_revenue_in_millions", "project_type"],
-};
-
-/**
- * Determine if state has necessary values to calculate tiering result.
- */
-const shouldRecalculate = state => {
-  const requiredKeys = calculateTieringKeys[state.project_type];
-  if (requiredKeys === undefined) {
-    return false;
-  }
-  const hasRequiredState = requiredKeys.reduce(
-    (acc, curr) => acc && !!state[curr],
-    true
-  );
-  return hasRequiredState;
 };
 
 // Tiering should be recalculated when any of these fields change.
@@ -48,7 +34,6 @@ const selectFieldsOfInterest = state => {
     proposal_contract_type,
     proposed_tier,
     schedule,
-    sector,
     segment,
     sole_source,
     solution_type,
@@ -79,7 +64,6 @@ const selectFieldsOfInterest = state => {
     proposal_contract_type,
     proposed_tier,
     schedule,
-    sector,
     segment,
     sole_source,
     solution_type,
@@ -97,7 +81,7 @@ const emptyTiering = {
   risk: null,
   impact: null,
   combined_score: null,
-  tier: null,
+  calculated_tier: null,
   final_tier: null,
 };
 
@@ -106,12 +90,10 @@ export function useTiering() {
   const fieldsOfInterest = useAppSelector(state =>
     selectFieldsOfInterest(state.calculator)
   );
-  const skip = !shouldRecalculate(fieldsOfInterest);
+  // Tiering calculation is done whenever a field of interest is changed.
   const { data } = useCalculateTieringQuery(fieldsOfInterest, {
-    skip,
     refetchOnMountOrArgChange: 60,
   });
-  return skip
-    ? { ...emptyTiering, project_type: fieldsOfInterest.project_type }
-    : { ...(data ?? emptyTiering), project_type: fieldsOfInterest.project_type };
+
+  return { ...(data ?? emptyTiering), project_type: fieldsOfInterest.project_type };
 }

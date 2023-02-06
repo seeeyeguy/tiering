@@ -227,6 +227,16 @@ class ProjectTable(models.Model):
                 self.contract_type, self.contract_value, self.start_date, self.end_date
             )
 
+            # Set final tier based on tier priority.
+            if self.override_tier:
+                self.final_tier = self.override_tier
+            elif self.proposed_tier and self.proposed_tier_justification:
+                self.final_tier = self.proposed_tier
+            elif self.calculated_tier:
+                self.final_tier = self.calculated_tier
+            else:
+                self.final_tier = self.auto_tier
+
             if save:
                 self.save_without_date_update()
 
@@ -275,6 +285,14 @@ class ProjectTable(models.Model):
                 self.bd_manager_email = crm_object.owner_email
                 if not self.bd_manager_email:
                     self.bd_manager_email = get_email_from_name(self.bd_manager)
+
+                # Set final tier based on tier priority.
+                if self.override_tier:
+                    self.final_tier = self.override_tier
+                elif self.proposed_tier and self.proposed_tier_justification:
+                    self.final_tier = self.proposed_tier
+                else:
+                    self.final_tier = self.calculated_tier
 
             except CRM.DoesNotExist:
                 # Record does not exist in CRM, nothing to do.

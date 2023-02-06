@@ -1,7 +1,11 @@
 from rest_framework.test import APITestCase
 
 from score_calculator.models.ProjectTable import ProjectTable
-import score_calculator.utils.tiering_calculation as tiering_calculator
+from score_calculator.utils.tiering_calculation import (
+    calculate_tiering,
+    save_tiering,
+    set_calculation_results,
+)
 
 
 class RevisionTestCase(APITestCase):
@@ -84,15 +88,27 @@ class RevisionTestCase(APITestCase):
             final_tier=3,
         )
 
-        tiering_calculator.calculate_tiering(project_antares, save=True)
+        antares_results = calculate_tiering(project_antares)
+        project_antares = set_calculation_results(project_antares, antares_results)
+        save_tiering(project_antares)
 
-        tiering_calculator.calculate_tiering(project_alexandria, save=True)
+        alexandria_results = calculate_tiering(project_alexandria)
+        project_alexandria = set_calculation_results(
+            project_alexandria, alexandria_results
+        )
+        save_tiering(project_alexandria)
 
-        tiering_calculator.calculate_tiering(project_eidolon, save=True)
+        eidolon_results = calculate_tiering(project_eidolon)
+        project_eidolon = set_calculation_results(project_eidolon, eidolon_results)
+        save_tiering(project_eidolon)
 
-        tiering_calculator.calculate_tiering(project_legend, save=True)
+        legend_results = calculate_tiering(project_legend)
+        project_legend = set_calculation_results(project_legend, legend_results)
+        save_tiering(project_legend)
 
         project_legend.annual_revenue_in_millions = 10
         project_legend.annual_oi_annual_gross_margin_in_millions = 10
 
-        tiering_calculator.calculate_tiering(project_legend, save=True)
+        legend_results = calculate_tiering(project_legend)
+        project_legend = set_calculation_results(project_legend, legend_results)
+        save_tiering(project_legend)

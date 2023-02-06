@@ -297,13 +297,11 @@ def project_type_info_valid(project):
         is_valid = False
         print("Invalid 3")
 
-    # Enforce numeric values on relevant fields
-    set_fields_to_numeric(project)
-
     # Verify we have values for all required fields for Program.
     if project.project_type.lower() == "pgm":
         if not (
-            project.customer
+            project.contract_type
+            and project.customer
             and project.schedule
             and project.technical
             and project.dependency
@@ -449,39 +447,33 @@ def calculate_results(project, risk, impact, e_value):
         combined_score = round(impact * 0.5 + risk * 0.5)
         tier = get_tier_program(combined_score)
 
-    project.risk = risk
-    project.impact = impact
-    project.combined_score = combined_score
-    project.calculated_tier = tier
+    risk = round_if_not_null(risk, 4)
+    impact = round_if_not_null(impact, 4)
 
-    # Empty string --> None
-    project.proposed_tier = empty_string_to_null(project.proposed_tier)
-    project.mp = empty_string_to_null(project.mp)
-    project.business_unit = empty_string_to_null(project.business_unit)
-    project.division = empty_string_to_null(project.division)
-    project.opportunity_id = empty_string_to_null(project.opportunity_id)
-    project.pa_number = empty_string_to_null(project.pa_number)
+    return {
+        "risk": risk,
+        "impact": impact,
+        "combined_score": combined_score,
+        "calculated_tier": tier,
+    }
 
-    # Parse these strings so they can be treated as datetimes for Django save()
-    if project.start_date and isinstance(project.start_date, str):
-        project.start_date = parser.parse(project.start_date)
-    if project.end_date and isinstance(project.end_date, str):
-        project.end_date = parser.parse(project.end_date)
 
-    if project.override_tier is not None and project.override_tier != "":
-        project.final_tier = int(project.override_tier)
-    elif project.proposed_tier is not None and project.proposed_tier != "":
-        project.final_tier = int(project.proposed_tier)
-    else:
-        project.final_tier = tier
+def get_final_tier(project, calculated_tier, auto_tier):
+    """Determine final tier based on tier prioritization."""
+
+    if project.override_tier:
+        return int(project.override_tier)
+    if project.proposed_tier:
+        return int(project.proposed_tier)
+    if calculated_tier:
+        return calculated_tier
+
+    return auto_tier
 
 
 # On calculate_tiering function, add proposal validation and weight
 # measurements
-# pylint: disable=too-many-statements, too-many-branches
-def calculate_tiering(
-    project, save=False, save_as_new=False, save_without_tracking_update=False
-):
+def calculate_tiering(project):
     """Returns the tiering calculation."""
     is_valid = project_type_info_valid(project)
 
@@ -489,14 +481,31 @@ def calculate_tiering(
     risk = 0
     impact = 0
     e_value = 0
+    auto_tier = None
+    final_tier = None
     return_result = {}
+
+    # Parse these strings so they can be treated as datetimes for
+    # calculating auto tier.
+    if project.start_date and isinstance(project.start_date, str):
+        project.start_date = parser.parse(project.start_date)
+    if project.end_date and isinstance(project.end_date, str):
+        project.end_date = parser.parse(project.end_date)
+
+    # Calculate auto-tier value only if project is Program.
+    if project.project_type.lower() == "pgm":
+        auto_tier = calculate_auto_tier(
+            project.contract_type,
+            project.contract_value,
+            project.start_date,
+            project.end_date,
+        )
 
     # Measurements for Program projects
     if is_valid:
         # Measurements for Program projects
         if project.project_type.lower() == "pgm":
-            if project.contract_type:
-                risk = calculate_risk_program(project)
+            risk = calculate_risk_program(project)
             impact = calculate_program_impact_score(project)
         # Measurements for Proposal project
         else:
@@ -507,73 +516,114 @@ def calculate_tiering(
         impact = impact if impact <= 10 else 10
         risk = risk if risk <= 10 else 10
 
-        calculate_results(project, risk, impact, e_value)
+        results = calculate_results(project, risk, impact, e_value)
 
-        # Round all floats
-        project.capital_proposal = round_if_not_null(project.capital_proposal, 4)
-        project.direct_sales = round_if_not_null(project.direct_sales, 4)
-        project.cost_score = round_if_not_null(project.cost_score, 4)
-        project.oi_score = round_if_not_null(project.oi_score, 4)
-        project.rev_score = round_if_not_null(project.rev_score, 4)
-        project.impact = round_if_not_null(project.impact, 4)
-        project.risk = round_if_not_null(project.risk, 4)
-
-        # Calculate auto-tier value only if project is Program.
-        if project.project_type.lower() == "pgm":
-            project.auto_tier = calculate_auto_tier(
-                project.contract_type,
-                project.contract_value,
-                project.start_date,
-                project.end_date,
-            )
-
-        if save:
-            if project.project_type.lower() == "pgm" and ENV != "test":
-                pmeo_emails = get_pmeo_emails(str(project.pa_number))
-                project.program_manager_email = pmeo_emails["pm_email"]
-                project.contracts_manager_email = pmeo_emails["cm_email"]
-                project.finance_manager_email = pmeo_emails["fm_email"]
-
-            elif project.project_type.lower() == "proposal" and ENV != "test":
-                crm_email = get_crm_email(str(project.opportunity_id))
-                project.bd_manager_email = crm_email
-
-            if save_without_tracking_update:
-                # This save operation should not trigger a last_edited_at/by update
-                # or creation of a new revision.
-                # This is to be used when the Tiering calculation changes and we
-                # need to apply the new calculation to all/some rows.
-
-                project.save_without_date_update()
-
-            else:
-                save_project(project, save_as_new)
+        final_tier = get_final_tier(project, results["calculated_tier"], auto_tier)
 
         return_result = {
             "id": project.id,
-            "risk": project.risk,
-            "impact": project.impact,
-            "combined_score": project.combined_score,
-            "tier": project.calculated_tier,
-            "final_tier": project.final_tier,
-            "auto_tier": project.auto_tier,
+            "risk": results["risk"],
+            "impact": results["impact"],
+            "combined_score": results["combined_score"],
+            "calculated_tier": results["calculated_tier"],
+            "final_tier": final_tier,
+            "auto_tier": auto_tier,
         }
-
-        LOGGER.info(return_result)
 
     else:
-        print("Program was invalid!")
-        return_result = {
-            "id": None,
-            "risk": None,
-            "impact": None,
-            "combined_score": None,
-            "tier": None,
-            "final_tier": None,
-            "auto_tier": None,
-        }
+        LOGGER.info("Not enough data to calculate tier, using auto tier.")
+        if project.project_type.lower() == "pgm":
+            final_tier = get_final_tier(project, None, auto_tier)
+            return_result = {
+                "id": None,
+                "risk": None,
+                "impact": None,
+                "combined_score": None,
+                "calculated_tier": None,
+                "final_tier": final_tier,
+                "auto_tier": auto_tier,
+            }
+        else:
+            return_result = {
+                "id": None,
+                "risk": None,
+                "impact": None,
+                "combined_score": None,
+                "calculated_tier": None,
+                "final_tier": None,
+                "auto_tier": None,
+            }
 
     return return_result
+
+
+def save_tiering(project, save_as_new=False, save_without_tracking_update=False):
+    """
+    Saves changes to current project.
+
+    Accepts:
+        * project: ProjectTable instance containing project data
+        * save_as_new: bool
+        * save_without_tracking_update: bool
+
+    Returns:
+        * id: int
+        * final_tier: int
+    """
+
+    # Enforce numeric values on relevant fields
+    set_fields_to_numeric(project)
+
+    # Empty string --> None
+    project.proposed_tier = empty_string_to_null(project.proposed_tier)
+    project.mp = empty_string_to_null(project.mp)
+    project.business_unit = empty_string_to_null(project.business_unit)
+    project.division = empty_string_to_null(project.division)
+    project.opportunity_id = empty_string_to_null(project.opportunity_id)
+    project.pa_number = empty_string_to_null(project.pa_number)
+
+    # Round all floats
+    project.capital_proposal = round_if_not_null(project.capital_proposal, 4)
+    project.direct_sales = round_if_not_null(project.direct_sales, 4)
+    project.cost_score = round_if_not_null(project.cost_score, 4)
+    project.oi_score = round_if_not_null(project.oi_score, 4)
+    project.rev_score = round_if_not_null(project.rev_score, 4)
+    project.impact = round_if_not_null(project.impact, 4)
+    project.risk = round_if_not_null(project.risk, 4)
+
+    # Parse these strings so they can be treated as datetimes for Django save()
+    if project.start_date and isinstance(project.start_date, str):
+        project.start_date = parser.parse(project.start_date)
+    if project.end_date and isinstance(project.end_date, str):
+        project.end_date = parser.parse(project.end_date)
+
+    if project.project_type.lower() == "pgm" and ENV != "test":
+        pmeo_emails = get_pmeo_emails(str(project.pa_number))
+        project.program_manager_email = pmeo_emails["pm_email"]
+        project.contracts_manager_email = pmeo_emails["cm_email"]
+        project.finance_manager_email = pmeo_emails["fm_email"]
+
+    elif project.project_type.lower() == "proposal" and ENV != "test":
+        crm_email = get_crm_email(str(project.opportunity_id))
+        project.bd_manager_email = crm_email
+
+    # Set final tier based on tier priority.
+    project.final_tier = get_final_tier(
+        project, project.calculated_tier, project.auto_tier
+    )
+
+    if save_without_tracking_update:
+        # This save operation should not trigger a last_edited_at/by update
+        # or creation of a new revision.
+        # This is to be used when the Tiering calculation changes and we
+        # need to apply the new calculation to all/some rows.
+
+        project.save_without_date_update()
+
+    else:
+        save_project(project, save_as_new)
+
+    return {"id": project.id, "final_tier": project.final_tier}
 
 
 def calculate_contract_score(average_annual_contract_value):
@@ -679,7 +729,7 @@ def calculate_auto_tier(contract_type, contract_value, start_date, end_date):
         if date_difference_in_days == 0:
             average_annual_contract_value = 0
         else:
-            average_annual_contract_value = (contract_value) / float(
+            average_annual_contract_value = float(contract_value) / float(
                 (date_difference_in_days) / 365
             )
 
@@ -748,3 +798,34 @@ def save_project(project, save_as_new=False):
 
     except (IntegrityError, DatabaseError, Exception) as exc:
         LOGGER.error("The following error: %s ocurred when saving.", exc)
+
+
+def set_calculation_results(project, calculation_results):
+    """
+    Sets the calculation results of the current project.
+    This should be run after the calculate_tiering() function.
+
+    Accepts:
+        * project: ProjectTable instance containing project data
+        * calculation_results: dict {
+              id: int,
+              risk: float,
+              impact: float,
+              combined_score: float,
+              calculated_tier: int,
+              final_tier: int,
+              auto_tier: int,
+          }
+
+    Returns:
+        * project: ProjectTable instance with updated calculation results
+    """
+
+    project.risk = calculation_results["risk"]
+    project.impact = calculation_results["impact"]
+    project.combined_score = calculation_results["combined_score"]
+    project.calculated_tier = calculation_results["calculated_tier"]
+    project.final_tier = calculation_results["final_tier"]
+    project.auto_tier = calculation_results["auto_tier"]
+
+    return project

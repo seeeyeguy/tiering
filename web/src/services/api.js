@@ -5,7 +5,7 @@ import {
   dropdownNormalizer,
   proposalDropdownKeys,
 } from "containers/score-calculator/calculator/dropdowns";
-import { getCalcTieringData, provideTags } from "./utilities";
+import { getCalcTieringData, getSaveTieringData, provideTags } from "./utilities";
 import {
   crmDataTransform,
   pmeoDataTransform,
@@ -17,9 +17,17 @@ const normPropOpts = dropdownNormalizer(proposalDropdownKeys);
 /**
  * Create a tiering query object.
  */
-function getTieringQuery(data) {
+function calculateTieringQuery(data) {
   return {
     url: ApiEndpoints.SCORE_CALCULATOR.v1.CALCULATE_TIERING,
+    method: "POST",
+    data,
+  };
+}
+
+function saveTieringQuery(data) {
+  return {
+    url: ApiEndpoints.SCORE_CALCULATOR.v1.SAVE_TIERING,
     method: "POST",
     data,
   };
@@ -106,19 +114,18 @@ export const api = createApi({
     }),
     /** @type {import("./types").ApiQueryDefinition<import("./types").Tiering>} */
     calculateTiering: builder.query({
-      query: state => getTieringQuery(getCalcTieringData(state)),
+      query: state => calculateTieringQuery(getCalcTieringData(state)),
       providesTags: (result, error, { id }) => provideTags("Tiering", id),
     }),
     saveTiering: builder.mutation({
-      query: state => getTieringQuery({ ...getCalcTieringData(state), save: true }),
+      query: state => saveTieringQuery({ ...getSaveTieringData(state) }),
       invalidatesTags: (result, error, { project }) =>
         project ? [{ type: "Project", id: project }] : ["Project"],
     }),
     saveAsNewTiering: builder.mutation({
       query: state =>
-        getTieringQuery({
-          ...getCalcTieringData(state),
-          save: true,
+        saveTieringQuery({
+          ...getSaveTieringData(state),
           forceCreateNew: true,
         }),
     }),

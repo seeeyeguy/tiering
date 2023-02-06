@@ -12,7 +12,7 @@ it("loads project data", async () => {
   );
 });
 
-it("disables button when cost field is empty", async () => {
+it("disables button when PA Number is empty", async () => {
   renderWithProvider(<Calculator project_id={1} />);
   await waitFor(() =>
     expect(screen.getByTestId("projectinfo_project_name")).toHaveValue(
@@ -22,7 +22,7 @@ it("disables button when cost field is empty", async () => {
 
   const saveButton = screen.getByText(/save all fields/i);
   expect(saveButton).not.toHaveAttribute("disabled");
-  const costField = screen.getByTestId("program_revenue_field");
-  fireEvent.change(costField, { target: { value: "" } });
+  const paNumber = screen.getByTestId("projectinfo_pa_number");
+  fireEvent.change(paNumber, { target: { value: "" } });
   await waitFor(() => expect(saveButton).toHaveAttribute("disabled"));
 });

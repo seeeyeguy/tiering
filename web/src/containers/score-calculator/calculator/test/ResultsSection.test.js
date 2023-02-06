@@ -62,7 +62,7 @@ describe("verifying the tiering calculation results fields for all project types
       project_type: PROJECT_TYPE.PROPOSAL,
       impact: 8,
       risk: 10,
-      tier: 1,
+      calculated_tier: 1,
       final_tier: 1,
       combined_score: 10,
     });
@@ -79,7 +79,7 @@ describe("verifying the tiering calculation results fields for all project types
       project_type: PROJECT_TYPE.PROGRAM,
       impact: 8,
       risk: 10,
-      tier: 1,
+      calculated_tier: 1,
       final_tier: 1,
     });
 

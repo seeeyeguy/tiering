@@ -25,6 +25,7 @@ import {
 } from "containers/score-calculator/calculator/dropdowns";
 import { useDropdowns } from "containers/score-calculator/calculator/hooks/useDropdowns";
 import { useCalculator } from "containers/score-calculator/calculator/hooks/useCalculator";
+import { useTiering } from "containers/score-calculator/calculator/hooks/useTiering";
 import { createState } from "containers/score-calculator/calculator/calcSlice";
 import {
   validateCostRevenue,
@@ -38,7 +39,8 @@ const sleep = (ms = 3000) => {
 
 const Calculator = ({ project_id }) => {
   const { state, project, oldName, mutations } = useCalculator(project_id);
-  const { projectDropdowns, proposalDropdowns } = useDropdowns();
+  const tiering = useTiering();
+  const { proposalDropdowns } = useDropdowns();
   const user = useAppSelector(s => s.auth.user);
   const [searchModalVisible, setSearchModalVisible] = useState(false);
   const [saveModalVisible, setSaveModalVisible] = useState(false);
@@ -108,13 +110,6 @@ const Calculator = ({ project_id }) => {
       return true;
     }
 
-    // Validate cost revenue fields
-    result = validateCostRevenue(state);
-    if (!result.valid) {
-      console.log(`Disabling Save: ${result.message}`);
-      return true;
-    }
-
     // If override tier provided, ensure a justification is provided as well.
     result = validateOverride(state);
     if (!result.valid) {
@@ -138,7 +133,7 @@ const Calculator = ({ project_id }) => {
     setSaveBtnStatus(BUTTON_STATE.PROCESSING);
     try {
       const result = await mutations
-        .saveAsNewTiering({ ...state, project, last_edited_by: user })
+        .saveAsNewTiering({ ...state, ...tiering, project, last_edited_by: user })
         .unwrap();
       if (result.data) {
         if (result.data.status === 400) {
@@ -171,6 +166,7 @@ const Calculator = ({ project_id }) => {
     try {
       const result = await mutations.saveTiering({
         ...state,
+        ...tiering,
         project,
         last_edited_by: user,
       });
@@ -234,7 +230,7 @@ const Calculator = ({ project_id }) => {
                 opportunity_id: crm,
                 project_type: type,
                 last_edited_by: user,
-                ...getDefaultProjectOptions(projectDropdowns),
+                ...getDefaultProjectOptions(),
                 ...getDefaultProposalOptions(proposalDropdowns),
               });
               mutations.updateState(newState);
@@ -360,7 +356,7 @@ const Calculator = ({ project_id }) => {
               onFieldChange={onFieldChange}
             />
           )}
-          <ResultsSection finalTier={finalTierValue()} />
+          <ResultsSection />
           <Comment
             comments={state.comments}
             CommentOnChange={onFieldChange("comments")}
@@ -395,7 +391,7 @@ const Calculator = ({ project_id }) => {
             opportunity_id: crm,
             project_type: type,
             last_edited_by: user,
-            ...getDefaultProjectOptions(projectDropdowns),
+            ...getDefaultProjectOptions(),
             ...getDefaultProposalOptions(proposalDropdowns),
           });
           mutations.updateState(newState);
@@ -413,6 +409,13 @@ const Calculator = ({ project_id }) => {
           setSearchModalVisible(open => !open);
         }}
       />
+      <span>
+        {!tiering?.calculated_tier ? (
+          <b>*All highlighted fields are required to manually calculate tier score </b>
+        ) : (
+          <></>
+        )}
+      </span>
       <Button
         id="calculator_save_button"
         style={{ fontSize: "1.3em" }}
