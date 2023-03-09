@@ -124,6 +124,7 @@ export type ProposalDropdowns = {
 type TagTypes =
   | "Project"
   | "Tiering"
+  | "Enterprise"
   | "PMEOData"
   | "CRMData"
   | "ProposalDropdowns"

@@ -5,7 +5,12 @@ import {
   dropdownNormalizer,
   proposalDropdownKeys,
 } from "containers/score-calculator/calculator/dropdowns";
-import { getCalcTieringData, getSaveTieringData, provideTags } from "./utilities";
+import {
+  getCalcTieringData,
+  getSaveTieringData,
+  getSaveEnterpriseData,
+  provideTags,
+} from "./utilities";
 import {
   crmDataTransform,
   pmeoDataTransform,
@@ -33,6 +38,14 @@ function saveTieringQuery(data) {
   };
 }
 
+function saveEnterpriseQuery(data) {
+  return {
+    url: ApiEndpoints.TIERING.v1.SAVE_ENTERPRISE,
+    method: "POST",
+    data,
+  };
+}
+
 /**
  * Application project service.
  */
@@ -41,6 +54,7 @@ export const api = createApi({
   tagTypes: [
     "Project",
     "Tiering",
+    "Enterprise",
     "PMEOData",
     "CRMData",
     "ProposalDropdowns",
@@ -55,6 +69,14 @@ export const api = createApi({
       }),
       providesTags: result => provideTags("Project", result?.project_id),
       transformResponse: projectDataTransform,
+    }),
+    getEnterpriseRecord: builder.query({
+      query: data => ({
+        url: ApiEndpoints.TIERING.v1.GET_ENTERPRISE_RECORD,
+        method: "POST",
+        data,
+      }),
+      providesTags: result => provideTags("Enterprise", result?.etr_id),
     }),
     getPMEOData: builder.query({
       query: data => ({
@@ -129,6 +151,18 @@ export const api = createApi({
           forceCreateNew: true,
         }),
     }),
+    saveEnterprise: builder.mutation({
+      query: state => saveEnterpriseQuery({ ...getSaveEnterpriseData(state) }),
+      invalidatesTags: (result, error, { enterprise }) =>
+        enterprise ? [{ type: "Enterprise", id: enterprise }] : ["Enterprise"],
+    }),
+    saveAsNewEnterprise: builder.mutation({
+      query: state =>
+        saveEnterpriseQuery({
+          ...getSaveEnterpriseData(state),
+          forceCreateNew: true,
+        }),
+    }),
     /** @type {import("./types").ApiQueryDefinition<import("./types").ProjectDropdowns>} */
     loadProjectDropdowns: builder.query({
       query: () => ({
@@ -154,6 +188,8 @@ export const {
   useSearchProjectsQuery,
   useSaveTieringMutation,
   useSaveAsNewTieringMutation,
+  useSaveEnterpriseMutation,
+  useSaveAsNewEnterpriseMutation,
   useMarkProjectInactiveMutation,
   useLoadProposalDropdownsQuery,
   useLoadProjectDropdownsQuery,
@@ -161,6 +197,7 @@ export const {
   useLazyGetProjectQuery,
   useLazyGetPMEODataQuery,
   useGetProjectQuery,
+  useGetEnterpriseRecordQuery,
   useGetPMEODataQuery,
   useGetCRMDataQuery,
   useDeleteProjectMutation,

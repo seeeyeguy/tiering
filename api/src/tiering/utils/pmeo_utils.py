@@ -320,6 +320,7 @@ def get_pmeo_fields(pa_number: str) -> str:
         "sector": None,
         "division": None,
         "contract_type": None,
+        "project_name": None,
     }
 
     if not pa_number:
@@ -361,6 +362,8 @@ def get_pmeo_fields(pa_number: str) -> str:
             pmeo_fields["contract_type"] = get_mapped_contract_type(
                 pmeo_entry.project_type
             )
+
+            pmeo_fields["project_name"] = pmeo_entry.project_name
 
             LOGGER.debug(pmeo_fields)
 

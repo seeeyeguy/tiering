@@ -38,8 +38,13 @@ if [ "$RUN_SETUP_DJANGO" = "true" ]; then
 
     python manage.py loaddata tiering/models/fixtures/EmailLog.json
     python manage.py loaddata tiering/models/fixtures/EmailSettingsInitialData.json
+    
     python manage.py loaddata tiering/models/fixtures/PIMIngestFiltersInitialData.json
     python manage.py loaddata tiering/models/fixtures/UsePIMIngestFiltersInitialData.json
+    
+    python manage.py loaddata tiering/models/fixtures/EnterpriseTableData.json
+    python manage.py loaddata tiering/models/fixtures/EnterprisePAMappingData.json
+
 
     # Mark programs without PA inactive
     python manage.py runscript score_calculator.scripts.mark_without_pa_inactive

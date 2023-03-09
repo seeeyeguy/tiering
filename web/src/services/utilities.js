@@ -4,6 +4,7 @@ import validApiKeys from "containers/score-calculator/calculator/resources/valid
 /** @type {Array<keyof import("containers/score-calculator/calculator/types").CalculatorState>} */
 const calculateTieringKeys = validApiKeys.calculateTiering;
 const saveTieringKeys = validApiKeys.saveTiering;
+const saveEnterpriseKeys = validApiKeys.saveEnterprise;
 
 /**
  * @param {import("containers/score-calculator/calculator/types").CalculatorState} state
@@ -21,6 +22,16 @@ export function getCalcTieringData(state) {
 
 export function getSaveTieringData(state) {
   return saveTieringKeys.reduce((acc, stateKey) => {
+    const value = state[stateKey];
+    if (value !== undefined) {
+      acc[stateKey] = value;
+    }
+    return acc;
+  }, {});
+}
+
+export function getSaveEnterpriseData(state) {
+  return saveEnterpriseKeys.reduce((acc, stateKey) => {
     const value = state[stateKey];
     if (value !== undefined) {
       acc[stateKey] = value;

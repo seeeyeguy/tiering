@@ -3,7 +3,7 @@ import { PROJECT_TYPE } from "containers/score-calculator/calculator/CostFields"
 import { api } from "services/api";
 import { isNonNil } from "utils/fieldHelpers";
 
-/** @typedef {import("./types").CalculatorState} State */
+/** @typedef {import("containers/score-calculator/calculator/types").CalculatorState} State */
 
 /** @type {State} */
 const defaultState = {

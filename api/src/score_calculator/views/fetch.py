@@ -296,7 +296,7 @@ def fetch_revision_list(request):
 def pmeo_data(request):
     """ Get the fields from PMEOMDWH for a specific project """
     data = json.load(request)
-    pa = data["pa_number"]
+    pa = data["pa_number"].upper()
 
     try:
         result = get_pmeo_fields(pa)
@@ -311,6 +311,7 @@ def pmeo_data(request):
         end_date = result["end_date"]
         contract_value = result["contract_value"]
         contract_type = result["contract_type"]
+        project_name = result["project_name"]
     # pylint: disable=bare-except
     except:
         finance_manager = None
@@ -324,6 +325,7 @@ def pmeo_data(request):
         end_date = None
         contract_value = None
         contract_type = None
+        project_name = None
 
     return JsonResponse(
         {
@@ -338,6 +340,7 @@ def pmeo_data(request):
             "segment": segment,
             "sector": sector,
             "division": division,
+            "ProjectName": project_name,
         },
         safe=False,
     )
