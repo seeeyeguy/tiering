@@ -42,7 +42,7 @@ if [ "$RUN_SETUP_DJANGO" = "true" ]; then
     python manage.py loaddata tiering/models/fixtures/PIMIngestFiltersInitialData.json
     python manage.py loaddata tiering/models/fixtures/UsePIMIngestFiltersInitialData.json
     
-    python manage.py loaddata tiering/models/fixtures/EnterpriseTableData.json
+    python manage.py loaddata tiering/models/fixtures/EnterpriseTieringData.json
     python manage.py loaddata tiering/models/fixtures/EnterprisePAMappingData.json
 
 

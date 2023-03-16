@@ -2,10 +2,10 @@ import React from "react";
 import { TitledBox } from "@pmo-common/react-components";
 import { TextAreaField } from "../../../components/StyledComponents";
 
-const CommentSection = ({ comments, CommentOnChange }) => {
+const CommentSection = ({ comments, CommentOnChange, commentType }) => {
   return (
     <TitledBox
-      title="Project Comments"
+      title={`${commentType} Comments`}
       className="column"
       style={{ paddingLeft: 0, paddingTop: 0, paddingRight: 0 }}
     >

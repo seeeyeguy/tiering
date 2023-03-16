@@ -43,50 +43,46 @@ export function UpdateEtrPaMappingModal({
   buttonCancelAction,
 }) {
   const [modalPaNumber, setModalPaNumber] = React.useState(paNumber);
-  const [modalProgramName, setModalProgramName] = React.useState("");
+  const [modalProgramName, setModalProgramName] = React.useState(programName);
   const [modalProgramInTiering, setModalProgramInTiering] = React.useState(
     programInTiering
   );
   const [errorText, setErrorText] = React.useState("");
   const [disableUpdateButton, setDisableUpdateButton] = React.useState(false);
   const { data: modalPmeoData } = useGetPMEODataQuery({ pa_number: modalPaNumber });
-  const [modalPayloadProgramName, setModalPayloadProgramName] = React.useState("");
+  const [modalPayloadProgramName, setModalPayloadProgramName] = React.useState(
+    modalProgramName
+  );
 
   React.useEffect(() => {
-    setModalProgramName("");
-    if (modalPaNumber) {
+    if (modalPaNumber && modalPmeoData?.project_name) {
       setModalPayloadProgramName(modalPmeoData?.project_name);
     }
   }, [modalPmeoData]);
 
   React.useEffect(() => {
-    setModalProgramName(modalPayloadProgramName || "");
+    setModalProgramName(modalPayloadProgramName);
   }, [modalPayloadProgramName]);
 
   React.useEffect(() => {
-    if (paNumber !== modalPaNumber && programName !== modalProgramName) {
-      API.validateDuplicateEtrPaMapping(modalPaNumber).then(data => {
-        if (modalPaNumber) {
-          if (!data.etrNumber) {
-            setDisableUpdateButton(false);
-            setErrorText("");
-          } else if (data.etrNumber) {
-            setDisableUpdateButton(true);
-            setErrorText(`Mapping for PA Number '${modalPaNumber}' already exists
-            for ETR Record: ${data.etrNumber}.`);
-          }
-        } else {
+    API.validateDuplicateEtrPaMapping(mappingId, modalPaNumber).then(data => {
+      if (modalPaNumber) {
+        if (!data.etrNumber) {
+          setDisableUpdateButton(false);
+          setErrorText("");
+        } else if (data.etrNumber) {
           setDisableUpdateButton(true);
-          setErrorText("All fields must be filled out.");
+          setErrorText(`Mapping for PA Number '${modalPaNumber}' already exists
+            for ETR Record: ${data.etrNumber}.`);
         }
-      });
-      API.getIfProgramInTiering(modalPaNumber).then(data => {
-        setModalProgramInTiering(data.programInTiering);
-      });
-    } else {
-      setDisableUpdateButton(true);
-      setErrorText("No changes made to mapping.");
-    }
+      } else {
+        setDisableUpdateButton(true);
+        setErrorText("PA Number cannot be blank!");
+      }
+    });
+    API.checkIfProgramInTiering(modalPaNumber).then(data => {
+      setModalProgramInTiering(data.programInTiering);
+    });
   }, [modalPaNumber]);
 
   return (
@@ -131,15 +127,17 @@ export function UpdateEtrPaMappingModal({
                 }}
                 placeholder="Enter PA Number"
                 style={{ textTransform: "uppercase" }}
-                // debounceTimeout={200}
-                // debounce
-                // haverstable={0}
               />
               <InputField
                 title="Program Name"
-                value={modalProgramName ?? modalPmeoData?.project_name}
-                placeholder="Generated from PA Number"
-                disabled
+                value={modalProgramName || modalPmeoData?.project_name || ""}
+                onChange={e => {
+                  setModalProgramName(e.target.value);
+                }}
+                placeholder={
+                  modalPaNumber ? modalProgramName : "Generated from PA Number"
+                }
+                disabled={modalPmeoData?.project_name}
               />
               <InputField
                 title="Program in Tiering"
@@ -165,7 +163,7 @@ export function UpdateEtrPaMappingModal({
                   setModalProgramName(modalProgramName);
                   setModalProgramInTiering(modalProgramInTiering);
                 }}
-                disabled={disableUpdateButton || !modalProgramName}
+                disabled={disableUpdateButton}
               >
                 Confirm Update
               </button>

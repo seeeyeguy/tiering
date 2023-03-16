@@ -7,26 +7,27 @@ from django.views.decorators.csrf import csrf_exempt
 import django_rq
 from django_rq import job as job_decorator
 
-from dsa_auth.decorators import tiering_users_only, tiering_admins_only, use_authentication
-from score_calculator.models.ProjectTable import SOURCE_USER_ENTERED
+from dsa_auth.decorators import tiering_admins_only, use_authentication
+from score_calculator.models.ProjectTable import ProjectTable, SOURCE_USER_ENTERED
 from score_calculator.utils.tiering_calculation import save_project
+
 from tiering.models.PIMIngestFilters import PIMIngestFilters
 from tiering.models.UsePIMIngestFilters import UsePIMIngestFilters
 from tiering.models.CRMTieringMapping import CRMTieringMapping
 from tiering.models.EmailSettings import EmailSettings
-from tiering.models.EnterpriseTable import EnterpriseTable
+from tiering.models.EnterpriseTiering import EnterpriseTiering
 from tiering.models.EnterprisePAMapping import EnterprisePAMapping
-from score_calculator.models.ProjectTable import ProjectTable
+from tiering.utils.enterprise_utils import update_override_tier
 from tiering.utils.model_utils import update_model_from_dict
 
 from tiering.scripts.load_crm_tiering_mappings import (
     CRM_TIERING_MAPPING_EXCEL,
     update_crm_mappings_from_excel,
 )
+
 from tiering.utils.pim_filter_exceptions import PIMIngestFiltersUpsertError
 from tiering.utils.crm_exceptions import CRMMappingUpsertError
 from tiering.utils.email_settings_exceptions import EmailSettingsUpsertError
-from tiering.utils.etr_pa_exceptions import EtrPaMappingUpsertError
 
 
 LOGGER = logging.getLogger(__name__)
@@ -411,6 +412,252 @@ def clear_email_queue(request):
         LOGGER.error("An error occurred when clearing email queue: %s", exc)
 
 
+@csrf_exempt
+@use_authentication
+@tiering_admins_only
+def save_enterprise(request):
+    """ View to perform Enterprise saving of new/edited records. """
+    data = json.load(request)
+
+    save_as_new = False
+
+    if "forceCreateNew" in data and data["forceCreateNew"]:
+        save_as_new = True
+        del data["enterprise"]
+        del data["forceCreateNew"]
+
+    LOGGER.info("--- Incoming project (dict) ---")
+    LOGGER.info(data)
+    LOGGER.info("-------------------------------")
+
+    LOGGER.info("save_as_new = %s", save_as_new)
+
+    # Check for duplicate record with ETR Name.
+    current_etr_name = data["etr_name"]
+
+    try:
+
+        if not save_as_new:
+            # Save existing record.
+            etr_id = data["enterprise"]
+
+            # Check if ETR name already exists when saving an existing record.
+            record_with_name_exists = (
+                EnterpriseTiering.objects.filter(etr_name=current_etr_name)
+                .exclude(id=etr_id)
+                .exists()
+            )
+            if record_with_name_exists:
+                return HttpResponse(status=400)
+
+            # No duplicate(s), can properly save.
+            record = EnterpriseTiering.objects.get(id=etr_id)
+
+            del data["enterprise"]
+
+            if "original_source" not in data:
+                data["original_source"] = SOURCE_USER_ENTERED
+
+            update_model_from_dict(record, data, commit=False)
+
+            save_project(record, is_enterprise=True)
+
+            # Get ETR PA Mappings for current Enterprise record.
+            etr_pa_mappings_in_record = EnterprisePAMapping.objects.filter(
+                etr_number=record.etr_number
+            )
+
+            etr_tier = record.etr_tier
+            etr_is_active = record.etr_is_active
+            for mapping in etr_pa_mappings_in_record:
+                # Update the override tier with etr tier if it exists in
+                # program Tiering.
+                if mapping.program_in_tiering:
+                    if etr_is_active:
+                        update_override_tier(mapping.pa_number, etr_tier)
+                    else:
+                        update_override_tier(mapping.pa_number, None)
+
+            return JsonResponse({"etr_id": record.id}, status=200, safe=False)
+
+        # Save new record.
+        # Check if ETR Name already exists when saving a new record.
+        record_with_name_exists = EnterpriseTiering.objects.filter(
+            etr_name=current_etr_name
+        ).exists()
+
+        if record_with_name_exists:
+            return HttpResponse(status=400)
+
+        # No duplicate(s), can properly save.
+        record = EnterpriseTiering(**data)
+
+        save_project(record, save_as_new, is_enterprise=True)
+
+        return JsonResponse({"etr_id": record.id}, status=200, safe=False)
+
+    except EnterpriseTiering.DoesNotExist:
+        LOGGER.error("EnterpriseTiering Object with that ETR ID does not exist")
+        return HttpResponse(status=400)
+    except Exception as err:
+        LOGGER.error(
+            "The following error occurred when saving Enterprise data: %s", err
+        )
+        return HttpResponse(status=400)
+
+
+@csrf_exempt
+@use_authentication
+@tiering_admins_only
+def upsert_etr_pa_mapping(request):
+    """
+    Create/Update/Delete an instance of an ETR PA mapping in the db
+
+    Accepts:
+        * mapping_id (int): EnterprisePAMapping row id.
+        * etr_number (string): ETR Number for the Enterprise record the mapping is
+          linked to.
+        * pa_number (string):
+            If updating/creating a mapping:
+                * New PA Number for this specified EnterprisePAMapping row.
+            If deleting a mapping:
+                * Current PA Number for this specified EnterprisePAMapping row.
+        * program_name (string):
+            If updating/creating a mapping:
+                * New Program Name for this specified EnterprisePAMapping row.
+            If deleting a mapping:
+                * Current Program Name for this specified EnterprisePAMapping row.
+        * program_in_tiering (bool): Boolean describing if a Program with the current
+          PA Number exists in Tiering.
+        * delete_mapping (bool): Boolean describing whether or not to delete current
+          mapping.
+        * old_pa_number (string):
+            If updating a mapping:
+                * Previous PA Number of the mapping before it is updated.
+            If creating/deleting a mapping:
+                * Empty string.
+
+    Returns:
+        * if deleting a mapping:
+            dict("id": int)
+        * if adding/updating a mapping:
+            dict(
+                "id": int,
+                "etr_number": string,
+                "pa_number": string,
+                "program_name": string,
+                "program_in_tiering": bool,
+            )
+    """
+
+    try:
+
+        data = json.load(request)
+
+        mapping_id = data["mapping_id"]
+        etr_number = data["etr_number"]
+        pa_number = data["pa_number"].strip()
+        program_name = data["program_name"].strip()
+        program_in_tiering = data["program_in_tiering"]
+        delete_mapping = data["delete_mapping"]
+        old_pa_number = data["old_pa_number"]
+
+        # Delete existing mapping from the database.
+        if delete_mapping and mapping_id:
+            EnterprisePAMapping.objects.filter(id=mapping_id).delete()
+            # Update override tier of program with corresponding PA Number if
+            # it exists in Tiering.
+            if program_in_tiering:
+                update_override_tier(pa_number, None)
+
+            return JsonResponse(data={"id": mapping_id}, safe=False)
+
+        # Verify we are not creating/updating a mapping with any empty strings.
+        if not (etr_number and pa_number):
+            return HttpResponse(status=400)
+
+        # Find mapping with matching pa_number, excluding the
+        # current mapping itself.
+        duplicate_mapping = EnterprisePAMapping.objects.filter(
+            pa_number=pa_number
+        ).exclude(id=mapping_id)
+
+        # Get Enterprise Tiering record with matching etr_number
+        etr_record = EnterpriseTiering.objects.get(etr_number=etr_number)
+
+        # Update existing mapping
+        if mapping_id:
+            # Check if there is an existing mapping with matching id.
+            mapping_with_matching_id = EnterprisePAMapping.objects.filter(id=mapping_id)
+
+            # Update existing mapping with matching id if no duplicate mapping found.
+            if mapping_with_matching_id.exists() and not duplicate_mapping.exists():
+                mapping_with_matching_id.update(
+                    etr_number=etr_record.etr_number,
+                    pa_number=pa_number,
+                    program_name=program_name,
+                    program_in_tiering=program_in_tiering,
+                )
+
+                # Get newly updated mapping.
+                mapping = EnterprisePAMapping.objects.get(
+                    id=mapping_id, pa_number=pa_number
+                )
+
+                # Update override tier of program with corresponding PA Number if
+                # it exists in Tiering.
+                if program_in_tiering:
+                    etr_tier = etr_record.etr_tier
+                    update_override_tier(pa_number, etr_tier)
+
+                # Update override tier of previously mapped program if it exists
+                # in Tiering.
+                previous_program_in_tiering = ProjectTable.objects.filter(
+                    pa_number=old_pa_number
+                )
+                if previous_program_in_tiering.exists():
+                    update_override_tier(old_pa_number, None)
+
+                return JsonResponse(
+                    data={
+                        "id": mapping.id,
+                        "etr_number": etr_record.etr_number,
+                        "pa_number": mapping.pa_number,
+                        "program_name": mapping.program_name,
+                        "program_in_tiering": mapping.program_in_tiering,
+                    }
+                )
+
+        # Create new mapping.
+        if not duplicate_mapping.exists():
+            mapping = EnterprisePAMapping.objects.create(
+                etr_number=etr_record,
+                pa_number=pa_number,
+                program_name=program_name,
+                program_in_tiering=program_in_tiering,
+            )
+            # Update override tier of program with corresponding PA Number if
+            # it exists in Tiering.
+            if program_in_tiering:
+                etr_tier = EnterpriseTiering.objects.get(etr_number=etr_number).etr_tier
+                update_override_tier(pa_number, etr_tier)
+
+            return JsonResponse(
+                data={
+                    "id": mapping.id,
+                    "etr_number": etr_record.etr_number,
+                    "pa_number": mapping.pa_number,
+                    "program_name": mapping.program_name,
+                    "program_in_tiering": mapping.program_in_tiering,
+                }
+            )
+
+        return HttpResponse(status=400)
+
+    except KeyError as exc:
+        LOGGER.error("An error occurred when upserting an ETR PA mapping: %s", exc)
+
+
 @job_decorator("default")
 def update_crm_mappings_from_excel_wrapper(user_file, excel_file_path, user_email_list):
     """
@@ -484,266 +731,3 @@ def update_crm_mappings(request):
             return HttpResponse(status=502)
 
     return HttpResponse(status=200) if dest_filename != "" else HttpResponse(status=404)
-
-
-@csrf_exempt
-@use_authentication
-@tiering_users_only
-def save_enterprise(request):
-    """ View to perform Enterprise saving of new/edited records. """
-    data = json.load(request)
-
-    save_as_new = False
-
-    if "forceCreateNew" in data and data["forceCreateNew"]:
-        save_as_new = True
-        del data["enterprise"]
-        del data["forceCreateNew"]
-
-    LOGGER.info("--- Incoming project (dict) ---")
-    LOGGER.info(data)
-    LOGGER.info("-------------------------------")
-
-    LOGGER.info("save_as_new = %s", save_as_new)
-
-    # Check for duplicate record with ETR Name.
-    current_etr_name = data["etr_name"]
-
-    if not save_as_new:
-        try:
-            etr_id = data["enterprise"]
-
-            # Check if ETR name already exists when saving an existing record.
-            if current_etr_name:
-                record_with_name_exists = (
-                    EnterpriseTable.objects.filter(etr_name=current_etr_name)
-                    .exclude(id=etr_id)
-                    .exists()
-                )
-                if record_with_name_exists:
-                    return HttpResponse(status=400)
-
-                # No duplicate(s), can properly save.
-                record = EnterpriseTable.objects.get(id=etr_id)
-
-                del data["enterprise"]
-
-                if "original_source" not in data:
-                    data["original_source"] = SOURCE_USER_ENTERED
-
-                update_model_from_dict(record, data, commit=False)
-
-                save_project(record, is_enterprise=True)
-
-                # Get ETR PA Mappings for current Enterprise record.
-                etr_pa_mappings_in_record = EnterprisePAMapping.objects.filter(
-                    etr_number=record.etr_number
-                )
-                etr_tier = record.etr_tier
-                etr_is_active = record.etr_is_active
-                if etr_tier:
-                    for mapping in etr_pa_mappings_in_record:
-                        # Update the override tier with etr tier if it exists in
-                        # program Tiering.
-                        if mapping.program_in_tiering:
-                            # Get program in Tiering with same PA Number as mapping.
-                            tiering_program_with_pa = ProjectTable.objects.get(
-                                pa_number=mapping.pa_number,
-                                project_type="Pgm"
-                            )
-                            if etr_is_active:
-                                tiering_program_with_pa.override_tier = etr_tier
-                            else:
-                                tiering_program_with_pa.override_tier = None
-                            
-                            tiering_program_with_pa.set_final_tier()
-                            tiering_program_with_pa.save_without_date_update()
-
-                return JsonResponse({"etr_id": record.id}, status=200, safe=False)
-
-        except EnterpriseTable.DoesNotExist:
-            del data["enterprise"]
-
-            # Else create new
-            save_as_new = True
-        except KeyError:
-            del data["forceCreateNew"]
-            project = EnterpriseTable(**data)
-
-    else:
-        # Check if ETR Name already exists when saving a new record.
-        if current_etr_name:
-            record_with_name_exists = EnterpriseTable.objects.filter(
-                etr_name=current_etr_name
-            ).exists()
-            if record_with_name_exists:
-                return HttpResponse(status=400)
-
-            # No duplicate(s), can properly save.
-            # Ensure this is a new record.
-            if "enterprise" in data:
-                del data["enterprise"]
-
-            record = EnterpriseTable(**data)
-
-            save_project(record, save_as_new, is_enterprise=True)
-
-            return JsonResponse({"etr_id": record.id}, status=200, safe=False)
-
-@csrf_exempt
-@use_authentication
-@tiering_users_only
-def upsert_etr_pa_mapping(request):
-    """
-    Create/Update/Delete an instance of an ETR PA mapping in the db
-
-    Accepts:
-        * request (dict): data for creating/updating/deleting a mapping
-
-    Returns:
-        * if deleting a mapping:
-            dict("id": int)
-        * if adding/updating a mapping:
-            dict(
-                "id": int,
-                "etr_number": string,
-                "pa_number": string,
-                "program_name": string,
-                "program_in_tiering": bool,
-            )
-    """
-
-    try:
-
-        data = json.load(request)
-
-        mapping_id = data["mapping_id"]
-        etr_number = data["etr_number"]
-        pa_number = data["pa_number"].strip()
-        program_name = data["program_name"].strip()
-        program_in_tiering = data["program_in_tiering"]
-        delete_mapping = data["delete_mapping"]
-        old_pa_number = data["old_pa_number"]
-
-        # Delete existing mapping from the database.
-        if delete_mapping and mapping_id:
-            EnterprisePAMapping.objects.filter(id=mapping_id).delete()
-            # Update override tier of program with corresponding PA Number if
-            # it exists in Tiering.
-            if program_in_tiering:
-                program_with_pa = ProjectTable.objects.get(
-                    pa_number=pa_number,
-                    project_type="Pgm"
-                )
-                program_with_pa.override_tier = None
-                program_with_pa.set_final_tier()
-                program_with_pa.save_without_date_update()
-
-            return JsonResponse(data={"id": mapping_id}, safe=False)
-
-        # Verify we are not creating/updating a mapping with any empty strings.
-        if not (etr_number and pa_number):
-            raise EtrPaMappingUpsertError(
-                "Can't create/update a mapping with an empty string for any values."
-            )
-
-        # Find mapping with matching pa_number, excluding the
-        # current mapping itself.
-        duplicate_mapping = EnterprisePAMapping.objects.filter(
-            pa_number=pa_number
-        ).exclude(id=mapping_id)
-
-        # Update existing mapping
-        if mapping_id:
-            # Check if there is an existing mapping with matching id.
-            mapping_with_matching_id = EnterprisePAMapping.objects.filter(id=mapping_id)
-
-            # Update existing mapping with matching id if no duplicate mapping found.
-            if mapping_with_matching_id.exists() and not duplicate_mapping.exists():
-                mapping_with_matching_id.update(
-                    etr_number=etr_number,
-                    pa_number=pa_number,
-                    program_name=program_name,
-                    program_in_tiering=program_in_tiering,
-                )
-
-                # Get newly updated mapping.
-                mapping = EnterprisePAMapping.objects.get(
-                    id=mapping_id, pa_number=pa_number
-                )
-
-                if program_in_tiering:
-                # Update override tier of program with corresponding PA Number if
-                # it exists in Tiering.
-                    program_with_pa = ProjectTable.objects.get(
-                        pa_number=pa_number,
-                        project_type="Pgm"
-                    )
-                    etr_tier = EnterpriseTable.objects.get(
-                        etr_number=etr_number
-                    ).etr_tier
-                    program_with_pa.override_tier = etr_tier
-                    program_with_pa.set_final_tier()
-                    program_with_pa.save_without_date_update()
-
-                previous_program_in_tiering = ProjectTable.objects.filter(
-                    pa_number=old_pa_number
-                )
-
-                # Update override tier of previously mapped program if it is
-                # in Tiering.
-                if previous_program_in_tiering.exists():
-                    previous_program_with_pa = ProjectTable.objects.get(
-                        pa_number=old_pa_number,
-                        project_type="Pgm"
-                    )
-                    previous_program_with_pa.override_tier = None
-                    previous_program_with_pa.set_final_tier()
-                    previous_program_with_pa.save_without_date_update()
-
-                return JsonResponse(
-                    data={
-                        "id": mapping.id,
-                        "etr_number": mapping.etr_number,
-                        "pa_number": mapping.pa_number,
-                        "program_name": mapping.program_name,
-                        "program_in_tiering": mapping.program_in_tiering,
-                    }
-                )
-
-        # Create new mapping.
-        if not duplicate_mapping.exists():
-            mapping = EnterprisePAMapping.objects.create(
-                etr_number=etr_number,
-                pa_number=pa_number,
-                program_name=program_name,
-                program_in_tiering=program_in_tiering,
-            )
-            # Update override tier of program with corresponding PA Number if
-            # it exists in Tiering.
-            if program_in_tiering:
-                etr_tier = EnterpriseTable.objects.get(
-                    etr_number=etr_number
-                ).etr_tier
-                program_with_pa = ProjectTable.objects.get(
-                    pa_number=pa_number,
-                    project_type="Pgm"
-                )
-                program_with_pa.override_tier = etr_tier
-                program_with_pa.set_final_tier()
-                program_with_pa.save_without_date_update()
-
-            return JsonResponse(
-                data={
-                    "id": mapping.id,
-                    "etr_number": mapping.etr_number,
-                    "pa_number": mapping.pa_number,
-                    "program_name": mapping.program_name,
-                    "program_in_tiering": mapping.program_in_tiering,
-                }
-            )
-
-        return HttpResponse(status=400)
-
-    except KeyError as exc:
-        LOGGER.error("An error occurred when upserting an ETR PA mapping: %s", exc)

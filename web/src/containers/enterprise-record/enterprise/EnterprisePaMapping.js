@@ -29,7 +29,7 @@ const StyledButton = styled.button`
   margin: 0.25rem auto;
 `;
 
-const EnterprisePaMapping = ({ etrNumber }) => {
+const EnterprisePaMapping = ({ etrNumber, etrIsActive }) => {
   const [buttonAddEtrPaMapping, setButtonAddEtrPaMapping] = React.useState(
     BUTTON_STATE.STANDBY
   );
@@ -82,13 +82,11 @@ const EnterprisePaMapping = ({ etrNumber }) => {
 
   React.useEffect(() => {
     setProgramName(payloadProgramName || "");
-    console.log(`payload program name: ${payloadProgramName}`);
   }, [payloadProgramName]);
 
   React.useEffect(() => {
     if (paNumber) {
-      console.log(`program name: ${programName}`);
-      API.validateDuplicateEtrPaMapping(paNumber).then(data => {
+      API.validateDuplicateEtrPaMapping(null, paNumber).then(data => {
         if (!data.etrNumber) {
           setDisableCreateButton(false);
           setErrorText("");
@@ -98,7 +96,7 @@ const EnterprisePaMapping = ({ etrNumber }) => {
           for ETR Record: ${data.etrNumber}.`);
         }
       });
-      API.getIfProgramInTiering(paNumber).then(data => {
+      API.checkIfProgramInTiering(paNumber).then(data => {
         setProgramInTiering(data.programInTiering);
       });
     } else {
@@ -196,7 +194,7 @@ const EnterprisePaMapping = ({ etrNumber }) => {
   };
 
   const addEtrPaMapping = () => {
-    if (etrNumber && paNumber && programName) {
+    if (etrNumber && paNumber) {
       upsertEtrPaMapping(
         null,
         etrNumber,
@@ -218,12 +216,7 @@ const EnterprisePaMapping = ({ etrNumber }) => {
     programInTiering,
     oldPaNumber
   ) => {
-    console.log(`mappingID: ${mappingId}`);
-    console.log(`etrNumber: ${etrNumber}`);
-    console.log(`paNumber: ${paNumber}`);
-    console.log(`programName: ${programName}`);
-    console.log(`programInTiering: ${programInTiering}`);
-    if (mappingId && etrNumber && paNumber && programName && oldPaNumber) {
+    if (mappingId && etrNumber && paNumber && oldPaNumber) {
       upsertEtrPaMapping(
         mappingId,
         etrNumber,
@@ -275,7 +268,7 @@ const EnterprisePaMapping = ({ etrNumber }) => {
                 setRenderUpdateModal(true);
                 setUpdateIndex(i);
               }}
-              disabled={!userIsAdmin}
+              disabled={!userIsAdmin || !etrIsActive}
             >
               Update
             </StyledButton>
@@ -286,7 +279,7 @@ const EnterprisePaMapping = ({ etrNumber }) => {
                 setRenderDeleteModal(true);
                 setDeleteIndex(i);
               }}
-              disabled={!userIsAdmin}
+              disabled={!userIsAdmin || !etrIsActive}
             >
               Delete
             </StyledButton>
@@ -298,14 +291,6 @@ const EnterprisePaMapping = ({ etrNumber }) => {
                 programName={mapping.programName}
                 programInTiering={mapping.programInTiering}
                 visible={updateIndex === i}
-                // updateAction={() => {
-                //   updateEtrPaMapping(
-                //     mapping.id,
-                //     mapping.etrNumber,
-                //     mapping.paNumber,
-                //     mapping.programName,
-                //     mapping.programInTiering
-                //   );
                 updateAction={(
                   mappingId,
                   etrNumber,
@@ -381,7 +366,10 @@ const EnterprisePaMapping = ({ etrNumber }) => {
         <Column>
           <span>
             <b>ETR PA Mappings: </b>
-            <li>Need an Enterprise ID before being able to add ETR PA Mappings.</li>
+            <li>
+              You must Save the Enterprise record upon creation before being able to add
+              ETR PA Mappings.
+            </li>
             <li>Only one mapping per PA Number is allowed.</li>
             <li>
               To add a new ETR PA Mapping, fill out the PA Number field. Then press the
@@ -406,23 +394,27 @@ const EnterprisePaMapping = ({ etrNumber }) => {
             }}
             style={{ textTransform: "uppercase" }}
             placeholder={etrNumber ? "" : "Need Enterprise ID"}
-            disabled={!userIsAdmin || !etrNumber}
+            disabled={!userIsAdmin || !etrNumber || !etrIsActive}
           />
           <InputField
             title="Program Name"
-            value={programName ?? pmeoData?.project_name}
+            value={programName || pmeoData?.project_name || ""}
+            onChange={e => {
+              setProgramName(e.target.value);
+            }}
             placeholder={
               paNumber
                 ? programName
                   ? programName
-                  : "No program name found"
+                  : "No Program Name Found"
                 : "Generated from PA Number"
             }
-            disabled
+            disabled={
+              !userIsAdmin || !etrNumber || !etrIsActive || pmeoData?.project_name
+            }
           />
           <InputField
             title="Program in Tiering"
-            // value={paNumber ? programInTiering : false}
             value={programInTiering ? "Yes" : "No"}
             placeholder={"Generated from PA Number"}
             disabled
@@ -437,7 +429,7 @@ const EnterprisePaMapping = ({ etrNumber }) => {
             setProgramName("");
             setProgramInTiering("");
           }}
-          disabled={!paNumber || !programName || !userIsAdmin || disableCreateButton}
+          disabled={!paNumber || !userIsAdmin || disableCreateButton}
           status={buttonAddEtrPaMapping}
         />
         {renderTable(etrNumber)}

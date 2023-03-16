@@ -4,7 +4,7 @@ from tiering.views.get import (
     get_etr_id,
     search_enterprise_records,
     get_etr_pa_mappings,
-    get_if_program_in_tiering,
+    check_if_program_in_tiering,
     get_conn_status,
     get_pim_ingest_stats,
     get_pim_filters,
@@ -30,5 +30,5 @@ from tiering.views.validate import (
     validate_duplicate_crm_mapping,
     validate_duplicate_pim_filter,
     validate_partial_etr,
-    validate_duplicate_etr_pa_mapping
+    validate_duplicate_etr_pa_mapping,
 )

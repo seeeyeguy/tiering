@@ -4,7 +4,6 @@ import {
   useGetEnterpriseRecordQuery,
   useSaveAsNewEnterpriseMutation,
   useSaveEnterpriseMutation,
-  // useMarkProjectInactiveMutation,
 } from "services/api";
 import { isNonNil } from "utils/fieldHelpers";
 import {
@@ -51,7 +50,6 @@ export const useEnterprise = etr_id => {
   });
   const [saveEnterprise] = useSaveEnterpriseMutation();
   const [saveAsNewEnterprise] = useSaveAsNewEnterpriseMutation();
-  // const [markInactive] = useMarkProjectInactiveMutation();
 
   /**
    * Update current enterprise record state. Accepts either a partial state object or a
@@ -59,24 +57,19 @@ export const useEnterprise = etr_id => {
    * value to assign.
    */
   const updateEtrState = useCallback(
-    (updateOrKey, value = null) => {
-      if (typeof updateOrKey === "object") {
-        dispatch(updateEtrFields(updateOrKey));
-      } else {
-        dispatch(updateEtrField({ key: updateOrKey, value }));
-      }
+    updateOrKey => {
+      dispatch(updateEtrFields(updateOrKey));
     },
     [dispatch]
   );
 
-  //  TODO: Add markEtrInactive
   const mutations = useMemo(
     () => ({ setPayload, updateEtrState, saveEnterprise, saveAsNewEnterprise }),
     [saveEnterprise, saveAsNewEnterprise, setPayload, updateEtrState]
   );
 
-  // Whenever the current project's data is refetched, or a new project is loaded,
-  // update the enterprise slice with the new data.
+  // Whenever the current enterprise records's data is refetched, or a new record is
+  // loaded, update the enterprise slice with the new data.
   useEffect(() => {
     dispatch(updateEtrFields(data ?? {}));
   }, [data, dispatch]);

@@ -21,7 +21,7 @@ const EnterpriseTier = ({ etrTier, etrIsActive, userIsAdmin, onEtrFieldChange })
         value={etrTier ? { label: etrTier, value: etrTier } : null}
         className={etrTier ? "" : "is-invalid"}
         onChange={onEtrFieldChange("etr_tier")}
-        disabled={!userIsAdmin || !etrIsActive}
+        isDisabled={!userIsAdmin || !etrIsActive}
       />
     </TitledBox>
   );

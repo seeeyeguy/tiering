@@ -35,15 +35,6 @@ export const enterpriseSlice = createSlice({
   initialState: defaultState,
   reducers: {
     /**
-     * Update a single state property.
-     * @param slice The current enterprise state.
-     * @param action An action with paylaod specifying the state `key` to update and the
-     * `value` to assign.
-     */
-    updateEtrField: (slice, { payload: { key, value } }) => {
-      slice[key] = value;
-    },
-    /**
      * Update a subset of or all state properties.
      * @param slice The current enterprise state.
      * @param action An action with a payload carrying a partial state update.
@@ -56,4 +47,4 @@ export const enterpriseSlice = createSlice({
 });
 
 export const enterpriseReducer = enterpriseSlice.reducer;
-export const { updateEtrField, updateEtrFields } = enterpriseSlice.actions;
+export const { updateEtrFields } = enterpriseSlice.actions;

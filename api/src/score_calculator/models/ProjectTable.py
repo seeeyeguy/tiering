@@ -139,7 +139,6 @@ class ProjectTable(models.Model):
         # Re-enable auto-now update
         ProjectTable._meta.get_field("last_edited_at").auto_now = True
 
-
     def set_final_tier(self):
         """ Function to set the final tier based on tier priority."""
 

@@ -31,11 +31,7 @@ urlpatterns = [
         views.search_enterprise_records,
         name="search_enterprise_records",
     ),
-    path(
-        "tiering/v1/get_etr_id",
-        views.get_etr_id,
-        name="get_etr_id",
-    ),
+    path("tiering/v1/get_etr_id", views.get_etr_id, name="get_etr_id"),
     path(
         "tiering/v1/validate_partial_etr",
         views.validate_partial_etr,
@@ -46,11 +42,7 @@ urlpatterns = [
         views.validate_duplicate_etr_pa_mapping,
         name="validate_duplicate_etr_pa_mapping",
     ),
-    path(
-        "tiering/v1/save_enterprise",
-        views.save_enterprise,
-        name="save_enterprise",
-    ),
+    path("tiering/v1/save_enterprise", views.save_enterprise, name="save_enterprise"),
     path(
         "tiering/v1/get_etr_pa_mappings",
         views.get_etr_pa_mappings,
@@ -62,9 +54,9 @@ urlpatterns = [
         name="upsert_etr_pa_mapping",
     ),
     path(
-        "tiering/v1/get_if_program_in_tiering",
-        views.get_if_program_in_tiering,
-        name="get_if_program_in_tiering",
+        "tiering/v1/check_if_program_in_tiering",
+        views.check_if_program_in_tiering,
+        name="check_if_program_in_tiering",
     ),
     path("tiering/v1/get_conn_status", views.get_conn_status, name="get_conn_status"),
     path(

@@ -130,7 +130,7 @@ const SelectEnterpriseModal = ({
                   ? setSearchTerm(event.target.value.replace(" ", "."))
                   : setSearchTerm(event.target.value);
               }}
-              onKeyDown={event => event.key === "Enter" && searchRecords()}
+              onKeyDown={event => (event.key === "Enter" ? searchRecords() : "")}
               data-testid="select_etr_modal_term"
             />
             <button

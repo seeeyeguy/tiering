@@ -8,5 +8,5 @@ from tiering.models.PMEOMDTieringMapping import PMEOMDTieringMapping
 from tiering.models.EmailSettings import EmailSettings
 from tiering.models.PIMIngestFilters import PIMIngestFilters
 from tiering.models.UsePIMIngestFilters import UsePIMIngestFilters
-from tiering.models.EnterpriseTable import EnterpriseTable
+from tiering.models.EnterpriseTiering import EnterpriseTiering
 from tiering.models.EnterprisePAMapping import EnterprisePAMapping

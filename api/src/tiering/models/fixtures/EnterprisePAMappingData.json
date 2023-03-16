@@ -3,7 +3,7 @@
         "model": "tiering.enterprisepamapping",
         "pk": 1,
         "fields": {
-          "etr_number": "ER1000A",
+          "etr_number": "ER10001",
           "pa_number": "CR41",
           "program_name": "Risk Assessment",
           "program_in_tiering": true
@@ -13,7 +13,7 @@
         "model": "tiering.enterprisepamapping",
         "pk": 2,
         "fields": {
-          "etr_number": "ER1000B",
+          "etr_number": "ER10002",
           "pa_number": "70AE",
           "program_name": "PIM",
           "program_in_tiering": true

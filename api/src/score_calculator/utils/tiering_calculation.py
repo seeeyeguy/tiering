@@ -770,12 +770,17 @@ def calculate_auto_tier(contract_type, contract_value, start_date, end_date):
 
 def save_project(project, save_as_new=False, is_enterprise=False):
     """
-    Given a project, save it to the ProjectTable database.
+    Given a project or enterprise record, save it to the ProjectTable or
+    EnterpriseTiering database.
 
     Params:
-        * project (ProjectTable object): Instance of a project to save
-        * save_as_new: (bool): Default false, determines whether to save a new project
-          to database or save an existing project.
+        * project (ProjectTable/EnterpriseTiering object): Instance of a
+          project or enterprise record to save.
+        * save_as_new: (bool): Default false, determines whether to save a new
+          project/record to database or save an existing project/record.
+        * is_enterprise (bool): Default false, determines whether or not the current
+          save is for an Enterprise Record. If it is, then generate an ETR Number and
+          set ETR comments instead of project comments.
     """
     try:
         with transaction.atomic():
@@ -799,7 +804,8 @@ def save_project(project, save_as_new=False, is_enterprise=False):
 
                 if is_enterprise:
                     reversion.set_comment(
-                        "%s (%s)" % (project.etr_last_edited_at, project.etr_last_edited_by)
+                        "%s (%s)"
+                        % (project.etr_last_edited_at, project.etr_last_edited_by)
                     )
                 else:
                     reversion.set_comment(

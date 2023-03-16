@@ -11,7 +11,6 @@ const StyledPageBackground = styled(PageBackground)`
 `;
 
 export default function TieringLayout(props) {
-  console.log(`etr props: ${JSON.stringify(props)}`);
   return (
     <>
       <StyledPageBackground className="box no-box-shadow">

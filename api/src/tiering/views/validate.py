@@ -6,10 +6,10 @@ from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from rest_framework import status
 
-from dsa_auth.decorators import tiering_users_only, tiering_admins_only, use_authentication
+from dsa_auth.decorators import tiering_admins_only, use_authentication
 from tiering.models.PIMIngestFilters import PIMIngestFilters
 from tiering.models.CRMTieringMapping import CRMTieringMapping
-from tiering.models.EnterpriseTable import EnterpriseTable
+from tiering.models.EnterpriseTiering import EnterpriseTiering
 from tiering.models.EnterprisePAMapping import EnterprisePAMapping
 from tiering.scripts.load_crm_tiering_mappings import (
     CRM_TIERING_MAPPING_EXCEL,
@@ -108,15 +108,15 @@ def validate_duplicate_pim_filter(request):
 
 @csrf_exempt
 @use_authentication
-@tiering_users_only
+@tiering_admins_only
 def validate_partial_etr(request):
     """
     Given an ETR Name, validates that this row could be created in Tiering without
     breaking any rules concerning ETR Name "constraints"
 
-        Rules:
-            * ETR Name cannot be blank
-            * The entered ETR Name may not already exist within Tiering
+    Rules:
+        * ETR Name cannot be blank
+        * The entered ETR Name may not already exist within Tiering
     """
 
     data = json.load(request)
@@ -127,10 +127,7 @@ def validate_partial_etr(request):
     try:
         etr_name = data["etr_name"]
 
-        return_response = HttpResponse(
-            "Unexpected error occured.",
-            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
-        )
+        return_response = ""
 
         # Case name is blank.
         if not etr_name.strip():
@@ -138,14 +135,14 @@ def validate_partial_etr(request):
                 f"Enterprise Name cannot be blank!", status=status.HTTP_400_BAD_REQUEST
             )
 
-        matching_etr_name = EnterpriseTable.objects.filter(etr_name=etr_name)
+        matching_etr_name = EnterpriseTiering.objects.filter(etr_name=etr_name)
 
         # No matching enterprise record, can safely create new record.
-        if len(matching_etr_name) == 0:
+        if not matching_etr_name.exists():
             return_response = HttpResponse(status=status.HTTP_200_OK)
 
         # Case name already in use
-        elif len(matching_etr_name) != 0:
+        elif matching_etr_name.exists():
             return_response = HttpResponse(
                 f"Another enterprise record with name '{etr_name}' already exists.",
                 status=status.HTTP_409_CONFLICT,
@@ -153,13 +150,13 @@ def validate_partial_etr(request):
 
         return return_response
 
-    except EnterpriseTable.DoesNotExist:
-        return JsonResponse(data={})
+    except EnterpriseTiering.DoesNotExist:
+        return HttpResponse(400)
 
 
 @csrf_exempt
 @use_authentication
-@tiering_users_only
+@tiering_admins_only
 def validate_duplicate_etr_pa_mapping(request):
     """ View to determine any duplicate ETR PA Mappings. """
 
@@ -168,10 +165,17 @@ def validate_duplicate_etr_pa_mapping(request):
     try:
 
         pa_number = data["pa_number"]
+        mapping_id = data["mapping_id"]
         etr_number = ""
+        matching_pa_number = ""
 
         # Find mapping with matching PA Number, excluding the current mapping itself.
-        matching_pa_number = EnterprisePAMapping.objects.filter(pa_number=pa_number)
+        if mapping_id:
+            matching_pa_number = EnterprisePAMapping.objects.filter(
+                pa_number=pa_number
+            ).exclude(id=mapping_id)
+        else:
+            matching_pa_number = EnterprisePAMapping.objects.filter(pa_number=pa_number)
 
         for record in matching_pa_number:
             etr_number = model_to_dict(record)["etr_number"]

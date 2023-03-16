@@ -161,3 +161,16 @@ export const pmeomdStatusToolTip = (
     information to the Tiering database.
   </p>
 );
+
+/**
+ * 4: Enterprise
+ */
+
+export const enterpriseNameToolTip = <p>What is the name of this enterprise record?</p>;
+
+export const enterpriseIdToolTip = (
+  <p>
+    This field is a unique identifier for this specific Enterprise Record and is
+    auto-generated when the record is first saved.
+  </p>
+);

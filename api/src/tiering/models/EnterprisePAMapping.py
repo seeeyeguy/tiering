@@ -1,4 +1,5 @@
 from django.db import models
+from tiering.models.EnterpriseTiering import EnterpriseTiering
 
 
 class EnterprisePAMapping(models.Model):
@@ -7,7 +8,9 @@ class EnterprisePAMapping(models.Model):
     corresponding PA Numbers.
     """
 
-    etr_number = models.CharField(max_length=50)
+    etr_number = models.ForeignKey(
+        EnterpriseTiering, on_delete=models.CASCADE, to_field="etr_number"
+    )
     pa_number = models.CharField(max_length=50)
     program_name = models.CharField(max_length=100)
     program_in_tiering = models.BooleanField()

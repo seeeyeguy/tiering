@@ -1,13 +1,13 @@
 from django.db import models
 
 
-class EnterpriseTable(models.Model):
+class EnterpriseTiering(models.Model):
     """
-    Schema of the EnterpriseTable table, which holds the data for all
+    Schema of the EnterpriseTiering table, which holds the data for all
     Enterprise Records.
     """
 
-    etr_number = models.CharField(max_length=50, null=True)
+    etr_number = models.CharField(max_length=50, null=True, unique=True)
     etr_name = models.CharField(max_length=256)
     etr_tier = models.IntegerField(null=True)
     etr_is_active = models.BooleanField(default=True)
@@ -19,8 +19,8 @@ class EnterpriseTable(models.Model):
     etr_comments = models.TextField(blank=True)
 
     class Meta:
-        """ Meta of the EnterpriseTable class. """
+        """ Meta of the EnterpriseTiering class. """
 
         managed = True
-        db_table = "enterprise_table"
+        db_table = "enterprise_tiering"
         app_label = "tiering"

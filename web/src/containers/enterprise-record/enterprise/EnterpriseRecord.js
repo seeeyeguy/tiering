@@ -73,7 +73,7 @@ const EnterpriseRecord = ({ etr_id }) => {
   const onEtrFieldChange = useCallback(
     key => event => {
       const newValue = extractEventValue(event, key);
-      mutations.updateEtrState(key, newValue);
+      mutations.updateEtrState({ [key]: newValue });
     },
     [mutations]
   );
@@ -148,7 +148,6 @@ const EnterpriseRecord = ({ etr_id }) => {
         enterprise,
         etr_last_edited_by: user,
       });
-      console.log(`result from save: ${JSON.stringify(result)}`);
       if (result.error) {
         if (result.error.status === 400) {
           setSaveBtnStatus(BUTTON_STATE.PROCESS_FAILED);
@@ -245,10 +244,14 @@ const EnterpriseRecord = ({ etr_id }) => {
           />
         </div>
         <div className="column" style={{ flexGrow: 2 }}>
-          <EnterprisePaMapping etrNumber={state.etr_number} />
+          <EnterprisePaMapping
+            etrNumber={state.etr_number}
+            etrIsActive={state.etr_is_active}
+          />
           <Comment
             comments={state.etr_comments}
             CommentOnChange={onEtrFieldChange("etr_comments")}
+            commentType={"Enterprise"}
           />
         </div>
       </div>

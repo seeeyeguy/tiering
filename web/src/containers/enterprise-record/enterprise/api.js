@@ -33,9 +33,10 @@ export const validatePartialEtr = etrName => {
     });
 };
 
-export const validateDuplicateEtrPaMapping = paNumber => {
+export const validateDuplicateEtrPaMapping = (mappingId, paNumber) => {
   return axios
     .post(API.TIERING.v1.VALIDATE_DUPLICATE_ETR_PA_MAPPING, {
+      mapping_id: mappingId,
       pa_number: paNumber,
     })
     .then(({ data }) => {
@@ -46,14 +47,12 @@ export const validateDuplicateEtrPaMapping = paNumber => {
 };
 
 export const getEtrPaMappings = () => {
-  console.log("--- GET ETR PA MAPPINGS ---");
-
   return axios.get(API.TIERING.v1.GET_ETR_PA_MAPPINGS).then(({ data }) => data);
 };
 
-export const getIfProgramInTiering = paNumber => {
+export const checkIfProgramInTiering = paNumber => {
   return axios
-    .post(API.TIERING.v1.GET_IF_PROGRAM_IN_TIERING, { pa_number: paNumber })
+    .post(API.TIERING.v1.CHECK_IF_PROGRAM_IN_TIERING, { pa_number: paNumber })
     .then(({ data }) => {
       return {
         programInTiering: data.program_in_tiering,

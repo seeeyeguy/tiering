@@ -14,7 +14,10 @@ class EtrPaMappingError(Exception):
     def __str__(self):
         """ String Representation of EnterprisePAMapping Model Error """
 
-        return "ETR PA Mapping Error[Message(%s) Status(%s)]" % (self.message, self.status)
+        return "ETR PA Mapping Error[Message(%s) Status(%s)]" % (
+            self.message,
+            self.status,
+        )
 
 
 class EtrPaMappingUpsertError(EtrPaMappingError):

@@ -11,16 +11,20 @@ from reversion.models import Version
 import django_rq
 from django_rq import job as job_decorator
 
-from dsa_auth.decorators import tiering_users_only, tiering_admins_only, use_authentication
+from dsa_auth.decorators import (
+    tiering_users_only,
+    tiering_admins_only,
+    use_authentication,
+)
 from score_calculator.utils.notification import send_email
 from score_calculator.views.export import create_file_download_http_response
+from score_calculator.models.ProjectTable import ProjectTable
 from tiering.models.IngestLog import IngestLog
 from tiering.models.PIMIngestFilters import PIMIngestFilters
 from tiering.models.UsePIMIngestFilters import UsePIMIngestFilters
 from tiering.models.CRMTieringMapping import CRMTieringMapping
 from tiering.models.EmailSettings import EmailSettings
-from tiering.models.EnterpriseTable import EnterpriseTable
-from score_calculator.models.ProjectTable import ProjectTable
+from tiering.models.EnterpriseTiering import EnterpriseTiering
 from tiering.models.EnterprisePAMapping import EnterprisePAMapping
 from tiering.utils.connection_utils import (
     get_connections_status,
@@ -412,17 +416,26 @@ def get_email_settings(request):
     LOGGER.info("ret: %s", ret)
     return JsonResponse(data=ret, safe=False)
 
+
 @csrf_exempt
 @use_authentication
-@tiering_admins_only
+@tiering_users_only
 def get_enterprise_record(request):
-    """ Get a single enterprise record, either by name (latest version)
-        or by version_id (specified version) """
+    """
+    Get a single enterprise record, either by etr_id (latest version)
+    by version_id (specified version), or by etr_number and etr_name.
+
+    Accepts: N/A
+
+    Returns:
+        * dict(data: list(EnterpriseTiering dict))
+    """
+
     data = json.load(request)
     LOGGER.info("Request data: %s", str(data))
 
-    # Load a specific version of an enterprise record
     try:
+        # Load a specific version of an enterprise record
         if "version_id" in data:
             LOGGER.info("Load record version: %d", data["version_id"])
             version = Version.objects.get(id=data["version_id"])
@@ -432,7 +445,7 @@ def get_enterprise_record(request):
 
             return JsonResponse(data=ret)
 
-        # Methods that involve reading from the EnterpriseTable
+        # Methods that involve reading from the EnterpriseTiering model.
         record = None
 
         # Load the latest version of an enterprise record
@@ -441,23 +454,23 @@ def get_enterprise_record(request):
             etr_id = data["etr_id"]
             LOGGER.info("Load record: %s", etr_id)
 
-            record = EnterpriseTable.objects.get(id=etr_id)
+            record = EnterpriseTiering.objects.get(id=etr_id)
 
         cond_etr_number = "etr_number" in data
         cond_etr_name = "etr_name" in data
 
+        # Load Enterprise Record based on ETR Number and ETR Name.
         if cond_etr_number and cond_etr_name and data["etr_number"]:
-            filtered = EnterpriseTable.objects.filter(
+            filtered = EnterpriseTiering.objects.filter(
                 etr_number=data["etr_number"], etr_name=data["etr_name"]
             )
-            if len(filtered) == 0:
+            if not filtered.exists():
                 return HttpResponse(
                     "No records have that PA/Name combination", status=400
                 )
 
-            record = filtered[0]
+            record = filtered.first()
 
-        response = 0
         if record:
 
             ret = model_to_dict(record)
@@ -468,14 +481,15 @@ def get_enterprise_record(request):
 
             return JsonResponse(data=ret)
 
-        return JsonResponse(data={})
+        return HttpResponse("No Enterprise record found", status=400)
 
-    except EnterpriseTable.DoesNotExist:
-        return JsonResponse(data={})
+    except EnterpriseTiering.DoesNotExist:
+        return HttpResponse("Enterprise record does not exist", status=400)
+
 
 @csrf_exempt
 @use_authentication
-@tiering_admins_only
+@tiering_users_only
 def search_enterprise_records(request):
     """
     Searches for enterprise records that match given input using AND filter
@@ -485,7 +499,7 @@ def search_enterprise_records(request):
     data = json.load(request)
     LOGGER.info("Search enterprise records, query: %s", str(data))
     # Start with everything
-    records = EnterpriseTable.objects.order_by("-etr_last_edited_at")
+    records = EnterpriseTiering.objects.order_by("-etr_last_edited_at")
 
     # Filter by all given parameters
     if "etr_number" in data:
@@ -501,7 +515,9 @@ def search_enterprise_records(request):
         LOGGER.info("Filtered by ETR Tier, # results: %d", len(records))
 
     if "etr_last_edited_by" in data:
-        records = records.filter(etr_last_edited_by__contains=data["etr_last_edited_by"])
+        records = records.filter(
+            etr_last_edited_by__contains=data["etr_last_edited_by"]
+        )
         LOGGER.info("Filtered by Last Editor, # results: %d", len(records))
 
     # Convert to JSON serializable format
@@ -519,36 +535,49 @@ def search_enterprise_records(request):
 
     return JsonResponse(data={"records": ret, "nResults": n_results})
 
+
 @csrf_exempt
 @use_authentication
 @tiering_users_only
 def get_etr_id(request):
-    """ Get the id for an enterprise record with the matching ETR Name. """
+    """
+    Get the id for an enterprise record with the matching ETR Name.
+
+    Accepts:
+        * modal_etr_name: string
+        * record_etr_name: string
+
+    Returns:
+        * id: int
+    """
     data = json.load(request)
 
-    modal_etr_name = data["modal_etr_name"]
-    record_etr_name = data["record_etr_name"]
+    modal_etr_name = ""
+    record_etr_name = ""
+
+    if "modal_etr_name" in data:
+        modal_etr_name = data["modal_etr_name"]
+    if "record_etr_name" in data:
+        record_etr_name = data["record_etr_name"]
 
     try:
-        # Get Enterprise Record with matching etr_name
+        # Get record with matching name when creating new ETR from modal.
         if modal_etr_name:
-            record_with_name = EnterpriseTable.objects.get(
-                etr_name=modal_etr_name
-            )
+            record_with_name = EnterpriseTiering.objects.get(etr_name=modal_etr_name)
             if record_with_name:
                 return JsonResponse(data=record_with_name.id, safe=False)
 
+        # Get record with matching name when updating an ETR Record's name.
         elif record_etr_name:
-            record_with_name = EnterpriseTable.objects.get(
-                etr_name=record_etr_name
-            )
+            record_with_name = EnterpriseTiering.objects.get(etr_name=record_etr_name)
             if record_with_name:
                 return JsonResponse(data=record_with_name.id, safe=False)
 
-    except EnterpriseTable.DoesNotExist:
-        return JsonResponse(data={})
+    except EnterpriseTiering.DoesNotExist:
+        return HttpResponse("No ETR ID found", status=400)
 
     return None
+
 
 @csrf_exempt
 @use_authentication
@@ -580,7 +609,7 @@ def get_etr_pa_mappings(request):
 @csrf_exempt
 @use_authentication
 @tiering_users_only
-def get_if_program_in_tiering(request):
+def check_if_program_in_tiering(request):
     """
     Get whether or not a program exists already in Tiering.
 
@@ -596,11 +625,7 @@ def get_if_program_in_tiering(request):
 
     # Get Tiering program if it exists.
     program_with_pa = ProjectTable.objects.filter(
-        pa_number=pa_number,
-        project_type="Pgm"
+        pa_number=pa_number, project_type="Pgm"
     )
 
-    if program_with_pa.exists():
-        return JsonResponse({"program_in_tiering": True}, safe=False)
-
-    return JsonResponse({"program_in_tiering": False}, safe=False)
+    return JsonResponse({"program_in_tiering": program_with_pa.exists()}, safe=False)

@@ -1,9 +1,9 @@
 [
     {
-        "model": "tiering.enterprisetable",
+        "model": "tiering.enterprisetiering",
         "pk": 1,
         "fields": {
-          "etr_number": "ER1000A",
+          "etr_number": "ER10001",
           "etr_name": "Test ETR 1",
           "etr_tier": 1,
           "etr_is_active": true,
@@ -16,10 +16,10 @@
         }
     },
     {
-        "model": "tiering.enterprisetable",
+        "model": "tiering.enterprisetiering",
         "pk": 2,
         "fields": {
-          "etr_number": "ER1000B",
+          "etr_number": "ER10002",
           "etr_name": "Test ETR 2",
           "etr_tier": 2,
           "etr_is_active": true,

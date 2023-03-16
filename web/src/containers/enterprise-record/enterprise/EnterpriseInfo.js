@@ -1,9 +1,9 @@
 /* eslint-disable no-nested-ternary */
 import React from "react";
 import styled from "styled-components";
-import { TitledBox, EqualColumns } from "@pmo-common/react-components";
+import { TitledBox } from "@pmo-common/react-components";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faSearch, faPlus, faTrashAlt } from "@fortawesome/free-solid-svg-icons";
+import { faSearch, faPlus } from "@fortawesome/free-solid-svg-icons";
 import * as TIP from "containers/score-calculator/calculator/ToolTipText";
 import { Select, InfoField } from "components/StyledComponents";
 import { makeSelectOptions } from "utils/fieldHelpers";
@@ -11,18 +11,6 @@ import EnterpriseActiveToggle from "containers/enterprise-record/enterprise/Ente
 import SegmentSectorDivisionMapping from "containers/score-calculator/calculator/resources/segmentSectorDivisionMapping.json";
 import SelectEnterpriseModal from "containers/enterprise-record/enterprise/SelectEnterpriseModal";
 import CreateNewEnterpriseModal from "containers/enterprise-record/enterprise/CreateNewEnterpriseModal";
-
-const DeleteButton = styled.button`
-  position: absolute !important;
-  right: 0.75em !important;
-  top: 2.75em !important;
-  width: fit-content;
-  border: none !important;
-  background-color: transparent !important;
-  &:disabled {
-    color: var(--color-light-grey-darker) !important;
-  }
-`;
 
 const TopRightHoverable = styled.div`
   position: absolute;
@@ -48,7 +36,6 @@ const segmentOptions = makeSelectOptions(
 const EnterpriseInfo = ({
   etrId,
   etrName,
-  forceCreateNew,
   initializeNewEtr,
   loadExistingEtr,
   etrLastEditedTime,
@@ -95,17 +82,23 @@ const EnterpriseInfo = ({
     >
       {/* Controls to open Modal */}
       <TopRightHoverable>
-        <label id="projectinfo_create_new" onClick={() => setNewEtrModalVisible(true)}>
+        <label
+          id="enterpriseinfo_create_new"
+          onClick={() => setNewEtrModalVisible(true)}
+        >
           Create New <FontAwesomeIcon icon={faPlus} />
         </label>{" "}
         |{" "}
-        <label id="projectinfo_search" onClick={() => setSearchEtrModalVisible(true)}>
+        <label
+          id="enterpriseinfo_search"
+          onClick={() => setSearchEtrModalVisible(true)}
+        >
           Search <FontAwesomeIcon icon={faSearch} />
         </label>
       </TopRightHoverable>
       {/* Select Enterprise Record Modal */}
       <SelectEnterpriseModal
-        id="projectinfo_select_modal"
+        id="enterpriseinfo_select_modal"
         visible={searchEtrModalVisible}
         onRowClick={null}
         buttonCancelAction={() => setSearchEtrModalVisible(false)}
@@ -115,7 +108,7 @@ const EnterpriseInfo = ({
       />
       {/* New Enterprise Record Modal */}
       <CreateNewEnterpriseModal
-        id="projectinfo_create_modal"
+        id="enterpriseinfo_create_modal"
         recordEtrName={etrName}
         etrNameSaveSuccess={true}
         visible={newEtrModalVisible}
@@ -128,15 +121,15 @@ const EnterpriseInfo = ({
       <div className="columns is-mobile">
         <div className="column" style={{ position: "relative" }}>
           <InfoField
-            id="projectinfo_project_name"
+            id="enterpriseinfo_enterprise_name"
             title="Enterprise Name"
-            hoverText={TIP.projectNameToolTip}
+            hoverText={TIP.enterpriseNameToolTip}
             className={etrId && !etrName ? "is-invalid" : ""}
             value={etrName || ""}
             onChange={onEtrFieldChange("etr_name")}
             debounce
-            disabled={!(etrId || forceCreateNew || userIsAdmin || etrIsActive)}
-            data-testid="projectinfo_project_name"
+            disabled={!userIsAdmin || !etrIsActive}
+            data-testid="enterpriseinfo_enterprise_name"
           />
         </div>
         <div className="column is-4">
@@ -152,8 +145,8 @@ const EnterpriseInfo = ({
       </div>
       <InfoField
         id="enterpriseinfo_etr_number"
-        hoverText={TIP.paNumberToolTip}
-        placeholder={etrNumber ?? "Generated on save"}
+        hoverText={TIP.enterpriseIdToolTip}
+        placeholder={"Generated on save"}
         title="Enterprise ID"
         value={etrNumber || ""}
         onChange={onEtrFieldChange("etr_number")}
@@ -163,7 +156,7 @@ const EnterpriseInfo = ({
         data-testid="enterpriseinfo_etr_number"
       />
       <Select
-        id="projectinfo_segment"
+        id="enterpriseinfo_segment"
         className={segment ? "" : "is-invalid"}
         isClearable={false}
         title="Segment"
@@ -174,10 +167,10 @@ const EnterpriseInfo = ({
         }}
         onChange={onEtrFieldChange("etr_segment")}
         isDisabled={!userIsAdmin || !etrIsActive}
-        data-testid="projectinfo_segment"
+        data-testid="enterpriseinfo_segment"
       />
       <Select
-        id="projectinfo_sector"
+        id="enterpriseinfo_sector"
         className={sector ? "" : "is-invalid"}
         isClearable={false}
         title="Sector"
@@ -188,10 +181,10 @@ const EnterpriseInfo = ({
         }}
         onChange={onEtrFieldChange("etr_sector")}
         isDisabled={!userIsAdmin || !etrIsActive}
-        data-testid="projectinfo_sector"
+        data-testid="enterpriseinfo_sector"
       />
       <Select
-        id="projectinfo_division"
+        id="enterpriseinfo_division"
         className={division ? "" : "is-invalid"}
         isClearable={false}
         title="Division"
@@ -203,7 +196,7 @@ const EnterpriseInfo = ({
         }}
         onChange={onEtrFieldChange("etr_division")}
         isDisabled={!userIsAdmin || !etrIsActive}
-        data-testid="projectinfo_division"
+        data-testid="enterpriseinfo_division"
       />
     </TitledBox>
   );
