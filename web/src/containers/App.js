@@ -9,18 +9,19 @@ import "bulma/css/bulma.min.css";
 import "bulmaswatch/yeti/bulmaswatch.min.css";
 import "semantic-ui-css/semantic.min.css";
 
-import "../styles/global.css";
-import "../styles/utils.css";
-import "../styles/colors.css";
+import "styles/global.css";
+import "styles/utils.css";
+import "styles/colors.css";
 
 import { authActions } from "authSlice";
 import { useAppDispatch } from "appStore";
-import API from "../utils/api";
-import MainLayout from "../components/MainLayout";
-import LoginScreen from "../components/LoginScreen";
-import ScoreCalculator from "./score-calculator";
-import ChangeTracking from "./change-tracking";
-import EmailLog from "./admin";
+import API from "utils/api";
+import MainLayout from "components/MainLayout";
+import LoginScreen from "components/LoginScreen";
+import ScoreCalculator from "containers/score-calculator";
+import EnterpriseRecord from "containers/enterprise-record";
+import ChangeTracking from "containers/change-tracking";
+import EmailLog from "containers/admin";
 
 // Based on preliminary research, it seems like we need to use <BrowserRouter>
 // instead of <HashRouter>. See the following links:
@@ -228,6 +229,32 @@ function App() {
                   linkLogout={`${apiServer}${API.AUTH.v1.OIDC_AUTHENTICATE}`}
                 >
                   <ScoreCalculator />
+                </MainLayout>
+              );
+            }}
+          />
+          <Route
+            path="/enterprise/:etr_id"
+            render={props => {
+              return (
+                <MainLayout
+                  user={user}
+                  linkLogout={`${apiServer}${API.AUTH.v1.OIDC_AUTHENTICATE}`}
+                >
+                  <EnterpriseRecord {...props.match.params} />
+                </MainLayout>
+              );
+            }}
+          />
+          <Route
+            path="/enterprise"
+            render={() => {
+              return (
+                <MainLayout
+                  user={user}
+                  linkLogout={`${apiServer}${API.AUTH.v1.OIDC_AUTHENTICATE}`}
+                >
+                  <EnterpriseRecord />
                 </MainLayout>
               );
             }}

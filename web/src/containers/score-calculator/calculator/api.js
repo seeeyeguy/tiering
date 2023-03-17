@@ -155,7 +155,7 @@ export const searchProjects = query => {
 
 export const validatePartialProject = state => {
   return axios
-    .post(API.SCORE_CALCULATOR.v1.VALIDATE_PARIAL_PROJECT, state)
+    .post(API.SCORE_CALCULATOR.v1.VALIDATE_PARTIAL_PROJECT, state)
     .then(tagValue("validatePartialProject"))
     .catch(err => {
       console.log(err.response);
@@ -175,7 +175,7 @@ export const validatePartialProject = state => {
  */
 export const validatePartialProposalProject = state => {
   return axios
-    .post(API.SCORE_CALCULATOR.v1.VALIDATE_PARIAL_PROPOSAL_PROJECT, state)
+    .post(API.SCORE_CALCULATOR.v1.VALIDATE_PARTIAL_PROPOSAL_PROJECT, state)
     .then(tagValue("validatePartialProposalProject"))
     .catch(err => {
       console.log(err.response);

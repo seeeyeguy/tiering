@@ -21,6 +21,43 @@ from tiering import views
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("tiering/v1/get_mode", views.get_mode, name="get_mode"),
+    path(
+        "tiering/v1/get_enterprise_record",
+        views.get_enterprise_record,
+        name="get_enterprise_record",
+    ),
+    path(
+        "tiering/v1/search_enterprise_records",
+        views.search_enterprise_records,
+        name="search_enterprise_records",
+    ),
+    path("tiering/v1/get_etr_id", views.get_etr_id, name="get_etr_id"),
+    path(
+        "tiering/v1/validate_partial_etr",
+        views.validate_partial_etr,
+        name="validate_partial_etr",
+    ),
+    path(
+        "tiering/v1/validate_duplicate_etr_pa_mapping",
+        views.validate_duplicate_etr_pa_mapping,
+        name="validate_duplicate_etr_pa_mapping",
+    ),
+    path("tiering/v1/save_enterprise", views.save_enterprise, name="save_enterprise"),
+    path(
+        "tiering/v1/get_etr_pa_mappings",
+        views.get_etr_pa_mappings,
+        name="get_etr_pa_mappings",
+    ),
+    path(
+        "tiering/v1/upsert_etr_pa_mapping",
+        views.upsert_etr_pa_mapping,
+        name="upsert_etr_pa_mapping",
+    ),
+    path(
+        "tiering/v1/check_if_program_in_tiering",
+        views.check_if_program_in_tiering,
+        name="check_if_program_in_tiering",
+    ),
     path("tiering/v1/get_conn_status", views.get_conn_status, name="get_conn_status"),
     path(
         "tiering/v1/get_pim_ingest_stats",

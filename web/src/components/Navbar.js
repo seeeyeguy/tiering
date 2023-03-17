@@ -235,6 +235,13 @@ const Navbar = ({ user, linkLogout }) => {
           </NavBarItem>
           <NavBarItem
             navBarBurger={navBar.hamburger}
+            url="/enterprise"
+            key="Enterprise"
+          >
+            <Styled.NavLink>Enterprise</Styled.NavLink>
+          </NavBarItem>
+          <NavBarItem
+            navBarBurger={navBar.hamburger}
             url="/change-tracking"
             key="ChangeTracking"
           >

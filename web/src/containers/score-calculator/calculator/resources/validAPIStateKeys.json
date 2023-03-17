@@ -102,5 +102,19 @@
     "l3harris_role",
     "strategic_beachhead",
     "opportunity_type"
+  ],
+  "saveEnterprise": [
+    "enterprise",
+    "etr_number",
+    "etr_name",
+    "etr_tier",
+    "etr_is_active",
+    "etr_division",
+    "etr_sector",
+    "etr_segment",
+    "etr_last_edited_at",
+    "etr_last_edited_by",
+    "etr_comments",
+    "forceCreateNew"
   ]
 }

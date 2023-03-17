@@ -360,6 +360,7 @@ const Calculator = ({ project_id }) => {
           <Comment
             comments={state.comments}
             CommentOnChange={onFieldChange("comments")}
+            commentType={"Project"}
           />
           <Overrides
             proposedTier={state.proposed_tier}

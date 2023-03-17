@@ -22,6 +22,7 @@ from tiering.utils.pmeo_utils import get_pmeo_emails
 from tiering.settings import ENV
 
 LOGGER = logging.getLogger(__name__)
+ETR_NUMBER_BASE = 10000
 
 
 def get_score_contract_type(project):
@@ -767,14 +768,19 @@ def calculate_auto_tier(contract_type, contract_value, start_date, end_date):
     return None
 
 
-def save_project(project, save_as_new=False):
+def save_project(project, save_as_new=False, is_enterprise=False):
     """
-    Given a project, save it to the ProjectTable database.
+    Given a project or enterprise record, save it to the ProjectTable or
+    EnterpriseTiering database.
 
     Params:
-        * project (ProjectTable object): Instance of a project to save
-        * save_as_new: (bool): Default false, determines whether to save a new project
-          to database or save an existing project.
+        * project (ProjectTable/EnterpriseTiering object): Instance of a
+          project or enterprise record to save.
+        * save_as_new: (bool): Default false, determines whether to save a new
+          project/record to database or save an existing project/record.
+        * is_enterprise (bool): Default false, determines whether or not the current
+          save is for an Enterprise Record. If it is, then generate an ETR Number and
+          set ETR comments instead of project comments.
     """
     try:
         with transaction.atomic():
@@ -786,15 +792,25 @@ def save_project(project, save_as_new=False):
                     # Force Django to perform an Insert
                     # rather than an update
                     project.save(force_insert=True)
+                    if is_enterprise:
+                        new_etr_number = ETR_NUMBER_BASE + project.id
+                        project.etr_number = f"ER{new_etr_number}"
+                        project.save()
                     print(f"Saved new project! ID is now '{project.id}'")
 
                 else:
                     # Allow Django to determine insert vs update itself
                     project.save()
 
-                reversion.set_comment(
-                    "%s (%s)" % (project.last_edited_at, project.last_edited_by)
-                )
+                if is_enterprise:
+                    reversion.set_comment(
+                        "%s (%s)"
+                        % (project.etr_last_edited_at, project.etr_last_edited_by)
+                    )
+                else:
+                    reversion.set_comment(
+                        "%s (%s)" % (project.last_edited_at, project.last_edited_by)
+                    )
 
     except (IntegrityError, DatabaseError, Exception) as exc:
         LOGGER.error("The following error: %s ocurred when saving.", exc)

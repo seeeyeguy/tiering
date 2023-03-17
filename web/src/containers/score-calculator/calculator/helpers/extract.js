@@ -46,7 +46,7 @@ export function extractEventValue(event, stateVar) {
   // now we do not need to worry about the `currentTarget` property but it may become
   // an issue in the future.
   if (typeof event === "object" && event?.target?.value !== undefined) {
-    if (stateVar === "pa_number") {
+    if (stateVar === "pa_number" || stateVar === "etr_number") {
       return event.target.value?.toUpperCase();
     }
     return event.target.value;

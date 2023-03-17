@@ -13,6 +13,12 @@ const api = {
   TIERING: {
     v1: {
       GET_MODE: "/tiering/v1/get_mode",
+      GET_ENTERPRISE_RECORD: "/tiering/v1/get_enterprise_record",
+      SEARCH_ENTERPRISE_RECORDS: "/tiering/v1/search_enterprise_records",
+      GET_ETR_ID: "/tiering/v1/get_etr_id",
+      SAVE_ENTERPRISE: "/tiering/v1/save_enterprise",
+      GET_ETR_PA_MAPPINGS: "/tiering/v1/get_etr_pa_mappings",
+      CHECK_IF_PROGRAM_IN_TIERING: "/tiering/v1/check_if_program_in_tiering",
       GET_CONN_STATUS: "/tiering/v1/get_conn_status",
       GET_PIM_INGEST_STATS: "/tiering/v1/get_pim_ingest_stats",
       GET_PIM_FILTERS: "/tiering/v1/get_pim_filters",
@@ -28,8 +34,12 @@ const api = {
       CLEAR_EMAIL_QUEUE: "/tiering/v1/clear_email_queue",
       UPSERT_PIM_FILTER: "/tiering/v1/upsert_pim_filter",
       UPSERT_CRM_MAPPING: "/tiering/v1/upsert_crm_mapping",
+      UPSERT_ETR_PA_MAPPING: "/tiering/v1/upsert_etr_pa_mapping",
       VALIDATE_DUPLICATE_PIM_FILTER: "/tiering/v1/validate_duplicate_pim_filter",
       VALIDATE_DUPLICATE_CRM_MAPPING: "/tiering/v1/validate_duplicate_crm_mapping",
+      VALIDATE_PARTIAL_ETR: "/tiering/v1/validate_partial_etr",
+      VALIDATE_DUPLICATE_ETR_PA_MAPPING:
+        "/tiering/v1/validate_duplicate_etr_pa_mapping",
     },
   },
   SCORE_CALCULATOR: {
@@ -45,8 +55,8 @@ const api = {
       VALIDATE_OVERRIDE_PASSWORD: "/score_calculator/v1/validate_override",
       MARK_PROJECT_INACTIVE: "/score_calculator/v1/mark_project_inactive",
       SEARCH_PROJECTS: "/score_calculator/v1/search_projects",
-      VALIDATE_PARIAL_PROJECT: "/score_calculator/v1/validate_partial_project",
-      VALIDATE_PARIAL_PROPOSAL_PROJECT:
+      VALIDATE_PARTIAL_PROJECT: "/score_calculator/v1/validate_partial_project",
+      VALIDATE_PARTIAL_PROPOSAL_PROJECT:
         "/score_calculator/v1/validate_partial_proposal_project",
       SEARCH_EMAIL_LOG: "/score_calculator/v1/search_email_log",
       EXPORT_EMAIL_LOG: "/score_calculator/v1/get_email_log_export",

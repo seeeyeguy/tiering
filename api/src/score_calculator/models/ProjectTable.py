@@ -139,6 +139,18 @@ class ProjectTable(models.Model):
         # Re-enable auto-now update
         ProjectTable._meta.get_field("last_edited_at").auto_now = True
 
+    def set_final_tier(self):
+        """ Function to set the final tier based on tier priority."""
+
+        if self.override_tier:
+            self.final_tier = self.override_tier
+        elif self.proposed_tier and self.proposed_tier_justification:
+            self.final_tier = self.proposed_tier
+        elif self.calculated_tier:
+            self.final_tier = self.calculated_tier
+        else:
+            self.final_tier = self.auto_tier
+
     # pylint: disable=too-many-statements
     # pylint: disable=too-many-branches
     def update_external_fields(self, save=False):
@@ -228,14 +240,7 @@ class ProjectTable(models.Model):
             )
 
             # Set final tier based on tier priority.
-            if self.override_tier:
-                self.final_tier = self.override_tier
-            elif self.proposed_tier and self.proposed_tier_justification:
-                self.final_tier = self.proposed_tier
-            elif self.calculated_tier:
-                self.final_tier = self.calculated_tier
-            else:
-                self.final_tier = self.auto_tier
+            self.set_final_tier()
 
             if save:
                 self.save_without_date_update()
@@ -287,12 +292,7 @@ class ProjectTable(models.Model):
                     self.bd_manager_email = get_email_from_name(self.bd_manager)
 
                 # Set final tier based on tier priority.
-                if self.override_tier:
-                    self.final_tier = self.override_tier
-                elif self.proposed_tier and self.proposed_tier_justification:
-                    self.final_tier = self.proposed_tier
-                else:
-                    self.final_tier = self.calculated_tier
+                self.set_final_tier()
 
             except CRM.DoesNotExist:
                 # Record does not exist in CRM, nothing to do.

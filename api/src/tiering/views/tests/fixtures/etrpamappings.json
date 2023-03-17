@@ -1,0 +1,22 @@
+[
+    {
+        "model": "tiering.enterprisepamapping",
+        "pk": 1,
+        "fields": {
+          "etr_number": "ER10001",
+          "pa_number": "12341",
+          "program_name": "Test program 1",
+          "program_in_tiering": true
+        }
+    },
+    {
+        "model": "tiering.enterprisepamapping",
+        "pk": 2,
+        "fields": {
+          "etr_number": "ER10002",
+          "pa_number": "12342",
+          "program_name": "Test program 2",
+          "program_in_tiering": true
+        }
+    }
+]
