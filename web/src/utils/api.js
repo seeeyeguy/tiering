@@ -67,6 +67,7 @@ const api = {
       REFRESH_COMPLETE_TIERING_TABLE_REPORT:
         "/score_calculator/v1/refresh_complete_tiering_table_report",
       COMPLETE_DATA_EXPORT: "/score_calculator/v1/get_complete_projects_export",
+      ENTERPRISE_TIERING_EXPORT: "/score_calculator/v1/export_enterprise_tiering_table",
       FETCH_COMPLETE_TIERING_TABLE_REPORT_TIMESTAMP:
         "/score_calculator/v1/fetch_complete_tiering_table_report_timestamp",
       SUMMARIZED_DATA_EXPORT: "/score_calculator/v1/export_summarized_project_table",

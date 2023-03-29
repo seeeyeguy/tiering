@@ -245,7 +245,7 @@ def get_crm_mapping_export(request):
     writer = pd.ExcelWriter(
         TMP_FILE_NAME,
         engine="xlsxwriter",
-        options={"remove_timezone": True, "nan_inf_to_errors": True},
+        engine_kwargs={"options": {"remove_timezone": True, "nan_inf_to_errors": True}},
     )
 
     for field in crm_fields:

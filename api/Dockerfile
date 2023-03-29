@@ -1,5 +1,5 @@
 # Tiering API Development Image
-FROM python:3.6
+FROM python:3.7
 
 ARG APPDIR=/app/
 WORKDIR ${APPDIR}
@@ -13,25 +13,25 @@ RUN curl https://packages.microsoft.com/keys/microsoft.asc | apt-key add -
 RUN curl https://packages.microsoft.com/config/debian/11/prod.list > /etc/apt/sources.list.d/mssql-release.list
 
 RUN apt-get clean all && \
-    apt-get --allow-releaseinfo-change update && \
-    apt-get install -y vim && \
-    apt-get dist-upgrade -y && \
-    apt-get autoremove && \
-    ACCEPT_EULA=Y apt-get install -y msodbcsql17 && \
-    sed -i "s/\(CipherString *= *\).*/\1DEFAULT@SECLEVEL=1 /" "/etc/ssl/openssl.cnf" && \
-    apt-get install --fix-missing -y sudo unixodbc-dev netcat zip unzip libsasl2-dev libldap2-dev
+  apt-get --allow-releaseinfo-change update && \
+  apt-get install -y vim && \
+  apt-get dist-upgrade -y && \
+  apt-get autoremove && \
+  ACCEPT_EULA=Y apt-get install -y msodbcsql17 && \
+  sed -i "s/\(CipherString *= *\).*/\1DEFAULT@SECLEVEL=1 /" "/etc/ssl/openssl.cnf" && \
+  apt-get install --fix-missing -y sudo unixodbc-dev netcat zip unzip libsasl2-dev libldap2-dev
 
 WORKDIR /opt/oracle
 RUN wget https://download.oracle.com/otn_software/linux/instantclient/instantclient-basiclite-linuxx64.zip && \
-    unzip instantclient-basiclite-linuxx64.zip && rm -f instantclient-basiclite-linuxx64.zip && \
-    cd /opt/oracle/instantclient* && rm -f *jdbc* *occi* *mysql* *README *jar uidrvci genezi adrci && \
-    echo /opt/oracle/instantclient* > /etc/ld.so.conf.d/oracle-instantclient.conf && ldconfig
+  unzip instantclient-basiclite-linuxx64.zip && rm -f instantclient-basiclite-linuxx64.zip && \
+  cd /opt/oracle/instantclient* && rm -f *jdbc* *occi* *mysql* *README *jar uidrvci genezi adrci && \
+  echo /opt/oracle/instantclient* > /etc/ld.so.conf.d/oracle-instantclient.conf && ldconfig
 
 WORKDIR ${APPDIR}
 
 ADD requirements.txt requirements.dev.txt ${APPDIR}
 RUN pip install --upgrade pip && \
-    pip install -r requirements.txt -r requirements.dev.txt
+  pip install -r requirements.txt -r requirements.dev.txt
 
 ADD pim_ingest.cron /etc/cron.d/pim_ingest.cron
 RUN chmod 0644 /etc/cron.d/pim_ingest.cron
@@ -49,10 +49,10 @@ RUN chmod 777 /entrypoint.sh
 ARG USER
 ARG UID
 RUN useradd --create-home --shell /bin/bash -u $UID -G users,sudo,root $USER && \
-    mkdir -p /home/$USER/.ssh/ && \
-    chown $USER:users /home/$USER/.ssh/ && \
-    echo $USER:workspace | chpasswd && \
-    echo "$USER ALL=(ALL:ALL) NOPASSWD: ALL" | sudo tee /etc/sudoers.d/dont-prompt-$USER-for-password
+  mkdir -p /home/$USER/.ssh/ && \
+  chown $USER:users /home/$USER/.ssh/ && \
+  echo $USER:workspace | chpasswd && \
+  echo "$USER ALL=(ALL:ALL) NOPASSWD: ALL" | sudo tee /etc/sudoers.d/dont-prompt-$USER-for-password
 
 USER $USER
 ENV HOME /home/$USER

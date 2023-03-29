@@ -1,8 +1,11 @@
 import os
+from shutil import copyfile
 from datetime import datetime
 import logging
 import glob
 from pytz import timezone
+from openpyxl import load_workbook
+from openpyxl.utils import get_column_letter
 
 from django.forms.models import model_to_dict
 import pandas as pd
@@ -10,6 +13,8 @@ import pandas as pd
 from xlsxwriter.utility import xl_rowcol_to_cell
 
 from score_calculator.models.ProjectTable import ProjectTable
+from tiering.models.EnterpriseTiering import EnterpriseTiering
+from tiering.models.EnterprisePAMapping import EnterprisePAMapping
 from tiering.utils.excel_utils import autofit_columns, apply_color_diff
 
 from tiering.settings import BASE_DIR
@@ -22,6 +27,8 @@ COMPOSE_PROJECT_NAME = os.getenv("COMPOSE_PROJECT_NAME")
 HYPERLINK_COLUMN = "Tiering tool entry"
 AUTO_TIER_CALCULATION_COLUMN = "Auto-Tier Calculation"
 TMP_DIR = "/tmp/"
+ETR_PIVOT_TABLE_PATH = "score_calculator/utils/resources/ETR_Pivot_Table_Template.xlsx"
+ETR_COLUMN_WIDTH = 25
 
 
 def build_sheet_for_change_tracking(project_group, sheet_name, columns, writer):
@@ -48,6 +55,7 @@ def build_sheet_for_change_tracking(project_group, sheet_name, columns, writer):
 
     # Create an excel file out of the DF, but omit the version_id &
     # previous_version_id columns
+    project_group_df["last_edited_at"] = str(project_group_df["last_edited_at"])
     project_group_df.drop(["version_id", "previous_version_id"], axis=1).to_excel(
         writer, sheet_name=sheet_name, index=False, na_rep=""
     )
@@ -162,28 +170,55 @@ def rearrange_dataframe_columns(project_group, sheet_name, project_group_df):
     return project_group_df
 
 
-def make_hyperlink_column(project_group_df):
-    """ Create excel column with hyperlinks to projects in the Tiering app. """
+def make_hyperlink_column(group_df, is_etr=False):
+    """
+    Create excel column with hyperlinks to projects in the Tiering app.
+
+    Accepts:
+        * group_df (Pandas dataframe): Dataframe with either ProjectTable or
+          EnterpriseTiering data.
+        * is_etr (bool): Default false, determines if dataframe contains Enterprise
+          data or not.
+
+    Returns:
+        * group_df (Pandas dataframe): Updated dataframe with hyperlink column added.
+    """
 
     url = ""
-    project_group_df.insert(0, HYPERLINK_COLUMN, "")
+    group_df.insert(0, HYPERLINK_COLUMN, "")
 
-    if MODE == "prod":
-        url = f"https://{HOST_NAME}/score-calculator/"
+    if is_etr:
+        if MODE == "prod":
+            url = f"https://{HOST_NAME}/enterprise/"
+
+        else:
+            url = f"http://{HOST_NAME}:{PORT_WEB}/enterprise/"
 
     else:
-        url = f"http://{HOST_NAME}:{PORT_WEB}/score-calculator/"
+        if MODE == "prod":
+            url = f"https://{HOST_NAME}/score-calculator/"
 
-    for index, _ in project_group_df.iterrows():
-        project_id = project_group_df["id"][index]
+        else:
+            url = f"http://{HOST_NAME}:{PORT_WEB}/score-calculator/"
+
+    for index, _ in group_df.iterrows():
+        project_id = group_df["id"][index]
         hyperlink = f"{url}{project_id}"
-        project_group_df.loc[index, HYPERLINK_COLUMN] = hyperlink
+        group_df.loc[index, HYPERLINK_COLUMN] = hyperlink
 
-    return project_group_df
+    return group_df
 
 
 def add_auto_tier_calculation(project_group_df):
-    """ Create Excel column with auto-tier calculation used. """
+    """
+    Create Excel column with auto-tier calculation used.
+
+    Accepts:
+        * project_group_df (Pandas dataframe): Dataframe with ProjectTable data.
+
+    Returns:
+        * project_group_df (Pandas dataframe): Updated dataframe with auto tier column.
+    """
 
     project_group_df.insert(17, AUTO_TIER_CALCULATION_COLUMN, "")
 
@@ -198,7 +233,17 @@ def add_auto_tier_calculation(project_group_df):
 
 
 def build_sheet(project_group, sheet_name, writer):
-    """ Build a sheet from a group of programs or proposal. """
+    """
+    Build a sheet from a group of programs or proposal.
+
+    Accepts:
+        * project_group (list): List of active or inactive Programs or Proposals.
+        * sheet_name (str): Name of sheet to be added to excel file.
+        * writer (Pandas ExcelWriter): ExcelWriter used to write dataframes to excel.
+
+    Returns:
+        * N/A
+    """
 
     # Form dataframe.
     project_group_df = pd.DataFrame(project_group)
@@ -234,6 +279,21 @@ def build_sheet(project_group, sheet_name, writer):
     if "Program" in sheet_name:
         project_group_df = add_auto_tier_calculation(project_group_df)
 
+    # Remove timezone data from dataframe datetime fields so that it can be written
+    # to excel.
+    if not project_group_df.empty:
+        project_group_df["last_edited_at"] = project_group_df[
+            "last_edited_at"
+        ].dt.tz_localize(None)
+        if "start_date" in project_group_df:
+            project_group_df["start_date"] = project_group_df[
+                "start_date"
+            ].dt.tz_localize(None)
+        if "end_date" in project_group_df:
+            project_group_df["end_date"] = project_group_df["end_date"].dt.tz_localize(
+                None
+            )
+
     # Create sheet.
     project_group_df.to_excel(writer, sheet_name=sheet_name, index=False)
 
@@ -243,8 +303,91 @@ def build_sheet(project_group, sheet_name, writer):
     autofit_columns(project_group_df, worksheet, workbook)
 
 
+def build_etr_sheet(enterprise_records, sheet_name, writer):
+    """
+    Build excel sheet for group of Enterprise Records.
+
+    Accepts:
+        * enterprise_records (list): List of active or inactive Enterprise Records.
+        * sheet_name (str): Name of sheet to be added to excel file.
+        * writer (Pandas ExcelWriter): ExcelWriter used to write dataframes to excel.
+
+    Returns:
+        * N/A
+    """
+
+    etr_column_order = [
+        "etr_number",
+        "etr_name",
+        "etr_tier",
+        "etr_segment",
+        "etr_sector",
+        "etr_division",
+        "etr_is_active",
+        "etr_last_edited_by",
+        "etr_last_edited_at",
+        "etr_comments",
+        "id",
+    ]
+
+    # Form dataframe.
+    enterprise_records_df = pd.DataFrame(enterprise_records)
+
+    # Add EnterpriseTiering columns if group is empty.
+    if not enterprise_records:
+        for field in EnterpriseTiering._meta.get_fields():
+            enterprise_records_df[field.name] = ""
+
+    # Reorder columns.
+    enterprise_records_df = enterprise_records_df[etr_column_order]
+
+    enterprise_records_df = enterprise_records_df.sort_values(by=["etr_number"])
+
+    enterprise_records_df = make_hyperlink_column(enterprise_records_df, is_etr=True)
+
+    # Remove id column.
+    enterprise_records_df.drop("id", axis=1, inplace=True)
+
+    # Remove timezone data from dataframe so that it can be written to excel.
+    if not enterprise_records_df.empty:
+        enterprise_records_df["etr_last_edited_at"] = enterprise_records_df[
+            "etr_last_edited_at"
+        ].dt.tz_localize(None)
+
+    # Create sheet.
+    enterprise_records_df.to_excel(writer, sheet_name=sheet_name, index=False)
+
+    # Auto fit columns.
+    workbook = writer.book
+    worksheet = writer.sheets[sheet_name]
+    autofit_columns(enterprise_records_df, worksheet, workbook)
+
+
+def get_etr_active_inactive_lists():
+    """
+    Returns a list of all active Enterprise Records and a list of all inactive
+    Enterprise Records.
+    """
+    all_enterprise_records = EnterpriseTiering.objects.all()
+    etr_active = []
+    etr_inactive = []
+
+    for enterprise_record in all_enterprise_records:
+        etr_dict = model_to_dict(enterprise_record)
+        etr_dict["etr_last_edited_at"] = enterprise_record.etr_last_edited_at
+        if enterprise_record.etr_is_active:
+            etr_active.append(etr_dict)
+        else:
+            etr_inactive.append(etr_dict)
+
+    return etr_active, etr_inactive
+
+
 def export_complete_project_table_plus_people():
-    """ Generate data dump of Tiering table + Contract/Program/Finance Managers """
+    """
+    Generate data dump of Tiering table + Contract/Program/Finance Managers along with
+    Enterprise Tiering data.
+    """
 
     file_name = ""
     file_name_search = ""
@@ -288,18 +431,9 @@ def export_complete_project_table_plus_people():
     proposal_active = []
     proposal_inactive = []
 
-    LOGGER.info("Getting project data for %d projects...", ProjectTable.objects.count())
-
-    project_count = 1
     for project in all_projects:
         p_dict = model_to_dict(project)
-        p_dict["last_edited_at"] = str(project.last_edited_at)
-
-        LOGGER.info(
-            "Project: %s, Project type: %s.",
-            project.proj_description,
-            project.project_type,
-        )
+        p_dict["last_edited_at"] = project.last_edited_at
 
         # Append the project to the correct group.
         if project.project_type == "Pgm" and project.is_active:
@@ -311,22 +445,13 @@ def export_complete_project_table_plus_people():
         else:
             proposal_inactive.append(p_dict)
 
-        if project_count % 10 == 0:
-            LOGGER.info(
-                "\t%6d / %d projects processed...",
-                project_count,
-                ProjectTable.objects.count(),
-            )
-
-        project_count = project_count + 1
-
-    LOGGER.info("All project data obtained. Forming dataframe.")
+    etr_active, etr_inactive = get_etr_active_inactive_lists()
 
     # pylint: disable=abstract-class-instantiated
     writer = pd.ExcelWriter(
         PATH,
         engine="xlsxwriter",
-        options={"remove_timezone": True, "nan_inf_to_errors": True},
+        engine_kwargs={"options": {"remove_timezone": True, "nan_inf_to_errors": True}},
     )
 
     # Form a sheet for each group.
@@ -334,10 +459,10 @@ def export_complete_project_table_plus_people():
     build_sheet(program_inactive, "Program Inactive", writer)
     build_sheet(proposal_active, "Proposal Active", writer)
     build_sheet(proposal_inactive, "Proposal Inactive", writer)
+    build_etr_sheet(etr_active, "Enterprise Active", writer)
+    build_etr_sheet(etr_inactive, "Enterprise Inactive", writer)
 
     writer.save()
-
-    LOGGER.info("Dataframe formed, columns reordered, sorted & Excel file was created.")
 
     LOGGER.info(
         "Export complete tiering table script ran at %s.",
@@ -345,9 +470,21 @@ def export_complete_project_table_plus_people():
     )
 
 
-def summarize_export_columns(project_group_df):
-    """ Copy specific program columns and rename them for summarized excel export. """
+def summarize_export_columns(project_group_df, enterprise_records_df):
+    """
+    Copy specific program columns and rename them for summarized excel export.
 
+    Accepts:
+        * project_group_df (Pandas dataframe): Dataframe with ProjectTable data.
+        * enterprise_records_df (Pandas dataframe): Dataframe with EnterpriseTiering
+          data.
+
+    Returns:
+        * summarized_df (Pandas dataframe): Dataframe that contains both active
+          ProjectTable and EnterpriseTiering data for specific renamed columns.
+    """
+
+    # Dictionary used to obtain certain columns and rename them.
     summarized_columns = {
         "Tiering tool entry": "Tiering tool entry",
         "pa_number": "PA Number",
@@ -365,18 +502,21 @@ def summarize_export_columns(project_group_df):
         "last_edited_at": "Last Edited",
     }
 
-    # Create hyperlink column before copying dataframe
-    project_group_df = make_hyperlink_column(project_group_df)
+    # Create hyperlink column before copying and combining dataframes.
+    project_group_df = make_hyperlink_column(project_group_df, is_etr=False)
+    enterprise_records_df = make_hyperlink_column(enterprise_records_df, is_etr=True)
 
-    # Create copy of dataframe with only summarized excel columns
-    # Note: We are not using copy(deep=True), so modifications to this dataframe will
-    # be reflected in the original dataframe (project_group_df).
-    summarized_project_df = project_group_df[summarized_columns.keys()].copy()
+    # Combine the ProjectTable and EnterpriseTiering dataframes.
+    frames = [project_group_df, enterprise_records_df]
+    summarized_df = pd.concat(frames)
+
+    # Set dataframe to only have summarized excel columns.
+    summarized_df = summarized_df[summarized_columns.keys()]
 
     # Rename columns to not be Project Table field names
-    summarized_project_df = summarized_project_df.rename(columns=summarized_columns)
+    summarized_df = summarized_df.rename(columns=summarized_columns)
 
-    return summarized_project_df
+    return summarized_df
 
 
 def apply_summarized_highlight(workbook, worksheet, summarized_project_df):
@@ -442,26 +582,66 @@ def apply_summarized_highlight(workbook, worksheet, summarized_project_df):
         last_edited_row_index += 1
 
 
-def build_summarized_sheet(project_group, sheet_name, writer):
-    """ Build a sheet from a group of active programs for summarized export. """
+def build_summarized_sheet(project_group, enterprise_group, sheet_name, writer):
+    """
+    Build a sheet from a group of active programs and active enterprise records for
+    summarized export.
 
-    # Form dataframe.
+    Accepts:
+        * project_group (list): List of ProjectTable data dictionaries.
+        * enterprise_group (list): List of EnterpriseTiering data dictionaries.
+        * sheet_name (str): Name of sheet to be added to excel file.
+        * writer (Pandas ExcelWriter): ExcelWriter used to write dataframes to excel.
+
+    Returns:
+        * N/A
+    """
+
+    # Dictionary used to obtain certain columns and rename them.
+    etr_record_columns = {
+        "id": "id",
+        "etr_number": "pa_number",
+        "etr_name": "proj_description",
+        "etr_tier": "final_tier",
+        "etr_segment": "segment",
+        "etr_sector": "sector",
+        "etr_division": "division",
+        "etr_last_edited_at": "last_edited_at",
+    }
+
+    # Form ProjectTable dataframe.
     project_group_df = pd.DataFrame(project_group)
 
-    # Pair down dataframe to only have certain columns.
-    summarized_project_df = summarize_export_columns(project_group_df)
+    # Form EnterpriseTiering dataframe.
+    enterprise_records_df = pd.DataFrame(enterprise_group)
+
+    # Rename EnterpriseTiering columns to be Project Table field names.
+    # This is done so that both ProjectTable and EntepriseTiering dataframes share the
+    # same column names and can be concatenated.
+    if not enterprise_records_df.empty:
+        enterprise_records_df = enterprise_records_df[etr_record_columns.keys()]
+        enterprise_records_df = enterprise_records_df.rename(columns=etr_record_columns)
+
+    # Create summarized dataframe from ProjectTable and EnterpriseTiering dataframes.
+    summarized_df = summarize_export_columns(project_group_df, enterprise_records_df)
+
+    # Remove timezone data before calculations so that it can be written to excel.
+    summarized_df["Last Edited"] = summarized_df["Last Edited"].dt.tz_localize(None)
 
     # Create sheet.
-    summarized_project_df.to_excel(writer, sheet_name=sheet_name, index=False)
+    summarized_df.to_excel(writer, sheet_name=sheet_name, index=False)
+
+    # Add timezone data back so that calculations can be done for highlighting.
+    summarized_df["Last Edited"] = summarized_df["Last Edited"].dt.tz_localize("UTC")
 
     workbook = writer.book
     worksheet = writer.sheets[sheet_name]
 
     # Apply cell updates and highlights to Calculated Tier and Last Edited columns.
-    apply_summarized_highlight(workbook, worksheet, summarized_project_df)
+    apply_summarized_highlight(workbook, worksheet, summarized_df)
 
     # Auto fit columns.
-    autofit_columns(summarized_project_df, worksheet, workbook)
+    autofit_columns(summarized_df, worksheet, workbook)
 
 
 def generate_summarized_project_table():
@@ -475,26 +655,30 @@ def generate_summarized_project_table():
     TMP_FILE_NAME = f"{TMP_DIR}{compose_project_formatted}_{FILE_NAME}"
 
     active_programs = ProjectTable.objects.filter(project_type="Pgm", is_active=True)
+    active_enterprise_records = EnterpriseTiering.objects.filter(etr_is_active=True)
 
     active_programs_list = []
-
-    LOGGER.info(
-        "Getting project data for %d active programs...", active_programs.count()
-    )
+    active_enterprise_records_list = []
 
     for project in active_programs:
         p_dict = project.__dict__
         active_programs_list.append(p_dict)
 
+    for record in active_enterprise_records:
+        record_dict = record.__dict__
+        active_enterprise_records_list.append(record_dict)
+
     # pylint: disable=abstract-class-instantiated
     writer = pd.ExcelWriter(
         TMP_FILE_NAME,
         engine="xlsxwriter",
-        options={"remove_timezone": True, "nan_inf_to_errors": True},
+        engine_kwargs={"options": {"remove_timezone": True, "nan_inf_to_errors": True}},
     )
 
     # Build sheet for summarized export for active programs.
-    build_summarized_sheet(active_programs_list, "Program Active", writer)
+    build_summarized_sheet(
+        active_programs_list, active_enterprise_records_list, "Program Active", writer
+    )
 
     writer.save()
 
@@ -502,3 +686,107 @@ def generate_summarized_project_table():
         "Export summarized tiering table script ran at %s.",
         datetime.now().astimezone(timezone("EST")).strftime("%m-%d-%Y %I %M%p %Z"),
     )
+
+
+def enterprise_export_columns(enterprise_pa_mapping_df):
+    """
+    Add specific columns from EnterpriseTiering table to each EnterprisePAMapping
+    dataframe row for enterprise tiering excel export.
+
+    Accepts:
+        * enterprise_pa_mapping_df (Pandas dataframe): Dataframe that contains all
+          ETR PA Mappings.
+
+    Returns:
+        * etr_pa_mapping_df (Pandas dataframe): Dataframe that contains both ETR PA
+          Mapping and EnterpriseTiering data for specific renamed columns.
+    """
+
+    etr_pa_mapping_columns = {
+        "etr_number_id": "ETR Number",
+        "pa_number": "PA Number",
+        "program_name": "Program Name",
+        "program_in_tiering": "Program in Tiering",
+    }
+
+    ordered_etr_columns = [
+        "ETR Number",
+        "ETR Name",
+        "ETR Tier",
+        "PA Number",
+        "Program Name",
+        "Program in Tiering",
+        "Segment",
+        "Sector",
+        "Division",
+    ]
+
+    # Reduce dataframe to only have certain columns.
+    etr_pa_mapping_df = enterprise_pa_mapping_df[etr_pa_mapping_columns.keys()]
+    # Rename column names to not have database names.
+    etr_pa_mapping_df = etr_pa_mapping_df.rename(columns=etr_pa_mapping_columns)
+
+    # Iterate through each dataframe row and add new columns with data from an
+    # EnterpriseTiering object based on the current row's ETR Number.
+    for row_index, etr_number in enumerate(etr_pa_mapping_df["ETR Number"]):
+        enterprise_record = EnterpriseTiering.objects.get(etr_number=etr_number)
+        if enterprise_record.etr_is_active:
+            etr_pa_mapping_df.loc[row_index, "ETR Name"] = enterprise_record.etr_name
+            etr_pa_mapping_df.loc[row_index, "ETR Tier"] = enterprise_record.etr_tier
+            etr_pa_mapping_df.loc[row_index, "Segment"] = enterprise_record.etr_segment
+            etr_pa_mapping_df.loc[row_index, "Sector"] = enterprise_record.etr_sector
+            etr_pa_mapping_df.loc[
+                row_index, "Division"
+            ] = enterprise_record.etr_division
+
+    # Remove rows with null values to remove rows where the ETR is inactive.
+    etr_pa_mapping_df.dropna(inplace=True)
+    # Reorder columns.
+    etr_pa_mapping_df = etr_pa_mapping_df[ordered_etr_columns]
+    # Sort dataframe rows by ETR Number.
+    etr_pa_mapping_df = etr_pa_mapping_df.sort_values(by=["ETR Number"])
+
+    return etr_pa_mapping_df
+
+
+def generate_enterprise_tiering_table():
+    """ Generate export for Enterprise Tiering Records. """
+
+    compose_project_name = COMPOSE_PROJECT_NAME.strip('"')
+    FILE_NAME = "enterprise_tiering_export.xlsx"
+    TMP_FILE_NAME = f"{TMP_DIR}{compose_project_name}_{FILE_NAME}"
+
+    etr_pa_mappings = EnterprisePAMapping.objects.all()
+
+    etr_pa_mappings_list = []
+
+    for mapping in etr_pa_mappings:
+        p_dict = mapping.__dict__
+        etr_pa_mappings_list.append(p_dict)
+
+    copyfile(ETR_PIVOT_TABLE_PATH, TMP_FILE_NAME)
+
+    # Form dataframe for ETR PA mappings.
+    enterprise_pa_mapping_df = pd.DataFrame(etr_pa_mappings_list)
+
+    # Add EnterpriseTiering data to dataframe for each ETR PA mapping.
+    enterprise_df = enterprise_export_columns(enterprise_pa_mapping_df)
+
+    # pylint: disable=abstract-class-instantiated
+    with pd.ExcelWriter(
+        TMP_FILE_NAME, engine="openpyxl", mode="a", if_sheet_exists="replace",
+    ) as writer:
+        enterprise_df.to_excel(writer, sheet_name="EnterpriseTiering", index=False)
+
+    worksheet = load_workbook(TMP_FILE_NAME)
+    sheet = worksheet["EnterpriseTiering"]
+
+    # Set columns to fixed width by iterating through each cell in the first row of
+    # the sheet.
+    # get_column_letter returns the column's associated letter. This is used because
+    # openpyxl column_dimensions access is letter based, not index based.
+    # cell.column gives the index of the current column.
+    for cell in sheet[1]:
+        sheet.column_dimensions[get_column_letter(cell.column)].width = ETR_COLUMN_WIDTH
+
+    worksheet.save(filename=TMP_FILE_NAME)

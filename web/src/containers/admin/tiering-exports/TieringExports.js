@@ -15,6 +15,10 @@ const TieringExports = () => {
   const [buttonExportAllStatus, setButtonExportAllStatus] = React.useState(
     BUTTON_STATE.STANDBY
   );
+  const [
+    buttonExportEnterpriseStatus,
+    setButtonExportEnterpriseStatus,
+  ] = React.useState(BUTTON_STATE.STANDBY);
   const [buttonMissingStatus, setButtonMissingStatus] = React.useState(
     BUTTON_STATE.STANDBY
   );
@@ -53,6 +57,7 @@ const TieringExports = () => {
         setRefreshButtonStatus(BUTTON_STATE.STANDBY);
       });
   };
+
   const downloadCompleteExcelExport = () => {
     setButtonExportAllStatus(BUTTON_STATE.PROCESSING);
     API.getCompleteExport()
@@ -60,6 +65,15 @@ const TieringExports = () => {
       .then(async () => await sleep(200))
       .then(() => setButtonExportAllStatus(BUTTON_STATE.STANDBY));
   };
+
+  const downloadEnterpriseExcelExport = () => {
+    setButtonExportEnterpriseStatus(BUTTON_STATE.PROCESSING);
+    API.getEnterpriseTieringExport()
+      .then(async () => setButtonExportEnterpriseStatus(BUTTON_STATE.DOWNLOAD_COMPLETE))
+      .then(async () => await sleep(200))
+      .then(() => setButtonExportEnterpriseStatus(BUTTON_STATE.STANDBY));
+  };
+
   const downloadMissingExcelExport = () => {
     setButtonMissingStatus(BUTTON_STATE.PROCESSING);
     API.getMissingExport()
@@ -67,6 +81,7 @@ const TieringExports = () => {
       .then(async () => await sleep(200))
       .then(() => setButtonMissingStatus(BUTTON_STATE.STANDBY));
   };
+
   const downloadSummarizedExcelExport = () => {
     setbuttonSummarizedStatus(BUTTON_STATE.PROCESS_STARTED);
     API.getSummarizedExport()
@@ -95,6 +110,12 @@ const TieringExports = () => {
           downloadButtonOnClick={downloadCompleteExcelExport}
           color="is-warning"
           status={buttonExportAllStatus}
+        />
+        <DownloadButton
+          title="Export Enterprise Tiering Table"
+          downloadButtonOnClick={downloadEnterpriseExcelExport}
+          color="is-warning"
+          status={buttonExportEnterpriseStatus}
         />
       </EqualColumns>
       <EqualColumns>
