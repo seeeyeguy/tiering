@@ -43,7 +43,7 @@ TMP_DIR = "/tmp/"
 # Helper ripped from CAC codebase
 # https://lnsvr0329.gcsd.harris.com:8443/bitbucket/projects/DSA/repos/common-activity-code/browse/api/src/wbs_mgmt/views/wbs_doc.py?at=refs%2Fheads%2Fdev
 def create_file_download_http_response(f):
-    """ Create http response for downloading excel file"""
+    """Create http response for downloading excel file"""
     if f.endswith(".xlsx") or f.endswith(".xls"):
         with open(f, "rb") as fileptr:
             response = HttpResponse(
@@ -263,7 +263,7 @@ def get_query_export(request):
 @use_authentication
 @tiering_users_only
 def get_email_log_export(request):
-    """ Generate a file download of the specified email log query """
+    """Generate a file download of the specified email log query"""
 
     data = json.load(request)
     LOGGER.info("Search emails, query: %s", data)
@@ -336,7 +336,7 @@ def get_email_log_export(request):
 @use_authentication
 @tiering_admins_only
 def get_missing_pm_export(request):
-    """ Generate a file download for missing program managers or contracts manager """
+    """Generate a file download for missing program managers or contracts manager"""
 
     emails_pdf = get_missing_program_contracts_manager()
     if emails_pdf.empty:
@@ -445,7 +445,7 @@ def export_complete_project_table_plus_people(request):
 @use_authentication
 @tiering_admins_only
 def export_enterprise_tiering_table(request):
-    """ Export data dump of Enterprise Tiering Records. """
+    """Export data dump of Enterprise Tiering Records."""
 
     compose_project_name = COMPOSE_PROJECT_NAME.strip('"')
     TMP_FILE_NAME = f"{TMP_DIR}{compose_project_name}_enterprise_tiering_export.xlsx"
@@ -494,7 +494,7 @@ def export_summarized_project_table(request):
 @use_authentication
 @tiering_admins_only
 def get_pursuit_priorities_export(request):
-    """ Generate download of PursuitPrioritiesHelper table."""
+    """Generate download of PursuitPrioritiesHelper table."""
 
     ret = get_pursuit_priorities()
 

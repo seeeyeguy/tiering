@@ -4,11 +4,11 @@ from datetime import datetime
 import logging
 import glob
 from pytz import timezone
-from openpyxl import load_workbook
-from openpyxl.utils import get_column_letter
 
 from django.forms.models import model_to_dict
 import pandas as pd
+from openpyxl import load_workbook
+from openpyxl.utils import get_column_letter
 
 from xlsxwriter.utility import xl_rowcol_to_cell
 
@@ -32,7 +32,7 @@ ETR_COLUMN_WIDTH = 25
 
 
 def build_sheet_for_change_tracking(project_group, sheet_name, columns, writer):
-    """ Build a sheet from a group of programs or proposal. """
+    """Build a sheet from a group of programs or proposal."""
 
     # Form dataframe and add columns.
     if not project_group:
@@ -84,7 +84,7 @@ def build_sheet_for_change_tracking(project_group, sheet_name, columns, writer):
 
 
 def rearrange_dataframe_columns(project_group, sheet_name, project_group_df):
-    """ Rearrange dataframe columns depending on project type. """
+    """Rearrange dataframe columns depending on project type."""
 
     # Use this array to rearrage columns.
     first_columns = [
@@ -750,7 +750,7 @@ def enterprise_export_columns(enterprise_pa_mapping_df):
 
 
 def generate_enterprise_tiering_table():
-    """ Generate export for Enterprise Tiering Records. """
+    """Generate export for Enterprise Tiering Records."""
 
     compose_project_name = COMPOSE_PROJECT_NAME.strip('"')
     FILE_NAME = "enterprise_tiering_export.xlsx"
@@ -774,7 +774,7 @@ def generate_enterprise_tiering_table():
 
     # pylint: disable=abstract-class-instantiated
     with pd.ExcelWriter(
-        TMP_FILE_NAME, engine="openpyxl", mode="a", if_sheet_exists="replace",
+        TMP_FILE_NAME, engine="openpyxl", mode="a", if_sheet_exists="replace"
     ) as writer:
         enterprise_df.to_excel(writer, sheet_name="EnterpriseTiering", index=False)
 
