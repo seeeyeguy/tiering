@@ -78,6 +78,7 @@ const ProjectInfo = ({
   division,
   setDivision,
   majorProgram,
+  associatedEtr,
   businessUnit,
   searchProjectsModalVisible,
   setSearchProjectsModalVisible,
@@ -543,6 +544,19 @@ const ProjectInfo = ({
             disabled={!(project || forceCreateNew)}
             data-testid="projectinfo_major_program"
           />
+          {projectType === PROJECT_TYPE.PROPOSAL ? (
+            <></>
+          ) : (
+            <InputField
+              id="projectinfo_etr_association"
+              title="ETR Association"
+              value={associatedEtr || "Not Associated with an ETR"}
+              onChange={onFieldChange("associated_etr")}
+              readOnly
+              disabled
+              data-testid="projectinfo_etr_association"
+            />
+          )}
           <InfoField
             id="projectinfo_contract_value"
             title="Contract Value"

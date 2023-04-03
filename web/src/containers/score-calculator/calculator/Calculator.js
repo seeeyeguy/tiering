@@ -281,6 +281,7 @@ const Calculator = ({ project_id }) => {
             division={state.division}
             setDivision={opt => mutations.updateState({ division: opt })}
             majorProgram={state.mp}
+            associatedEtr={state.associated_etr}
             businessUnit={state.business_unit}
             searchProjectsModalVisible={searchModalVisible}
             setSearchProjectsModalVisible={setSearchModalVisible}

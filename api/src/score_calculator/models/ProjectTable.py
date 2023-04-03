@@ -100,6 +100,7 @@ class ProjectTable(models.Model):
     technical = models.TextField(blank=True, null=True)
     strategic_beachhead = models.TextField(blank=True, null=True)
     opportunity_type = models.TextField(blank=True, null=True)
+    associated_etr = models.CharField(max_length=256, null=True)
 
     def __str__(self):
         return_result = ""
