@@ -622,10 +622,18 @@ def check_if_program_in_tiering(request):
 
     data = json.load(request)
     pa_number = data["pa_number"].upper()
+    program_exists = False
+    program_name = ""
 
     # Get Tiering program if it exists.
     program_with_pa = ProjectTable.objects.filter(
         pa_number=pa_number, project_type="Pgm"
-    )
+    ).first()
 
-    return JsonResponse({"program_in_tiering": program_with_pa.exists()}, safe=False)
+    if program_with_pa:
+        program_exists = True
+        program_name = program_with_pa.proj_description
+
+    return JsonResponse(
+        {"program_in_tiering": program_exists, "program_name": program_name}, safe=False
+    )

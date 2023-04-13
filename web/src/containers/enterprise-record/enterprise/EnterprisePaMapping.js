@@ -36,6 +36,7 @@ const EnterprisePaMapping = ({ etrNumber, etrIsActive }) => {
   const [paNumber, setPaNumber] = React.useState("");
   const [programName, setProgramName] = React.useState("");
   const [programInTiering, setProgramInTiering] = React.useState(false);
+  const [programNameFromTiering, setProgramNameFromTiering] = React.useState("");
   const [disableCreateButton, setDisableCreateButton] = React.useState(false);
   const [etrPaMappings, setEtrPaMappings] = React.useState([]);
   const [updateIndex, setUpdateIndex] = React.useState(null);
@@ -81,8 +82,8 @@ const EnterprisePaMapping = ({ etrNumber, etrIsActive }) => {
   }, [pmeoData]);
 
   React.useEffect(() => {
-    setProgramName(payloadProgramName || "");
-  }, [payloadProgramName]);
+    setProgramName(payloadProgramName || programNameFromTiering || "");
+  }, [payloadProgramName, programNameFromTiering]);
 
   React.useEffect(() => {
     if (paNumber) {
@@ -98,9 +99,11 @@ const EnterprisePaMapping = ({ etrNumber, etrIsActive }) => {
       });
       API.checkIfProgramInTiering(paNumber).then(data => {
         setProgramInTiering(data.programInTiering);
+        setProgramNameFromTiering(data.programNameFromTiering);
       });
     } else {
       setProgramInTiering(false);
+      setProgramNameFromTiering("");
       setProgramName("");
     }
   }, [paNumber]);
@@ -410,7 +413,11 @@ const EnterprisePaMapping = ({ etrNumber, etrIsActive }) => {
                 : "Generated from PA Number"
             }
             disabled={
-              !userIsAdmin || !etrNumber || !etrIsActive || pmeoData?.project_name
+              !userIsAdmin ||
+              !etrNumber ||
+              !etrIsActive ||
+              pmeoData?.project_name ||
+              programNameFromTiering
             }
           />
           <InputField

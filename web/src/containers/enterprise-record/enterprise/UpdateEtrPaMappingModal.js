@@ -47,6 +47,7 @@ export function UpdateEtrPaMappingModal({
   const [modalProgramInTiering, setModalProgramInTiering] = React.useState(
     programInTiering
   );
+  const [programNameFromTiering, setProgramNameFromTiering] = React.useState("");
   const [errorText, setErrorText] = React.useState("");
   const [disableUpdateButton, setDisableUpdateButton] = React.useState(false);
   const { data: modalPmeoData } = useGetPMEODataQuery({ pa_number: modalPaNumber });
@@ -55,18 +56,19 @@ export function UpdateEtrPaMappingModal({
   );
 
   React.useEffect(() => {
+    setModalPayloadProgramName("");
     if (modalPaNumber && modalPmeoData?.project_name) {
       setModalPayloadProgramName(modalPmeoData?.project_name);
     }
-  }, [modalPmeoData]);
+  }, [modalPmeoData, modalPaNumber]);
 
   React.useEffect(() => {
-    setModalProgramName(modalPayloadProgramName);
-  }, [modalPayloadProgramName]);
+    setModalProgramName(modalPayloadProgramName || programNameFromTiering || "");
+  }, [modalPayloadProgramName, programNameFromTiering]);
 
   React.useEffect(() => {
-    API.validateDuplicateEtrPaMapping(mappingId, modalPaNumber).then(data => {
-      if (modalPaNumber) {
+    if (modalPaNumber) {
+      API.validateDuplicateEtrPaMapping(mappingId, modalPaNumber).then(data => {
         if (!data.etrNumber) {
           setDisableUpdateButton(false);
           setErrorText("");
@@ -75,14 +77,18 @@ export function UpdateEtrPaMappingModal({
           setErrorText(`Mapping for PA Number '${modalPaNumber}' already exists
             for ETR Record: ${data.etrNumber}.`);
         }
-      } else {
-        setDisableUpdateButton(true);
-        setErrorText("PA Number cannot be blank!");
-      }
-    });
-    API.checkIfProgramInTiering(modalPaNumber).then(data => {
-      setModalProgramInTiering(data.programInTiering);
-    });
+      });
+      API.checkIfProgramInTiering(modalPaNumber).then(data => {
+        setModalProgramInTiering(data.programInTiering);
+        setProgramNameFromTiering(data.programNameFromTiering);
+      });
+    } else {
+      setDisableUpdateButton(true);
+      setErrorText("PA Number cannot be blank!");
+      setModalProgramInTiering(false);
+      setProgramNameFromTiering("");
+      setModalProgramName("");
+    }
   }, [modalPaNumber]);
 
   return (
@@ -137,7 +143,7 @@ export function UpdateEtrPaMappingModal({
                 placeholder={
                   modalPaNumber ? modalProgramName : "Generated from PA Number"
                 }
-                disabled={modalPmeoData?.project_name}
+                disabled={modalPmeoData?.project_name || programNameFromTiering}
               />
               <InputField
                 title="Program in Tiering"
