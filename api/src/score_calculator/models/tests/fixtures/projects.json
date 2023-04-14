@@ -53,7 +53,8 @@
       "combined_score": 9,
       "calculated_tier": 1,
       "proposed_tier": 1,
-      "final_tier": 1
+      "final_tier": 1,
+      "associated_etr": ""
     }
   },
   {
@@ -110,7 +111,8 @@
       "combined_score": 7,
       "calculated_tier": 2,
       "proposed_tier": 1,
-      "final_tier": 1
+      "final_tier": 1,
+      "associated_etr": ""
     }
   }
 ]

@@ -17,7 +17,7 @@ from tiering.models.CRMTieringMapping import CRMTieringMapping
 from tiering.models.EmailSettings import EmailSettings
 from tiering.models.EnterpriseTiering import EnterpriseTiering
 from tiering.models.EnterprisePAMapping import EnterprisePAMapping
-from tiering.utils.enterprise_utils import update_override_tier
+from tiering.utils.enterprise_utils import update_tiering_program
 from tiering.utils.model_utils import update_model_from_dict
 
 from tiering.scripts.load_crm_tiering_mappings import (
@@ -470,13 +470,15 @@ def save_enterprise(request):
             etr_tier = record.etr_tier
             etr_is_active = record.etr_is_active
             for mapping in etr_pa_mappings_in_record:
-                # Update the override tier with etr tier if it exists in
-                # program Tiering.
+                # Update the override tier with etr tier and whether or not it is
+                # associated with an etr if it exists in program Tiering.
                 if mapping.program_in_tiering:
                     if etr_is_active:
-                        update_override_tier(mapping.pa_number, etr_tier)
+                        update_tiering_program(
+                            mapping.pa_number, etr_tier, current_etr_name
+                        )
                     else:
-                        update_override_tier(mapping.pa_number, None)
+                        update_tiering_program(mapping.pa_number, None, None)
 
             return JsonResponse({"etr_id": record.id}, status=200, safe=False)
 
@@ -565,10 +567,12 @@ def upsert_etr_pa_mapping(request):
         # Delete existing mapping from the database.
         if delete_mapping and mapping_id:
             EnterprisePAMapping.objects.filter(id=mapping_id).delete()
-            # Update override tier of program with corresponding PA Number if
-            # it exists in Tiering.
+
+            # Update the override tier of program with corresponding PA Number and
+            # whether or not it is associated with an etr if it exists in program
+            # Tiering.
             if program_in_tiering:
-                update_override_tier(pa_number, None)
+                update_tiering_program(pa_number, None, None)
 
             return JsonResponse(data={"id": mapping_id}, safe=False)
 
@@ -604,19 +608,24 @@ def upsert_etr_pa_mapping(request):
                     id=mapping_id, pa_number=pa_number
                 )
 
-                # Update override tier of program with corresponding PA Number if
-                # it exists in Tiering.
+                # Update the override tier of program with corresponding PA Number and
+                # whether or not it is associated with an etr if it exists in program
+                # Tiering.
                 if program_in_tiering:
                     etr_tier = etr_record.etr_tier
-                    update_override_tier(pa_number, etr_tier)
+                    etr_name = etr_record.etr_name
+                    update_tiering_program(pa_number, etr_tier, etr_name)
 
-                # Update override tier of previously mapped program if it exists
-                # in Tiering.
+                # Update override tier of previously mapped program and whether or not
+                # it is associated with an etr if it exists in program Tiering.
                 previous_program_in_tiering = ProjectTable.objects.filter(
                     pa_number=old_pa_number
                 )
-                if previous_program_in_tiering.exists():
-                    update_override_tier(old_pa_number, None)
+                if (
+                    previous_program_in_tiering.exists()
+                    and not pa_number == old_pa_number
+                ):
+                    update_tiering_program(old_pa_number, None, None)
 
                 return JsonResponse(
                     data={
@@ -636,11 +645,14 @@ def upsert_etr_pa_mapping(request):
                 program_name=program_name,
                 program_in_tiering=program_in_tiering,
             )
-            # Update override tier of program with corresponding PA Number if
-            # it exists in Tiering.
+            # Update the override tier of program with corresponding PA Number and
+            # whether or not it is associated with an etr if it exists in program
+            # Tiering.
             if program_in_tiering:
-                etr_tier = EnterpriseTiering.objects.get(etr_number=etr_number).etr_tier
-                update_override_tier(pa_number, etr_tier)
+                etr_record = EnterpriseTiering.objects.get(etr_number=etr_number)
+                etr_tier = etr_record.etr_tier
+                etr_name = etr_record.etr_name
+                update_tiering_program(pa_number, etr_tier, etr_name)
 
             return JsonResponse(
                 data={

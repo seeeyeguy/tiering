@@ -60,7 +60,8 @@
       "original_source": "User-Entered",
       "comments": "Whats up",
       "opportunity_type": "",
-      "strategic_beachhead": ""
+      "strategic_beachhead": "",
+      "associated_etr": ""
     }
   },
   {
@@ -124,7 +125,8 @@
       "original_source": "",
       "comments": "Whats up",
       "opportunity_type": "",
-      "strategic_beachhead": ""
+      "strategic_beachhead": "",
+      "associated_etr": ""
     }
   },
   {
@@ -186,7 +188,8 @@
       "is_active_locked": false,
       "original_source": "",
       "strategic_beachhead": "",
-      "opportunity_type": ""
+      "opportunity_type": "",
+      "associated_etr": ""
     }
   }
 ]

@@ -15,6 +15,7 @@ const props = {
   division: "Mission Solutions",
   majorProgram: "Major Program",
   businessUnit: "Business Unit",
+  associatedEtr: "ETR Name",
   searchProjectsModalVisible: false,
   setSearchProjectsModalVisible: false,
   newProjectModalVisible: false,
@@ -26,7 +27,7 @@ const props = {
 test("render the fields in project info", () => {
   renderWithProvider(<ProjectInfo {...props} />);
 
-  expect(screen.getAllByTestId(/projectinfo/)).toHaveLength(13);
+  expect(screen.getAllByTestId(/projectinfo/)).toHaveLength(14);
 
   expect(screen.getAllByText("Segment")).toHaveLength(1);
   expect(screen.getAllByText("Sector")).toHaveLength(1);
