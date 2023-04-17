@@ -20,11 +20,12 @@ from dsa_auth.decorators import (
 )
 from score_calculator.utils.revisions import query_changes_in_daterange
 from score_calculator.utils.query import filter_email_log, get_pursuit_priorities
-from score_calculator.utils.export import build_sheet_for_change_tracking
 from score_calculator.utils.export import (
+    build_sheet_for_change_tracking,
     export_complete_project_table_plus_people as generate_complete_tiering_table_report,
+    generate_summarized_project_table,
+    generate_enterprise_tiering_table,
 )
-from score_calculator.utils.export import generate_summarized_project_table
 from tiering.settings import BASE_DIR
 from tiering.utils.email_utils import get_missing_program_contracts_manager
 from tiering.utils.excel_utils import autofit_columns, str_to_error
@@ -42,7 +43,7 @@ TMP_DIR = "/tmp/"
 # Helper ripped from CAC codebase
 # https://lnsvr0329.gcsd.harris.com:8443/bitbucket/projects/DSA/repos/common-activity-code/browse/api/src/wbs_mgmt/views/wbs_doc.py?at=refs%2Fheads%2Fdev
 def create_file_download_http_response(f):
-    """ Create http response for downloading excel file"""
+    """Create http response for downloading excel file"""
     if f.endswith(".xlsx") or f.endswith(".xls"):
         with open(f, "rb") as fileptr:
             response = HttpResponse(
@@ -245,7 +246,7 @@ def get_query_export(request):
     writer = pd.ExcelWriter(
         TMP_FILE_NAME,
         engine="xlsxwriter",
-        options={"remove_timezone": True, "nan_inf_to_errors": True},
+        engine_kwargs={"options": {"remove_timezone": True, "nan_inf_to_errors": True}},
     )
 
     build_sheet_for_change_tracking(programs, "Programs", programs_columns, writer)
@@ -262,7 +263,7 @@ def get_query_export(request):
 @use_authentication
 @tiering_users_only
 def get_email_log_export(request):
-    """ Generate a file download of the specified email log query """
+    """Generate a file download of the specified email log query"""
 
     data = json.load(request)
     LOGGER.info("Search emails, query: %s", data)
@@ -307,8 +308,13 @@ def get_email_log_export(request):
     writer = pd.ExcelWriter(
         TMP_FILE_NAME,
         engine="xlsxwriter",
-        options={"remove_timezone": True, "nan_inf_to_errors": True},
+        engine_kwargs={"options": {"remove_timezone": True, "nan_inf_to_errors": True}},
     )
+
+    if not emails_pdf.empty:
+        emails_pdf["Email Attempt Date"] = emails_pdf[
+            "Email Attempt Date"
+        ].dt.tz_localize(None)
 
     emails_pdf.to_excel(writer, sheet_name="emails", index=False, na_rep="")
 
@@ -330,7 +336,7 @@ def get_email_log_export(request):
 @use_authentication
 @tiering_admins_only
 def get_missing_pm_export(request):
-    """ Generate a file download for missing program managers or contracts manager """
+    """Generate a file download for missing program managers or contracts manager"""
 
     emails_pdf = get_missing_program_contracts_manager()
     if emails_pdf.empty:
@@ -342,7 +348,7 @@ def get_missing_pm_export(request):
     writer = pd.ExcelWriter(
         TMP_FILE_NAME,
         engine="xlsxwriter",
-        options={"remove_timezone": True, "nan_inf_to_errors": True},
+        engine_kwargs={"options": {"remove_timezone": True, "nan_inf_to_errors": True}},
     )
 
     emails_pdf.to_excel(writer, sheet_name="missing", index=False, na_rep="")
@@ -438,6 +444,28 @@ def export_complete_project_table_plus_people(request):
 @csrf_exempt
 @use_authentication
 @tiering_admins_only
+def export_enterprise_tiering_table(request):
+    """Export data dump of Enterprise Tiering Records."""
+
+    compose_project_name = COMPOSE_PROJECT_NAME.strip('"')
+    TMP_FILE_NAME = f"{TMP_DIR}{compose_project_name}_enterprise_tiering_export.xlsx"
+
+    try:
+        generate_enterprise_tiering_table()
+    except Exception as err:
+        LOGGER.error(
+            "Error occurred when trying to generate enterprise tiering table: %s", err
+        )
+        return HttpResponse(
+            f"Error exporting enteprise tiering table: {err}", status=500
+        )
+
+    return create_file_download_http_response(TMP_FILE_NAME)
+
+
+@csrf_exempt
+@use_authentication
+@tiering_admins_only
 def export_summarized_project_table(request):
     """
     Generate paired down export of Tiering table for active Programs only with fewer
@@ -466,7 +494,7 @@ def export_summarized_project_table(request):
 @use_authentication
 @tiering_admins_only
 def get_pursuit_priorities_export(request):
-    """ Generate download of PursuitPrioritiesHelper table."""
+    """Generate download of PursuitPrioritiesHelper table."""
 
     ret = get_pursuit_priorities()
 
@@ -492,7 +520,7 @@ def get_pursuit_priorities_export(request):
     writer = pd.ExcelWriter(
         TMP_FILE_NAME,
         engine="xlsxwriter",
-        options={"remove_timezone": True, "nan_inf_to_errors": True},
+        engine_kwargs={"options": {"remove_timezone": True, "nan_inf_to_errors": True}},
     )
 
     # priorities_pdf = priorities_pdf.drop("id", axis=1)

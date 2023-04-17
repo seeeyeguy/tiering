@@ -183,7 +183,9 @@ def create_excel_with_unmapped_values(unmapped_crm_values):
 
     # pylint: disable=abstract-class-instantiated
     writer = pd.ExcelWriter(
-        TMP_FILE_NAME, engine="xlsxwriter", options={"remove_timezone": True}
+        TMP_FILE_NAME,
+        engine="xlsxwriter",
+        engine_kwargs={"options": {"remove_timezone": True}},
     )
     workbook = writer.book
 

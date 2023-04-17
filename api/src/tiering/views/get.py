@@ -51,7 +51,7 @@ TMP_DIR = "/tmp/"
 @csrf_exempt
 @json_view(methods=["GET"])
 def get_mode(request):
-    """ Return MODE env var """
+    """Return MODE env var"""
     LOGGER.info("Supplying frontend with MODE variable (%s)", str(os.getenv("MODE")))
     # pylint: disable=invalid-envvar-default
     return {"mode": os.getenv("MODE"), "sign_in": os.getenv("USE_SIGN_IN", False)}
@@ -60,10 +60,10 @@ def get_mode(request):
 @csrf_exempt
 @json_view(methods=["GET"])
 def get_conn_status(request):
-    """ Returns random boolean for testing """
+    """Returns random boolean for testing"""
 
     def convert_status(status):
-        """ Outputs 'Connected' or 'Disconnected' """
+        """Outputs 'Connected' or 'Disconnected'"""
         return "Connected" if (status == OK_STATUS) else "Disconnected"
 
     conn_status = {}
@@ -96,7 +96,7 @@ def get_conn_status(request):
 @csrf_exempt
 @json_view(methods=["GET"])
 def get_pim_ingest_stats(request):
-    """ Returns PIM Ingest statistics for the last ingest date """
+    """Returns PIM Ingest statistics for the last ingest date"""
 
     LOGGER.info("Supplying PIM Ingest stats")
 
@@ -221,7 +221,7 @@ def get_crm_mappings(request):
 @use_authentication
 @tiering_admins_only
 def get_crm_mapping_export(request):
-    """ Generate download of CRMTieringMapping table. """
+    """Generate download of CRMTieringMapping table."""
 
     ret = get_crm_mappings_for_export()
 
@@ -245,7 +245,7 @@ def get_crm_mapping_export(request):
     writer = pd.ExcelWriter(
         TMP_FILE_NAME,
         engine="xlsxwriter",
-        options={"remove_timezone": True, "nan_inf_to_errors": True},
+        engine_kwargs={"options": {"remove_timezone": True, "nan_inf_to_errors": True}},
     )
 
     for field in crm_fields:

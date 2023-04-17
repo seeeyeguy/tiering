@@ -141,6 +141,30 @@ export const getCompleteExport = () => {
     });
 };
 
+export const getEnterpriseTieringExport = () => {
+  return axios
+    .post(
+      API.SCORE_CALCULATOR.v1.ENTERPRISE_TIERING_EXPORT,
+      {},
+      {
+        responseType: "blob",
+      }
+    )
+    .catch(resp => conditionallyRedirect(resp))
+    .then(resp => {
+      const filename = resp.headers["content-disposition"]
+        .split("filename=")[1]
+        .replace(/"/g, "");
+      const blob = new Blob([resp.data], {
+        type: "application/vnd.ms-excel;charset=utf-8",
+      });
+      saveAs(blob, filename);
+    })
+    .catch(err => {
+      console.log(err);
+    });
+};
+
 export const fetchCompleteTieringTableReportTimestamp = () => {
   return axios
     .get(API.SCORE_CALCULATOR.v1.FETCH_COMPLETE_TIERING_TABLE_REPORT_TIMESTAMP)

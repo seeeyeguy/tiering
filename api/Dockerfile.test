@@ -1,4 +1,4 @@
-FROM python:3.6
+FROM python:3.7
 
 ARG APPDIR=/app/
 ENV PYTHONPATH ${APPDIR}
@@ -10,28 +10,28 @@ RUN curl https://packages.microsoft.com/keys/microsoft.asc | apt-key add -
 RUN curl https://packages.microsoft.com/config/debian/11/prod.list > /etc/apt/sources.list.d/mssql-release.list
 
 RUN buildDeps="gcc python-dev libssl-dev libsasl2-dev libldap2-dev" && \
-    apt-get clean all && \
-    apt-get --allow-releaseinfo-change update && \
-    apt-get dist-upgrade -y && \
-    ACCEPT_EULA=Y apt-get install -y msodbcsql17 && \
-    sed -i "s/\(CipherString *= *\).*/\1DEFAULT@SECLEVEL=1 /" "/etc/ssl/openssl.cnf" && \
-    apt-get install --fix-missing -y $buildDeps netcat gcc unixodbc-dev
+  apt-get clean all && \
+  apt-get --allow-releaseinfo-change update && \
+  apt-get dist-upgrade -y && \
+  ACCEPT_EULA=Y apt-get install -y msodbcsql17 && \
+  sed -i "s/\(CipherString *= *\).*/\1DEFAULT@SECLEVEL=1 /" "/etc/ssl/openssl.cnf" && \
+  apt-get install --fix-missing -y $buildDeps netcat gcc unixodbc-dev
 
 WORKDIR /opt/oracle
 RUN wget https://download.oracle.com/otn_software/linux/instantclient/instantclient-basiclite-linuxx64.zip && \
-    unzip instantclient-basiclite-linuxx64.zip && rm -f instantclient-basiclite-linuxx64.zip && \
-    cd /opt/oracle/instantclient* && rm -f *jdbc* *occi* *mysql* *README *jar uidrvci genezi adrci && \
-    echo /opt/oracle/instantclient* > /etc/ld.so.conf.d/oracle-instantclient.conf && ldconfig
+  unzip instantclient-basiclite-linuxx64.zip && rm -f instantclient-basiclite-linuxx64.zip && \
+  cd /opt/oracle/instantclient* && rm -f *jdbc* *occi* *mysql* *README *jar uidrvci genezi adrci && \
+  echo /opt/oracle/instantclient* > /etc/ld.so.conf.d/oracle-instantclient.conf && ldconfig
 
 WORKDIR ${APPDIR}
 
 ADD requirements.txt .
 ADD requirements.dev.txt .
 RUN pip install --upgrade pip && \
-    pip install -r requirements.txt && \
-    pip install -r requirements.dev.txt && \
-    apt-get remove -y $buildDeps && \
-    apt-get -y autoremove
+  pip install -r requirements.txt && \
+  pip install -r requirements.dev.txt && \
+  apt-get remove -y $buildDeps && \
+  apt-get -y autoremove
 
 ADD src/ ${APPDIR}
 WORKDIR ${APPDIR}

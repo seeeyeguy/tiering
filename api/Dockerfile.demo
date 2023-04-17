@@ -1,5 +1,5 @@
 # Tiering API Demo Image
-FROM python:3.6
+FROM python:3.7
 
 ARG APPDIR=/tiering/
 WORKDIR ${APPDIR}
@@ -13,16 +13,16 @@ RUN curl https://packages.microsoft.com/keys/microsoft.asc | apt-key add -
 RUN curl https://packages.microsoft.com/config/debian/11/prod.list > /etc/apt/sources.list.d/mssql-release.list
 
 RUN apt-get clean all && \
-    apt-get --allow-releaseinfo-change update && \
-    apt-get dist-upgrade -y && \
-    apt-get autoremove && \
-    ACCEPT_EULA=Y apt-get install -y msodbcsql17 && \
-    sed -i "s/\(CipherString *= *\).*/\1DEFAULT@SECLEVEL=1 /" "/etc/ssl/openssl.cnf" && \
-    apt-get install --fix-missing -y sudo unixodbc-dev netcat zip unzip libsasl2-dev libldap2-dev
+  apt-get --allow-releaseinfo-change update && \
+  apt-get dist-upgrade -y && \
+  apt-get autoremove && \
+  ACCEPT_EULA=Y apt-get install -y msodbcsql17 && \
+  sed -i "s/\(CipherString *= *\).*/\1DEFAULT@SECLEVEL=1 /" "/etc/ssl/openssl.cnf" && \
+  apt-get install --fix-missing -y sudo unixodbc-dev netcat zip unzip libsasl2-dev libldap2-dev
 
 ADD requirements.txt requirements.dev.txt ${APPDIR}
 RUN pip install --upgrade pip && \
-    pip install -r requirements.txt -r requirements.dev.txt
+  pip install -r requirements.txt -r requirements.dev.txt
 
 COPY entrypoint-prod.sh /entrypoint.sh
 RUN chmod 777 /entrypoint.sh

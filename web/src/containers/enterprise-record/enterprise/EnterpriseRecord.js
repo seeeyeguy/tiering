@@ -256,7 +256,7 @@ const EnterpriseRecord = ({ etr_id }) => {
         </div>
       </div>
       <CreateNewEnterpriseModal
-        id="projectinfo_create_modal"
+        id="enterpriseinfo_create_modal"
         recordEtrName={state.etr_name}
         etrNameSaveSuccess={etrSaveSuccess}
         visible={saveNewRecordModalVisible}

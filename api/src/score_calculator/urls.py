@@ -103,6 +103,11 @@ urlpatterns = [
         name="get_complete_projects_export",
     ),
     path_generator(
+        "export_enterprise_tiering_table",
+        views.export_enterprise_tiering_table,
+        name="export_enterprise_tiering_table",
+    ),
+    path_generator(
         "fetch_complete_tiering_table_report_timestamp",
         views.fetch_complete_tiering_table_report_timestamp,
         name="fetch_complete_tiering_table_report_timestamp",
