@@ -56,6 +56,7 @@ export const checkIfProgramInTiering = paNumber => {
     .then(({ data }) => {
       return {
         programInTiering: data.program_in_tiering,
+        programNameFromTiering: data.program_name,
       };
     });
 };
