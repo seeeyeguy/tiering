@@ -9,6 +9,7 @@ from rest_framework import status
 from dsa_auth.decorators import tiering_admins_only, use_authentication
 from tiering.models.PIMIngestFilters import PIMIngestFilters
 from tiering.models.CRMTieringMapping import CRMTieringMapping
+from tiering.models.PMEOMDTieringMapping import PMEOMDTieringMapping
 from tiering.models.EnterpriseTiering import EnterpriseTiering
 from tiering.models.EnterprisePAMapping import EnterprisePAMapping
 from tiering.scripts.load_crm_tiering_mappings import (
@@ -71,6 +72,34 @@ def validate_duplicate_crm_mapping(request):
 
     except Exception as err:
         LOGGER.error("Error when validating CRM Mapping: %s", err)
+        return HttpResponse(400)
+
+
+@csrf_exempt
+@use_authentication
+@tiering_admins_only
+def validate_duplicate_pmeo_mapping(request):
+    """ View to determine any duplicate PMEO Mappings. """
+
+    data = json.load(request)
+
+    try:
+
+        mapping_id = data["mapping_id"]
+        pmeo_value = data["pmeo_value"]
+
+        # Find mapping with matching pmeo value, excluding the current mapping itself
+        matching_pmeo_value = PMEOMDTieringMapping.objects.filter(
+            pmeo_value=pmeo_value
+        ).exclude(id=mapping_id)
+
+        if matching_pmeo_value:
+            return JsonResponse(400)
+
+        return HttpResponse(200)
+
+    except Exception as err:
+        LOGGER.error("Error when validating PMEO Mapping: %s", err)
         return HttpResponse(400)
 
 

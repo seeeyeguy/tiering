@@ -8,6 +8,7 @@ import IngestInformation from "containers/admin/ingest-information/IngestInforma
 import PursuitPriority from "containers/admin/pursuit-priority/PursuitPriority";
 import TieringExports from "containers/admin/tiering-exports/TieringExports";
 import CRMMapping from "containers/admin/crm-mapping/CRMMapping";
+import PMEOMDMapping from "containers/admin/pmeomd-mapping/PMEOMDMapping";
 import TierOverrideImport from "containers/admin/tier-override-import/TierOverrideImport";
 import EmailSettings from "containers/admin/email-settings/EmailSettings";
 
@@ -94,29 +95,42 @@ export default function TieringLayout({ ...props }) {
               <CRMMapping />
             </Accordion.Content>
 
-            {/* Tier Override Import */}
+            {/* PMEOMD Mapping */}
             <Accordion.Title
               active={activeIndex === 5}
               index={5}
               onClick={setActiveTab}
             >
               <Icon name="dropdown" />
-              Tier Override Import
+              PMEO Mapping
             </Accordion.Title>
             <Accordion.Content active={activeIndex == 5}>
-              <TierOverrideImport />
+              <PMEOMDMapping />
             </Accordion.Content>
 
-            {/* Email Settings */}
+            {/* Tier Override Import */}
             <Accordion.Title
               active={activeIndex === 6}
               index={6}
               onClick={setActiveTab}
             >
               <Icon name="dropdown" />
-              Email Settings
+              Tier Override Import
             </Accordion.Title>
             <Accordion.Content active={activeIndex == 6}>
+              <TierOverrideImport />
+            </Accordion.Content>
+
+            {/* Email Settings */}
+            <Accordion.Title
+              active={activeIndex === 7}
+              index={7}
+              onClick={setActiveTab}
+            >
+              <Icon name="dropdown" />
+              Email Settings
+            </Accordion.Title>
+            <Accordion.Content active={activeIndex == 7}>
               <EmailSettings />
             </Accordion.Content>
           </Accordion>

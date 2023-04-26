@@ -1,30 +1,9 @@
 import logging
 import psycopg2
 from tiering.models.pmeomdwh import PMEOMDWHMapping as PMM
+from tiering.models.PMEOMDTieringMapping import PMEOMDTieringMapping
 
 LOGGER = logging.getLogger(__name__)
-
-# Mapping of all project_type (Contract Type) values in PMEO Metadata
-# to the UI dropdown options for Contract Type
-CONTRACT_TYPE = {
-    "1 - T&M": ["T&M", "T&MH", "T&MM", "TM", "T&MFP"],
-    "4 - CPFF": ["CP", "CP Other", "CPFF"],
-    "6 - CPIF/CPAF": ["CPAF", "CPIF"],
-    "9 - Fixed Price (or IRAD)": ["FP", "FFP", "FPAF", "FPI", "FPIF", "FPLOE", "PROGM"],
-}
-
-# UPDATED_DIVISION_MAPPINGS is a mapping of old and new divisions.
-# The "old" element is a deprecated division name. The "new" element
-# is a new division name. Projects with an "old" division will have
-# their value updated to that of the "new" division.
-UPDATED_DIVISION_MAPPINGS = {
-    "RSAT": "Release Systems & Antennas Products",
-    "Space Superiority": "Space Superiority (Ground)",
-    "Telemetry & RF Products": [
-        "Telemetry & RF",
-        "Telemetry & RF Products (San Diego)",
-    ],
-}
 
 
 def get_finance_manager(pa_number: str) -> str:
@@ -220,22 +199,29 @@ def get_business_unit(pa_number: str) -> str:
     return business_unit
 
 
-def get_mapped_division(division: str) -> str:
+def get_mapped_tiering_value(pmeo_field: str, pmeo_value: str):
     """
-    Given a division, return the corresponding
-    mapped_division for the Tiering UI.
+    Accepts:
+        * pmeo_field (string): Type of field from PMEO e.g. "Contract Type"
+        * pmeo_value (string): Value from PMEO to be mapped.
 
     Return:
-    A string for mapped_division.
+        * tiering_ui_value (string): Corresponding Tiering UI text for given division.
     """
-    # Intializing mapped_division to division
-    mapped_division = division
+    if pmeo_field and pmeo_value:
+        # Find matching mapping for given PMEO field and value.
+        pmeo_mapping = PMEOMDTieringMapping.objects.filter(
+            pmeo_field=pmeo_field, pmeo_value=pmeo_value
+        ).first()
 
-    for new_division_mapping, old_division_mapping in UPDATED_DIVISION_MAPPINGS.items():
-        if division and division in old_division_mapping:
-            mapped_division = new_division_mapping
+        if pmeo_mapping:
+            return pmeo_mapping.tiering_ui_value
 
-    return mapped_division
+    # Return none for the Contract Type if no mapping exists.
+    if pmeo_field == "Contract Type":
+        return None
+
+    return pmeo_value
 
 
 def get_contract_type(pa_number: str) -> str:
@@ -273,25 +259,6 @@ def get_contract_type(pa_number: str) -> str:
     if contract_type is None:
         contract_type = "Not Specified"
     return contract_type
-
-
-def get_mapped_contract_type(pmeo_contract_type: str):
-    """
-    Given a PMEO Metadata project_type, return the corresponding
-    mapped contract type for the Tiering UI.
-
-    Return:
-    A string for contract_type mapping.
-    """
-
-    # Intializing mapped contract type to None
-    mapped_contract_type = None
-
-    for contract_type_option, contract_types in CONTRACT_TYPE.items():
-        if pmeo_contract_type and pmeo_contract_type in contract_types:
-            mapped_contract_type = contract_type_option
-
-    return mapped_contract_type
 
 
 def get_pmeo_fields(pa_number: str) -> str:
@@ -347,9 +314,15 @@ def get_pmeo_fields(pa_number: str) -> str:
             pmeo_fields["project_manager_email"] = pmeo_entry.project_manager_email
 
             pmeo_fields["business"] = pmeo_entry.business
-            pmeo_fields["segment"] = pmeo_entry.segment
-            pmeo_fields["sector"] = pmeo_entry.sector
-            pmeo_fields["division"] = get_mapped_division(pmeo_entry.division)
+            pmeo_fields["segment"] = get_mapped_tiering_value(
+                "Segment", pmeo_entry.segment
+            )
+            pmeo_fields["sector"] = get_mapped_tiering_value(
+                "Sector", pmeo_entry.sector
+            )
+            pmeo_fields["division"] = get_mapped_tiering_value(
+                "Division", pmeo_entry.division
+            )
 
             # Date fields from PMEO entry
             pmeo_fields["start_date"] = pmeo_entry.start_dt
@@ -359,8 +332,8 @@ def get_pmeo_fields(pa_number: str) -> str:
             pmeo_fields["contract_value"] = pmeo_entry.contract_value
 
             # Contract Type from PMEO entry
-            pmeo_fields["contract_type"] = get_mapped_contract_type(
-                pmeo_entry.project_type
+            pmeo_fields["contract_type"] = get_mapped_tiering_value(
+                "Contract Type", pmeo_entry.project_type
             )
 
             pmeo_fields["project_name"] = pmeo_entry.project_name

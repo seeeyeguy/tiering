@@ -19,7 +19,7 @@ from tiering.utils.crm_utils import (
     get_crm_segment,
     get_email_from_name,
 )
-from tiering.utils.pmeo_utils import get_mapped_contract_type, get_mapped_division
+from tiering.utils.pmeo_utils import get_mapped_tiering_value
 
 
 SOURCE_USER_ENTERED = "User-Entered"
@@ -173,15 +173,21 @@ class ProjectTable(models.Model):
                 def set_value(prev, curr):
                     return curr if curr else prev
 
-                self.segment = set_value(self.segment, pmeo_object.segment)
-                self.sector = set_value(self.sector, pmeo_object.sector)
+                self.segment = set_value(
+                    self.segment,
+                    get_mapped_tiering_value("Segment", pmeo_object.segment),
+                )
+                self.sector = set_value(
+                    self.sector, get_mapped_tiering_value("Sector", pmeo_object.sector)
+                )
                 self.division = set_value(
-                    self.division, get_mapped_division(pmeo_object.division)
+                    self.division,
+                    get_mapped_tiering_value("Division", pmeo_object.division),
                 )
                 self.business_unit = set_value(self.business_unit, pmeo_object.business)
                 self.contract_type = set_value(
                     self.contract_type,
-                    get_mapped_contract_type(pmeo_object.project_type),
+                    get_mapped_tiering_value("Contract Type", pmeo_object.project_type),
                 )
 
                 self.contracts_manager = set_value(

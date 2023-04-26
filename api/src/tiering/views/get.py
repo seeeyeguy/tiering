@@ -23,6 +23,7 @@ from tiering.models.IngestLog import IngestLog
 from tiering.models.PIMIngestFilters import PIMIngestFilters
 from tiering.models.UsePIMIngestFilters import UsePIMIngestFilters
 from tiering.models.CRMTieringMapping import CRMTieringMapping
+from tiering.models.PMEOMDTieringMapping import PMEOMDTieringMapping
 from tiering.models.EmailSettings import EmailSettings
 from tiering.models.EnterpriseTiering import EnterpriseTiering
 from tiering.models.EnterprisePAMapping import EnterprisePAMapping
@@ -388,6 +389,32 @@ def get_unmapped_crm_divisions(request):
     except Exception as err:
         LOGGER.error("Error in getting unmapped CRM divisions:\n%s", err)
         return HttpResponse(status=502)
+
+
+@csrf_exempt
+@use_authentication
+@tiering_admins_only
+def get_pmeo_mappings(request):
+    """
+    Get JSON representation of PMEOMDTieringMapping table contents.
+
+    Accepts: N/A
+
+    Returns:
+        * dict(data: list(PMEOMDTieringMapping dict))
+    """
+
+    ret = []
+
+    # Get all PMEO Mappings from the database
+    pmeo_mappings = PMEOMDTieringMapping.objects.order_by("pmeo_value").all()
+
+    # Convert django model to dictionary
+    for pmeo_mapping in pmeo_mappings:
+        pmeo_mapping_dict = model_to_dict(pmeo_mapping)
+        ret.append(pmeo_mapping_dict)
+
+    return JsonResponse(data=ret, safe=False)
 
 
 @csrf_exempt

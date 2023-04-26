@@ -22,7 +22,7 @@ from tiering.models.PIMIngestFilters import PIMIngestFilters
 from tiering.models.UsePIMIngestFilters import UsePIMIngestFilters
 from tiering.settings import DEV_ENGINEERS
 from tiering.utils.pmo_exception import PMOException
-from tiering.utils.pmeo_utils import get_mapped_contract_type, get_mapped_division
+from tiering.utils.pmeo_utils import get_mapped_tiering_value
 
 LOGGER = logging.getLogger(__name__)
 
@@ -549,8 +549,14 @@ def run(*args):
         if "ProjectName" in project_name:
             result["project_name"] = project_name["ProjectName"]["project_name"]
 
-        mapped_contract_type = get_mapped_contract_type(result["contract_type"])
-        mapped_division = get_mapped_division(result["division"])
+        mapped_contract_type = get_mapped_tiering_value(
+            "Contract Type", result["contract_type"]
+        )
+
+        mapped_segment = get_mapped_tiering_value("Segment", result["segment"])
+        mapped_sector = get_mapped_tiering_value("Sector", result["sector"])
+
+        mapped_division = get_mapped_tiering_value("Division", result["division"])
 
         if ProjectTable.objects.filter(pa_number=result["project_id"]).count() == 0:
             new_project = ProjectTable(
@@ -559,8 +565,8 @@ def run(*args):
                 project_type="Pgm",
                 contract_type=mapped_contract_type,
                 mp=result["major_project"],
-                segment=result["segment"],
-                sector=result["sector"],
+                segment=mapped_segment,
+                sector=mapped_sector,
                 division=mapped_division,
                 last_edited_by="PIM Automated Ingest",
                 is_active=True,

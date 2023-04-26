@@ -163,7 +163,7 @@ const ProjectInfo = ({
     if (!divisions?.includes(division) || divisions?.includes(payloadDivision)) {
       if (payloadDivision) setDivision(payloadDivision);
     }
-  }, [payloadSegment, payloadSector, payloadDivision]);
+  }, [payloadSegment, payloadSector, payloadDivision, sectors, divisions]);
 
   // Update the highlight and dropdown disabled properties accordingly.
   React.useEffect(() => {

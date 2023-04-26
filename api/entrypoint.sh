@@ -45,6 +45,8 @@ if [ "$RUN_SETUP_DJANGO" = "true" ]; then
     python manage.py loaddata tiering/models/fixtures/EnterpriseTieringData.json
     python manage.py loaddata tiering/models/fixtures/EnterprisePAMappingData.json
 
+    python manage.py loaddata tiering/models/fixtures/PMEOMDTieringMapping.json
+
 
     # Mark programs without PA inactive
     python manage.py runscript score_calculator.scripts.mark_without_pa_inactive
