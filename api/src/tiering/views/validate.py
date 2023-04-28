@@ -79,7 +79,20 @@ def validate_duplicate_crm_mapping(request):
 @use_authentication
 @tiering_admins_only
 def validate_duplicate_pmeo_mapping(request):
-    """ View to determine any duplicate PMEO Mappings. """
+    """
+    View to determine any duplicate PMEO Mappings.
+
+    Accepts:
+        * request dict(
+              mapping_id (int): ID of current mapping.
+              pmeo_value (string): Value from PMEOMD to be validated.
+          )
+
+    Returns:
+        * if no duplicate mapping: HttpResponse(200)
+          if duplicate mapping exists: HttpResponse(400)
+
+    """
 
     data = json.load(request)
 
@@ -87,14 +100,20 @@ def validate_duplicate_pmeo_mapping(request):
 
         mapping_id = data["mapping_id"]
         pmeo_value = data["pmeo_value"]
+        matching_pmeo_value = ""
 
         # Find mapping with matching pmeo value, excluding the current mapping itself
-        matching_pmeo_value = PMEOMDTieringMapping.objects.filter(
-            pmeo_value=pmeo_value
-        ).exclude(id=mapping_id)
+        if mapping_id:
+            matching_pmeo_value = PMEOMDTieringMapping.objects.filter(
+                pmeo_value=pmeo_value
+            ).exclude(id=mapping_id)
+        else:
+            matching_pmeo_value = PMEOMDTieringMapping.objects.filter(
+                pmeo_value=pmeo_value
+            )
 
         if matching_pmeo_value:
-            return JsonResponse(400)
+            return HttpResponse(400)
 
         return HttpResponse(200)
 

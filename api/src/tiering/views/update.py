@@ -226,7 +226,7 @@ def upsert_pmeo_mapping(request):
 
                 # Get newly updated mapping
                 updated_mapping = PMEOMDTieringMapping.objects.get(
-                    id=mapping_id, pmeo_value=pmeo_value
+                    id=mapping_id
                 )
 
                 return JsonResponse(
@@ -259,6 +259,7 @@ def upsert_pmeo_mapping(request):
 
     except KeyError as exc:
         LOGGER.error("An error occurred when upserting a pmeo mapping: %s", exc)
+        return HttpResponse(status=400)
 
 
 @csrf_exempt

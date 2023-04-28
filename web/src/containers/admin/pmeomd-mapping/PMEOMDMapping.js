@@ -26,6 +26,13 @@ const StyledButton = styled.button`
   margin: 0.25rem auto;
 `;
 
+const TextEmphasis = styled.label`
+  text-decoration: underline;
+  text-decoration-color: var(--color-vibrant-red);
+  font-weight: bold;
+  font-size: 2em;
+`;
+
 const options = [
   { value: "Contract Type", label: "Contract Type" },
   { value: "Division", label: "Division" },
@@ -46,6 +53,10 @@ const PMEOMDMapping = () => {
   const [deleteIndex, setDeleteIndex] = React.useState(null);
   const [renderUpdateModal, setRenderUpdateModal] = React.useState(false);
   const [renderDeleteModal, setRenderDeleteModal] = React.useState(false);
+  const [errorText, setErrorText] = React.useState("");
+  const [disableAddPmeoMappingButton, setDisableAddPmeoMappingButton] = React.useState(
+    false
+  );
 
   React.useEffect(() => {
     API.getPMEOMappings().then(data => {
@@ -61,6 +72,20 @@ const PMEOMDMapping = () => {
       }
     });
   }, []);
+
+  React.useEffect(() => {
+    if (pmeoValue) {
+      API.validateDuplicatePMEOMapping(null, pmeoValue).then(data => {
+        if (data === 200) {
+          setDisableAddPmeoMappingButton(false);
+          setErrorText("");
+        } else if (data === 400) {
+          setDisableAddPmeoMappingButton(true);
+          setErrorText(`Mapping for PMEO Value '${pmeoValue}' already exists.`);
+        }
+      });
+    }
+  }, [pmeoValue]);
 
   const setActiveTab = (_, titleProps) => {
     const { index } = titleProps;
@@ -301,7 +326,7 @@ const PMEOMDMapping = () => {
               setPmeoValue(e.target.value);
             }}
             placeholder="Enter PMEO value"
-            debounceTimeout={200}
+            debounceTimeout={100}
             debounce
             haverstable={0}
           />
@@ -318,15 +343,23 @@ const PMEOMDMapping = () => {
           />
           <DownloadButton
             title="Add PMEO Mapping"
+            style={{ marginTop: "1.25rem", fontSize: "1.25em" }}
             onClick={() => {
               addPmeoMapping();
               setPmeoValue("");
               setTieringUiValue("");
             }}
-            disabled={!pmeoField || !pmeoValue || !tieringUiValue}
+            disabled={
+              !pmeoField || !pmeoValue || !tieringUiValue || disableAddPmeoMappingButton
+            }
             status={buttonAddPmeoMapping}
           />
         </EqualColumns>
+        {errorText ? (
+          <div className="is-fullwidth has-text-centered">
+            <TextEmphasis>{errorText}</TextEmphasis>
+          </div>
+        ) : null}
         <Accordion fluid styled>
           {/* Contract Type */}
           <Accordion.Title active={activeIndex === 0} index={0} onClick={setActiveTab}>
