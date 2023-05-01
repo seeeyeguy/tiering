@@ -339,6 +339,10 @@ export const getCRMMappings = () => {
   return axios.get(API.TIERING.v1.GET_CRM_MAPPINGS).then(({ data }) => data);
 };
 
+export const getPMEOMappings = () => {
+  return axios.get(API.TIERING.v1.GET_PMEO_MAPPINGS).then(({ data }) => data);
+};
+
 export const upsertCRMMapping = (
   id,
   crmField,
@@ -359,6 +363,31 @@ export const upsertCRMMapping = (
         id: data.id,
         crmField: data.crm_field,
         crmValue: data.crm_value,
+        tieringUiValue: data.tiering_ui_value,
+      };
+    });
+};
+
+export const upsertPMEOMapping = (
+  id,
+  pmeoField,
+  pmeoValue,
+  tieringUiValue,
+  deleteMapping
+) => {
+  return axios
+    .post(API.TIERING.v1.UPSERT_PMEO_MAPPING, {
+      mapping_id: id,
+      pmeo_field: pmeoField,
+      pmeo_value: pmeoValue,
+      tiering_ui_value: tieringUiValue,
+      delete_mapping: deleteMapping,
+    })
+    .then(({ data }) => {
+      return {
+        id: data.id,
+        pmeoField: data.pmeo_field,
+        pmeoValue: data.pmeo_value,
         tieringUiValue: data.tiering_ui_value,
       };
     });
@@ -405,6 +434,15 @@ export const validateDuplicateCRMMapping = (id, crmValue) => {
     .post(API.TIERING.v1.VALIDATE_DUPLICATE_CRM_MAPPING, {
       mapping_id: id,
       crm_value: crmValue,
+    })
+    .then(({ data }) => data);
+};
+
+export const validateDuplicatePMEOMapping = (id, pmeoValue) => {
+  return axios
+    .post(API.TIERING.v1.VALIDATE_DUPLICATE_PMEO_MAPPING, {
+      mapping_id: id,
+      pmeo_value: pmeoValue,
     })
     .then(({ data }) => data);
 };

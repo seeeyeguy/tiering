@@ -14,6 +14,7 @@ from score_calculator.utils.tiering_calculation import save_project
 from tiering.models.PIMIngestFilters import PIMIngestFilters
 from tiering.models.UsePIMIngestFilters import UsePIMIngestFilters
 from tiering.models.CRMTieringMapping import CRMTieringMapping
+from tiering.models.PMEOMDTieringMapping import PMEOMDTieringMapping
 from tiering.models.EmailSettings import EmailSettings
 from tiering.models.EnterpriseTiering import EnterpriseTiering
 from tiering.models.EnterprisePAMapping import EnterprisePAMapping
@@ -156,6 +157,109 @@ def upsert_crm_mapping(request):
 
     except KeyError as exc:
         LOGGER.error("An error occurred when upserting a crm mapping: %s", exc)
+
+
+@csrf_exempt
+@use_authentication
+@tiering_admins_only
+def upsert_pmeo_mapping(request):
+    """
+    Create/Update/Delete an instance of a PMEO mapping in the db
+
+    Accepts:
+        * request dict(
+              mapping_id (int): ID of current mapping (Used for updating and deleting).
+              pmeo_field (string): Type of field to be mapped.
+              pmeo_value (string): Value from PMEOMD to be mapped.
+              tiering_ui_value (string): Value that pmeo_value will be mapped to.
+              delete_mapping (bool): Determines whether the mapping should be deleted.
+          )
+
+    Returns:
+        * if deleting a mapping:
+            dict("id": int)
+        * if adding/updating a mapping:
+            dict(
+                "id": int,
+                "pmeo_field": string,
+                "pmeo_value": string,
+                "tiering_ui_value": string,
+            )
+    """
+
+    try:
+
+        data = json.load(request)
+
+        mapping_id = data["mapping_id"]
+        pmeo_field = data["pmeo_field"]
+        pmeo_value = data["pmeo_value"].strip()
+        tiering_ui_value = data["tiering_ui_value"].strip()
+        delete_mapping = data["delete_mapping"]
+
+        # Delete existing mapping from the database
+        if delete_mapping and mapping_id:
+            PMEOMDTieringMapping.objects.filter(id=mapping_id).delete()
+            return JsonResponse(data={"id": mapping_id}, safe=False)
+
+        # Verify we are not creating/updating a mapping with any empty strings
+        if not (pmeo_field and pmeo_value and tiering_ui_value):
+            return HttpResponse(status=400)
+
+        # Find mapping with matching pmeo value, excluding the current mapping itself
+        matching_pmeo_value = PMEOMDTieringMapping.objects.filter(
+            pmeo_value=pmeo_value
+        ).exclude(id=mapping_id)
+
+        # Update existing mapping
+        if mapping_id:
+            # Check if there is an existing mapping with matching id
+            matching_id = PMEOMDTieringMapping.objects.filter(id=mapping_id)
+
+            # Update existing mapping with matching id if no duplicate mapping found
+            if matching_id.exists() and not matching_pmeo_value.exists():
+                matching_id.update(
+                    pmeo_field=pmeo_field,
+                    pmeo_value=pmeo_value,
+                    tiering_ui_value=tiering_ui_value,
+                )
+
+                # Get newly updated mapping
+                updated_mapping = PMEOMDTieringMapping.objects.get(
+                    id=mapping_id
+                )
+
+                return JsonResponse(
+                    data={
+                        "id": updated_mapping.id,
+                        "pmeo_field": updated_mapping.pmeo_field,
+                        "pmeo_value": updated_mapping.pmeo_value,
+                        "tiering_ui_value": updated_mapping.tiering_ui_value,
+                    }
+                )
+
+        # Create new mapping
+        if not matching_pmeo_value.exists():
+            new_mapping = PMEOMDTieringMapping.objects.create(
+                pmeo_field=pmeo_field,
+                pmeo_value=pmeo_value,
+                tiering_ui_value=tiering_ui_value,
+            )
+
+            return JsonResponse(
+                data={
+                    "id": new_mapping.id,
+                    "pmeo_field": new_mapping.pmeo_field,
+                    "pmeo_value": new_mapping.pmeo_value,
+                    "tiering_ui_value": new_mapping.tiering_ui_value,
+                }
+            )
+
+        return HttpResponse(status=400)
+
+    except KeyError as exc:
+        LOGGER.error("An error occurred when upserting a pmeo mapping: %s", exc)
+        return HttpResponse(status=400)
 
 
 @csrf_exempt

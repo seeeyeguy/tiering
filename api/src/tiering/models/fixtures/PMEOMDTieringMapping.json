@@ -1,0 +1,209 @@
+[
+    {
+        "model": "tiering.pmeomdtieringmapping",
+        "pk": 1,
+        "fields": {
+          "pmeo_field": "Contract Type",
+          "pmeo_value": "T&M",
+          "tiering_ui_value": "1 - T&M"
+        }
+    },
+    {
+        "model": "tiering.pmeomdtieringmapping",
+        "pk": 2,
+        "fields": {
+          "pmeo_field": "Contract Type",
+          "pmeo_value": "T&MH",
+          "tiering_ui_value": "1 - T&M"
+        }
+    },
+    {
+        "model": "tiering.pmeomdtieringmapping",
+        "pk": 3,
+        "fields": {
+          "pmeo_field": "Contract Type",
+          "pmeo_value": "T&MM",
+          "tiering_ui_value": "1 - T&M"
+        }
+    },
+    {
+        "model": "tiering.pmeomdtieringmapping",
+        "pk": 4,
+        "fields": {
+          "pmeo_field": "Contract Type",
+          "pmeo_value": "TM",
+          "tiering_ui_value": "1 - T&M"
+        }
+    },
+    {
+        "model": "tiering.pmeomdtieringmapping",
+        "pk": 5,
+        "fields": {
+          "pmeo_field": "Contract Type",
+          "pmeo_value": "T&MFP",
+          "tiering_ui_value": "1 - T&M"
+        }
+    },
+    {
+        "model": "tiering.pmeomdtieringmapping",
+        "pk": 6,
+        "fields": {
+          "pmeo_field": "Contract Type",
+          "pmeo_value": "CP",
+          "tiering_ui_value": "4 - CPFF"
+        }
+    },
+    {
+        "model": "tiering.pmeomdtieringmapping",
+        "pk": 7,
+        "fields": {
+          "pmeo_field": "Contract Type",
+          "pmeo_value": "CP Other",
+          "tiering_ui_value": "4 - CPFF"
+        }
+    },
+    {
+        "model": "tiering.pmeomdtieringmapping",
+        "pk": 8,
+        "fields": {
+          "pmeo_field": "Contract Type",
+          "pmeo_value": "CPFF",
+          "tiering_ui_value": "4 - CPFF"
+        }
+    },
+    {
+        "model": "tiering.pmeomdtieringmapping",
+        "pk": 9,
+        "fields": {
+          "pmeo_field": "Contract Type",
+          "pmeo_value": "CPAF",
+          "tiering_ui_value": "6 - CPIF/CPAF"
+        }
+    },
+    {
+        "model": "tiering.pmeomdtieringmapping",
+        "pk": 10,
+        "fields": {
+          "pmeo_field": "Contract Type",
+          "pmeo_value": "CPIF",
+          "tiering_ui_value": "6 - CPIF/CPAF"
+        }
+    },
+    {
+        "model": "tiering.pmeomdtieringmapping",
+        "pk": 11,
+        "fields": {
+          "pmeo_field": "Contract Type",
+          "pmeo_value": "FP",
+          "tiering_ui_value": "9 - Fixed Price (or IRAD)"
+        }
+    },
+    {
+        "model": "tiering.pmeomdtieringmapping",
+        "pk": 12,
+        "fields": {
+          "pmeo_field": "Contract Type",
+          "pmeo_value": "FFP",
+          "tiering_ui_value": "9 - Fixed Price (or IRAD)"
+        }
+    },
+    {
+        "model": "tiering.pmeomdtieringmapping",
+        "pk": 13,
+        "fields": {
+          "pmeo_field": "Contract Type",
+          "pmeo_value": "FPAF",
+          "tiering_ui_value": "9 - Fixed Price (or IRAD)"
+        }
+    },
+    {
+        "model": "tiering.pmeomdtieringmapping",
+        "pk": 14,
+        "fields": {
+          "pmeo_field": "Contract Type",
+          "pmeo_value": "FPI",
+          "tiering_ui_value": "9 - Fixed Price (or IRAD)"
+        }
+    },
+    {
+        "model": "tiering.pmeomdtieringmapping",
+        "pk": 15,
+        "fields": {
+          "pmeo_field": "Contract Type",
+          "pmeo_value": "FPIF",
+          "tiering_ui_value": "9 - Fixed Price (or IRAD)"
+        }
+    },
+    {
+        "model": "tiering.pmeomdtieringmapping",
+        "pk": 16,
+        "fields": {
+          "pmeo_field": "Contract Type",
+          "pmeo_value": "FPLOE",
+          "tiering_ui_value": "9 - Fixed Price (or IRAD)"
+        }
+    },
+    {
+        "model": "tiering.pmeomdtieringmapping",
+        "pk": 17,
+        "fields": {
+          "pmeo_field": "Contract Type",
+          "pmeo_value": "PROGM",
+          "tiering_ui_value": "9 - Fixed Price (or IRAD)"
+        }
+    },
+    {
+        "model": "tiering.pmeomdtieringmapping",
+        "pk": 18,
+        "fields": {
+          "pmeo_field": "Division",
+          "pmeo_value": "Release Systems & Antennas Products",
+          "tiering_ui_value": "RSAT"
+        }
+    },
+    {
+        "model": "tiering.pmeomdtieringmapping",
+        "pk": 19,
+        "fields": {
+          "pmeo_field": "Division",
+          "pmeo_value": "Space Superiority (Ground)",
+          "tiering_ui_value": "Space Superiority"
+        }
+    },
+    {
+        "model": "tiering.pmeomdtieringmapping",
+        "pk": 20,
+        "fields": {
+          "pmeo_field": "Division",
+          "pmeo_value": "Telemetry & RF",
+          "tiering_ui_value": "Telemetry & RF Products"
+        }
+    },
+    {
+        "model": "tiering.pmeomdtieringmapping",
+        "pk": 21,
+        "fields": {
+          "pmeo_field": "Division",
+          "pmeo_value": "Telemetry & RF Products (San Diego)",
+          "tiering_ui_value": "Telemetry & RF Products"
+        }
+    },
+    {
+        "model": "tiering.pmeomdtieringmapping",
+        "pk": 22,
+        "fields": {
+          "pmeo_field": "Division",
+          "pmeo_value": "Surveillance and Automation Solutions",
+          "tiering_ui_value": "Surveillance & Automation (ADS-B)"
+        }
+    },
+    {
+        "model": "tiering.pmeomdtieringmapping",
+        "pk": 23,
+        "fields": {
+          "pmeo_field": "Division",
+          "pmeo_value": "Electronic Defense Solutions",
+          "tiering_ui_value": "Defensive Solutions"
+        }
+    }
+]
