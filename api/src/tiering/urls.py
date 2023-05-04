@@ -83,6 +83,7 @@ urlpatterns = [
         views.get_pmeo_mappings,
         name="get_pmeo_mappings",
     ),
+    path("tiering/v1/get_org_data", views.get_org_data, name="get_org_data"),
     path(
         "tiering/v1/validate_duplicate_pim_filter",
         views.validate_duplicate_pim_filter,
@@ -97,6 +98,11 @@ urlpatterns = [
         "tiering/v1/validate_duplicate_pmeo_mapping",
         views.validate_duplicate_pmeo_mapping,
         name="validate_duplicate_pmeo_mapping",
+    ),
+    path(
+        "tiering/v1/validate_duplicate_org_data",
+        views.validate_duplicate_org_data,
+        name="validate_duplicate_org_data",
     ),
     path(
         "tiering/v1/get_unmapped_crm_divisions",
@@ -148,6 +154,7 @@ urlpatterns = [
         views.upsert_pmeo_mapping,
         name="upsert_pmeo_mapping",
     ),
+    path("tiering/v1/upsert_org_data", views.upsert_org_data, name="upsert_org_data"),
     path("score_calculator/", include("score_calculator.urls")),
     path("dsa_auth/", include("dsa_auth.urls")),
     path("tiering", views.redirect_to_site, name="tiering_login"),

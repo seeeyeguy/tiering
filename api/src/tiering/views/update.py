@@ -16,6 +16,7 @@ from tiering.models.UsePIMIngestFilters import UsePIMIngestFilters
 from tiering.models.CRMTieringMapping import CRMTieringMapping
 from tiering.models.PMEOMDTieringMapping import PMEOMDTieringMapping
 from tiering.models.EmailSettings import EmailSettings
+from tiering.models.OrgDataDropdownOptions import OrgDataDropdownOptions
 from tiering.models.EnterpriseTiering import EnterpriseTiering
 from tiering.models.EnterprisePAMapping import EnterprisePAMapping
 from tiering.utils.enterprise_utils import update_tiering_program
@@ -225,9 +226,7 @@ def upsert_pmeo_mapping(request):
                 )
 
                 # Get newly updated mapping
-                updated_mapping = PMEOMDTieringMapping.objects.get(
-                    id=mapping_id
-                )
+                updated_mapping = PMEOMDTieringMapping.objects.get(id=mapping_id)
 
                 return JsonResponse(
                     data={
@@ -514,6 +513,98 @@ def clear_email_queue(request):
 
     except KeyError as exc:
         LOGGER.error("An error occurred when clearing email queue: %s", exc)
+
+
+@csrf_exempt
+@use_authentication
+@tiering_admins_only
+def upsert_org_data(request):
+    """
+    Create/Update/Delete an instance of org data in the db
+
+    Accepts:
+        * request dict(
+              orgdata_id (int): ID of current org data row (For updating and deleting).
+              sector (string): New sector for org data row.
+              division (string): New division for org data row.
+              delete_org_data (bool): Determines whether the current org data row should
+                  be deleted.
+          )
+
+    Returns:
+        * if deleting a mapping:
+            dict("id": int)
+        * if adding/updating a mapping:
+            dict(
+                "id": int,
+                "sector": string,
+                "division": string,
+            )
+    """
+
+    try:
+
+        data = json.load(request)
+
+        orgdata_id = data["orgdata_id"]
+        sector = data["sector"].strip()
+        division = data["division"].strip()
+        delete_orgdata = data["delete_orgdata"]
+
+        # Delete existing org data row from the database
+        if delete_orgdata and orgdata_id:
+            OrgDataDropdownOptions.objects.filter(id=orgdata_id).delete()
+            return JsonResponse(data={"id": orgdata_id}, safe=False)
+
+        # Verify we are not creating/updating an org data row with any empty strings.
+        if not (sector and division):
+            return HttpResponse(status=400)
+
+        # Find org data row with matching sector and division, excluding the current
+        # org data row itself.
+        matching_orgdata_row = OrgDataDropdownOptions.objects.filter(
+            sector=sector, division=division
+        ).exclude(id=orgdata_id)
+
+        # Update existing org data row.
+        if orgdata_id:
+            # Check if there is an existing org data row with matching id.
+            existing_orgdata_row = OrgDataDropdownOptions.objects.filter(id=orgdata_id)
+
+            # Update existing org data row if no duplicate org data found.
+            if existing_orgdata_row.exists() and not matching_orgdata_row.exists():
+                existing_orgdata_row.update(sector=sector, division=division)
+
+                # Get newly updated org data.
+                updated_orgdata_row = OrgDataDropdownOptions.objects.get(id=orgdata_id)
+
+                return JsonResponse(
+                    data={
+                        "id": updated_orgdata_row.id,
+                        "sector": updated_orgdata_row.sector,
+                        "division": updated_orgdata_row.division,
+                    }
+                )
+
+        # Create new org data row.
+        if not matching_orgdata_row.exists():
+            new_orgdata = OrgDataDropdownOptions.objects.create(
+                sector=sector, division=division
+            )
+
+            return JsonResponse(
+                data={
+                    "id": new_orgdata.id,
+                    "sector": new_orgdata.sector,
+                    "division": new_orgdata.division,
+                }
+            )
+
+        return HttpResponse(status=400)
+
+    except KeyError as exc:
+        LOGGER.error("An error occurred when upserting a org data row: %s", exc)
+        return HttpResponse(status=400)
 
 
 @csrf_exempt

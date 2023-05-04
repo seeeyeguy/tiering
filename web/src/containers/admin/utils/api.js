@@ -472,6 +472,37 @@ export const getCRMMappingsExport = () => {
     });
 };
 
+export const getOrgData = () => {
+  return axios.get(API.TIERING.v1.GET_ORG_DATA).then(({ data }) => data);
+};
+
+export const upsertOrgData = (id, sector, division, deleteOrgData) => {
+  return axios
+    .post(API.TIERING.v1.UPSERT_ORG_DATA, {
+      orgdata_id: id,
+      sector: sector,
+      division: division,
+      delete_orgdata: deleteOrgData,
+    })
+    .then(({ data }) => {
+      return {
+        id: data.id,
+        sector: data.sector,
+        division: data.division,
+      };
+    });
+};
+
+export const validateDuplicateOrgData = (id, sector, division) => {
+  return axios
+    .post(API.TIERING.v1.VALIDATE_DUPLICATE_ORG_DATA, {
+      orgdata_id: id,
+      sector: sector,
+      division: division,
+    })
+    .then(({ data }) => data);
+};
+
 export const validateCRMMappings = () => {
   return axios
     .post(API.TIERING.v1.VALIDATE_CRM_MAPPINGS, {

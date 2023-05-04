@@ -4,13 +4,13 @@ import styled from "styled-components";
 import { TitledBox } from "@pmo-common/react-components";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faSearch, faPlus } from "@fortawesome/free-solid-svg-icons";
-import * as TIP from "containers/score-calculator/calculator/ToolTipText";
 import { Select, InfoField } from "components/StyledComponents";
-import { makeSelectOptions } from "utils/fieldHelpers";
+import { getOrgData } from "containers/admin/utils/api";
+import * as TIP from "containers/score-calculator/calculator/ToolTipText";
 import EnterpriseActiveToggle from "containers/enterprise-record/enterprise/EnterpriseActiveToggle";
-import SegmentSectorDivisionMapping from "containers/score-calculator/calculator/resources/segmentSectorDivisionMapping.json";
 import SelectEnterpriseModal from "containers/enterprise-record/enterprise/SelectEnterpriseModal";
 import CreateNewEnterpriseModal from "containers/enterprise-record/enterprise/CreateNewEnterpriseModal";
+import { makeSelectOptions } from "utils/fieldHelpers";
 
 const TopRightHoverable = styled.div`
   position: absolute;
@@ -29,9 +29,7 @@ const TopRightHoverable = styled.div`
   }
 `;
 
-const segmentOptions = makeSelectOptions(
-  Object.keys(SegmentSectorDivisionMapping).sort()
-);
+const segmentOptions = [{ value: "SAS", label: "SAS" }];
 
 const EnterpriseInfo = ({
   etrId,
@@ -56,22 +54,39 @@ const EnterpriseInfo = ({
   setShowSaveReminder,
   onEtrFieldChange,
 }) => {
+  const [orgData, setOrgData] = React.useState([]);
   const [sectors, setSectors] = React.useState(/** @type {string[]} */ ([]));
   const [divisions, setDivisions] = React.useState([]);
 
   React.useEffect(() => {
-    if (segment && SegmentSectorDivisionMapping[segment]) {
-      if (Object.keys(SegmentSectorDivisionMapping[segment]) !== sectors) {
-        setSectors(Object.keys(SegmentSectorDivisionMapping[segment]));
+    getOrgData().then(data => {
+      if (data) {
+        const orgData = Object.values(data).map(value => ({
+          id: value.id,
+          sector: value.sector,
+          division: value.division,
+        }));
+
+        setOrgData(m => [...m, ...orgData]);
       }
-    }
-  }, [segment]);
+    });
+  }, []);
 
   React.useEffect(() => {
-    if (sector && SegmentSectorDivisionMapping[segment]) {
-      if (SegmentSectorDivisionMapping[segment][sector] !== divisions) {
-        setDivisions(SegmentSectorDivisionMapping[segment][sector]);
-      }
+    if (segment) {
+      setSectors([...new Set(orgData.map(data => data.sector))]);
+    }
+  }, [segment, orgData]);
+
+  React.useEffect(() => {
+    if (sector) {
+      setDivisions([
+        ...new Set(
+          orgData
+            .filter(data => data.sector === sector)
+            .map(filteredData => filteredData.division)
+        ),
+      ]);
     }
   }, [sector, segment]);
 

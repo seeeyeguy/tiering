@@ -10,6 +10,7 @@ from dsa_auth.decorators import tiering_admins_only, use_authentication
 from tiering.models.PIMIngestFilters import PIMIngestFilters
 from tiering.models.CRMTieringMapping import CRMTieringMapping
 from tiering.models.PMEOMDTieringMapping import PMEOMDTieringMapping
+from tiering.models.OrgDataDropdownOptions import OrgDataDropdownOptions
 from tiering.models.EnterpriseTiering import EnterpriseTiering
 from tiering.models.EnterprisePAMapping import EnterprisePAMapping
 from tiering.scripts.load_crm_tiering_mappings import (
@@ -119,6 +120,55 @@ def validate_duplicate_pmeo_mapping(request):
 
     except Exception as err:
         LOGGER.error("Error when validating PMEO Mapping: %s", err)
+        return HttpResponse(400)
+
+
+@csrf_exempt
+@use_authentication
+@tiering_admins_only
+def validate_duplicate_org_data(request):
+    """
+    View to determine any duplicate Org data rows.
+
+    Accepts:
+        * request dict(
+              orgdata_id (int): ID of current org data row.
+              sector (string): New sector for org data row.
+              division (string): New division for org data row.
+          )
+
+    Returns:
+        * if no duplicate org data row exists: HttpResponse(200)
+          if duplicate org data row exists: HttpResponse(400)
+
+    """
+
+    data = json.load(request)
+
+    try:
+
+        orgdata_id = data["orgdata_id"]
+        sector = data["sector"]
+        division = data["division"]
+        existing_org_data_row = ""
+
+        # Find mapping with matching pmeo value, excluding the current mapping itself
+        if orgdata_id:
+            existing_org_data_row = OrgDataDropdownOptions.objects.filter(
+                sector=sector, division=division
+            ).exclude(id=orgdata_id)
+        else:
+            existing_org_data_row = OrgDataDropdownOptions.objects.filter(
+                sector=sector, division=division
+            )
+
+        if existing_org_data_row:
+            return HttpResponse(400)
+
+        return HttpResponse(200)
+
+    except Exception as err:
+        LOGGER.error("Error when validating existing org data: %s", err)
         return HttpResponse(400)
 
 
