@@ -10,7 +10,9 @@ ENTERPRISE_SQL_FILE_PATH = "tiering/sql/tableau_enterprise_tiering_view.sql"
 
 
 def run():
-    """ Script to create/update the Tableau Tiering database view."""
+    """
+    Script to create/update the Tableau Tiering and Enterprise Tiering database views.
+    """
     try:
 
         # Open the SQL file and get the query
