@@ -487,8 +487,8 @@ export const upsertOrgData = (id, sector, division, deleteOrgData) => {
     .then(({ data }) => {
       return {
         id: data.id,
-        sector: data.sector,
-        division: data.division,
+        sector: data?.sector,
+        division: data?.division,
       };
     });
 };

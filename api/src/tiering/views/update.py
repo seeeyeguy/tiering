@@ -560,51 +560,73 @@ def upsert_org_data(request):
         if not (sector and division):
             return HttpResponse(status=400)
 
-        # Find org data row with matching sector and division, excluding the current
-        # org data row itself.
-        matching_orgdata_row = OrgDataDropdownOptions.objects.filter(
-            sector=sector, division=division
-        ).exclude(id=orgdata_id)
+        # Create a new org data row or update an existing row.
+        return add_or_update_org_data(orgdata_id, sector, division)
 
-        # Update existing org data row.
-        if orgdata_id:
-            # Check if there is an existing org data row with matching id.
-            existing_orgdata_row = OrgDataDropdownOptions.objects.filter(id=orgdata_id)
+    except (KeyError) as exc:
+        LOGGER.error("An error occurred when upserting a org data row: %s", exc)
+        return HttpResponse(status=400)
 
-            # Update existing org data row if no duplicate org data found.
-            if existing_orgdata_row.exists() and not matching_orgdata_row.exists():
-                existing_orgdata_row.update(sector=sector, division=division)
 
-                # Get newly updated org data.
-                updated_orgdata_row = OrgDataDropdownOptions.objects.get(id=orgdata_id)
+def add_or_update_org_data(orgdata_id, sector, division):
+    """
+    Create a new instance or update an existing row of org data in the db.
 
-                return JsonResponse(
-                    data={
-                        "id": updated_orgdata_row.id,
-                        "sector": updated_orgdata_row.sector,
-                        "division": updated_orgdata_row.division,
-                    }
-                )
+    Accepts:
+        * orgdata_id (int): ID of current org data row (For updating).
+        * sector (string): Sector for org data row.
+        * division (string): Division for org data row.
 
-        # Create new org data row.
-        if not matching_orgdata_row.exists():
-            new_orgdata = OrgDataDropdownOptions.objects.create(
-                sector=sector, division=division
-            )
+    Returns:
+        * dict(
+              "id": int,
+              "sector": string,
+              "division": string,
+          )
+    """
+
+    # Find org data row with matching sector and division, excluding the current
+    # org data row itself.
+    matching_orgdata_row = OrgDataDropdownOptions.objects.filter(
+        sector=sector, division=division
+    ).exclude(id=orgdata_id)
+
+    # Update existing org data row.
+    if orgdata_id:
+        # Check if there is an existing org data row with matching id.
+        existing_orgdata_row = OrgDataDropdownOptions.objects.filter(id=orgdata_id)
+
+        # Update existing org data row if no duplicate org data found.
+        if existing_orgdata_row.exists() and not matching_orgdata_row.exists():
+            existing_orgdata_row.update(sector=sector, division=division)
+
+            # Get newly updated org data.
+            updated_orgdata_row = OrgDataDropdownOptions.objects.get(id=orgdata_id)
 
             return JsonResponse(
                 data={
-                    "id": new_orgdata.id,
-                    "sector": new_orgdata.sector,
-                    "division": new_orgdata.division,
+                    "id": updated_orgdata_row.id,
+                    "sector": updated_orgdata_row.sector,
+                    "division": updated_orgdata_row.division,
                 }
             )
 
         return HttpResponse(status=400)
 
-    except KeyError as exc:
-        LOGGER.error("An error occurred when upserting a org data row: %s", exc)
-        return HttpResponse(status=400)
+    if not matching_orgdata_row.exists():
+        new_orgdata = OrgDataDropdownOptions.objects.create(
+            sector=sector, division=division
+        )
+
+        return JsonResponse(
+            data={
+                "id": new_orgdata.id,
+                "sector": new_orgdata.sector,
+                "division": new_orgdata.division,
+            }
+        )
+
+    return HttpResponse(status=400)
 
 
 @csrf_exempt
