@@ -280,7 +280,7 @@ const ProjectInfo = ({
         ),
       ]);
     }
-  }, [sector, segment]);
+  }, [sector, segment, orgData]);
 
   React.useEffect(() => {
     axios.get(API.TIERING.v1.GET_MODE).then(resp => {

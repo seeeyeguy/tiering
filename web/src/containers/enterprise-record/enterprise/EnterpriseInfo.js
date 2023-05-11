@@ -88,7 +88,7 @@ const EnterpriseInfo = ({
         ),
       ]);
     }
-  }, [sector, segment]);
+  }, [sector, segment, orgData]);
 
   return (
     <TitledBox
