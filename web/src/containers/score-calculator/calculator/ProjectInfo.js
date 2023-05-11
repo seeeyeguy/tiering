@@ -6,6 +6,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faSearch, faPlus, faTrashAlt } from "@fortawesome/free-solid-svg-icons";
 import axios from "axios";
 import { useGetPMEODataQuery, useGetCRMDataQuery } from "services/api";
+import { getOrgData } from "containers/admin/utils/api";
 import API from "utils/api";
 import WarningModal from "components/WarningModal";
 import {
@@ -18,7 +19,6 @@ import { Select, InputField, InfoField } from "components/StyledComponents";
 import { PROJECT_TYPE } from "containers/score-calculator/calculator/CostFields";
 import { isNonNil, makeSelectOptions } from "utils/fieldHelpers";
 import IsActiveToggle from "containers/score-calculator/calculator/IsActiveToggle";
-import SegmentSectorDivisionMapping from "containers/score-calculator/calculator/resources/segmentSectorDivisionMapping.json";
 import SelectProjectModal from "containers/score-calculator/calculator/SelectProjectModal";
 import CreateNewProjectModal from "containers/score-calculator/calculator/CreateNewProjectModal";
 import { GetIsAdmin } from "containers/api";
@@ -52,9 +52,7 @@ const TopRightHoverable = styled.div`
   }
 `;
 
-const segmentOptions = makeSelectOptions(
-  Object.keys(SegmentSectorDivisionMapping).sort()
-);
+const segmentOptions = [{ value: "SAS", label: "SAS" }];
 
 const ProjectInfo = ({
   project,
@@ -112,6 +110,7 @@ const ProjectInfo = ({
     { crm_id: opCrmID },
     { skip: !isNonNil(opCrmID), refetchOnMountOrArgChange: 30 }
   );
+  const [orgData, setOrgData] = React.useState([]);
   const [sectors, setSectors] = React.useState(/** @type {string[]} */ ([]));
   const [divisions, setDivisions] = React.useState([]);
 
@@ -244,6 +243,20 @@ const ProjectInfo = ({
   ]);
 
   React.useEffect(() => {
+    getOrgData().then(data => {
+      if (data) {
+        const orgData = Object.values(data).map(value => ({
+          id: value.id,
+          sector: value.sector,
+          division: value.division,
+        }));
+
+        setOrgData(m => [...m, ...orgData]);
+      }
+    });
+  }, []);
+
+  React.useEffect(() => {
     // Reset highlight state variables for when a new project
     // is loaded without reloading page.
     setIsSegmentHighlighted(false);
@@ -252,22 +265,22 @@ const ProjectInfo = ({
   }, [project]);
 
   React.useEffect(() => {
-    if (segment && SegmentSectorDivisionMapping[segment]) {
-      if (Object.keys(SegmentSectorDivisionMapping[segment]) !== sectors) {
-        setSectors(Object.keys(SegmentSectorDivisionMapping[segment]));
-      }
+    if (segment) {
+      setSectors([...new Set(orgData.map(data => data.sector))]);
     }
-    // eslint-disable-next-line
-  }, [segment]);
+  }, [segment, orgData]);
 
   React.useEffect(() => {
-    if (sector && SegmentSectorDivisionMapping[segment]) {
-      if (SegmentSectorDivisionMapping[segment][sector] !== divisions) {
-        setDivisions(SegmentSectorDivisionMapping[segment][sector]);
-      }
+    if (sector) {
+      setDivisions([
+        ...new Set(
+          orgData
+            .filter(data => data.sector === sector)
+            .map(filteredData => filteredData.division)
+        ),
+      ]);
     }
-    // eslint-disable-next-line
-  }, [sector, segment]);
+  }, [sector, segment, orgData]);
 
   React.useEffect(() => {
     axios.get(API.TIERING.v1.GET_MODE).then(resp => {

@@ -11,6 +11,7 @@ import CRMMapping from "containers/admin/crm-mapping/CRMMapping";
 import PMEOMDMapping from "containers/admin/pmeomd-mapping/PMEOMDMapping";
 import TierOverrideImport from "containers/admin/tier-override-import/TierOverrideImport";
 import EmailSettings from "containers/admin/email-settings/EmailSettings";
+import OrgDataTable from "containers/admin/org-data-table/OrgDataTable";
 
 const StyledPageBackground = styled(PageBackground)`
   background-color: var(--color-light-grey-light) !important;
@@ -132,6 +133,19 @@ export default function TieringLayout({ ...props }) {
             </Accordion.Title>
             <Accordion.Content active={activeIndex == 7}>
               <EmailSettings />
+            </Accordion.Content>
+
+            {/* Org Data Table */}
+            <Accordion.Title
+              active={activeIndex === 8}
+              index={8}
+              onClick={setActiveTab}
+            >
+              <Icon name="dropdown" />
+              Org Data
+            </Accordion.Title>
+            <Accordion.Content active={activeIndex == 8}>
+              <OrgDataTable />
             </Accordion.Content>
           </Accordion>
         </StyledPageBackground>

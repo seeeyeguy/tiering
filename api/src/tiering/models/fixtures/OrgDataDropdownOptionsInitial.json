@@ -1,0 +1,210 @@
+[
+    {
+        "model": "tiering.orgdatadropdownoptions",
+        "pk": 1,
+        "fields": {
+          "sector": "ADG",
+          "division": "Sonoma (SEO)"
+        }
+    },
+    {
+        "model": "tiering.orgdatadropdownoptions",
+        "pk": 2,
+        "fields": {
+          "sector": "ADG",
+          "division": "AS&T (AST)"
+        }
+    },
+    {
+        "model": "tiering.orgdatadropdownoptions",
+        "pk": 3,
+        "fields": {
+          "sector": "ADG",
+          "division": "ComCept (COM)"
+        }
+    },
+    {
+        "model": "tiering.orgdatadropdownoptions",
+        "pk": 4,
+        "fields": {
+          "sector": "Electronic Warfare",
+          "division": "Defensive Solutions"
+        }
+    },
+    {
+        "model": "tiering.orgdatadropdownoptions",
+        "pk": 5,
+        "fields": {
+          "sector": "Electronic Warfare",
+          "division": "Mission Solutions"
+        }
+    },
+    {
+        "model": "tiering.orgdatadropdownoptions",
+        "pk": 6,
+        "fields": {
+          "sector": "Electronic Warfare",
+          "division": "Surveillance Solutions"
+        }
+    },
+    {
+        "model": "tiering.orgdatadropdownoptions",
+        "pk": 7,
+        "fields": {
+          "sector": "Intelligence & Cyber",
+          "division": "CyTerra"
+        }
+    },
+    {
+        "model": "tiering.orgdatadropdownoptions",
+        "pk": 8,
+        "fields": {
+          "sector": "Intelligence & Cyber",
+          "division": "Intel & Cyber International"
+        }
+    },
+    {
+        "model": "tiering.orgdatadropdownoptions",
+        "pk": 9,
+        "fields": {
+          "sector": "Intelligence & Cyber",
+          "division": "Strategic Missions"
+        }
+    },
+    {
+        "model": "tiering.orgdatadropdownoptions",
+        "pk": 10,
+        "fields": {
+          "sector": "Intelligence & Cyber",
+          "division": "Tactical Missions"
+        }
+    },
+    {
+        "model": "tiering.orgdatadropdownoptions",
+        "pk": 11,
+        "fields": {
+          "sector": "Mission Avionics",
+          "division": "Applied Technologies (ATI)"
+        }
+    },
+    {
+        "model": "tiering.orgdatadropdownoptions",
+        "pk": 12,
+        "fields": {
+          "sector": "Mission Avionics",
+          "division": "Datron"
+        }
+    },
+    {
+        "model": "tiering.orgdatadropdownoptions",
+        "pk": 13,
+        "fields": {
+          "sector": "Mission Avionics",
+          "division": "EM / RF"
+        }
+    },
+    {
+        "model": "tiering.orgdatadropdownoptions",
+        "pk": 14,
+        "fields": {
+          "sector": "Mission Avionics",
+          "division": "F-35 Avionics"
+        }
+    },
+    {
+        "model": "tiering.orgdatadropdownoptions",
+        "pk": 15,
+        "fields": {
+          "sector": "Mission Avionics",
+          "division": "Military Displays"
+        }
+    },
+    {
+        "model": "tiering.orgdatadropdownoptions",
+        "pk": 16,
+        "fields": {
+          "sector": "Mission Avionics",
+          "division": "Military Avionics"
+        }
+    },
+    {
+        "model": "tiering.orgdatadropdownoptions",
+        "pk": 17,
+        "fields": {
+          "sector": "Mission Avionics",
+          "division": "Randtron"
+        }
+    },
+    {
+        "model": "tiering.orgdatadropdownoptions",
+        "pk": 18,
+        "fields": {
+          "sector": "Mission Avionics",
+          "division": "RSAT"
+        }
+    },
+    {
+        "model": "tiering.orgdatadropdownoptions",
+        "pk": 19,
+        "fields": {
+          "sector": "Mission Networks",
+          "division": "Managed Services (FTI)"
+        }
+    },
+    {
+        "model": "tiering.orgdatadropdownoptions",
+        "pk": 20,
+        "fields": {
+          "sector": "Mission Networks",
+          "division": "Surveillance & Automation (ADS-B)"
+        }
+    },
+    {
+        "model": "tiering.orgdatadropdownoptions",
+        "pk": 21,
+        "fields": {
+          "sector": "Space Systems",
+          "division": "Infrastructure & Electronics"
+        }
+    },
+    {
+        "model": "tiering.orgdatadropdownoptions",
+        "pk": 22,
+        "fields": {
+          "sector": "Space Systems",
+          "division": "ISR"
+        }
+    },
+    {
+        "model": "tiering.orgdatadropdownoptions",
+        "pk": 23,
+        "fields": {
+          "sector": "Space Systems",
+          "division": "Space Superiority"
+        }
+    },
+    {
+        "model": "tiering.orgdatadropdownoptions",
+        "pk": 24,
+        "fields": {
+          "sector": "Space Systems",
+          "division": "Space Warfighting"
+        }
+    },
+    {
+        "model": "tiering.orgdatadropdownoptions",
+        "pk": 25,
+        "fields": {
+          "sector": "Space Systems",
+          "division": "Spectral Solutions"
+        }
+    },
+    {
+        "model": "tiering.orgdatadropdownoptions",
+        "pk": 26,
+        "fields": {
+          "sector": "Space Systems",
+          "division": "Telemetry & RF Products"
+        }
+    }
+]

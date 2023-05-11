@@ -46,6 +46,7 @@ if [ "$RUN_SETUP_DJANGO" = "true" ]; then
     python manage.py loaddata tiering/models/fixtures/EnterprisePAMappingData.json
 
     python manage.py loaddata tiering/models/fixtures/PMEOMDTieringMapping.json
+    python manage.py loaddata tiering/models/fixtures/OrgDataDropdownOptionsInitial.json
 
 
     # Mark programs without PA inactive

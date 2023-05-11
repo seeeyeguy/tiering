@@ -24,6 +24,7 @@ from tiering.models.PIMIngestFilters import PIMIngestFilters
 from tiering.models.UsePIMIngestFilters import UsePIMIngestFilters
 from tiering.models.CRMTieringMapping import CRMTieringMapping
 from tiering.models.PMEOMDTieringMapping import PMEOMDTieringMapping
+from tiering.models.OrgDataDropdownOptions import OrgDataDropdownOptions
 from tiering.models.EmailSettings import EmailSettings
 from tiering.models.EnterpriseTiering import EnterpriseTiering
 from tiering.models.EnterprisePAMapping import EnterprisePAMapping
@@ -413,6 +414,32 @@ def get_pmeo_mappings(request):
     for pmeo_mapping in pmeo_mappings:
         pmeo_mapping_dict = model_to_dict(pmeo_mapping)
         ret.append(pmeo_mapping_dict)
+
+    return JsonResponse(data=ret, safe=False)
+
+
+@csrf_exempt
+@use_authentication
+@tiering_admins_only
+def get_org_data(request):
+    """
+    Get JSON representation of OrgDataDropdownOptions table contents.
+
+    Accepts: N/A
+
+    Returns:
+        * dict(data: list(OrgDataDropdownOptions dict))
+    """
+
+    ret = []
+
+    # Get all PMEO Mappings from the database
+    org_data = OrgDataDropdownOptions.objects.order_by("sector").all()
+
+    # Convert django model to dictionary
+    for sector_division_pair in org_data:
+        org_data_dict = model_to_dict(sector_division_pair)
+        ret.append(org_data_dict)
 
     return JsonResponse(data=ret, safe=False)
 

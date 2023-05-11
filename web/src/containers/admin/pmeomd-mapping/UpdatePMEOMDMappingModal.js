@@ -90,7 +90,10 @@ export function UpdatePMEOMDMappingModal({
               onClick={buttonCancelAction}
             />
           </ModalHeader>
-          <section className="modal-card-body has-text-centered">
+          <section
+            className="modal-card-body has-text-centered"
+            style={{ height: "17.5rem" }}
+          >
             <b>
               <TextEmphasis>Warning</TextEmphasis>
             </b>
