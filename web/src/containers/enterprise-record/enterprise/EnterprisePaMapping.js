@@ -260,12 +260,13 @@ const EnterprisePaMapping = ({ etrNumber, etrIsActive }) => {
     }
     return mappings.map((mapping, i) => {
       return (
-        <tr key={i}>
+        <tr id={`etrpamapping_table_row_${i}`} key={i}>
           <td>{mapping.paNumber}</td>
           <td>{mapping.programName}</td>
           <td>{mapping.programInTiering ? "Yes" : "No"}</td>
           <td>
             <StyledButton
+              id={`etrpamapping_table_row_${i}_update_button`}
               className="button is-small"
               onClick={() => {
                 setRenderUpdateModal(true);
@@ -277,6 +278,7 @@ const EnterprisePaMapping = ({ etrNumber, etrIsActive }) => {
             </StyledButton>
             <span> </span>
             <StyledButton
+              id={`etrpamapping_table_row_${i}_delete_button`}
               className="button is-small is-danger"
               onClick={() => {
                 setRenderDeleteModal(true);
@@ -288,6 +290,7 @@ const EnterprisePaMapping = ({ etrNumber, etrIsActive }) => {
             </StyledButton>
             {renderUpdateModal && (
               <UpdateEtrPaMappingModal
+                id={`etrpamapping_table_row_${i}_update_modal`}
                 mappingId={mapping.id}
                 etrNumber={mapping.etrNumber}
                 paNumber={mapping.paNumber}
@@ -320,9 +323,10 @@ const EnterprisePaMapping = ({ etrNumber, etrIsActive }) => {
             )}
             {renderDeleteModal && (
               <WarningModal
+                id={`etrpamapping_table_row_${i}_delete_modal`}
                 toDelete={mapping.programName || ""}
                 warningText="Confirm ETR PA Mapping Deletion"
-                visible={deleteIndex == i}
+                visible={deleteIndex === i}
                 deleteAction={() => {
                   deleteEtrPaMapping(
                     mapping.id,
@@ -347,7 +351,7 @@ const EnterprisePaMapping = ({ etrNumber, etrIsActive }) => {
 
   const renderTable = etrNumber => {
     return (
-      <SelectTable>
+      <SelectTable id="etrpamapping_table">
         <thead>
           <tr>
             <th>PA Number</th>
@@ -390,7 +394,8 @@ const EnterprisePaMapping = ({ etrNumber, etrIsActive }) => {
         </Column>
         <EqualColumns>
           <InputField
-            title={"PA Number"}
+            id="etrpamapping_pa_number"
+            title="PA Number"
             value={paNumber}
             onChange={e => {
               setPaNumber(e.target.value.toUpperCase());
@@ -400,6 +405,7 @@ const EnterprisePaMapping = ({ etrNumber, etrIsActive }) => {
             disabled={!userIsAdmin || !etrNumber || !etrIsActive}
           />
           <InputField
+            id="etrpamapping_program_name"
             title="Program Name"
             value={programName || pmeoData?.project_name || ""}
             onChange={e => {
@@ -421,14 +427,16 @@ const EnterprisePaMapping = ({ etrNumber, etrIsActive }) => {
             }
           />
           <InputField
+            id="etrpamapping_program_in_tiering"
             title="Program in Tiering"
             value={programInTiering ? "Yes" : "No"}
-            placeholder={"Generated from PA Number"}
+            placeholder="Generated from PA Number"
             disabled
           />
         </EqualColumns>
         {errorText ? <b>{errorText}</b> : null}
         <DownloadButton
+          id="etrpamapping_add_etr_pa_mapping_button"
           title="Add ETR PA Mapping"
           onClick={() => {
             addEtrPaMapping();
