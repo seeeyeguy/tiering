@@ -419,8 +419,6 @@ def get_pmeo_mappings(request):
 
 
 @csrf_exempt
-@use_authentication
-@tiering_admins_only
 def get_org_data(request):
     """
     Get JSON representation of OrgDataDropdownOptions table contents.
