@@ -48,7 +48,6 @@ const SelectEnterpriseModal = ({
   buttonCancelAction,
   switchToCreateAction,
   setEnterpriseRecord,
-  etrLastEditedTime,
 }) => {
   const [searchType, setSearchType] = React.useState("etr_number");
   const [searchTerm, setSearchTerm] = React.useState("");
@@ -57,11 +56,13 @@ const SelectEnterpriseModal = ({
   const [nResults, setNResults] = React.useState(0);
 
   React.useEffect(() => {
-    API.searchEnterpriseRecords(query).then(data => {
-      setResults(data.records);
-      setNResults(data.nResults);
-    });
-  }, [etrLastEditedTime]);
+    if (visible) {
+      API.searchEnterpriseRecords(query).then(data => {
+        setResults(data.records);
+        setNResults(data.nResults);
+      });
+    }
+  }, [visible]);
 
   const searchRecords = () => {
     API.searchEnterpriseRecords(query)

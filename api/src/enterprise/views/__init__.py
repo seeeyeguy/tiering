@@ -1,0 +1,1 @@
+from enterprise.views.update import delete_enterprise_record

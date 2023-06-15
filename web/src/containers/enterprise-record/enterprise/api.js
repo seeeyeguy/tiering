@@ -90,3 +90,10 @@ export const upsertEtrPaMapping = (
       };
     });
 };
+
+export const deleteEtrRecord = (id) => {
+  return axios
+    .post(API.ENTERPRISE.v1.DELETE_ENTERPRISE_RECORD, {
+      etr_id: id,
+    })
+};
