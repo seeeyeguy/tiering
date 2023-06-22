@@ -37,16 +37,15 @@ def delete_enterprise_record(request):
             etr_number=record.etr_number
         )
 
+        # Delete existing mappings from the database.
         for mapping in etr_pa_mappings_in_record:
-            # Delete existing mapping from the database.
-            if mapping.id:
-                EnterprisePAMapping.objects.filter(id=mapping.id).delete()
+            EnterprisePAMapping.objects.filter(id=mapping.id).delete()
 
-                # Update the override tier of program with corresponding PA Number and
-                # whether or not it is associated with an etr if it exists in program
-                # Tiering.
-                if mapping.program_in_tiering:
-                    update_tiering_program(mapping.pa_number, None, None)
+            # Update the override tier of program with corresponding PA Number and
+            # whether or not it is associated with an etr if it exists in program
+            # Tiering.
+            if mapping.program_in_tiering:
+                update_tiering_program(mapping.pa_number, None, None)
 
         record.delete()
 
