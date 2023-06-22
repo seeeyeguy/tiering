@@ -222,10 +222,9 @@ const Calculator = ({ project_id }) => {
             project={state.id}
             projectName={state.proj_description}
             forceCreateNew={forceCreateNew}
-            initializeNewProject={(name, pa, type, crm) => {
+            initializeNewProject={(pa, type, crm) => {
               // Clear state, set new values, and apply defaults
               const newState = createState({
-                proj_description: name,
                 pa_number: pa,
                 opportunity_id: crm,
                 project_type: type,
@@ -385,10 +384,9 @@ const Calculator = ({ project_id }) => {
           setPaSaveSuccess(true);
           setCrmSaveSuccess(true);
         }}
-        initializeNewProject={(name, pa, type, crm) => {
+        initializeNewProject={(pa, type, crm) => {
           // Clear state, set new values, and apply defaults
           const newState = createState({
-            proj_description: name,
             pa_number: pa,
             opportunity_id: crm,
             project_type: type,

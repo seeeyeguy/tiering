@@ -1,7 +1,7 @@
 import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
-import CreateNewProjectModal from "../CreateNewProjectModal";
-import { PROJECT_TYPE } from "../CostFields";
+import CreateNewProjectModal from "containers/score-calculator/calculator/CreateNewProjectModal.js";
+import { PROJECT_TYPE } from "containers/score-calculator/calculator/CostFields.js";
 
 test("render correct input fields in create new project modal, depending on the project type", async () => {
   // Start with Proposal
@@ -12,7 +12,6 @@ test("render correct input fields in create new project modal, depending on the 
 
 test("renders correct input fields for program", () => {
   render(<CreateNewProjectModal projectType={PROJECT_TYPE.PROGRAM} />);
-  expect(screen.getAllByTestId("create_project_modal_project_name")).toHaveLength(1);
   expect(screen.getAllByTestId("create_project_modal_pa_number")).toHaveLength(1);
 });
 

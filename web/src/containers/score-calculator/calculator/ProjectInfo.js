@@ -367,14 +367,14 @@ const ProjectInfo = ({
             title="Project Name"
             hoverText={TIP.projectNameToolTip}
             className={
-              project && projectType !== PROJECT_TYPE.PROPOSAL && !projectName
+              projectType !== PROJECT_TYPE.PROPOSAL && !projectName
                 ? "is-invalid"
                 : ""
             }
             value={projectName || ""}
             onChange={onFieldChange("proj_description")}
             debounce
-            disabled={!(project || forceCreateNew)}
+            disabled={!(project || forceCreateNew) || isNonNil(pmeoData?.proj_description)}
             data-testid="projectinfo_project_name"
           />
           {userIsAdmin ? (

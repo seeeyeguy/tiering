@@ -153,9 +153,11 @@ export const searchProjects = query => {
     .then(tagValue(`Search results for ${JSON.stringify(query)}`));
 };
 
-export const validatePartialProject = state => {
+export const validatePartialProject = paNumber => {
   return axios
-    .post(API.SCORE_CALCULATOR.v1.VALIDATE_PARTIAL_PROJECT, state)
+    .post(API.SCORE_CALCULATOR.v1.VALIDATE_PARTIAL_PROJECT, {
+      pa_number: paNumber,
+    })
     .then(tagValue("validatePartialProject"))
     .catch(err => {
       console.log(err.response);

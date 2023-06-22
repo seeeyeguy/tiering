@@ -12,7 +12,7 @@ const PMEOKeyMap = {
   segment: "segment",
   sector: "sector",
   division: "division",
-  ProjectName: "project_name",
+  ProjectName: "proj_description",
 };
 
 const CRMKeyMap = {
@@ -44,7 +44,7 @@ const CRMKeyMap = {
  *   segment: string;
  *   sector: string;
  *   division: string;
- *   project_name: string;
+ *   project_description: string;
  * }>}
  */
 export function pmeoDataTransform(result) {
