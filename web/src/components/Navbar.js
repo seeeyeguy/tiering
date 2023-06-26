@@ -242,10 +242,10 @@ const Navbar = ({ user, linkLogout }) => {
           </NavBarItem>
           <NavBarItem
             navBarBurger={navBar.hamburger}
-            url="/change-tracking"
-            key="ChangeTracking"
+            url="/reports"
+            key="Reports"
           >
-            <Styled.NavLink>Change Tracking</Styled.NavLink>
+            <Styled.NavLink>Reports</Styled.NavLink>
           </NavBarItem>
 
           {userIsAdmin ? (

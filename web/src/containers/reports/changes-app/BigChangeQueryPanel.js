@@ -5,14 +5,14 @@ import { faChevronUp } from "@fortawesome/free-solid-svg-icons";
 
 import { TitledBox } from "@pmo-common/react-components";
 
-import DateRangePicker from "../../../components/DateRangePicker";
-import SelectQueryType from "./SelectQueryType";
-import SelectSource from "./SelectSource";
-import DownloadButton from "./DownloadButton";
-import ResultsTable from "./ResultsTable";
+import DateRangePicker from "components/DateRangePicker.js";
+import SelectQueryType from "containers/reports/changes-app/SelectQueryType.js";
+import SelectSource from "containers/reports/changes-app/SelectSource";
+import DownloadButton from "containers/reports/changes-app/DownloadButton";
+import ResultsTable from "containers/reports/changes-app/ResultsTable";
 
 const TallTitledBox = styled(TitledBox)`
-  min-height: 50rem;
+  min-height: 52.5rem;
   display: flex;
   flex-direction: column;
   flex-grow: 1;
@@ -87,9 +87,7 @@ const BigChangeQueryPanel = ({
           status={buttonStatus}
           downloadButtonOnClick={downloadButtonOnClick}
         />
-        <LeftEdgeWrapper>
-          Records: {records}
-        </LeftEdgeWrapper>
+        <LeftEdgeWrapper>Records: {records}</LeftEdgeWrapper>
         <RightEdgeWrapper onClick={onChevronClick}>
           Go to Side-by-Side Diff View &nbsp;
           <FontAwesomeIcon icon={faChevronUp} />

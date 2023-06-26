@@ -20,7 +20,7 @@ import MainLayout from "components/MainLayout";
 import LoginScreen from "components/LoginScreen";
 import ScoreCalculator from "containers/score-calculator";
 import EnterpriseRecord from "containers/enterprise-record";
-import ChangeTracking from "containers/change-tracking";
+import ChangeTracking from "containers/reports";
 import EmailLog from "containers/admin";
 
 // Based on preliminary research, it seems like we need to use <BrowserRouter>
@@ -260,7 +260,7 @@ function App() {
             }}
           />
           <Route
-            path="/change-tracking/:mode"
+            path="/reports/:mode"
             render={props => {
               return (
                 <MainLayout
@@ -273,7 +273,7 @@ function App() {
             }}
           />
           <Route
-            path="/change-tracking"
+            path="/reports"
             render={() => {
               return (
                 <MainLayout

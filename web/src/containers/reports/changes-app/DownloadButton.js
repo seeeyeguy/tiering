@@ -1,13 +1,8 @@
 import React from "react";
 
-import Button from "../../../components/Button";
-import { useChangeQuery } from "./context";
-import * as API from "./api";
+import Button from "components/Button.js";
 
 const DownloadButton = ({ status, downloadButtonOnClick }) => {
-  const [state, setState] = useChangeQuery();
-  const { startDate, endDate, queryType } = state;
-
   return (
     <Button
       status={status}
