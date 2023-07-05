@@ -132,19 +132,21 @@ const Calculator = ({ project_id }) => {
   const saveAsNewTiering = async () => {
     setSaveBtnStatus(BUTTON_STATE.PROCESSING);
     try {
-      const result = await mutations.saveAsNewTiering({
-        ...state,
-        ...tiering,
-        project,
-        last_edited_by: user,
-      });
-      if (result.data) {
-        if (result.data.status === 400) {
+      const result = await mutations
+        .saveAsNewTiering({
+          ...state,
+          ...tiering,
+          project,
+          last_edited_by: user,
+        })
+        .unwrap();
+      if (result.status) {
+        if (result.status === 400) {
           setSaveBtnStatus(BUTTON_STATE.PROCESS_FAILED);
           setSaveNewProjectModalVisible(true);
-          if (result.data.exists === "pa") {
+          if (result.exists === "pa") {
             setPaSaveSuccess(false);
-          } else if (result.data.exists === "crm") {
+          } else if (result.exists === "crm") {
             setCrmSaveSuccess(false);
           }
         }
