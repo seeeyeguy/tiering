@@ -51,7 +51,6 @@ const EnterpriseInfo = ({
   etrName,
   initializeNewEtr,
   loadExistingEtr,
-  etrLastEditedTime,
   etrOnChange,
   etrIsActive,
   setEtrIsActive,
@@ -68,11 +67,13 @@ const EnterpriseInfo = ({
   showSaveReminder,
   setShowSaveReminder,
   onEtrFieldChange,
+  setDisableSaveAfterDelete,
 }) => {
   const [orgData, setOrgData] = React.useState([]);
   const [sectors, setSectors] = React.useState(/** @type {string[]} */ ([]));
   const [divisions, setDivisions] = React.useState([]);
   const [deleteModalVisible, setDeleteModalVisible] = React.useState(false);
+  const [etrDeleted, setEtrDeleted] = React.useState(false);
 
   React.useEffect(() => {
     getOrgData().then(data => {
@@ -134,6 +135,8 @@ const EnterpriseInfo = ({
         buttonCancelAction={() => setSearchEtrModalVisible(false)}
         switchToCreateAction={toggleVisibleModals}
         setEnterpriseRecord={etrOnChange}
+        setEtrDeleted={setEtrDeleted}
+        setDisableSaveAfterDelete={setDisableSaveAfterDelete}
       />
       {/* New Enterprise Record Modal */}
       <CreateNewEnterpriseModal
@@ -145,6 +148,8 @@ const EnterpriseInfo = ({
         initializeNewEtr={initializeNewEtr}
         loadExistingEtr={loadExistingEtr}
         switchToSearchAction={toggleVisibleModals}
+        setEtrDeleted={setEtrDeleted}
+        setDisableSaveAfterDelete={setDisableSaveAfterDelete}
       />
       {/* Rest of page/original component */}
       <div className="columns is-mobile">
@@ -165,9 +170,9 @@ const EnterpriseInfo = ({
               id="enterpriseinfo_delete_button"
               className="button is-inverted is-danger"
               onClick={() => {
-                setDeleteModalVisible(true)
+                setDeleteModalVisible(true);
               }}
-              disabled={!etrId}
+              disabled={!etrId || etrDeleted}
               tabIndex="-1"
               data-testid="enterpriseinfo_delete_button"
             >
@@ -183,9 +188,12 @@ const EnterpriseInfo = ({
             warningText="Really Delete Enterprise Record?"
             visible={deleteModalVisible}
             deleteAction={() => {
+              setEtrIsActive(false);
+              setEtrDeleted(true);
+              setDisableSaveAfterDelete(true);
               API.deleteEtrRecord(etrId)
                 .then(() => setDeleteModalVisible(false))
-                .then(() => setSearchEtrModalVisible(true))
+                .then(() => setSearchEtrModalVisible(true));
             }}
             buttonCancelAction={() => setDeleteModalVisible(false)}
             data-testid="enterpriseinfo_delete_modal"
@@ -199,6 +207,7 @@ const EnterpriseInfo = ({
             userIsAdmin={userIsAdmin}
             showSaveReminder={showSaveReminder}
             setShowSaveReminder={setShowSaveReminder}
+            disableAfterDelete={etrDeleted}
           />
         </div>
       </div>

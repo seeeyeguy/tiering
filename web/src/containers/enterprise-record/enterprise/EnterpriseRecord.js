@@ -37,6 +37,7 @@ const EnterpriseRecord = ({ etr_id }) => {
   const [etrSaveSuccess, setEtrSaveSuccess] = useState(true);
   const [userIsAdmin, setUserIsAdmin] = React.useState(false);
   const [_mode, setMode] = React.useState(null);
+  const [disableSaveAfterDelete, setDisableSaveAfterDelete] = React.useState(false);
 
   // Update the URL when the enterprise record changes.
   useEffect(() => {
@@ -228,6 +229,7 @@ const EnterpriseRecord = ({ etr_id }) => {
             showSaveReminder={showSaveReminder}
             setShowSaveReminder={setShowSaveReminder}
             onEtrFieldChange={onEtrFieldChange}
+            setDisableSaveAfterDelete={setDisableSaveAfterDelete}
           />
           <EnterpriseTier
             etrTier={state.etr_tier}
@@ -287,7 +289,7 @@ const EnterpriseRecord = ({ etr_id }) => {
       <Button
         id="etr_save_button"
         style={{ fontSize: "1.3em" }}
-        disabled={isSaveDisabled()}
+        disabled={isSaveDisabled() || disableSaveAfterDelete}
         onClick={() => {
           onSaveClicked();
           setShowSaveReminder(false);

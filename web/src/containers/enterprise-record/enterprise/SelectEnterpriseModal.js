@@ -48,6 +48,8 @@ const SelectEnterpriseModal = ({
   buttonCancelAction,
   switchToCreateAction,
   setEnterpriseRecord,
+  setEtrDeleted,
+  setDisableSaveAfterDelete,
 }) => {
   const [searchType, setSearchType] = React.useState("etr_number");
   const [searchTerm, setSearchTerm] = React.useState("");
@@ -170,6 +172,8 @@ const SelectEnterpriseModal = ({
                     role="row"
                     onClick={() => {
                       setEnterpriseRecord(row.id);
+                      setEtrDeleted(false);
+                      setDisableSaveAfterDelete(false);
                       buttonCancelAction();
                     }}
                   >

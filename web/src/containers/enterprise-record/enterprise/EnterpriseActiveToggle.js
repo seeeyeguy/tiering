@@ -9,6 +9,7 @@ const EnterpriseActiveToggle = ({
   userIsAdmin,
   showSaveReminder,
   setShowSaveReminder,
+  disableAfterDelete,
 }) => {
   const [renderToggleModal, setRenderToggleModal] = React.useState(false);
 
@@ -22,7 +23,7 @@ const EnterpriseActiveToggle = ({
           onClick={() => {
             setRenderToggleModal(true);
           }}
-          disabled={!userIsAdmin}
+          disabled={!userIsAdmin || disableAfterDelete}
         >
           <span>{etrIsActive ? "Active" : "Inactive"}</span>
         </button>
