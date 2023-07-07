@@ -1,11 +1,10 @@
 import React, { useState } from "react";
-import moment from "moment";
 
-import BigChangeQueryPanel from "./BigChangeQueryPanel";
-import SmallChangeQueryPanel from "./SmallChangeQueryPanel";
-import { useChangeQuery } from "./context";
-import { BUTTON_STATE } from "../../../components/Button";
-import * as API from "./api";
+import BigChangeQueryPanel from "containers/reports/changes-app/BigChangeQueryPanel.js";
+import SmallChangeQueryPanel from "containers/reports/changes-app/SmallChangeQueryPanel.js";
+import { useChangeQuery } from "containers/reports/changes-app/context.js";
+import * as API from "containers/reports/utils/api.js";
+import { BUTTON_STATE } from "components/Button.js";
 
 const sleep = ms => {
   return new Promise(resolve => setTimeout(resolve, ms));
@@ -35,16 +34,12 @@ const ChangeAppRoot = ({ mode }) => {
   };
 
   const setRevisions = revisions => {
-    console.log(
-      `Setting revisions! Got ${Object.keys(revisions).length} results!`
-    );
+    console.log(`Setting revisions! Got ${Object.keys(revisions).length} results!`);
     setState({ ...state, revisions: revisions });
   };
 
   const setRecords = records => {
-    console.log(
-       `Setting number of records! Got ${records} records!`
-    );
+    console.log(`Setting number of records! Got ${records} records!`);
     setState({ ...state, records: records });
   };
 
@@ -77,20 +72,19 @@ const ChangeAppRoot = ({ mode }) => {
 
   React.useEffect(() => {
     console.log("Setting the number of records!");
-    const records = Object.keys(revisions).map(function(key) {
-      return revisions[key].length
-    }).reduce(function (acc, length) {return acc + length;}, 0);
+    const records = Object.keys(revisions)
+      .map(function(key) {
+        return revisions[key].length;
+      })
+      .reduce(function(acc, length) {
+        return acc + length;
+      }, 0);
     setRecords(records);
   }, [revisions]);
 
   const downloadButtonOnClick = async () => {
     setButtonStatus(BUTTON_STATE.PROCESSING);
-    await API.getQueryExport(
-      startDate,
-      endDate,
-      queryType === "ONLY_NEW",
-      source
-    );
+    await API.getQueryExport(startDate, endDate, queryType === "ONLY_NEW", source);
     setButtonStatus(BUTTON_STATE.DOWNLOAD_COMPLETE);
     await sleep(2000);
     setButtonStatus(BUTTON_STATE.STANDBY);
@@ -112,12 +106,6 @@ const ChangeAppRoot = ({ mode }) => {
           setQueryType={setQueryType}
           revisionsLoading={revisionsLoading}
           onChevronClick={() => {
-            // eslint-disable-next-line no-restricted-globals
-            history.pushState(
-              { mode: "diff-view" },
-              "Tiering",
-              `/change-tracking/diff-view`
-            );
             setPageIsBig(false);
           }}
           buttonStatus={buttonStatus}
@@ -136,12 +124,6 @@ const ChangeAppRoot = ({ mode }) => {
           setQueryType={setQueryType}
           revisionsLoading={revisionsLoading}
           onChevronClick={() => {
-            // eslint-disable-next-line no-restricted-globals
-            history.pushState(
-              { mode: "table-view" },
-              "Tiering",
-              `/change-tracking/table-view`
-            );
             setPageIsBig(true);
           }}
           buttonStatus={buttonStatus}

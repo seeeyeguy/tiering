@@ -6,7 +6,6 @@ import { PageBackground } from "@pmo-common/react-components";
 import EmailLogViewer from "containers/admin/email-log/EmailLogViewer";
 import IngestInformation from "containers/admin/ingest-information/IngestInformation";
 import PursuitPriority from "containers/admin/pursuit-priority/PursuitPriority";
-import TieringExports from "containers/admin/tiering-exports/TieringExports";
 import CRMMapping from "containers/admin/crm-mapping/CRMMapping";
 import PMEOMDMapping from "containers/admin/pmeomd-mapping/PMEOMDMapping";
 import TierOverrideImport from "containers/admin/tier-override-import/TierOverrideImport";
@@ -31,17 +30,17 @@ export default function TieringLayout({ ...props }) {
       <div>
         <StyledPageBackground className="box no-box-shadow">
           <Accordion fluid styled>
-            {/* Tiering Exports */}
+            {/* Org Data Table */}
             <Accordion.Title
               active={activeIndex === 0}
               index={0}
               onClick={setActiveTab}
             >
               <Icon name="dropdown" />
-              Tiering Exports
+              Org Data
             </Accordion.Title>
             <Accordion.Content active={activeIndex === 0}>
-              <TieringExports />
+              <OrgDataTable />
             </Accordion.Content>
 
             {/* Email Log */}
@@ -133,19 +132,6 @@ export default function TieringLayout({ ...props }) {
             </Accordion.Title>
             <Accordion.Content active={activeIndex == 7}>
               <EmailSettings />
-            </Accordion.Content>
-
-            {/* Org Data Table */}
-            <Accordion.Title
-              active={activeIndex === 8}
-              index={8}
-              onClick={setActiveTab}
-            >
-              <Icon name="dropdown" />
-              Org Data
-            </Accordion.Title>
-            <Accordion.Content active={activeIndex == 8}>
-              <OrgDataTable />
             </Accordion.Content>
           </Accordion>
         </StyledPageBackground>

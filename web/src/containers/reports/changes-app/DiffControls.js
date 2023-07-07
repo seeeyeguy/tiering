@@ -1,7 +1,7 @@
 import React from "react";
 import { EqualColumns } from "@pmo-common/react-components";
 
-import { Select } from "../../../components/StyledComponents";
+import { Select } from "components/StyledComponents.js";
 
 const DiffControls = ({
   programs,
@@ -19,9 +19,7 @@ const DiffControls = ({
         title="Select Program"
         options={programs.map(opt => ({ label: opt, value: opt }))}
         value={
-          selectedProgram
-            ? { label: selectedProgram, value: selectedProgram }
-            : null
+          selectedProgram ? { label: selectedProgram, value: selectedProgram } : null
         }
         onChange={opt => setSelectedProgram(opt.value)}
         isClearable={false}
@@ -34,9 +32,7 @@ const DiffControls = ({
             : []
         }
         value={
-          leftRevision
-            ? { label: leftRevision.comment, value: leftRevision }
-            : null
+          leftRevision ? { label: leftRevision.comment, value: leftRevision } : null
         }
         onChange={opt => setLeftRevision(opt.value)}
         isClearable={false}
@@ -49,9 +45,7 @@ const DiffControls = ({
             : []
         }
         value={
-          rightRevision
-            ? { label: rightRevision.comment, value: rightRevision }
-            : null
+          rightRevision ? { label: rightRevision.comment, value: rightRevision } : null
         }
         onChange={opt => setRightRevision(opt.value)}
         isClearable={false}

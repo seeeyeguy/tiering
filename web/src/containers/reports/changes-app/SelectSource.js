@@ -1,5 +1,5 @@
 import React from "react";
-import { Select } from "../../../components/StyledComponents";
+import { Select } from "components/StyledComponents.js";
 
 const SelectSource = ({ source, setSource }) => {
   return (

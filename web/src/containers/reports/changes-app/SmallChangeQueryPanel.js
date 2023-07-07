@@ -4,16 +4,16 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faChevronDown } from "@fortawesome/free-solid-svg-icons";
 import { TitledBox } from "@pmo-common/react-components";
 
-import DateRangePicker from "../../../components/DateRangePicker";
-import SelectQueryType from "./SelectQueryType";
-import SelectSource from "./SelectSource";
-import DownloadButton from "./DownloadButton";
-import DiffControls from "./DiffControls";
-import DiffView from "./DiffView";
-import * as API from "./api";
+import DateRangePicker from "components/DateRangePicker.js";
+import SelectQueryType from "containers/reports/changes-app/SelectQueryType.js";
+import SelectSource from "containers/reports/changes-app/SelectSource";
+import DownloadButton from "containers/reports/changes-app/DownloadButton";
+import DiffControls from "containers/reports/changes-app/DiffControls.js";
+import DiffView from "containers/reports/changes-app/DiffView";
+import * as API from "containers/reports/utils/api.js";
 
 const ShortTitledBox = styled(TitledBox)`
-  height: 22.5rem;
+  height: 25rem;
   display: flex;
   flex-direction: column;
   flex-grow: 1;

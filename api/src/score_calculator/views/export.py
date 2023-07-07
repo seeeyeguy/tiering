@@ -14,8 +14,8 @@ from django_rq import job as job_decorator
 from reversion.models import Version
 
 from dsa_auth.decorators import (
-    tiering_users_only,
     use_authentication,
+    tiering_users_only,
     tiering_admins_only,
 )
 from score_calculator.utils.revisions import query_changes_in_daterange
@@ -261,7 +261,7 @@ def get_query_export(request):
 
 @csrf_exempt
 @use_authentication
-@tiering_users_only
+@tiering_admins_only
 def get_email_log_export(request):
     """Generate a file download of the specified email log query"""
 
@@ -334,7 +334,7 @@ def get_email_log_export(request):
 
 @csrf_exempt
 @use_authentication
-@tiering_admins_only
+@tiering_users_only
 def get_missing_pm_export(request):
     """Generate a file download for missing program managers or contracts manager"""
 
@@ -381,7 +381,7 @@ def refresh_complete_tiering_table_report_wrapper():
 
 @csrf_exempt
 @use_authentication
-@tiering_admins_only
+@tiering_users_only
 def refresh_complete_tiering_table_report(request):
     """
     Schedule job refresh the complete tiering table report
@@ -412,7 +412,7 @@ def refresh_complete_tiering_table_report(request):
 
 @csrf_exempt
 @use_authentication
-@tiering_admins_only
+@tiering_users_only
 def export_complete_project_table_plus_people(request):
     """
     Export data dump of Tiering table + Contract/Program/Finance Managers.
@@ -443,7 +443,7 @@ def export_complete_project_table_plus_people(request):
 
 @csrf_exempt
 @use_authentication
-@tiering_admins_only
+@tiering_users_only
 def export_enterprise_tiering_table(request):
     """Export data dump of Enterprise Tiering Records."""
 
@@ -465,7 +465,7 @@ def export_enterprise_tiering_table(request):
 
 @csrf_exempt
 @use_authentication
-@tiering_admins_only
+@tiering_users_only
 def export_summarized_project_table(request):
     """
     Generate paired down export of Tiering table for active Programs only with fewer
