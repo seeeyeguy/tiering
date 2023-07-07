@@ -49,7 +49,6 @@ const CreateNewProjectModal = ({
   loadExistingProject,
   switchToSearchAction,
 }) => {
-  const [projectName, setProjectName] = React.useState("");
   const [paNumber, setPaNumber] = React.useState("");
   const [crmId, setCrmId] = React.useState("");
   const [createClickable, setCreateClickable] = React.useState(false);
@@ -58,7 +57,6 @@ const CreateNewProjectModal = ({
   const [modalProjectType, setModalProjectType] = React.useState(projectType);
 
   function resetModalFields() {
-    setProjectName("");
     setPaNumber("");
     setCrmId("");
   }
@@ -71,8 +69,8 @@ const CreateNewProjectModal = ({
     }
   }, []);
 
-  // Function to set error messages for when paNumber, projectName,
-  // or crmId is null or an empty string so we don't hit the endpoint.
+  // Function to set error messages for when paNumber or crmId is null or an empty
+  // string so we don't hit the endpoint.
   // Also checks if current PA Number or CRM ID already exist when saving.
   function checkForEmptyOrExistingFields() {
     let retVal = false;
@@ -97,9 +95,9 @@ const CreateNewProjectModal = ({
       retVal = true;
     } else if (
       modalProjectType === PROJECT_TYPE.PROGRAM &&
-      (!paNumber || !projectName || paNumber.trim() === "" || projectName.trim() === "")
+      (!paNumber || paNumber.trim() === "")
     ) {
-      setWarningText("Error: Neither name nor PA may be blank!");
+      setWarningText("Error: PA Number cannot be blank!");
       setShowRedirectButton(false);
       retVal = true;
     } else if (
@@ -143,10 +141,7 @@ const CreateNewProjectModal = ({
               setWarningText(`Error: ${resp.data}`);
             }
           })
-        : API.validatePartialProject({
-            proj_description: projectName,
-            pa_number: paNumber,
-          }).then(resp => {
+        : API.validatePartialProject(paNumber).then(resp => {
             setShowRedirectButton(false);
             if (resp.status === 200) {
               setCreateClickable(true);
@@ -168,7 +163,7 @@ const CreateNewProjectModal = ({
             }
           })
       : setCreateClickable(false);
-  }, [projectName, paNumber, crmId, modalProjectType, paSaveSuccess, crmSaveSuccess]);
+  }, [paNumber, crmId, modalProjectType, paSaveSuccess, crmSaveSuccess]);
 
   return (
     <div className={`modal ${visible ? "is-active" : ""}`}>
@@ -226,14 +221,6 @@ const CreateNewProjectModal = ({
               className="column"
               style={{ paddingLeft: 0, paddingTop: 0, paddingRight: 0 }}
             >
-              <InputField
-                id="createprojectmodal_project_name"
-                title="Project Name"
-                value={projectName}
-                onChange={e => setProjectName(e.target.value)}
-                data-testid="create_project_modal_project_name"
-                debounce
-              />
               <InputField
                 id="createprojectmodal_pa_number"
                 title="PA Number"
@@ -305,7 +292,6 @@ const CreateNewProjectModal = ({
                   className="button is-fullwidth is-info"
                   onClick={() => {
                     initializeNewProject(
-                      projectName,
                       paNumber,
                       modalProjectType,
                       crmId

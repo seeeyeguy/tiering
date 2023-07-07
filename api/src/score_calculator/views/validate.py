@@ -45,85 +45,27 @@ def validate_partial_project(request):
     LOGGER.info(data)
 
     try:
-        name = data["proj_description"]
-        pa = data["pa_number"]
+        pa_number = data["pa_number"]
 
-        # Case either option blank
-        if not name.strip() or not pa.strip():
+        # Check if PA Number is blank.
+        if not pa_number.strip():
             return HttpResponse(
-                f"Neither name nor PA may be blank!", status=status.HTTP_400_BAD_REQUEST
+                f"PA Number cannot be blank!", status=status.HTTP_400_BAD_REQUEST
             )
 
-        matching_name = ProjectTable.objects.filter(proj_description=name)
-        matching_PA = ProjectTable.objects.filter(pa_number=pa, project_type=PROGRAM)
-        matching_name_and_PA = ProjectTable.objects.filter(
-            proj_description=name, pa_number=pa, project_type=PROGRAM
+        matching_PA = ProjectTable.objects.filter(
+            pa_number=pa_number, project_type=PROGRAM
         )
 
-        # For Pylint errors
-        return_response = 0
+        # PA Number is not in use, can create/save.
+        if not matching_PA.exists():
+            return HttpResponse(status=status.HTTP_200_OK)
 
-        # Case never-before-seen Name & PA (gold star!)
-        if (
-            len(matching_name) == 0
-            and len(matching_PA) == 0
-            and len(matching_name_and_PA) == 0
-        ):
-            return_response = HttpResponse(status=status.HTTP_200_OK)
-
-        # Case name already in use
-        elif (
-            len(matching_name) != 0
-            and len(matching_PA) == 0
-            and len(matching_name_and_PA) == 0
-        ):
-            return_response = HttpResponse(
-                f"Another project with name '{name}' already exists.",
-                status=status.HTTP_300_MULTIPLE_CHOICES,
-            )
-
-        # Case PA already in use
-        elif (
-            len(matching_name) == 0
-            and len(matching_PA) != 0
-            and len(matching_name_and_PA) == 0
-        ):
-            return_response = HttpResponse(
-                f"Another Program with PA number '{pa}' already exists.",
-                status=status.HTTP_409_CONFLICT,
-            )
-
-        # Case name and PA already in use, but not together
-        elif (
-            len(matching_name) != 0
-            and len(matching_PA) != 0
-            and len(matching_name_and_PA) == 0
-        ):
-            # Pylint error fix
-            response = (
-                f"Projects with PA number '{pa}' and projects with"
-                f" name '{name}' already exists."
-            )
-            return_response = HttpResponse(response, status=status.HTTP_409_CONFLICT)
-
-        # Case PA already in use
-        elif len(matching_name_and_PA) != 0:
-            return_response = HttpResponse(
-                (
-                    f"Another Program with PA number '{pa}' and name '{name}'"
-                    f"already exists."
-                ),
-                status=status.HTTP_409_CONFLICT,
-            )
-
-        # I don't think this case exists?
-        else:
-            return_response = HttpResponse(
-                "Unexpected error occured.",
-                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            )
-
-        return return_response
+        # PA already in use
+        return HttpResponse(
+            f"Another Program with PA number '{pa_number}' already exists.",
+            status=status.HTTP_409_CONFLICT,
+        )
 
     except ProjectTable.DoesNotExist:
         return JsonResponse(data={})

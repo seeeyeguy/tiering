@@ -24,6 +24,17 @@ class TestUpdate(APITestCase):
 
         self.assertEqual(resp.status_code, status.HTTP_200_OK)
 
+    def test_old_name_and_new_pa(self):
+        """ Test with old name and new PA """
+
+        resp = self.client.post(
+            self.VALIDATE_PARTIAL_PROJECT_URL,
+            {"proj_description": "Legend", "pa_number": "bar"},
+            format="json",
+        )
+
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+
     def test_new_name_and_old_pa(self):
         """ Test with new name and old PA """
 
@@ -34,17 +45,6 @@ class TestUpdate(APITestCase):
         )
 
         self.assertEqual(resp.status_code, status.HTTP_409_CONFLICT)
-
-    def test_old_name_and_new_pa(self):
-        """ Test with old name and new PA """
-
-        resp = self.client.post(
-            self.VALIDATE_PARTIAL_PROJECT_URL,
-            {"proj_description": "Legend", "pa_number": "bar"},
-            format="json",
-        )
-
-        self.assertEqual(resp.status_code, status.HTTP_300_MULTIPLE_CHOICES)
 
     def test_old_name_and_old_pa_okay(self):
         """ Test with old name and old PA, but a new combination """

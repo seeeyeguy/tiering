@@ -133,15 +133,20 @@ const Calculator = ({ project_id }) => {
     setSaveBtnStatus(BUTTON_STATE.PROCESSING);
     try {
       const result = await mutations
-        .saveAsNewTiering({ ...state, ...tiering, project, last_edited_by: user })
+        .saveAsNewTiering({
+          ...state,
+          ...tiering,
+          project,
+          last_edited_by: user,
+        })
         .unwrap();
-      if (result.data) {
-        if (result.data.status === 400) {
+      if (result.status) {
+        if (result.status === 400) {
           setSaveBtnStatus(BUTTON_STATE.PROCESS_FAILED);
           setSaveNewProjectModalVisible(true);
-          if (result.data.exists === "pa") {
+          if (result.exists === "pa") {
             setPaSaveSuccess(false);
-          } else if (result.data.exists === "crm") {
+          } else if (result.exists === "crm") {
             setCrmSaveSuccess(false);
           }
         }
@@ -222,10 +227,9 @@ const Calculator = ({ project_id }) => {
             project={state.id}
             projectName={state.proj_description}
             forceCreateNew={forceCreateNew}
-            initializeNewProject={(name, pa, type, crm) => {
+            initializeNewProject={(pa, type, crm) => {
               // Clear state, set new values, and apply defaults
               const newState = createState({
-                proj_description: name,
                 pa_number: pa,
                 opportunity_id: crm,
                 project_type: type,
@@ -385,10 +389,9 @@ const Calculator = ({ project_id }) => {
           setPaSaveSuccess(true);
           setCrmSaveSuccess(true);
         }}
-        initializeNewProject={(name, pa, type, crm) => {
+        initializeNewProject={(pa, type, crm) => {
           // Clear state, set new values, and apply defaults
           const newState = createState({
-            proj_description: name,
             pa_number: pa,
             opportunity_id: crm,
             project_type: type,

@@ -173,6 +173,10 @@ class ProjectTable(models.Model):
                 def set_value(prev, curr):
                     return curr if curr else prev
 
+                self.proj_description = set_value(
+                    self.proj_description, pmeo_object.project_name
+                )
+
                 self.segment = set_value(
                     self.segment,
                     get_mapped_tiering_value("Segment", pmeo_object.segment),
