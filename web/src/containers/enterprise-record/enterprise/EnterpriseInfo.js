@@ -3,14 +3,29 @@ import React from "react";
 import styled from "styled-components";
 import { TitledBox } from "@pmo-common/react-components";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faSearch, faPlus } from "@fortawesome/free-solid-svg-icons";
+import { faSearch, faPlus, faTrashAlt } from "@fortawesome/free-solid-svg-icons";
+
 import { Select, InfoField } from "components/StyledComponents";
+import WarningModal from "components/WarningModal";
 import { getOrgData } from "containers/admin/utils/api";
-import * as TIP from "containers/score-calculator/calculator/ToolTipText";
+import * as API from "containers/enterprise-record/enterprise/api.js";
 import EnterpriseActiveToggle from "containers/enterprise-record/enterprise/EnterpriseActiveToggle";
 import SelectEnterpriseModal from "containers/enterprise-record/enterprise/SelectEnterpriseModal";
 import CreateNewEnterpriseModal from "containers/enterprise-record/enterprise/CreateNewEnterpriseModal";
+import * as TIP from "containers/score-calculator/calculator/ToolTipText";
 import { makeSelectOptions } from "utils/fieldHelpers";
+
+const DeleteButton = styled.button`
+  position: absolute !important;
+  right: 0.75em !important;
+  top: 2.75em !important;
+  width: fit-content;
+  border: none !important;
+  background-color: transparent !important;
+  &:disabled {
+    color: var(--color-light-grey-darker) !important;
+  }
+`;
 
 const TopRightHoverable = styled.div`
   position: absolute;
@@ -36,7 +51,6 @@ const EnterpriseInfo = ({
   etrName,
   initializeNewEtr,
   loadExistingEtr,
-  etrLastEditedTime,
   etrOnChange,
   etrIsActive,
   setEtrIsActive,
@@ -53,10 +67,13 @@ const EnterpriseInfo = ({
   showSaveReminder,
   setShowSaveReminder,
   onEtrFieldChange,
+  setDisableSaveAfterDelete,
 }) => {
   const [orgData, setOrgData] = React.useState([]);
   const [sectors, setSectors] = React.useState(/** @type {string[]} */ ([]));
   const [divisions, setDivisions] = React.useState([]);
+  const [deleteModalVisible, setDeleteModalVisible] = React.useState(false);
+  const [etrDeleted, setEtrDeleted] = React.useState(false);
 
   React.useEffect(() => {
     getOrgData().then(data => {
@@ -115,11 +132,11 @@ const EnterpriseInfo = ({
       <SelectEnterpriseModal
         id="enterpriseinfo_select_modal"
         visible={searchEtrModalVisible}
-        onRowClick={null}
         buttonCancelAction={() => setSearchEtrModalVisible(false)}
-        setEnterpriseRecord={etrOnChange}
-        etrLastEditedTime={etrLastEditedTime}
         switchToCreateAction={toggleVisibleModals}
+        setEnterpriseRecord={etrOnChange}
+        setEtrDeleted={setEtrDeleted}
+        setDisableSaveAfterDelete={setDisableSaveAfterDelete}
       />
       {/* New Enterprise Record Modal */}
       <CreateNewEnterpriseModal
@@ -131,6 +148,8 @@ const EnterpriseInfo = ({
         initializeNewEtr={initializeNewEtr}
         loadExistingEtr={loadExistingEtr}
         switchToSearchAction={toggleVisibleModals}
+        setEtrDeleted={setEtrDeleted}
+        setDisableSaveAfterDelete={setDisableSaveAfterDelete}
       />
       {/* Rest of page/original component */}
       <div className="columns is-mobile">
@@ -146,6 +165,39 @@ const EnterpriseInfo = ({
             disabled={!userIsAdmin || !etrIsActive}
             data-testid="enterpriseinfo_enterprise_name"
           />
+          {userIsAdmin ? (
+            <DeleteButton
+              id="enterpriseinfo_delete_button"
+              className="button is-inverted is-danger"
+              onClick={() => {
+                setDeleteModalVisible(true);
+              }}
+              disabled={!etrId || etrDeleted}
+              tabIndex="-1"
+              data-testid="enterpriseinfo_delete_button"
+            >
+              <FontAwesomeIcon icon={faTrashAlt} />
+              &nbsp;
+            </DeleteButton>
+          ) : (
+            <></>
+          )}
+          <WarningModal
+            id="enterpriseinfo_delete_modal"
+            toDelete={etrName || ""}
+            warningText="Really Delete Enterprise Record?"
+            visible={deleteModalVisible}
+            deleteAction={() => {
+              setEtrIsActive(false);
+              setEtrDeleted(true);
+              setDisableSaveAfterDelete(true);
+              API.deleteEtrRecord(etrId)
+                .then(() => setDeleteModalVisible(false))
+                .then(() => setSearchEtrModalVisible(true));
+            }}
+            buttonCancelAction={() => setDeleteModalVisible(false)}
+            data-testid="enterpriseinfo_delete_modal"
+          />
         </div>
         <div className="column is-4">
           <EnterpriseActiveToggle
@@ -155,6 +207,7 @@ const EnterpriseInfo = ({
             userIsAdmin={userIsAdmin}
             showSaveReminder={showSaveReminder}
             setShowSaveReminder={setShowSaveReminder}
+            disableAfterDelete={etrDeleted}
           />
         </div>
       </div>

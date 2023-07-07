@@ -39,6 +39,8 @@ const CreateNewEnterpriseModal = ({
   initializeNewEtr,
   loadExistingEtr,
   switchToSearchAction,
+  setEtrDeleted,
+  setDisableSaveAfterDelete,
 }) => {
   const [etrName, setEtrName] = React.useState("");
   const [createClickable, setCreateClickable] = React.useState(false);
@@ -193,6 +195,8 @@ const CreateNewEnterpriseModal = ({
                   id="createenterprisemodal_create_button"
                   className="button is-fullwidth is-info"
                   onClick={() => {
+                    setEtrDeleted(false);
+                    setDisableSaveAfterDelete(false);
                     initializeNewEtr(etrName);
                     buttonCancelAction();
                     resetModalFields();
