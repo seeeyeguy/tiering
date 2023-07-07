@@ -39,7 +39,7 @@ export default function TieringLayout({ ...props }) {
               <Icon name="dropdown" />
               Org Data
             </Accordion.Title>
-            <Accordion.Content active={activeIndex == 0}>
+            <Accordion.Content active={activeIndex === 0}>
               <OrgDataTable />
             </Accordion.Content>
 
