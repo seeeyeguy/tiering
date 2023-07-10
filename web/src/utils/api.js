@@ -13,7 +13,7 @@ const api = {
   ENTERPRISE: {
     v1: {
       DELETE_ENTERPRISE_RECORD: "/enterprise/v1/delete_enterprise_record",
-    }
+    },
   },
   TIERING: {
     v1: {
