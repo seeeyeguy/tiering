@@ -77,7 +77,7 @@ const EnterprisePaMapping = ({ etrNumber, etrIsActive }) => {
   React.useEffect(() => {
     setPayloadProgramName("");
     if (paNumber) {
-      setPayloadProgramName(pmeoData?.project_name);
+      setPayloadProgramName(pmeoData?.proj_description);
     }
   }, [pmeoData]);
 
@@ -99,7 +99,11 @@ const EnterprisePaMapping = ({ etrNumber, etrIsActive }) => {
       });
       API.checkIfProgramInTiering(paNumber).then(data => {
         setProgramInTiering(data.programInTiering);
-        setProgramNameFromTiering(data.programNameFromTiering);
+        if (data.programInTiering) {
+          setProgramNameFromTiering(data.programNameFromTiering);
+        } else {
+          setProgramNameFromTiering("");
+        }
       });
     } else {
       setProgramInTiering(false);
@@ -407,7 +411,7 @@ const EnterprisePaMapping = ({ etrNumber, etrIsActive }) => {
           <InputField
             id="etrpamapping_program_name"
             title="Program Name"
-            value={programName || pmeoData?.project_name || ""}
+            value={programName || pmeoData?.proj_description || ""}
             onChange={e => {
               setProgramName(e.target.value);
             }}
@@ -422,7 +426,7 @@ const EnterprisePaMapping = ({ etrNumber, etrIsActive }) => {
               !userIsAdmin ||
               !etrNumber ||
               !etrIsActive ||
-              pmeoData?.project_name ||
+              pmeoData?.proj_description ||
               programNameFromTiering
             }
           />

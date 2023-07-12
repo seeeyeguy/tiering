@@ -27,6 +27,11 @@ urlpatterns = [
         name="get_enterprise_record",
     ),
     path(
+        "tiering/v1/delete_enterprise_record",
+        views.delete_enterprise_record,
+        name="delete_enterprise_record",
+    ),
+    path(
         "tiering/v1/search_enterprise_records",
         views.search_enterprise_records,
         name="search_enterprise_records",
@@ -156,7 +161,6 @@ urlpatterns = [
     ),
     path("tiering/v1/upsert_org_data", views.upsert_org_data, name="upsert_org_data"),
     path("score_calculator/", include("score_calculator.urls")),
-    path("enterprise/", include("enterprise.urls")),
     path("dsa_auth/", include("dsa_auth.urls")),
     path("tiering", views.redirect_to_site, name="tiering_login"),
     path("oidc/", include("mozilla_django_oidc.urls")),
