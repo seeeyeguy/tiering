@@ -10,15 +10,11 @@ const api = {
       GET_IS_USER: "/dsa_auth/v1/get_is_user",
     },
   },
-  ENTERPRISE: {
-    v1: {
-      DELETE_ENTERPRISE_RECORD: "/enterprise/v1/delete_enterprise_record",
-    },
-  },
   TIERING: {
     v1: {
       GET_MODE: "/tiering/v1/get_mode",
       GET_ENTERPRISE_RECORD: "/tiering/v1/get_enterprise_record",
+      DELETE_ENTERPRISE_RECORD: "/tiering/v1/delete_enterprise_record",
       SEARCH_ENTERPRISE_RECORDS: "/tiering/v1/search_enterprise_records",
       GET_ETR_ID: "/tiering/v1/get_etr_id",
       SAVE_ENTERPRISE: "/tiering/v1/save_enterprise",

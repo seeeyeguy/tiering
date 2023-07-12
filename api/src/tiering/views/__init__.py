@@ -28,6 +28,7 @@ from tiering.views.update import (
     update_use_pim_filter,
     save_enterprise,
     upsert_etr_pa_mapping,
+    delete_enterprise_record,
 )
 from tiering.views.validate import (
     validate_crm_mappings,
