@@ -688,65 +688,50 @@ def generate_summarized_project_table():
     )
 
 
-def enterprise_export_columns(enterprise_pa_mapping_df):
+def enterprise_export_columns(enterprise_records_df, enterprise_pa_mappings_df):
     """
     Add specific columns from EnterpriseTiering table to each EnterprisePAMapping
     dataframe row for enterprise tiering excel export.
 
     Accepts:
+        * enterprise_records_df (Pandas dataframe): Dataframe that contains all active
+          Enterprise Records.
         * enterprise_pa_mapping_df (Pandas dataframe): Dataframe that contains all
           ETR PA Mappings.
 
     Returns:
-        * etr_pa_mapping_df (Pandas dataframe): Dataframe that contains both ETR PA
-          Mapping and EnterpriseTiering data for specific renamed columns.
+        * merged_df (Pandas dataframe): Dataframe that contains both ETR PA Mapping and
+          EnterpriseTiering data for specific renamed columns.
     """
 
-    etr_pa_mapping_columns = {
-        "etr_number_id": "ETR Number",
+    ordered_etr_columns_mapping = {
+        "etr_number": "ETR Number",
+        "etr_name": "ETR Name",
+        "etr_tier": "ETR Tier",
         "pa_number": "PA Number",
         "program_name": "Program Name",
         "program_in_tiering": "Program in Tiering",
+        "etr_segment": "Segment",
+        "etr_sector": "Sector",
+        "etr_division": "Division",
     }
 
-    ordered_etr_columns = [
-        "ETR Number",
-        "ETR Name",
-        "ETR Tier",
-        "PA Number",
-        "Program Name",
-        "Program in Tiering",
-        "Segment",
-        "Sector",
-        "Division",
-    ]
-
-    # Reduce dataframe to only have certain columns.
-    etr_pa_mapping_df = enterprise_pa_mapping_df[etr_pa_mapping_columns.keys()]
+    # Rename ETR PA Mapping etr_number_id so it can be merged with Enterprise Tiering.
+    enterprise_pa_mappings_df = enterprise_pa_mappings_df.rename(
+        columns={"etr_number_id": "etr_number"}
+    )
+    # Merge ETR Records and ETR PA Mappings dataframes.
+    merged_df = enterprise_records_df.merge(
+        enterprise_pa_mappings_df, how="left", on="etr_number"
+    )
     # Rename column names to not have database names.
-    etr_pa_mapping_df = etr_pa_mapping_df.rename(columns=etr_pa_mapping_columns)
-
-    # Iterate through each dataframe row and add new columns with data from an
-    # EnterpriseTiering object based on the current row's ETR Number.
-    for row_index, etr_number in enumerate(etr_pa_mapping_df["ETR Number"]):
-        enterprise_record = EnterpriseTiering.objects.get(etr_number=etr_number)
-        if enterprise_record.etr_is_active:
-            etr_pa_mapping_df.loc[row_index, "ETR Name"] = enterprise_record.etr_name
-            etr_pa_mapping_df.loc[row_index, "ETR Tier"] = enterprise_record.etr_tier
-            etr_pa_mapping_df.loc[row_index, "Segment"] = enterprise_record.etr_segment
-            etr_pa_mapping_df.loc[row_index, "Sector"] = enterprise_record.etr_sector
-            etr_pa_mapping_df.loc[
-                row_index, "Division"
-            ] = enterprise_record.etr_division
-
-    # Remove rows with null values to remove rows where the ETR is inactive.
-    etr_pa_mapping_df.dropna(inplace=True)
-    # Reorder columns.
-    etr_pa_mapping_df = etr_pa_mapping_df[ordered_etr_columns]
+    merged_df = merged_df.rename(columns=ordered_etr_columns_mapping)
+    # Reduce dataframe to only have certain columns.
+    merged_df = merged_df[ordered_etr_columns_mapping.values()]
     # Sort dataframe rows by ETR Number.
-    etr_pa_mapping_df = etr_pa_mapping_df.sort_values(by=["ETR Number"])
+    merged_df = merged_df.sort_values(by=["ETR Number"])
 
-    return etr_pa_mapping_df
+    return merged_df
 
 
 def generate_enterprise_tiering_table():
@@ -756,27 +741,27 @@ def generate_enterprise_tiering_table():
     FILE_NAME = "enterprise_tiering_export.xlsx"
     TMP_FILE_NAME = f"{TMP_DIR}{compose_project_name}_{FILE_NAME}"
 
-    etr_pa_mappings = EnterprisePAMapping.objects.all()
+    etr_records = EnterpriseTiering.objects.filter(etr_is_active=True).values()
+    etr_pa_mappings = EnterprisePAMapping.objects.all().values()
 
-    etr_pa_mappings_list = []
-
-    for mapping in etr_pa_mappings:
-        p_dict = mapping.__dict__
-        etr_pa_mappings_list.append(p_dict)
-
-    copyfile(ETR_PIVOT_TABLE_PATH, TMP_FILE_NAME)
-
-    # Form dataframe for ETR PA mappings.
-    enterprise_pa_mapping_df = pd.DataFrame(etr_pa_mappings_list)
+    # Form dataframe for ETR Records.
+    enterprise_records_df = pd.DataFrame(etr_records)
+    # Form dataframe for ETR PA Mappings.
+    enterprise_pa_mappings_df = pd.DataFrame(etr_pa_mappings)
 
     # Add EnterpriseTiering data to dataframe for each ETR PA mapping.
-    enterprise_df = enterprise_export_columns(enterprise_pa_mapping_df)
+    merged_df = enterprise_export_columns(
+        enterprise_records_df, enterprise_pa_mappings_df
+    )
+
+    # Copy Excel file to have pivot table template.
+    copyfile(ETR_PIVOT_TABLE_PATH, TMP_FILE_NAME)
 
     # pylint: disable=abstract-class-instantiated
     with pd.ExcelWriter(
         TMP_FILE_NAME, engine="openpyxl", mode="a", if_sheet_exists="replace"
     ) as writer:
-        enterprise_df.to_excel(writer, sheet_name="EnterpriseTiering", index=False)
+        merged_df.to_excel(writer, sheet_name="EnterpriseTiering", index=False)
 
     worksheet = load_workbook(TMP_FILE_NAME)
     sheet = worksheet["EnterpriseTiering"]
