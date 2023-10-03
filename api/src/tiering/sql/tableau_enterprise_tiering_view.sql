@@ -13,5 +13,5 @@ CREATE OR ALTER VIEW tiering_enterprise_view AS
         enterprise_tiering.etr_last_edited_by as LAST_EDITED_BY,
         enterprise_tiering.etr_comments as COMMENTS
 
-    FROM enterprise_tiering INNER JOIN
+    FROM enterprise_tiering FULL OUTER JOIN
     enterprise_pa_mapping on enterprise_tiering.etr_number = enterprise_pa_mapping.etr_number_id
