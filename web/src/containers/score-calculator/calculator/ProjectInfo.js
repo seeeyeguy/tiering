@@ -257,14 +257,6 @@ const ProjectInfo = ({
   }, []);
 
   React.useEffect(() => {
-    // Reset highlight state variables for when a new project
-    // is loaded without reloading page.
-    setIsSegmentHighlighted(false);
-    setIsSectorHighlighted(false);
-    setIsDivisionHighlighted(false);
-  }, [project]);
-
-  React.useEffect(() => {
     if (segment) {
       setSectors([...new Set(orgData.map(data => data.sector))]);
     }
@@ -367,14 +359,14 @@ const ProjectInfo = ({
             title="Project Name"
             hoverText={TIP.projectNameToolTip}
             className={
-              projectType !== PROJECT_TYPE.PROPOSAL && !projectName
-                ? "is-invalid"
-                : ""
+              projectType !== PROJECT_TYPE.PROPOSAL && !projectName ? "is-invalid" : ""
             }
             value={projectName || ""}
             onChange={onFieldChange("proj_description")}
             debounce
-            disabled={!(project || forceCreateNew) || isNonNil(pmeoData?.proj_description)}
+            disabled={
+              !(project || forceCreateNew) || isNonNil(pmeoData?.proj_description)
+            }
             data-testid="projectinfo_project_name"
           />
           {userIsAdmin ? (
