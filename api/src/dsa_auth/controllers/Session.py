@@ -24,9 +24,10 @@ class Session:
             valid_user_sessions = []
             for session in sessions:
                 # Get only valid sessions.
-                if session.get(
-                    "oidc_id_token_expiration"
-                    ) >= timezone.now().timestamp():
+                if (
+                    session.get("oidc_id_token_expiration")
+                    >= timezone.now().timestamp()
+                ):
                     valid_user_sessions.append(session)
 
             return valid_user_sessions
