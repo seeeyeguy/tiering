@@ -158,12 +158,12 @@ When doing Sign-On related development, you need to be aware of a few more thing
 | Name       | ID               | Port  | Protocol |
 | ---------- | ---------------- | ----- | -------- |
 | Production | urn:tiering-prod | 40000 | https    |
+| Staging    | urn:tiering-dev2 | 45002 | https    |
 | Demo       | urn:tiering-demo | 52500 | https    |
 | Dev 1      | urn:tiering-dev1 | 45001 | https    |
-| Dev 2      | urn:tiering-dev2 | 45002 | https    |
 | Dev 3      | urn:tiering-dev3 | 45003 | https    |
 
-- Obviously **don't** set it to the Production or Demo ports. Coordinate with other Tiering developers to choose an API port which is not already in use.
+- Obviously **don't** set it to the Production, Staging, or Demo ports. Coordinate with other Tiering developers to choose an API port which is not already in use.
   - Also please do not take up one of the other ports on that list for your Web/DB containers.
 
 ## Running in Production
