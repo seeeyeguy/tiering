@@ -1,6 +1,7 @@
 from django.db.utils import OperationalError, ConnectionDoesNotExist
 from score_calculator.models.ProjectTable import LOGGER
-from tiering.models.crm import CRM
+
+# from tiering.models.crm import CRM
 from tiering.models.pmeomdwh import PMEOMDWHMapping as PMEO
 
 # Names of the connections
@@ -9,7 +10,10 @@ CRM_CONN = "CRM"
 
 # Dictionary mapping the name of the external source
 # connection to the appropriate model.
-EXTERNAL_SOURCES = {PMEO_CONN: PMEO, CRM_CONN: CRM}
+# Removing CRM temporarily because it is guaranteed to fail after updating to Django 4
+# until the FDW view is updated to Oracle 19.
+# EXTERNAL_SOURCES = {PMEO_CONN: PMEO, CRM_CONN: CRM}
+EXTERNAL_SOURCES = {PMEO_CONN: PMEO}
 
 # Status conditions for the conditions
 OK_STATUS = "OK"
@@ -31,8 +35,8 @@ def get_connections_status():
     """
     LOGGER.info("Querying external sources to detect connection failures.")
 
-    # Will hold objects detailing statuso of the connection to the
-    # external source  as well as the error that occurred during the
+    # Will hold objects detailing status of the connection to the external source
+    # as well as the error that occurred while attempting to connect.
     connections = {
         PMEO_CONN: {"status": OK_STATUS, "error": ""},
         CRM_CONN: {"status": OK_STATUS, "error": ""},

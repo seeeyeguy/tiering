@@ -39,7 +39,7 @@ class Migration(migrations.Migration):
                         verbose_name="ID",
                     ),
                 ),
-                ("etr_number", models.CharField(max_length=50, null=True, unique=True)),
+                ("etr_number", models.CharField(max_length=50, unique=True)),
                 ("etr_name", models.CharField(max_length=256)),
                 ("etr_tier", models.IntegerField(null=True)),
                 ("etr_is_active", models.BooleanField(default=True)),

@@ -248,7 +248,7 @@ def create_excel_with_unmapped_values(unmapped_crm_values):
 
         worksheet = autofit_columns(field_df, worksheet, workbook)
 
-    writer.save()
+    writer.close()
 
 
 def run(*args):
@@ -277,6 +277,7 @@ def run(*args):
     * N/A
     """
 
+    # pylint: disable=too-many-nested-blocks
     try:
 
         # Will store CRM values that are not mapped
@@ -292,53 +293,55 @@ def run(*args):
         # Will store most recent crm records
         crm_records = get_crm_records_in_range(start_date, end_date)
 
-        LOGGER.info("CRM records in range: %s", len(crm_records))
+        if crm_records:
+            LOGGER.info("CRM records in range: %s", len(crm_records))
 
-        unmapped_crm_values, crm_ids_unmapped_values = get_unmapped_values(
-            unmapped_crm_values, crm_ids_unmapped_values, crm_records
-        )
+            unmapped_crm_values, crm_ids_unmapped_values = get_unmapped_values(
+                unmapped_crm_values, crm_ids_unmapped_values, crm_records
+            )
 
-        # If there are unmapped CRM values, then send an email to the development team
-        if unmapped_crm_values:
-            try:
-                LOGGER.info("Unmapped CRM values: %s", unmapped_crm_values)
-                email_list = json.loads(DEV_ENGINEERS)
+            # If there are unmapped CRM values, then send an email to the development
+            # team.
+            if unmapped_crm_values:
+                try:
+                    LOGGER.info("Unmapped CRM values: %s", unmapped_crm_values)
+                    email_list = json.loads(DEV_ENGINEERS)
 
-                # Construct the message details to notify of new CRM mappings
-                email_info = ""
-                for key in unmapped_crm_values:
-                    email_info = f"{email_info}\n{key}: {unmapped_crm_values[key]}"
+                    # Construct the message details to notify of new CRM mappings
+                    email_info = ""
+                    for key in unmapped_crm_values:
+                        email_info = f"{email_info}\n{key}: {unmapped_crm_values[key]}"
 
-                email_info = f"{email_info}\n\nCRM IDs with their unmapped values:"
+                    email_info = f"{email_info}\n\nCRM IDs with their unmapped values:"
 
-                for key in crm_ids_unmapped_values:
-                    if crm_ids_unmapped_values[key]:
-                        email_info = (
-                            f"{email_info}\n{key}: {crm_ids_unmapped_values[key]}"
-                        )
+                    for key in crm_ids_unmapped_values:
+                        if crm_ids_unmapped_values[key]:
+                            email_info = (
+                                f"{email_info}\n{key}: {crm_ids_unmapped_values[key]}"
+                            )
 
-                # Copy current mappings excel to a temp excel file and add
-                # unmapped values
-                create_excel_with_unmapped_values(unmapped_crm_values)
+                    # Copy current mappings excel to a temp excel file and add
+                    # unmapped values
+                    create_excel_with_unmapped_values(unmapped_crm_values)
 
-                send_email(
-                    project=None,
-                    use_case="unmapped_crm_values",
-                    TO=email_list,
-                    message_details=email_info,
-                    force_send_email=False,
-                    files=[TMP_FILE_NAME],
-                )
-            except (IndexError, TypeError, Exception) as exc:
-                LOGGER.error(
-                    """
-                    The following error: %s, ocurred when trying to send notification
-                    email to dev engineers and stakeholder(s).
-                    """,
-                    exc,
-                )
-        else:
-            LOGGER.info("No new unmapped CRM values")
+                    send_email(
+                        project=None,
+                        use_case="unmapped_crm_values",
+                        TO=email_list,
+                        message_details=email_info,
+                        force_send_email=False,
+                        files=[TMP_FILE_NAME],
+                    )
+                except (IndexError, TypeError, Exception) as exc:
+                    LOGGER.error(
+                        """
+                        The following error: %s, ocurred when trying to send
+                        notification email to dev engineers and stakeholder(s).
+                        """,
+                        exc,
+                    )
+            else:
+                LOGGER.info("No new unmapped CRM values")
 
     except (ValueError, Exception) as exc:
         LOGGER.error(

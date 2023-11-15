@@ -1,5 +1,5 @@
 # Tiering API Development Image
-FROM python:3.7
+FROM python:3.9.5
 
 ARG APPDIR=/app/
 WORKDIR ${APPDIR}
@@ -36,11 +36,11 @@ RUN pip install --upgrade pip && \
 ADD pim_ingest.cron /etc/cron.d/pim_ingest.cron
 RUN chmod 0644 /etc/cron.d/pim_ingest.cron
 
-# Apply overwrite of /usr/local/lib/python3.7/site-packages/mozilla_django_oidc/auth.py
+# Apply overwrite of /usr/local/lib/python3.9/site-packages/mozilla_django_oidc/auth.py
 # I know this isn't great practice, but the library does not offer this as a setting.
-ADD replacement_code/auth.py /usr/local/lib/python3.7/site-packages/mozilla_django_oidc/auth.py
-ADD replacement_code/middleware.py /usr/local/lib/python3.7/site-packages/mozilla_django_oidc/middleware.py
-ADD replacement_code/views.py /usr/local/lib/python3.7/site-packages/mozilla_django_oidc/views.py
+ADD replacement_code/auth.py /usr/local/lib/python3.9/site-packages/mozilla_django_oidc/auth.py
+ADD replacement_code/middleware.py /usr/local/lib/python3.9/site-packages/mozilla_django_oidc/middleware.py
+ADD replacement_code/views.py /usr/local/lib/python3.9/site-packages/mozilla_django_oidc/views.py
 
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod 777 /entrypoint.sh

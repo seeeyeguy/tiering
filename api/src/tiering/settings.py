@@ -10,8 +10,17 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/2.1/ref/settings/
 """
 
+# pylint: disable=wrong-import-position
 import os
 import sys
+
+import django
+from django.utils.encoding import smart_str
+
+django.utils.encoding.smart_text = smart_str
+from django.utils.http import url_has_allowed_host_and_scheme
+
+django.utils.http.is_safe_url = url_has_allowed_host_and_scheme
 
 # Build paths inside the project like this: os.path.join(BASE_DIR, ...)
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -23,7 +32,6 @@ DEBUG = MODE == "dev"
 ENV = os.getenv("ENV") or ""
 
 SECRET_KEY = os.getenv("SECRET_KEY", "a_bad_key")
-ALLOWED_HOSTS = ["0.0.0.0", "uspby1lnhdped04.gcsd.harris.com", "uspby1lnhdped04", "api"]
 COMPOSE_PROJECT_NAME = os.getenv("COMPOSE_PROJECT_NAME")
 HOST_NAME = os.getenv("HOST_NAME")
 PORT_WEB = os.getenv("PORT_WEB")
@@ -51,18 +59,17 @@ ALLOWED_HOSTS = [
     f"https://{HOST_NAME}:{PORT_API}",
     f"https://{HOST_NAME}:{PORT_WEB}",
     "https://sso.l3harris.com",
+    "uspby1lnhdped04.gcsd.harris.com",
+    "uspby1lnhdped04",
 ]
 
 if DEBUG:
     ALLOWED_HOSTS = ["*"]
     SECRET_KEY = "jp!0@xo8x6en*qqiy_ehn^%vif%ypr%oyq6t&6(iho4b25ze5)"
-else:
-    ALLOWED_HOSTS = ["*"]
 
-CSRF_TRUSTED_ORIGINS = ALLOWED_HOSTS
 CORS_ORIGIN_ALLOW_ALL = DEBUG
 CORS_ALLOW_CREDENTIALS = True
-CORS_REPLACE_HTTPS_REFERER = True
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # Application definition
 INSTALLED_APPS = [
@@ -86,7 +93,6 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
-    "corsheaders.middleware.CorsPostCsrfMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -176,7 +182,7 @@ OIDC_USERNAME_ALGO = "dsa_auth.utils.generate_username"
 if MODE == "dev":
     DATABASES = {
         "default": {
-            "ENGINE": "sql_server.pyodbc",
+            "ENGINE": "mssql",
             "NAME": "master",
             "USER": "SA",
             "PASSWORD": os.getenv("DB_PASSWORD", "mssql"),
@@ -207,7 +213,7 @@ if MODE == "dev":
 else:  # Assume "prod"
     DATABASES = {
         "default": {
-            "ENGINE": "sql_server.pyodbc",
+            "ENGINE": "mssql",
             "NAME": os.getenv("DB_NAME", "master"),
             "USER": os.getenv("DB_USER", "SA"),
             "PASSWORD": os.getenv("DB_PASSWORD", "mssql"),

@@ -17,7 +17,8 @@ from score_calculator.models.ImsRevenueRange import ImsRevenueRange
 from score_calculator.models.SasOiRange import SasOiRange
 from score_calculator.models.SasRevenueRange import SasRevenueRange
 
-from tiering.utils.crm_utils import get_crm_email
+# Commenting this out because CRM is guaranteed to fail after updating to Django 4.
+# from tiering.utils.crm_utils import get_crm_email
 from tiering.utils.pmeo_utils import get_pmeo_emails
 from tiering.settings import ENV
 
@@ -605,8 +606,11 @@ def save_tiering(project, save_as_new=False, save_without_tracking_update=False)
         project.finance_manager_email = pmeo_emails["fm_email"]
 
     elif project.project_type.lower() == "proposal" and ENV != "test":
-        crm_email = get_crm_email(str(project.opportunity_id))
-        project.bd_manager_email = crm_email
+        # Commenting this out because CRM is guaranteed to fail after updating
+        # to Django 4.
+        # crm_email = get_crm_email(str(project.opportunity_id))
+        # project.bd_manager_email = crm_email
+        project.bd_manager_email = ""
 
     # Set final tier based on tier priority.
     project.final_tier = get_final_tier(

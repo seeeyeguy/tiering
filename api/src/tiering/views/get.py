@@ -260,7 +260,7 @@ def get_crm_mapping_export(request):
         worksheet = writer.sheets[field]
         worksheet = autofit_columns(field_df, worksheet, workbook)
 
-    writer.save()
+    writer.close()
 
     return create_file_download_http_response(TMP_FILE_NAME)
 
