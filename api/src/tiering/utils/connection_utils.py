@@ -1,6 +1,7 @@
 from django.db.utils import OperationalError, ConnectionDoesNotExist
 from score_calculator.models.ProjectTable import LOGGER
 
+# Removing CRM temporarily because it is guaranteed to fail after updating to Django 4.
 # from tiering.models.crm import CRM
 from tiering.models.pmeomdwh import PMEOMDWHMapping as PMEO
 

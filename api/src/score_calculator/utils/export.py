@@ -7,9 +7,9 @@ from shutil import copyfile
 from django.forms.models import model_to_dict
 from pytz import timezone
 
+import pandas as pd
 from openpyxl import load_workbook
 from openpyxl.utils import get_column_letter
-import pandas as pd
 from xlsxwriter.utility import xl_rowcol_to_cell
 
 from score_calculator.models.ProjectTable import ProjectTable
