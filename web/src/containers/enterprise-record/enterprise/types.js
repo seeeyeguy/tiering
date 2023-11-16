@@ -1,8 +1,8 @@
 // @flow
 export type EnterpriseState = {
-  id: string | number | null,
+  id: number,
   etr_id: string | number | null,
-  etr_number: string | number | null,
+  etr_number: string
   etr_name: string | null,
   etr_tier: number | null,
   etr_is_active: boolean | null,

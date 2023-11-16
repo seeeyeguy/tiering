@@ -2,4 +2,7 @@ from django.apps import AppConfig
 
 
 class ScoreCalculatorAppConfig(AppConfig):
-    name = "tiering-score-calculator"
+    """ Score Calculator Config """
+
+    default_auto_field = "django.db.models.BigAutoField"
+    name = "score_calculator"

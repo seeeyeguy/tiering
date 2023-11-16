@@ -252,7 +252,7 @@ def get_query_export(request):
     build_sheet_for_change_tracking(programs, "Programs", programs_columns, writer)
     build_sheet_for_change_tracking(proposals, "Proposals", proposal_columns, writer)
 
-    writer.save()
+    writer.close()
 
     LOGGER.info("Generating %s...", TMP_FILE_NAME)
 
@@ -325,7 +325,7 @@ def get_email_log_export(request):
         emails_pdf, worksheet, workbook, "Recipients", "[]", "No email recipients"
     )
 
-    writer.save()
+    writer.close()
 
     LOGGER.info(emails_pdf)
 
@@ -357,7 +357,7 @@ def get_missing_pm_export(request):
     worksheet = writer.sheets["missing"]
     worksheet = autofit_columns(emails_pdf, worksheet, workbook)
 
-    writer.save()
+    writer.close()
 
     LOGGER.info(emails_pdf)
 
@@ -530,7 +530,7 @@ def get_pursuit_priorities_export(request):
     worksheet = writer.sheets["Priority List"]
     worksheet = autofit_columns(priorities_pdf, worksheet, workbook)
 
-    writer.save()
+    writer.close()
 
     LOGGER.info(priorities_pdf)
 

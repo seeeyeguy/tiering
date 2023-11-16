@@ -7,7 +7,7 @@ const defaultState = {
   id: null,
   etr_id: null,
   etr_version_id: null,
-  etr_number: null,
+  etr_number: "",
   etr_name: "",
   etr_tier: null,
   etr_is_active: true,

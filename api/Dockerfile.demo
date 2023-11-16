@@ -1,5 +1,5 @@
 # Tiering API Demo Image
-FROM python:3.7
+FROM python:3.9.5
 
 ARG APPDIR=/tiering/
 WORKDIR ${APPDIR}

@@ -1,15 +1,15 @@
 import os
-from shutil import copyfile
+
 from datetime import datetime
-import logging
 import glob
+import logging
+from shutil import copyfile
+from django.forms.models import model_to_dict
 from pytz import timezone
 
-from django.forms.models import model_to_dict
 import pandas as pd
 from openpyxl import load_workbook
 from openpyxl.utils import get_column_letter
-
 from xlsxwriter.utility import xl_rowcol_to_cell
 
 from score_calculator.models.ProjectTable import ProjectTable
@@ -462,7 +462,7 @@ def export_complete_project_table_plus_people():
     build_etr_sheet(etr_active, "Enterprise Active", writer)
     build_etr_sheet(etr_inactive, "Enterprise Inactive", writer)
 
-    writer.save()
+    writer.close()
 
     LOGGER.info(
         "Export complete tiering table script ran at %s.",
@@ -680,7 +680,7 @@ def generate_summarized_project_table():
         active_programs_list, active_enterprise_records_list, "Program Active", writer
     )
 
-    writer.save()
+    writer.close()
 
     LOGGER.info(
         "Export summarized tiering table script ran at %s.",
