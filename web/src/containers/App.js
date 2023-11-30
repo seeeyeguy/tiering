@@ -1,9 +1,11 @@
-import React, { useState, useEffect } from "react";
 import axios from "axios";
+import React, { useState, useEffect } from "react";
 import { BrowserRouter, Switch, Route, Redirect } from "react-router-dom";
-import styled from "styled-components";
+import { toast } from "react-toastify";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faExclamationCircle } from "@fortawesome/free-solid-svg-icons";
+import moment from "moment";
+import styled from "styled-components";
 
 import "bulma/css/bulma.min.css";
 import "bulmaswatch/yeti/bulmaswatch.min.css";
@@ -13,15 +15,15 @@ import "styles/global.css";
 import "styles/utils.css";
 import "styles/colors.css";
 
+import { useAppDispatch, useAppSelector } from "appStore";
 import { authActions } from "authSlice";
-import { useAppDispatch } from "appStore";
-import API from "utils/api";
-import MainLayout from "components/MainLayout";
-import LoginScreen from "components/LoginScreen";
-import ScoreCalculator from "containers/score-calculator";
-import EnterpriseRecord from "containers/enterprise-record";
-import ChangeTracking from "containers/reports";
 import EmailLog from "containers/admin";
+import EnterpriseRecord from "containers/enterprise-record";
+import LoginScreen from "components/LoginScreen";
+import MainLayout from "components/MainLayout";
+import ChangeTracking from "containers/reports";
+import ScoreCalculator from "containers/score-calculator";
+import API from "utils/api";
 
 // Based on preliminary research, it seems like we need to use <BrowserRouter>
 // instead of <HashRouter>. See the following links:
@@ -31,6 +33,9 @@ import EmailLog from "containers/admin";
 //
 // In case of the router not working in production when served by a webserver,
 // consider switching to HashRouter.
+
+// Time is in milliseconds.
+const ONE_MINUTE = 60 * 1000;
 
 const ProprietaryNotice = styled.div`
   position: fixed;
@@ -111,23 +116,88 @@ function App() {
   const [mode, setMode] = useState(null);
   const [apiServer, setApiServer] = useState("");
   const [user, setUser] = useState("");
+  const auth = useAppSelector(s => s.auth);
   const appDispatch = useAppDispatch();
-
   const [useSignIn, setUseSignIn] = useState(true);
 
+  // Re-initialize the currentUser each time the Gate renders.
+  // This value is memoized in the useEffect call, so we can
+  // easily tell if the User has changed if this value doesn't
+  // match what is memoized.
+  const currentUser = auth ? auth?.user : undefined;
+  const timeout = auth?.userTimeout || null;
+
   useEffect(() => {
-    axios
-      .get(API.AUTH.v1.GET_IS_AUTHENTICATED)
-      .then(resp => resp.data)
-      .then(resp => {
-        if (resp.is_authenticated) {
-          setUser(resp.username);
-          appDispatch(authActions.setUser(resp.username));
-        } else {
-          setUser(!useSignIn ? "Developer" : "");
-        }
+    axios.get(API.AUTH.v1.GET_IS_AUTHENTICATED).then(resp => {
+      if (resp.data.is_authenticated) {
+        setUser(resp.data.username);
+        appDispatch(authActions.setUser(resp.data.username));
+        appDispatch(authActions.setUserTimeout(resp.data.timeout));
+      } else {
+        setUser(!useSignIn ? "Developer" : "");
+      }
+    });
+  }, [currentUser]);
+
+  useEffect(() => {
+    const sessionStart = `Welcome to Tiering!\n
+    Your sesssion will end at ${moment.unix(timeout).format("hh:mm:ss a")}.`;
+    const sessionWarn = (
+      <div>
+        <p>
+          Your session will end in about 5 minutes, <b>be sure to save</b> and if
+          needed, re-sign in.
+        </p>
+      </div>
+    );
+
+    // Calculate five minutes prior to session ending.
+    const calculateWarning = timeout =>
+      Math.floor(timeout * 1000 - Date.parse(new Date().toLocaleString())) -
+      ONE_MINUTE * 5;
+
+    // If the session is valid, inform the user when their session will end.
+    if (timeout && timeout > Date.now() / 1000) {
+      toast.info(sessionStart, {
+        position: "top-center",
+        autoClose: 8000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "dark",
       });
-  }, [mode, useSignIn, appDispatch]);
+    }
+
+    // Warn user that their session will end soon.
+    const warnSession = setTimeout(
+      () => {
+        if (timeout) {
+          toast.info(sessionWarn, {
+            position: "top-center",
+            autoClose: 300000,
+            hideProgressBar: false,
+            closeOnClick: true,
+            draggable: true,
+            progress: undefined,
+            theme: "dark",
+          });
+          setTimeout(() => {
+            setUser("");
+            appDispatch(authActions.setUser(""));
+            appDispatch(authActions.setUserTimeout(null));
+            window.location.reload();
+          }, ONE_MINUTE * 5);
+        }
+      },
+      timeout ? calculateWarning(timeout) : ONE_MINUTE * 25
+    );
+
+    return () => {
+      clearTimeout(warnSession);
+    };
+  }, [timeout]);
 
   useEffect(() => {
     axios
