@@ -47,7 +47,7 @@ def get_is_authenticated(request):
                     "is_authenticated": True,
                     "username": user.username,
                     "timeout": timeout,
-                },
+                }
             )
 
     except AttributeError:
