@@ -145,9 +145,12 @@ export const markProjectInactive = (project, user) => {
     });
 };
 
-export const searchProjects = query => {
+export const searchProjects = (query, onlyShowActive) => {
   return axios
-    .post(API.SCORE_CALCULATOR.v1.SEARCH_PROJECTS, query)
+    .post(API.SCORE_CALCULATOR.v1.SEARCH_PROJECTS, {
+      query: query,
+      only_show_active: onlyShowActive,
+    })
     .catch(resp => conditionallyRedirect(resp))
     .then(resp => resp.data)
     .then(tagValue(`Search results for ${JSON.stringify(query)}`));

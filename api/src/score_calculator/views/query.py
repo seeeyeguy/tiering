@@ -87,10 +87,10 @@ def get_changed_in_daterange(request):
 @use_authentication
 @tiering_users_only
 def diff_versions(request):
-    """ Given two versions of the same Project, version_1 and version_2,
-        generate a list of columns which have been changed.
+    """Given two versions of the same Project, version_1 and version_2,
+    generate a list of columns which have been changed.
 
-        Used to inform the side-by-side diff UI what to highlight. """
+    Used to inform the side-by-side diff UI what to highlight."""
 
     data = json.load(request)
     version_1 = data["version_1"]
@@ -137,12 +137,15 @@ def diff_versions(request):
 @csrf_exempt
 @use_authentication
 @tiering_users_only
+# pylint: disable=too-many-branches
 def search_projects(request):
-    """ Searches for projects that match given input using AND filter
-        behavior. Assumes desired search type is String Contains """
+    """Searches for projects that match given input using AND filter
+    behavior. Assumes desired search type is String Contains"""
 
     data = json.load(request)
-    LOGGER.info("Search projects, query: %s", str(data))
+    query = data["query"]
+    only_show_active = data["only_show_active"]
+    LOGGER.info("Search projects, query: %s", str(query))
     # Start with everything
     projects = ProjectTable.objects.order_by("-last_edited_at")
 
@@ -155,37 +158,40 @@ def search_projects(request):
     ]
 
     # Filter by all given parameters
-    if "pa_number" in data:
-        projects = projects.filter(pa_number__contains=data["pa_number"])
+    if "pa_number" in query:
+        projects = projects.filter(pa_number__contains=query["pa_number"])
         LOGGER.info("Filtered by PA, # results: %d", len(projects))
 
-    if "proj_description" in data:
-        projects = projects.filter(proj_description__contains=data["proj_description"])
+    if "proj_description" in query:
+        projects = projects.filter(proj_description__contains=query["proj_description"])
         LOGGER.info("Filtered by Name, # results: %d", len(projects))
 
-    if "opportunity_id" in data:
-        projects = projects.filter(opportunity_id__contains=data["opportunity_id"])
+    if "opportunity_id" in query:
+        projects = projects.filter(opportunity_id__contains=query["opportunity_id"])
         LOGGER.info("Filtered by CRM ID, # results: %d", len(projects))
 
-    if "calculated_tier" in data:
-        projects = projects.filter(calculated_tier__contains=data["calculated_tier"])
+    if "calculated_tier" in query:
+        projects = projects.filter(calculated_tier__contains=query["calculated_tier"])
         LOGGER.info("Filtered by Calc'd Tier, # results: %d", len(projects))
 
-    if "final_tier" in data:
-        projects = projects.filter(final_tier__contains=data["final_tier"])
+    if "final_tier" in query:
+        projects = projects.filter(final_tier__contains=query["final_tier"])
         LOGGER.info("Filtered by Final Tier, # results: %d", len(projects))
 
-    if "last_edited_by" in data:
-        projects = projects.filter(last_edited_by__contains=data["last_edited_by"])
+    if "last_edited_by" in query:
+        projects = projects.filter(last_edited_by__contains=query["last_edited_by"])
         LOGGER.info("Filtered by Last Editor, # results: %d", len(projects))
 
-    if "mp" in data:
-        projects = projects.filter(mp__contains=data["mp"])
+    if "mp" in query:
+        projects = projects.filter(mp__contains=query["mp"])
         LOGGER.info("Filtered by Major Program, # results: %d", len(projects))
 
     for manager in manager_fields:
-        if manager in data:
-            projects = search_projects_by_manager(manager, data, projects)
+        if manager in query:
+            projects = search_projects_by_manager(manager, query, projects)
+
+    if only_show_active:
+        projects = projects.filter(is_active=True)
 
     # Convert to JSON serializable format
     ret = []
@@ -212,7 +218,7 @@ def search_projects(request):
 @use_authentication
 @tiering_users_only
 def search_projects_by_manager(manager, data, projects):
-    """ Searches for projects filtered by manager fields. """
+    """Searches for projects filtered by manager fields."""
 
     # Filter by all given parameters
     if manager == "finance_manager":
@@ -240,7 +246,7 @@ def search_projects_by_manager(manager, data, projects):
 @use_authentication
 @tiering_users_only
 def search_email_log(request):
-    """ Searches email log according to supplied filter parameters """
+    """Searches email log according to supplied filter parameters"""
 
     data = json.load(request)
     LOGGER.info("Search emails, query: %s", data)

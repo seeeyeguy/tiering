@@ -3,9 +3,12 @@ import API from "utils/api";
 import { tagValue } from "utils/logging";
 import { conditionallyRedirect } from "utils/errorPageRedirect";
 
-export const searchEnterpriseRecords = query => {
+export const searchEnterpriseRecords = (query, onlyShowActive) => {
   return axios
-    .post(API.TIERING.v1.SEARCH_ENTERPRISE_RECORDS, query)
+    .post(API.TIERING.v1.SEARCH_ENTERPRISE_RECORDS, {
+      query: query,
+      only_show_active: onlyShowActive,
+    })
     .catch(resp => conditionallyRedirect(resp))
     .then(resp => resp.data)
     .then(tagValue(`Search results for ${JSON.stringify(query)}`));

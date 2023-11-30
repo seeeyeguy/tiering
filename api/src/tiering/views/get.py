@@ -75,10 +75,8 @@ def get_conn_status(request):
     conn_map = {"crm": CRM_CONN, "pmeomd": PMEO_CONN}
 
     try:
-
         # For each connection, get the status and error as attrib/value pairs.
         for indicator, conn in conn_map.items():
-
             # Connected/Disconnected indicator
             ind_attrib = f"{indicator}Indicator"
             conn_status[ind_attrib] = convert_status(connections[conn]["status"])
@@ -88,7 +86,6 @@ def get_conn_status(request):
             conn_status[err_attrib] = connections[conn]["error"]
 
     except (KeyError, Exception) as e:
-
         LOGGER.exception("Connection Status Construction Failed: %s", str(e))
         raise PMOException("Connection Status Construction Failed: %s" % str(e), 500)
 
@@ -105,7 +102,6 @@ def get_pim_ingest_stats(request):
     ingest_stats = {"ingest_date": None, "num_ingested": None, "num_days": None}
 
     try:
-
         # Query the IngestLog table to get the latest entry
         # where projects were ingested from PIM.
         query = IngestLog.objects.filter(ingested_row_count__gt=0)
@@ -524,7 +520,6 @@ def get_enterprise_record(request):
             record = filtered.first()
 
         if record:
-
             ret = model_to_dict(record)
 
             # Add datetime data ommitted by Django's model_to_dict
@@ -549,28 +544,33 @@ def search_enterprise_records(request):
     """
 
     data = json.load(request)
-    LOGGER.info("Search enterprise records, query: %s", str(data))
+    query = data["query"]
+    only_show_active = data["only_show_active"]
+    LOGGER.info("Search enterprise records, query: %s", str(query))
     # Start with everything
     records = EnterpriseTiering.objects.order_by("-etr_last_edited_at")
 
     # Filter by all given parameters
-    if "etr_number" in data:
-        records = records.filter(etr_number__contains=data["etr_number"])
+    if "etr_number" in query:
+        records = records.filter(etr_number__contains=query["etr_number"])
         LOGGER.info("Filtered by ETR ID, # results: %d", len(records))
 
-    if "etr_name" in data:
-        records = records.filter(etr_name__contains=data["etr_name"])
+    if "etr_name" in query:
+        records = records.filter(etr_name__contains=query["etr_name"])
         LOGGER.info("Filtered by ETR Name, # results: %d", len(records))
 
-    if "etr_tier" in data:
-        records = records.filter(etr_tier__contains=data["etr_tier"])
+    if "etr_tier" in query:
+        records = records.filter(etr_tier__contains=query["etr_tier"])
         LOGGER.info("Filtered by ETR Tier, # results: %d", len(records))
 
-    if "etr_last_edited_by" in data:
+    if "etr_last_edited_by" in query:
         records = records.filter(
-            etr_last_edited_by__contains=data["etr_last_edited_by"]
+            etr_last_edited_by__contains=query["etr_last_edited_by"]
         )
         LOGGER.info("Filtered by Last Editor, # results: %d", len(records))
+
+    if only_show_active:
+        records = records.filter(etr_is_active=True)
 
     # Convert to JSON serializable format
     ret = []
