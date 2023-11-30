@@ -42,13 +42,11 @@ def get_is_authenticated(request):
             # Fetch session timeout.
             timeout = controllers.Session.fetch_user_session_timeout(user)
 
-            return (
-                {
-                    "is_authenticated": True,
-                    "username": user.username,
-                    "timeout": timeout,
-                }
-            )
+            return {
+                "is_authenticated": True,
+                "username": user.username,
+                "timeout": timeout,
+            }
 
     except AttributeError:
         LOGGER.warning("No user logged in!")
