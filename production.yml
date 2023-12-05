@@ -10,6 +10,7 @@ x-logging-settings: &logging-settings
 services:
   redis:
     image: "redis"
+    restart: unless-stopped
     command: redis-server --appendonly yes
     <<: *logging-settings
     environment:
