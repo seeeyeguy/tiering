@@ -166,7 +166,11 @@ class TestQuery(RevisionTestCase):
         """
 
         # Test search by PA
-        resp = self.client.post(self.QUERY_SEARCH, {"pa_number": "4N"}, format="json")
+        resp = self.client.post(
+            self.QUERY_SEARCH,
+            {"query": {"pa_number": "4N"}, "only_show_active": False},
+            format="json",
+        )
 
         data = json.loads(resp.content)
 
@@ -175,7 +179,9 @@ class TestQuery(RevisionTestCase):
 
         # Test search by Program Name
         resp = self.client.post(
-            self.QUERY_SEARCH, {"proj_description": "Antares"}, format="json"
+            self.QUERY_SEARCH,
+            {"query": {"proj_description": "Antares"}, "only_show_active": False},
+            format="json",
         )
 
         data = json.loads(resp.content)
@@ -192,7 +198,14 @@ class TestQuery(RevisionTestCase):
         # Test search by PA & Project Name
         resp = self.client.post(
             self.QUERY_SEARCH,
-            {"pa_number": "4N", "proj_description": "Ant", "last_edited_by": "PIM"},
+            {
+                "query": {
+                    "pa_number": "4N",
+                    "proj_description": "Ant",
+                    "last_edited_by": "PIM",
+                },
+                "only_show_active": False,
+            },
             format="json",
         )
 
