@@ -2,6 +2,7 @@ version: "3.7"
 services:
   redis:
     image: "redis"
+    restart: unless-stopped
     command: redis-server
     environment:
       - REDIS_REPLICATION_MODE=master
