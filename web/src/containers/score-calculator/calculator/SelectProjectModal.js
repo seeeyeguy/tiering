@@ -2,7 +2,8 @@ import React from "react";
 import styled from "styled-components";
 import moment from "moment";
 import { EqualColumns } from "@pmo-common/react-components";
-import { Select, InputField, StyledTable } from "../../../components/StyledComponents";
+import { Select, InputField, StyledTable } from "components/StyledComponents.js";
+import { Checkbox } from "semantic-ui-react";
 import * as API from "./api";
 
 const DEFAULT_DISPLAY_COLS = [
@@ -30,6 +31,11 @@ const Section = styled.section`
 
 const Modal = styled.div`
   min-width: 90rem;
+`;
+
+const StyledCheckbox = styled(Checkbox)`
+  font-weight: bold;
+  z-index: 0;
 `;
 
 const Link = styled.a`
@@ -73,16 +79,17 @@ const SelectProjectModal = ({
   const query = searchTerm ? { [searchType]: searchTerm } : {};
   const [results, setResults] = React.useState([]);
   const [nResults, setNResults] = React.useState(0);
+  const [onlyShowActive, setOnlyShowActive] = React.useState(true);
 
   React.useEffect(() => {
-    API.searchProjects(query).then(data => {
+    API.searchProjects(query, onlyShowActive).then(data => {
       setResults(data.projects);
       setNResults(data.nResults);
     });
-  }, [projectLastEditedTime]);
+  }, [projectLastEditedTime, onlyShowActive]);
 
   const searchProjects = () => {
-    API.searchProjects(query)
+    API.searchProjects(query, onlyShowActive)
       .then(data => {
         setResults(data.projects);
         setNResults(data.nResults);
@@ -163,6 +170,14 @@ const SelectProjectModal = ({
               Search Projects
             </button>
           </EqualColumns>
+          <StyledCheckbox
+            label="Show only active projects"
+            checked={onlyShowActive}
+            onClick={() => {
+              setOnlyShowActive(!onlyShowActive);
+            }}
+            toggle={true}
+          />
           {/* Results Table */}
           <StyledTable>
             <br />

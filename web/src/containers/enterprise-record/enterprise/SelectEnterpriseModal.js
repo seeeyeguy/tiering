@@ -2,6 +2,7 @@ import React from "react";
 import styled from "styled-components";
 import moment from "moment";
 import { EqualColumns } from "@pmo-common/react-components";
+import { Checkbox } from "semantic-ui-react";
 import { Select, InputField, StyledTable } from "components/StyledComponents";
 import * as API from "containers/enterprise-record/enterprise/api";
 
@@ -21,6 +22,11 @@ const Section = styled.section`
 
 const Modal = styled.div`
   min-width: 90rem;
+`;
+
+const StyledCheckbox = styled(Checkbox)`
+  font-weight: bold;
+  z-index: 0;
 `;
 
 const Link = styled.a`
@@ -56,18 +62,19 @@ const SelectEnterpriseModal = ({
   const query = searchTerm ? { [searchType]: searchTerm } : {};
   const [results, setResults] = React.useState([]);
   const [nResults, setNResults] = React.useState(0);
+  const [onlyShowActive, setOnlyShowActive] = React.useState(true);
 
   React.useEffect(() => {
     if (visible) {
-      API.searchEnterpriseRecords(query).then(data => {
+      API.searchEnterpriseRecords(query, onlyShowActive).then(data => {
         setResults(data.records);
         setNResults(data.nResults);
       });
     }
-  }, [visible]);
+  }, [visible, onlyShowActive]);
 
   const searchRecords = () => {
-    API.searchEnterpriseRecords(query)
+    API.searchEnterpriseRecords(query, onlyShowActive)
       .then(data => {
         setResults(data.records);
         setNResults(data.nResults);
@@ -148,6 +155,14 @@ const SelectEnterpriseModal = ({
               Search Enterprise Records
             </button>
           </EqualColumns>
+          <StyledCheckbox
+            label="Show only active enterprise records"
+            checked={onlyShowActive}
+            onClick={() => {
+              setOnlyShowActive(!onlyShowActive);
+            }}
+            toggle={true}
+          />
           {/* Results Table */}
           <StyledTable>
             <br />
