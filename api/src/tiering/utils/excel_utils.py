@@ -1,6 +1,6 @@
 import logging
 import pandas as pd
-from xlsxwriter.utility import xl_rowcol_to_cell
+from xlsxwriter.utility import xl_rowcol_to_cell, xl_col_to_name
 
 from reversion.models import Version
 
@@ -8,7 +8,7 @@ LOGGER = logging.getLogger(__name__)
 
 
 def get_column_width(dfcol, column_name):
-    """ Given a dataframe column, determine the widest field in it """
+    """Given a dataframe column, determine the widest field in it"""
     dfcol = dfcol.astype(str)
     longest_value_len = dfcol.str.len().max()
     name_len = len(column_name)
@@ -66,18 +66,28 @@ def str_to_error(dataframe, worksheet, workbook, column, str_from, str_to):
 
 
 def apply_color_diff(dataframe, worksheet, workbook):
-    """ Given a dataframe and it's respective XLSWriter worksheet
-        and workbook, perform a row-wise diff and highlight cells
-        where the value changed while the proj_description was
-        held constant.
+    """Given a dataframe and it's respective XLSWriter worksheet
+    and workbook, perform a row-wise diff and highlight cells
+    where the value changed while the proj_description was
+    held constant.
 
-        Used to generate diff exports for Tiering's change tracking """
+    Used to generate diff exports for Tiering's change tracking"""
 
     # Declare highlighted format class
     highlighted = workbook.add_format({"bold": True})
     highlighted.set_pattern(1)  # solid fill
     highlighted.set_border(1)
     highlighted.set_bg_color("yellow")
+
+    # Create separate highlighting format for contract value.
+    # This is done because cell format overrides column format, so we set the
+    # contract_value cell format this way.
+    contract_value_highlighted = workbook.add_format(
+        {"bold": True, "num_format": "$#,##0"}
+    )
+    contract_value_highlighted.set_pattern(1)  # solid fill
+    contract_value_highlighted.set_border(1)
+    contract_value_highlighted.set_bg_color("yellow")
 
     diff_column_blacklist = [
         "last_edited_at",
@@ -87,8 +97,6 @@ def apply_color_diff(dataframe, worksheet, workbook):
         "previous_version_id",
         "version_id",
     ]
-
-    cast_to_float_columns = ["annual_oi_annual_gross_margin_in_millions"]
 
     for index, row in dataframe.iterrows():
         if not pd.isna(row["previous_version_id"]):
@@ -123,27 +131,6 @@ def apply_color_diff(dataframe, worksheet, workbook):
                 if pd.isna(previous_value) or previous_value == "NaN":
                     previous_value = ""
 
-                # pylint: disable=fixme
-                # TODO: Remove once these columns have been fixed in the DB
-                if column in cast_to_float_columns:
-                    try:
-                        current_value = float(current_value)
-                    except ValueError:
-                        LOGGER.warning(
-                            "Could not convert %s to float. Setting it to blank.",
-                            current_value,
-                        )
-                        current_value = ""
-
-                    try:
-                        previous_value = float(previous_value)
-                    except ValueError:
-                        LOGGER.warning(
-                            "Could not convert %s to float. Setting it to blank.",
-                            previous_value,
-                        )
-                        previous_value = ""
-
                 if current_value != previous_value:
                     cell = xl_rowcol_to_cell(index + 1, column_number)
 
@@ -155,7 +142,10 @@ def apply_color_diff(dataframe, worksheet, workbook):
                         current_value,
                     )
 
-                    worksheet.write(cell, current_value, highlighted)
+                    if column == "contract_value":
+                        worksheet.write(cell, current_value, contract_value_highlighted)
+                    else:
+                        worksheet.write(cell, current_value, highlighted)
                     worksheet.write_comment(
                         cell, f"Previous Value:\n{previous_value}", {"font_size": 10}
                     )
@@ -163,3 +153,30 @@ def apply_color_diff(dataframe, worksheet, workbook):
                 column_number += 1
 
     return worksheet
+
+
+def format_contract_value_column(project_group_df, worksheet, workbook):
+    """
+    Build a sheet from a group of programs or proposal.
+
+    Accepts:
+        * project_group (list): List of active or inactive Programs or Proposals.
+        * worksheet (XlsxWriter Worksheet): XlsxWriter Worksheet instance.
+        * workbook (XlsxWriter Workbook): XlsxWriter Workbook instance.
+
+    Returns:
+        * N/A
+    """
+    if "contract_value" in project_group_df.columns:
+        contract_value_col_index = project_group_df.columns.get_loc("contract_value")
+        contract_value_col_letter = xl_col_to_name(contract_value_col_index)
+
+        contract_value_format = workbook.add_format({"num_format": "$#,##0"})
+
+        # Format contract_value column to dollars and set width to same from
+        # autofit_columns() to prevent overriding it.
+        worksheet.set_column(
+            f"{contract_value_col_letter}:{contract_value_col_letter}",
+            len("contract_value") + 5,
+            contract_value_format,
+        )

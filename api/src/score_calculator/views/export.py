@@ -40,6 +40,7 @@ NUM_MIN_DELAY = 1  # Time in minutes to schedule jobs.
 REFRESH_COMPLETE_TIERING_TABLE_REPORT_JOB_NAME = "refresh_complete_tiering_table_report"
 TMP_DIR = "/tmp/"
 
+
 # Helper ripped from CAC codebase
 # https://lnsvr0329.gcsd.harris.com:8443/bitbucket/projects/DSA/repos/common-activity-code/browse/api/src/wbs_mgmt/views/wbs_doc.py?at=refs%2Fheads%2Fdev
 def create_file_download_http_response(f):
@@ -182,6 +183,7 @@ def get_query_export(request):
         "segment",
         "sector",
         "division",
+        "contract_value",
         "annual_revenue_in_millions",
         "annual_oi_annual_gross_margin_in_millions",
         "contract_type",
@@ -216,6 +218,7 @@ def get_query_export(request):
         "segment",
         "sector",
         "division",
+        "contract_value",
         "annual_revenue_in_millions",
         "contract_type",
         "strategic_importance",
@@ -235,7 +238,7 @@ def get_query_export(request):
 
     compose_project_formatted = COMPOSE_PROJECT_NAME.strip('"')
 
-    TMP_FILE_NAME = "/tmp/%s_%s_%s_TO_%s.xls" % (
+    TMP_FILE_NAME = "/tmp/%s_%s_%s_TO_%s.xlsx" % (
         compose_project_formatted,
         PREFIX,
         str(start_date)[0:10],
