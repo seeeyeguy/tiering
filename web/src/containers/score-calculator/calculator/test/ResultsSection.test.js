@@ -16,7 +16,7 @@ describe("rendering of tiering calculation results fields for all project types"
     renderWithProvider(<ResultsSection />);
 
     expect(screen.getAllByText("Combined Score")).toHaveLength(1);
-    expect(screen.getAllByText("Calculated Tier")).toHaveLength(1);
+    expect(screen.getAllByText("User Tier")).toHaveLength(1);
     expect(screen.getAllByText("Final Tier")).toHaveLength(1);
   });
 
@@ -28,6 +28,7 @@ describe("rendering of tiering calculation results fields for all project types"
     renderWithProvider(<ResultsSection />);
 
     expect(screen.getAllByText("Calculated Impact")).toHaveLength(1);
+    expect(screen.getAllByText("User Tier")).toHaveLength(1);
     expect(screen.getAllByText("Calculated Tier")).toHaveLength(1);
     expect(screen.getAllByText("Calculated Risk")).toHaveLength(1);
     expect(screen.getAllByText("Final Tier")).toHaveLength(1);
@@ -41,7 +42,7 @@ describe("rendering of tiering calculation results fields for all project types"
     const { rerender } = renderWithProvider(<ResultsSection />);
 
     expect(screen.getAllByText("Combined Score")).toHaveLength(1);
-    expect(screen.getAllByText("Calculated Tier")).toHaveLength(1);
+    expect(screen.getAllByText("User Tier")).toHaveLength(1);
     expect(screen.getAllByText("Final Tier")).toHaveLength(1);
 
     //Switch to Program
@@ -50,6 +51,7 @@ describe("rendering of tiering calculation results fields for all project types"
     });
     rerender(<ResultsSection />);
     expect(screen.getAllByText("Calculated Impact")).toHaveLength(1);
+    expect(screen.getAllByText("User Tier")).toHaveLength(1);
     expect(screen.getAllByText("Calculated Tier")).toHaveLength(1);
     expect(screen.getAllByText("Calculated Risk")).toHaveLength(1);
     expect(screen.getAllByText("Final Tier")).toHaveLength(1);

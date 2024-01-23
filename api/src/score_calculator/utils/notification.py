@@ -493,7 +493,7 @@ def send_new_projects_email(new_projects, force_send_email=False):
 <br>There was a change made in Tiering system. The following projects were added to Tiering today (%s):
 </p>
 <table border = "1">
-<tr><th>PA</th><th>Project Name</th><th>Auto-Tier</th><th>PM</th><th>CM</th><th>FM</th><th>Contract Value</th><th>Start Date</th><th>End Date</th><th>Date Created</th></tr>
+<tr><th>PA</th><th>Project Name</th><th>Calculated Tier</th><th>PM</th><th>CM</th><th>FM</th><th>Contract Value</th><th>Start Date</th><th>End Date</th><th>Date Created</th></tr>
     """ % (
         today
     )

@@ -29,7 +29,7 @@ HOST_NAME = os.getenv("HOST_NAME")
 PORT_WEB = os.getenv("PORT_WEB")
 COMPOSE_PROJECT_NAME = os.getenv("COMPOSE_PROJECT_NAME")
 HYPERLINK_COLUMN = "Tiering tool entry"
-AUTO_TIER_CALCULATION_COLUMN = "Auto-Tier Calculation"
+AUTO_TIER_CALCULATION_COLUMN = "Calculated Tier Calculation"
 TMP_DIR = "/tmp/"
 ETR_PIVOT_TABLE_PATH = "score_calculator/utils/resources/ETR_Pivot_Table_Template.xlsx"
 ETR_COLUMN_WIDTH = 25
@@ -37,6 +37,8 @@ ETR_COLUMN_WIDTH = 25
 
 def build_sheet_for_change_tracking(project_group, sheet_name, columns, writer):
     """Build a sheet from a group of programs or proposal."""
+
+    project_group_df = []
 
     # Form dataframe and add columns.
     project_group_df = []
@@ -47,10 +49,17 @@ def build_sheet_for_change_tracking(project_group, sheet_name, columns, writer):
     else:
         project_group_df = pd.DataFrame(project_group)[columns]
 
-    # If project group has proposals rename column for excel file.
+    # Rename columns for excel file.
     if "opportunity_id" in columns:
         project_group_df = project_group_df.rename(
-            columns={"annual_revenue_in_millions": "proposal_value"}
+            columns={
+                "annual_revenue_in_millions": "proposal_value",
+                "calculated_tier": "user_tier",
+            }
+        )
+    else:
+        project_group_df = project_group_df.rename(
+            columns={"calculated_tier": "user_tier", "auto_tier": "calculated_tier"}
         )
 
     # For some reason we have "NaN" in our data sometimes. Replace that with
@@ -71,10 +80,17 @@ def build_sheet_for_change_tracking(project_group, sheet_name, columns, writer):
     worksheet = autofit_columns(project_group_df, worksheet, workbook)
     format_contract_value_column(project_group_df, worksheet, workbook)
 
-    # If project group has proposals rename column back to be used by versioning.
+    # Rename columns back to be used by versioning.
     if "opportunity_id" in columns:
         project_group_df = project_group_df.rename(
-            columns={"proposal_value": "annual_revenue_in_millions"}
+            columns={
+                "proposal_value": "annual_revenue_in_millions",
+                "user_tier": "calculated_tier",
+            }
+        )
+    else:
+        project_group_df = project_group_df.rename(
+            columns={"calculated_tier": "auto_tier", "user_tier": "calculated_tier"}
         )
 
     worksheet = apply_color_diff(project_group_df, worksheet, workbook)
@@ -263,10 +279,17 @@ def build_sheet(project_group, sheet_name, writer):
         project_group, sheet_name, project_group_df
     )
 
-    # If project group has proposals rename column.
+    # Rename columns for excel file.
     if "Proposal" in sheet_name:
         project_group_df = project_group_df.rename(
-            columns={"annual_revenue_in_millions": "proposal_value"}
+            columns={
+                "annual_revenue_in_millions": "proposal_value",
+                "calculated_tier": "user_tier",
+            }
+        )
+    else:
+        project_group_df = project_group_df.rename(
+            columns={"calculated_tier": "user_tier", "auto_tier": "calculated_tier"}
         )
 
     # Sort values.
@@ -496,8 +519,8 @@ def summarize_export_columns(project_group_df, enterprise_records_df):
         "Tiering tool entry": "Tiering tool entry",
         "pa_number": "PA Number",
         "proj_description": "Description",
-        "auto_tier": "Estimated Tier",
-        "calculated_tier": "Calculated Tier",
+        "auto_tier": "Calculated Tier",
+        "calculated_tier": "User Tier",
         "final_tier": "Final Tier",
         "proposed_tier": "Proposed Tier",
         "proposed_tier_justification": "Justification for Override",
@@ -644,7 +667,7 @@ def build_summarized_sheet(project_group, enterprise_group, sheet_name, writer):
     workbook = writer.book
     worksheet = writer.sheets[sheet_name]
 
-    # Apply cell updates and highlights to Calculated Tier and Last Edited columns.
+    # Apply cell updates and highlights to Final Tier and Last Edited columns.
     apply_summarized_highlight(workbook, worksheet, summarized_df)
 
     # Auto fit columns.

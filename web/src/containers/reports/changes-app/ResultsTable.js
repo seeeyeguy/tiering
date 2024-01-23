@@ -49,10 +49,10 @@ const ResultsTable = ({ revisions, loading }) => {
         <thead>
           <tr>
             <th>Project Name</th>
-            <th>Calculated Tier</th>
+            <th>User Tier</th>
             <th>Proposed Tier</th>
             <th>Final Tier</th>
-            <th>Auto-Tier</th>
+            <th>Calculated Tier</th>
             <th>Last Editor</th>
             <th>Comments</th>
             <th>Last Edit Date</th>

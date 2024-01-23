@@ -36,12 +36,12 @@ CREATE OR ALTER VIEW tiering_all_columns_static_view AS
         ,impact as IMPACT
         ,risk as RISK
         ,combined_score as COMBINED_SCORE
-        ,calculated_tier as CALCULATED_TIER
+        ,calculated_tier as USER_TIER
         ,proposed_tier as PROPOSED_TIER
         ,proposed_tier_justification as  PROPOSED_TIER_JUSTIFICATION
         ,override_tier as OVERRIDE_TIER
         ,final_tier as FINAL_TIER
-        ,auto_tier AS AUTO_TIER
+        ,auto_tier AS CALCULATED_TIER
         ,project_type as PROJECT_TYPE
         ,cost_score as IRAD_SCORE
         ,is_active as IS_ACTIVE

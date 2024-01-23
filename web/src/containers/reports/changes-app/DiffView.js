@@ -239,9 +239,9 @@ const DiffView = ({ state, diffs }) => {
               risk != null ? parseFloat(risk).toFixed(2) : "",
               diffs
             )}
-            {InputFactory("Calculated Tier", "calculated_tier", calculated_tier, diffs)}
+            {InputFactory("User Tier", "calculated_tier", calculated_tier, diffs)}
             {InputFactory("Final Tier", "final_tier", final_tier, diffs)}
-            {InputFactory("Auto-Tier", "auto_tier", auto_tier, diffs)}
+            {InputFactory("Calculated Tier", "auto_tier", auto_tier, diffs)}
           </VibrantTitledBox>
         </>
       ) : (
@@ -349,7 +349,7 @@ const DiffView = ({ state, diffs }) => {
               combined_score != null ? parseFloat(combined_score).toFixed(1) : "",
               diffs
             )}
-            {InputFactory("Calculated Tier", "calculated_tier", calculated_tier, diffs)}
+            {InputFactory("User Tier", "calculated_tier", calculated_tier, diffs)}
             {InputFactory("Final Tier", "final_tier", final_tier, diffs)}
           </VibrantTitledBox>
         </>
