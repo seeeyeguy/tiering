@@ -149,7 +149,7 @@ const ResultsSection = () => {
             <>
               <InputField
                 id="resultssection_calculated_impact"
-                title="Calculated Impact"
+                title="Impact"
                 style={{ fontWeight: "bold" }}
                 value={
                   tiering?.impact != null ? parseFloat(tiering?.impact).toFixed(2) : ""
@@ -207,7 +207,7 @@ const ResultsSection = () => {
             <>
               <InputField
                 id="resultssection_calculated_risk_program"
-                title="Calculated Risk"
+                title="Risk"
                 style={{ fontWeight: "bold" }}
                 value={
                   tiering?.risk != null ? parseFloat(tiering?.risk).toFixed(2) : ""

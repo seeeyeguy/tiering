@@ -228,13 +228,13 @@ const DiffView = ({ state, diffs }) => {
           </TitledBox>
           <VibrantTitledBox title="Tiering Calculation Results">
             {InputFactory(
-              "Calculated Impact",
+              "Impact",
               "impact",
               impact != null ? parseFloat(impact).toFixed(2) : "",
               diffs
             )}
             {InputFactory(
-              "Calculated Risk",
+              "Risk",
               "risk",
               risk != null ? parseFloat(risk).toFixed(2) : "",
               diffs
