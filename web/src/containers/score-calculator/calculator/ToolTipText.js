@@ -1,6 +1,9 @@
 // @flow
 import React from "react";
 
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faCheck, faMinusCircle } from "@fortawesome/free-solid-svg-icons";
+
 /**
  * 0: General Info
  */
@@ -10,6 +13,14 @@ export const paNumberToolTip = (
   <p>
     The Project Authorization id. It is the unique identifier for this effort. In
     PeopleSoft it is typically a 4 digit id.
+    <li>
+      <FontAwesomeIcon icon={faCheck} color={"green"} />
+      &nbsp; indicates the PA Number is in the program database.
+    </li>
+    <li>
+      <FontAwesomeIcon icon={faMinusCircle} color={"orange"} />
+      &nbsp; indicates the PA Number is not in program database.
+    </li>
   </p>
 );
 

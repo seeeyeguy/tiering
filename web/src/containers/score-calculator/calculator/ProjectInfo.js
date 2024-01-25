@@ -3,7 +3,13 @@ import React from "react";
 import styled from "styled-components";
 import { TitledBox, EqualColumns } from "@pmo-common/react-components";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faSearch, faPlus, faTrashAlt } from "@fortawesome/free-solid-svg-icons";
+import {
+  faCheck,
+  faMinusCircle,
+  faPlus,
+  faSearch,
+  faTrashAlt,
+} from "@fortawesome/free-solid-svg-icons";
 import axios from "axios";
 import { useGetPMEODataQuery, useGetCRMDataQuery } from "services/api";
 import { getOrgData } from "containers/admin/utils/api";
@@ -50,6 +56,12 @@ const TopRightHoverable = styled.div`
       color: var(--color-data-blue);
     }
   }
+`;
+
+const PmeoIcon = styled(FontAwesomeIcon)`
+  position: absolute;
+  right: 1em;
+  top: 2.7em;
 `;
 
 const segmentOptions = [{ value: "SAS", label: "SAS" }];
@@ -408,23 +420,30 @@ const ProjectInfo = ({
       </div>
       <EqualColumns>
         <>
-          <InfoField
-            id="projectinfo_pa_number"
-            className={
-              projectType === PROJECT_TYPE.PROPOSAL || paValid ? "" : "is-invalid"
-            }
-            hoverText={TIP.paNumberToolTip}
-            placeholder={
-              projectType === PROJECT_TYPE.PROPOSAL || paValid ? "" : "PA is required"
-            }
-            title="PA Number"
-            value={paNumber || ""}
-            onChange={onFieldChange("pa_number")}
-            style={{ textTransform: "uppercase" }}
-            debounce
-            disabled={!(project || forceCreateNew)}
-            data-testid="projectinfo_pa_number"
-          />
+          <div style={{ position: "relative" }}>
+            <InfoField
+              id="projectinfo_pa_number"
+              className={
+                projectType === PROJECT_TYPE.PROPOSAL || paValid ? "" : "is-invalid"
+              }
+              hoverText={TIP.paNumberToolTip}
+              placeholder={
+                projectType === PROJECT_TYPE.PROPOSAL || paValid ? "" : "PA is required"
+              }
+              title="PA Number"
+              value={paNumber || ""}
+              onChange={onFieldChange("pa_number")}
+              style={{ textTransform: "uppercase" }}
+              debounce
+              disabled={!(project || forceCreateNew)}
+              data-testid="projectinfo_pa_number"
+            />
+            {paValid && pmeoData && Object.values(pmeoData)?.length ? (
+              <PmeoIcon icon={faCheck} color={"green"} />
+            ) : (
+              <PmeoIcon icon={faMinusCircle} color={"orange"} />
+            )}
+          </div>
           <Select
             id="projectinfo_segment"
             className={
