@@ -6,6 +6,8 @@ from reversion.models import Version
 
 LOGGER = logging.getLogger(__name__)
 
+EXTRA_COLUMN_WIDTH = 5
+
 
 def get_column_width(dfcol, column_name):
     """Given a dataframe column, determine the widest field in it"""
@@ -29,7 +31,7 @@ def autofit_columns(dataframe, worksheet, workbook, MAX_LEN=80):
 
     for column in dataframe.columns:
         # Add a little buffer room to width
-        width = get_column_width(dataframe[column], column) + 5
+        width = get_column_width(dataframe[column], column) + EXTRA_COLUMN_WIDTH
 
         if width > MAX_LEN:
             worksheet.set_column(
@@ -177,6 +179,6 @@ def format_contract_value_column(project_group_df, worksheet, workbook):
         # autofit_columns() to prevent overriding it.
         worksheet.set_column(
             f"{contract_value_col_letter}:{contract_value_col_letter}",
-            len("contract_value") + 5,
+            len("contract_value") + EXTRA_COLUMN_WIDTH,
             contract_value_format,
         )
