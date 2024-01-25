@@ -438,7 +438,7 @@ const ProjectInfo = ({
               disabled={!(project || forceCreateNew)}
               data-testid="projectinfo_pa_number"
             />
-            {paValid && pmeoData && Object.values(pmeoData)?.length ? (
+            {paNumber && pmeoData && Object.values(pmeoData)?.length ? (
               <PmeoIcon icon={faCheck} color={"green"} />
             ) : (
               <PmeoIcon icon={faMinusCircle} color={"orange"} />

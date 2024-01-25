@@ -15,7 +15,11 @@ from xlsxwriter.utility import xl_rowcol_to_cell
 from score_calculator.models.ProjectTable import ProjectTable
 from tiering.models.EnterpriseTiering import EnterpriseTiering
 from tiering.models.EnterprisePAMapping import EnterprisePAMapping
-from tiering.utils.excel_utils import autofit_columns, apply_color_diff
+from tiering.utils.excel_utils import (
+    autofit_columns,
+    apply_color_diff,
+    format_contract_value_column,
+)
 
 from tiering.settings import BASE_DIR
 
@@ -35,6 +39,7 @@ def build_sheet_for_change_tracking(project_group, sheet_name, columns, writer):
     """Build a sheet from a group of programs or proposal."""
 
     # Form dataframe and add columns.
+    project_group_df = []
     if not project_group:
         project_group_df = pd.DataFrame(project_group)
         for column in columns:
@@ -64,6 +69,7 @@ def build_sheet_for_change_tracking(project_group, sheet_name, columns, writer):
     workbook = writer.book
     worksheet = writer.sheets[sheet_name]
     worksheet = autofit_columns(project_group_df, worksheet, workbook)
+    format_contract_value_column(project_group_df, worksheet, workbook)
 
     # If project group has proposals rename column back to be used by versioning.
     if "opportunity_id" in columns:
@@ -297,10 +303,11 @@ def build_sheet(project_group, sheet_name, writer):
     # Create sheet.
     project_group_df.to_excel(writer, sheet_name=sheet_name, index=False)
 
-    # Auto fit columns.
+    # Auto fit columns and format contract value column.
     workbook = writer.book
     worksheet = writer.sheets[sheet_name]
     autofit_columns(project_group_df, worksheet, workbook)
+    format_contract_value_column(project_group_df, worksheet, workbook)
 
 
 def build_etr_sheet(enterprise_records, sheet_name, writer):
