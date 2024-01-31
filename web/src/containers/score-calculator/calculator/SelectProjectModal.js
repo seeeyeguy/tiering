@@ -9,7 +9,7 @@ import * as API from "./api";
 const DEFAULT_DISPLAY_COLS = [
   "Project Name",
   "PA Number",
-  "Calculated Tier",
+  "User Tier",
   "Final Tier",
   "Last Edited By",
   "Last Edit Date",
@@ -51,7 +51,7 @@ const varNamesToHumanLegible = {
   opportunity_id: "CRM ID",
   proj_description: "Project Name",
   bd_manager: "BD Manager",
-  calculated_tier: "Calculated Tier",
+  calculated_tier: "User Tier",
   contracts_manager: "Contracts Manager",
   final_tier: "Final Tier",
   finance_manager: "Finance Manager",
@@ -195,7 +195,7 @@ const SelectProjectModal = ({
                   ) ? (
                     <th>{varNamesToHumanLegible[searchType]}</th>
                   ) : (
-                    <th>Calc. Tier</th>
+                    <th>User Tier</th>
                   )}
                   <th>Final Tier</th>
                   <th>Last Editor</th>

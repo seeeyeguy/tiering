@@ -90,16 +90,17 @@ def validate_tier_override_excel_file(excel_file_path):
 
 # pylint: disable=too-many-branches
 def populate_from_tier_override_import(excel_file_path, delete_file):
-    """ Set the proposed_tier and proposed_tier_justification fields
-        of projects on Excel file to the specified values.
+    """
+    Set the proposed_tier and proposed_tier_justification fields
+    of projects on Excel file to the specified values.
 
-        Accepts:
-        * excel_file_path: Path of the excel file used for updating the
-                           proposed tier and proposed tier justification
-                           of the matching ProjectTable instances.
+    Accepts:
+    * excel_file_path: Path of the excel file used for updating the
+                       proposed tier and proposed tier justification
+                       of the matching ProjectTable instances.
 
-        Returns:
-        * None
+    Returns:
+    * None
     """
 
     population_failed = False
@@ -113,7 +114,6 @@ def populate_from_tier_override_import(excel_file_path, delete_file):
         population_failed = True
 
     if not population_failed:
-
         # Read contents.
         try:
             excel_data_df = pd.read_excel(
@@ -130,10 +130,8 @@ def populate_from_tier_override_import(excel_file_path, delete_file):
 
         for record in tier_override_import_records:
             try:
-
                 # Using atomic block to ensure every db operation is completed safely.
                 with transaction.atomic():
-
                     # Get project with PA Number specified for that record and
                     # update the proposed_tier and proposed_tier_justification fields.
                     project = ProjectTable.objects.get(
@@ -145,8 +143,8 @@ def populate_from_tier_override_import(excel_file_path, delete_file):
                     ]
 
                     # Replace Final Tier with Proposed Tier only if it's next
-                    # in priority. Final Tier Priority = Override Tier >
-                    # Proposed Tier > Calculated Tier > Auto Tier
+                    # in priority. Final Tier Priority = Override Tier > Proposed Tier
+                    # > User Tier (calculated_tier) > Calculated Tier (auto_tier)
                     if not project.override_tier:
                         project.final_tier = record["Proposed Tier"]
 

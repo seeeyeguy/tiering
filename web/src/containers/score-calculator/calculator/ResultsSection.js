@@ -121,7 +121,7 @@ const ResultsSection = () => {
                 </div>
                 <InputField
                   id="resultssection_calculated_tier_proposal"
-                  title="Calculated Tier"
+                  title="User Tier"
                   style={{ fontWeight: "bold" }}
                   value={tiering?.calculated_tier || ""}
                   readOnly
@@ -149,7 +149,7 @@ const ResultsSection = () => {
             <>
               <InputField
                 id="resultssection_calculated_impact"
-                title="Calculated Impact"
+                title="Impact"
                 style={{ fontWeight: "bold" }}
                 value={
                   tiering?.impact != null ? parseFloat(tiering?.impact).toFixed(2) : ""
@@ -182,7 +182,7 @@ const ResultsSection = () => {
               </div>
               <InputField
                 id="resultssection_calculated_tier_program"
-                title="Calculated Tier"
+                title="User Tier"
                 style={{ fontWeight: "bold" }}
                 value={tiering?.calculated_tier || ""}
                 readOnly
@@ -191,7 +191,7 @@ const ResultsSection = () => {
               />
               <InfoField
                 id="auto_tier_program"
-                title="Auto-Tier"
+                title="Calculated Tier"
                 style={{ fontWeight: "bold" }}
                 hoverText={TIP.autoTierToolTip}
                 value={
@@ -207,7 +207,7 @@ const ResultsSection = () => {
             <>
               <InputField
                 id="resultssection_calculated_risk_program"
-                title="Calculated Risk"
+                title="Risk"
                 style={{ fontWeight: "bold" }}
                 value={
                   tiering?.risk != null ? parseFloat(tiering?.risk).toFixed(2) : ""
