@@ -1,7 +1,6 @@
 import { useCalculateTieringQuery } from "services/api";
 import { useAppSelector } from "appStore";
 import { PROJECT_TYPE } from "containers/score-calculator/calculator/CostFields";
-import { calculateAutoTier } from "containers/score-calculator/calculator/api";
 
 const calculateTieringKeys = {
   [PROJECT_TYPE.PROGRAM]: [

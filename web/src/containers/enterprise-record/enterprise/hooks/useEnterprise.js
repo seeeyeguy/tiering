@@ -6,10 +6,7 @@ import {
   useSaveEnterpriseMutation,
 } from "services/api";
 import { isNonNil } from "utils/fieldHelpers";
-import {
-  updateEtrField,
-  updateEtrFields,
-} from "containers/enterprise-record/enterprise/enterpriseSlice";
+import { updateEtrFields } from "containers/enterprise-record/enterprise/enterpriseSlice";
 
 /**
  * Enterprise state selector.

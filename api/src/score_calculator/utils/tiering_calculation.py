@@ -727,6 +727,7 @@ def calculate_auto_tier(contract_type, contract_value, start_date, end_date):
 
         # Initialize variables.
         auto_tier = 0
+        auto_tier_score = 0
 
         # Calculate average annual contract value.
         date_difference_in_days = (end_date - start_date).days

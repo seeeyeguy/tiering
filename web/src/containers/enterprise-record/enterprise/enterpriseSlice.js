@@ -14,6 +14,7 @@ const defaultState = {
   etr_segment: null,
   etr_sector: null,
   etr_division: null,
+  etr_total_contract_value: null,
   etr_last_edited_at: Date.now().toLocaleString(),
   etr_last_edited_by: "",
   etr_comments: "",

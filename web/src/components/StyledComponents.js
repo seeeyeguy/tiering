@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import ReactCurrencyField from "react-currency-input-field";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faInfoCircle } from "@fortawesome/free-solid-svg-icons";
 import styled from "styled-components";
@@ -425,5 +426,21 @@ export const VirtualizedSelect = ({ title, hoverText, ...rest }) => {
         )}
       </FieldWrapper>
     </div>
+  );
+};
+
+export const CurrencyField = ({ id, className, title, value, onChange, ...rest }) => {
+  return (
+    <FieldWrapper title={title}>
+      <ReactCurrencyField
+        id={id}
+        placeholder="$0"
+        prefix="$"
+        className={`input ${className}`}
+        decimalLimit={2}
+        value={value}
+        {...rest}
+      />
+    </FieldWrapper>
   );
 };

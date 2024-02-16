@@ -9,6 +9,7 @@ CREATE OR ALTER VIEW tiering_enterprise_view AS
         enterprise_tiering.etr_segment as SEGMENT,
         enterprise_tiering.etr_sector as SECTOR,
         enterprise_tiering.etr_division as DIVISION,
+        enterprise_tiering.etr_total_contract_value as TOTAL_CONTRACT_VALUE,
         enterprise_tiering.etr_last_edited_at as LAST_EDITED_AT,
         enterprise_tiering.etr_last_edited_by as LAST_EDITED_BY,
         enterprise_tiering.etr_comments as COMMENTS

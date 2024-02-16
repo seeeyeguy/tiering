@@ -140,6 +140,19 @@ const ProjectInfo = ({
   const [isSectorHighlighted, setIsSectorHighlighted] = React.useState(false);
   const [isDivisionHighlighted, setIsDivisionHighlighted] = React.useState(false);
 
+  const contractValueRef = React.useRef();
+
+  React.useEffect(() => {
+    contractValueRef.current = contractValue
+      ? contractValue.toLocaleString("en-US", {
+          style: "currency",
+          currency: "USD",
+          minimumFractionDigits: 0,
+          maximumFractionDigits: 2,
+        })
+      : "";
+  }, [contractValue]);
+
   React.useEffect(() => {
     setPayloadSegment("");
     setPayloadSector("");
@@ -581,17 +594,24 @@ const ProjectInfo = ({
               data-testid="projectinfo_etr_association"
             />
           )}
-          <InfoField
+          <InputField
             id="projectinfo_contract_value"
             title="Contract Value"
-            hoverText={TIP.contractValueToolTip}
             value={
-              contractValue ? `$${contractValue.toLocaleString()}` : "Not Specified"
+              contractValue && contractValueRef.current
+                ? contractValueRef.current.toLocaleString("en-US", {
+                    style: "currency",
+                    currency: "USD",
+                    minimumFractionDigits: 0,
+                    maximumFractionDigits: 2,
+                  })
+                : ""
             }
+            placeholder={"$0"}
             onChange={onFieldChange("contract_value")}
             debounce
-            readOnly
-            disabled
+            debounceTimeout={1000}
+            disabled={pmeoData?.contract_value && pmeoData?.contract_value !== 0}
             data-testid="projectinfo_contract_value"
           />
           <InfoField

@@ -49,6 +49,11 @@ export function extractEventValue(event, stateVar) {
     if (stateVar === "pa_number" || stateVar === "etr_number") {
       return event.target.value?.toUpperCase();
     }
+    if (stateVar === "contract_value") {
+      // Apply regex that removes all letters, commas, and "$" from the string,
+      // then converts to a float.
+      return parseFloat(event.target.value.replace(/[A-Za-z,$]/g, ""));
+    }
     return event.target.value;
   }
 

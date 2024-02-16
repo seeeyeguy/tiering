@@ -1,17 +1,23 @@
-import React, { useState, useEffect } from "react";
+import React from "react";
 
 import { TitledBox } from "@pmo-common/react-components";
 
-import { Select } from "components/StyledComponents";
+import { Select, CurrencyField } from "components/StyledComponents";
 import { makeSelectOptions } from "utils/fieldHelpers";
 import DropdownOptions from "containers/score-calculator/calculator/resources/dropdowns.json";
 
-const EnterpriseTier = ({ etrTier, etrIsActive, userIsAdmin, onEtrFieldChange }) => {
+const EnterpriseTier = ({
+  etrTier,
+  etrTotalContractValue,
+  etrIsActive,
+  userIsAdmin,
+  onEtrFieldChange,
+}) => {
   return (
     <TitledBox title="Enterprise Tier">
       <Select
         id="enterprise_tier"
-        title=""
+        title=" "
         options={makeSelectOptions(DropdownOptions.tiers)}
         placeholder={
           userIsAdmin
@@ -22,6 +28,13 @@ const EnterpriseTier = ({ etrTier, etrIsActive, userIsAdmin, onEtrFieldChange })
         className={etrTier ? "" : "is-invalid"}
         onChange={onEtrFieldChange("etr_tier")}
         isDisabled={!userIsAdmin || !etrIsActive}
+      />
+      <CurrencyField
+        id="enterpriseinfo_total_contract_value"
+        title="Total Contract Value"
+        value={etrTotalContractValue}
+        onValueChange={onEtrFieldChange("etr_total_contract_value")}
+        disabled={!userIsAdmin || !etrIsActive}
       />
     </TitledBox>
   );

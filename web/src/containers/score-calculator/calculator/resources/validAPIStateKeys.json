@@ -112,6 +112,7 @@
     "etr_division",
     "etr_sector",
     "etr_segment",
+    "etr_total_contract_value",
     "etr_last_edited_at",
     "etr_last_edited_by",
     "etr_comments",

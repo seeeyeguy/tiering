@@ -28,8 +28,6 @@ function filterState(list: string[]): { [key: string]: any } {
     }, {});
 }
 
-const filterCalcTierState = filterState(validApiKeys.calculateTiering);
-
 export const loadDropdownOptions = () => {
   return axios
     .get(API.SCORE_CALCULATOR.v1.DROPDOWN_OPTIONS)
