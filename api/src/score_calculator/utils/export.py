@@ -744,6 +744,7 @@ def enterprise_export_columns(enterprise_records_df, enterprise_pa_mappings_df):
         "etr_segment": "Segment",
         "etr_sector": "Sector",
         "etr_division": "Division",
+        "etr_total_contract_value": "Total Contract Value",
     }
 
     # Rename ETR PA Mapping etr_number_id so it can be merged with Enterprise Tiering.
@@ -793,15 +794,21 @@ def generate_enterprise_tiering_table():
     ) as writer:
         merged_df.to_excel(writer, sheet_name="EnterpriseTiering", index=False)
 
-    worksheet = load_workbook(TMP_FILE_NAME)
-    sheet = worksheet["EnterpriseTiering"]
+    workbook = load_workbook(TMP_FILE_NAME)
+    worksheet = workbook["EnterpriseTiering"]
 
     # Set columns to fixed width by iterating through each cell in the first row of
     # the sheet.
     # get_column_letter returns the column's associated letter. This is used because
     # openpyxl column_dimensions access is letter based, not index based.
     # cell.column gives the index of the current column.
-    for cell in sheet[1]:
-        sheet.column_dimensions[get_column_letter(cell.column)].width = ETR_COLUMN_WIDTH
+    for cell in worksheet[1]:
+        worksheet.column_dimensions[
+            get_column_letter(cell.column)
+        ].width = ETR_COLUMN_WIDTH
 
-    worksheet.save(filename=TMP_FILE_NAME)
+    # Format Total Contract Value column.
+    for row in worksheet:
+        row[-1].number_format = "$#,##0.00"
+
+    workbook.save(filename=TMP_FILE_NAME)

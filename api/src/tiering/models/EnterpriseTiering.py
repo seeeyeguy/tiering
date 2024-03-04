@@ -14,12 +14,13 @@ class EnterpriseTiering(models.Model):
     etr_division = models.CharField(max_length=128)
     etr_sector = models.CharField(max_length=128)
     etr_segment = models.CharField(max_length=128)
+    etr_total_contract_value = models.FloatField(null=True)
     etr_last_edited_at = models.DateTimeField(auto_now=True)
     etr_last_edited_by = models.CharField(max_length=128)
     etr_comments = models.TextField(blank=True)
 
     class Meta:
-        """ Meta of the EnterpriseTiering class. """
+        """Meta of the EnterpriseTiering class."""
 
         managed = True
         db_table = "enterprise_tiering"

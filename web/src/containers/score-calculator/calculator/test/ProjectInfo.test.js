@@ -54,7 +54,7 @@ test("render the values of the fields in project info", () => {
 
   expect(screen.getByTestId("projectinfo_business_unit")).toHaveValue("Business Unit");
   expect(screen.getByTestId("projectinfo_major_program")).toHaveValue("Major Program");
-  expect(screen.getByTestId("projectinfo_contract_value")).toHaveValue("Not Specified");
+  expect(screen.getByTestId("projectinfo_contract_value")).toHaveValue("");
   expect(screen.getByTestId("projectinfo_contracts_manager")).toHaveValue(
     "Not Specified"
   );

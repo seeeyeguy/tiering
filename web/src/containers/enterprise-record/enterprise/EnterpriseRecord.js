@@ -233,6 +233,7 @@ const EnterpriseRecord = ({ etr_id }) => {
           />
           <EnterpriseTier
             etrTier={state.etr_tier}
+            etrTotalContractValue={state.etr_total_contract_value}
             etrIsActive={state.etr_is_active}
             userIsAdmin={userIsAdmin}
             onEtrFieldChange={onEtrFieldChange}

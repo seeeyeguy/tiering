@@ -3,7 +3,6 @@
 import React, { useCallback, useState, useEffect } from "react";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.min.css";
-
 import { useAppSelector } from "appStore";
 import Button, { BUTTON_STATE } from "components/Button";
 import { extractEventValue } from "containers/score-calculator/calculator/helpers/extract";
@@ -28,7 +27,6 @@ import { useCalculator } from "containers/score-calculator/calculator/hooks/useC
 import { useTiering } from "containers/score-calculator/calculator/hooks/useTiering";
 import { createState } from "containers/score-calculator/calculator/calcSlice";
 import {
-  validateCostRevenue,
   validateOverride,
   validateRequiredProperties,
 } from "containers/score-calculator/calculator/helpers/validate";

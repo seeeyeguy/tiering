@@ -182,7 +182,7 @@ def save_tiering(request):
 class CalculateAutoTierRequest(serializers.Serializer):
     """ Base Serializer for Calculate Auto-Tier """
 
-    contract_type = serializers.CharField(allow_null=True)
+    contract_type = serializers.CharField(allow_blank=True)
     contract_value = serializers.FloatField()
     start_date = serializers.DateTimeField()
     end_date = serializers.DateTimeField()
