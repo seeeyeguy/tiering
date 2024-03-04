@@ -52,7 +52,8 @@ export function extractEventValue(event, stateVar) {
     if (stateVar === "contract_value") {
       // Apply regex that removes all letters, commas, and "$" from the string,
       // then converts to a float.
-      return parseFloat(event.target.value.replace(/[A-Za-z,$]/g, ""));
+      // We multiply by 1 to convert back to float after toFixed().
+      return parseFloat(event.target.value.replace(/[A-Za-z,$]/g, "")).toFixed(2) * 1;
     }
     return event.target.value;
   }
