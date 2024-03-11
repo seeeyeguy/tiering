@@ -1,6 +1,7 @@
 import React from "react";
 import { TitledBox, EqualColumns, Column } from "@pmo-common/react-components";
 import axios from "axios";
+import { toast } from "react-toastify";
 
 import { useGetPMEODataQuery } from "services/api";
 import UtilsAPI from "utils/api";
@@ -16,6 +17,9 @@ import { InputField } from "components/StyledComponents";
 import WarningModal from "components/WarningModal.js";
 import { BUTTON_STATE } from "components/Button";
 import { SelectTable } from "components/StyledComponents";
+import { useEnterpriseSlice } from "./hooks/useEnterprise";
+import { updateEtrFields } from "containers/enterprise-record/enterprise/enterpriseSlice";
+import { useAppDispatch } from "appStore";
 
 const NoMappingsFound = () => (
   <tr>
@@ -29,7 +33,13 @@ const StyledButton = styled.button`
   margin: 0.25rem auto;
 `;
 
-const EnterprisePaMapping = ({ etrNumber, etrIsActive }) => {
+const EnterprisePaMapping = ({
+  etrNumber,
+  etrIsActive,
+  contractValueSaveReminder,
+  contractValueSaveReminderCbFunction,
+  disableContractValueCbFunction,
+}) => {
   const [buttonAddEtrPaMapping, setButtonAddEtrPaMapping] = React.useState(
     BUTTON_STATE.STANDBY
   );
@@ -48,6 +58,63 @@ const EnterprisePaMapping = ({ etrNumber, etrIsActive }) => {
   const [payloadProgramName, setPayloadProgramName] = React.useState("");
   const [userIsAdmin, setUserIsAdmin] = React.useState(false);
   const [_mode, setMode] = React.useState(null);
+
+  const { state } = useEnterpriseSlice();
+  const dispatch = useAppDispatch();
+
+  /**
+   * Updates the value of the Contract Value field
+   * from the computed value for the associated Programs
+   * PMEO contract value data.
+   */
+  const updateContractValueFromPMEO = React.useCallback(async () => {
+    if (state?.etr_id) {
+      try {
+        const contractValue = await API.getETRContractValueFromPMEO(state?.etr_id);
+        if (contractValue !== null) {
+          // Update etr_total_contract_value in enterprise state with
+          // value fetched from PMEO.
+          dispatch(
+            updateEtrFields({ ...state, etr_total_contract_value: contractValue })
+          );
+          // Call callback function to disable the Contract Value field.
+          disableContractValueCbFunction(true);
+          console.log(contractValueSaveReminder);
+          // Send toast notification to prompt user to save ETR if the
+          // contractValueSaveReminder is true.
+          if (contractValueSaveReminder) {
+            toast.info("Contract Value fetched from PMEO for ETR, please save.", {
+              position: "top-center",
+              autoClose: 10000,
+              hideProgressBar: false,
+              closeOnClick: true,
+              pauseOnHover: true,
+              draggable: true,
+              progress: undefined,
+              theme: "dark",
+            });
+          }
+        } else {
+          // If no value was calculated from PMEO
+          // then call callback function to make sure
+          // the Contract Value field is enabled.
+          disableContractValueCbFunction(false);
+        }
+      } catch (error) {
+        console.error(error.message);
+        toast.error(error?.message, {
+          position: "top-center",
+          autoClose: 10000,
+          hideProgressBar: false,
+          closeOnClick: true,
+          pauseOnHover: true,
+          draggable: true,
+          progress: undefined,
+          theme: "dark",
+        });
+      }
+    }
+  }, [state, dispatch, updateEtrFields, contractValueSaveReminder]);
 
   React.useEffect(() => {
     axios.get(UtilsAPI.TIERING.v1.GET_MODE).then(resp => {
@@ -111,6 +178,15 @@ const EnterprisePaMapping = ({ etrNumber, etrIsActive }) => {
       setProgramName("");
     }
   }, [paNumber]);
+
+  /**
+   *  This useEffect call the updateContractValueFromPMEO
+   *  funcition everytime the etrPaMappings local state variable
+   *  or the state.etr_id value changes.
+   */
+  React.useEffect(() => {
+    updateContractValueFromPMEO();
+  }, [etrPaMappings, state?.etr_id]);
 
   const updatedEtrPaMappings = (
     action,
@@ -183,6 +259,7 @@ const EnterprisePaMapping = ({ etrNumber, etrIsActive }) => {
             data.programName,
             data.programInTiering
           );
+          contractValueSaveReminderCbFunction(true);
           setEtrPaMappings(newEtrPAMappings);
         }
         if (action === "ADD") {

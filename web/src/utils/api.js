@@ -19,6 +19,7 @@ const api = {
       GET_ETR_ID: "/tiering/v1/get_etr_id",
       SAVE_ENTERPRISE: "/tiering/v1/save_enterprise",
       GET_ETR_PA_MAPPINGS: "/tiering/v1/get_etr_pa_mappings",
+      GET_ETR_CONTRACT_VALUE_FROM_PMEO: "/tiering/v1/enterprise/pmeo/contract-value",
       CHECK_IF_PROGRAM_IN_TIERING: "/tiering/v1/check_if_program_in_tiering",
       GET_CONN_STATUS: "/tiering/v1/get_conn_status",
       GET_PIM_INGEST_STATS: "/tiering/v1/get_pim_ingest_stats",
