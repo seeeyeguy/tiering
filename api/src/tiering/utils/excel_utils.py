@@ -169,16 +169,20 @@ def format_contract_value_column(project_group_df, worksheet, workbook):
     Returns:
         * N/A
     """
+    contract_value_col_index = None
+
     if "contract_value" in project_group_df.columns:
         contract_value_col_index = project_group_df.columns.get_loc("contract_value")
-        contract_value_col_letter = xl_col_to_name(contract_value_col_index)
+    elif "Contract Value" in project_group_df.columns:
+        contract_value_col_index = project_group_df.columns.get_loc("Contract Value")
 
-        contract_value_format = workbook.add_format({"num_format": "$#,##0"})
+    contract_value_col_letter = xl_col_to_name(contract_value_col_index)
+    contract_value_format = workbook.add_format({"num_format": "$#,##0.00"})
 
-        # Format contract_value column to dollars and set width to same from
-        # autofit_columns() to prevent overriding it.
-        worksheet.set_column(
-            f"{contract_value_col_letter}:{contract_value_col_letter}",
-            len("contract_value") + EXTRA_COLUMN_WIDTH,
-            contract_value_format,
-        )
+    # Format contract_value column to dollars and set width to same from
+    # autofit_columns() to prevent overriding it.
+    worksheet.set_column(
+        f"{contract_value_col_letter}:{contract_value_col_letter}",
+        len("contract_value") + EXTRA_COLUMN_WIDTH,
+        contract_value_format,
+    )
