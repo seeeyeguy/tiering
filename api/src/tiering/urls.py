@@ -13,6 +13,7 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
+
 from django.contrib import admin
 from django.urls import path, include
 
@@ -57,6 +58,11 @@ urlpatterns = [
         "tiering/v1/upsert_etr_pa_mapping",
         views.upsert_etr_pa_mapping,
         name="upsert_etr_pa_mapping",
+    ),
+    path(
+        "tiering/v1/enterprise/pmeo/contract-value/<int:etr_id>",
+        views.get_etr_contract_value_from_pmeo,
+        name="get_etr_contract_value_from_pmeo",
     ),
     path(
         "tiering/v1/check_if_program_in_tiering",

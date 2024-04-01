@@ -1,7 +1,7 @@
 import axios from "axios";
 import React, { useState, useEffect } from "react";
 import { BrowserRouter, Switch, Route, Redirect } from "react-router-dom";
-import { toast } from "react-toastify";
+import { ToastContainer, toast } from "react-toastify";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faExclamationCircle } from "@fortawesome/free-solid-svg-icons";
 import moment from "moment";
@@ -224,6 +224,7 @@ function App() {
 
   return (
     <BrowserRouter>
+      <ToastContainer />
       {mode === "dev" ? <DemoBanner /> : null}
       {RenderIfLoggedIn(
         mode,

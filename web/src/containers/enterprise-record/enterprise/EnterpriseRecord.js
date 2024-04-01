@@ -38,7 +38,36 @@ const EnterpriseRecord = ({ etr_id }) => {
   const [userIsAdmin, setUserIsAdmin] = React.useState(false);
   const [_mode, setMode] = React.useState(null);
   const [disableSaveAfterDelete, setDisableSaveAfterDelete] = React.useState(false);
+  const [contractValueSaveReminder, setContractValueSaveReminder] = React.useState(
+    false
+  );
+  const [disableContractValue, setDisableContractValue] = React.useState(false);
 
+  /**
+   * Callback function used to control
+   * the disableContractValue state variable's
+   * value from the child EnterprisePAMapping
+   * component.
+   */
+  const disableContractValueCb = React.useCallback(
+    value => {
+      setDisableContractValue(value);
+    },
+    [setDisableContractValue]
+  );
+
+  /**
+   * Callback function used to control
+   * the contractValueSaveReminder state variable's
+   * value from the child EnterprisePAMapping
+   * component.
+   */
+  const contractValueSaveReminderCb = React.useCallback(
+    value => {
+      setContractValueSaveReminder(value);
+    },
+    [setContractValueSaveReminder]
+  );
   // Update the URL when the enterprise record changes.
   useEffect(() => {
     // eslint-disable-next-line no-restricted-globals
@@ -175,6 +204,7 @@ const EnterpriseRecord = ({ etr_id }) => {
     } else {
       saveEnterprise();
     }
+    setContractValueSaveReminder(false);
   };
 
   const onSaveClicked = () => {
@@ -237,6 +267,7 @@ const EnterpriseRecord = ({ etr_id }) => {
             etrIsActive={state.etr_is_active}
             userIsAdmin={userIsAdmin}
             onEtrFieldChange={onEtrFieldChange}
+            disableETRContractValue={disableContractValue}
           />
           <UserIdentification
             user={user}
@@ -250,6 +281,9 @@ const EnterpriseRecord = ({ etr_id }) => {
           <EnterprisePaMapping
             etrNumber={state.etr_number}
             etrIsActive={state.etr_is_active}
+            contractValueSaveReminder={contractValueSaveReminder}
+            contractValueSaveReminderCbFunction={contractValueSaveReminderCb}
+            disableContractValueCbFunction={disableContractValueCb}
           />
           <Comment
             comments={state.etr_comments}

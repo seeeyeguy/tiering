@@ -12,6 +12,7 @@ const EnterpriseTier = ({
   etrIsActive,
   userIsAdmin,
   onEtrFieldChange,
+  disableETRContractValue,
 }) => {
   return (
     <TitledBox title="Enterprise Tier">
@@ -34,7 +35,7 @@ const EnterpriseTier = ({
         title="Total Contract Value"
         value={etrTotalContractValue}
         onValueChange={onEtrFieldChange("etr_total_contract_value")}
-        disabled={!userIsAdmin || !etrIsActive}
+        disabled={!userIsAdmin || !etrIsActive || disableETRContractValue}
       />
     </TitledBox>
   );

@@ -53,6 +53,25 @@ export const getEtrPaMappings = () => {
   return axios.get(API.TIERING.v1.GET_ETR_PA_MAPPINGS).then(({ data }) => data);
 };
 
+/**
+ * Fetches the contract value from PMEO for an ETR.
+ * @param {int} etrId The primary key of an Enterprise Record.
+ * @returns The calculated contract value from PMEO for an ETR.
+ */
+export const getETRContractValueFromPMEO = async etrId => {
+  try {
+    const response = await axios(
+      `${API.TIERING.v1.GET_ETR_CONTRACT_VALUE_FROM_PMEO}/${etrId}`
+    );
+    const data = await response.data;
+    const { etr_contract_value: etrContractValue } = data;
+    return etrContractValue;
+  } catch (error) {
+    console.error(error);
+    throw new Error("An error occurred while fetching Contract Value from PMEO.");
+  }
+};
+
 export const checkIfProgramInTiering = paNumber => {
   return axios
     .post(API.TIERING.v1.CHECK_IF_PROGRAM_IN_TIERING, { pa_number: paNumber })

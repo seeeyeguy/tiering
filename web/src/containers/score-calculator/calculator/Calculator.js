@@ -428,7 +428,6 @@ const Calculator = ({ project_id }) => {
       >
         Save All Fields
       </Button>
-      <ToastContainer />
       {/* Passing `true` to saveToDatabase forces API to create a
             new row rather than editing the existing one.      */}
       <SelectSaveActionModal

@@ -3,7 +3,8 @@ import logging
 import os
 from datetime import date, datetime, timedelta
 from django.forms.models import model_to_dict
-from django.http import HttpResponse, JsonResponse
+from django.http import HttpResponse, HttpRequest, JsonResponse
+from django.views.decorators.http import require_http_methods
 from django.views.decorators.csrf import csrf_exempt
 import pandas as pd
 from reversion.models import Version
@@ -19,6 +20,9 @@ from dsa_auth.decorators import (
 from score_calculator.utils.notification import send_email
 from score_calculator.views.export import create_file_download_http_response
 from score_calculator.models.ProjectTable import ProjectTable
+from tiering.controllers.pmeo_metadata import (
+    calculate_contract_value_for_enterprise_record,
+)
 from tiering.models.IngestLog import IngestLog
 from tiering.models.PIMIngestFilters import PIMIngestFilters
 from tiering.models.UsePIMIngestFilters import UsePIMIngestFilters
@@ -656,6 +660,31 @@ def get_etr_pa_mappings(request):
         ret.append(etr_pa_mapping_dict)
 
     return JsonResponse(data=ret, safe=False)
+
+
+@use_authentication
+@tiering_users_only
+@require_http_methods(["GET"])
+def get_etr_contract_value_from_pmeo(_: HttpRequest, etr_id: int) -> JsonResponse:
+    """
+    View endpoint for: tiering/v1/enterprise/pmeo/contract-value/<int:etr_id>
+    """
+    try:
+        LOGGER.info(
+            "Calculating contract value from PMEO data for ETR (id: %s)", etr_id
+        )
+        etr_total_contract_value = calculate_contract_value_for_enterprise_record(
+            etr_id
+        )
+        return JsonResponse(
+            data={"etr_contract_value": etr_total_contract_value}, status=200
+        )
+    except Exception:
+        return JsonResponse(
+            f"Error: Failed to retrieve contract value from PMEO for ETR.",
+            status=500,
+            safe=False,
+        )
 
 
 @csrf_exempt
