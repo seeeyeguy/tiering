@@ -79,7 +79,6 @@ const EnterprisePaMapping = ({
           );
           // Call callback function to disable the Contract Value field.
           disableContractValueCbFunction(true);
-          console.log(contractValueSaveReminder);
           // Send toast notification to prompt user to save ETR if the
           // contractValueSaveReminder is true.
           if (contractValueSaveReminder) {
