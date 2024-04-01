@@ -519,6 +519,7 @@ def summarize_export_columns(project_group_df, enterprise_records_df):
         "Tiering tool entry": "Tiering tool entry",
         "pa_number": "PA Number",
         "proj_description": "Description",
+        "contract_value": "Contract Value",
         "auto_tier": "Calculated Tier",
         "calculated_tier": "User Tier",
         "final_tier": "Final Tier",
@@ -528,6 +529,7 @@ def summarize_export_columns(project_group_df, enterprise_records_df):
         "segment": "Segment",
         "sector": "Sector",
         "division": "Division",
+        "associated_etr": "Associated ETR",
         "program_manager": "PM",
         "last_edited_at": "Last Edited",
     }
@@ -636,6 +638,7 @@ def build_summarized_sheet(project_group, enterprise_group, sheet_name, writer):
         "etr_segment": "segment",
         "etr_sector": "sector",
         "etr_division": "division",
+        "etr_total_contract_value": "contract_value",
         "etr_last_edited_at": "last_edited_at",
     }
 
@@ -667,8 +670,10 @@ def build_summarized_sheet(project_group, enterprise_group, sheet_name, writer):
     workbook = writer.book
     worksheet = writer.sheets[sheet_name]
 
-    # Apply cell updates and highlights to Final Tier and Last Edited columns.
+    # Apply cell updates and highlights to Final Tier, Last Edited,
+    # and Contract Value columns.
     apply_summarized_highlight(workbook, worksheet, summarized_df)
+    format_contract_value_column(summarized_df, worksheet, workbook)
 
     # Auto fit columns.
     autofit_columns(summarized_df, worksheet, workbook)
