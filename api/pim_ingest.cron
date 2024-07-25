@@ -17,7 +17,7 @@ PATH=/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/app
 0 */3 * * * python /app/manage.py runscript tiering.cron.detect_external_connection_failure
 
 # update_external_fields is run daily at 3:00 AM EST.
-0 7 * * * python /app/manage.py runscript score_calculator.cron.update_external_fields
+0 7 * * * python /app/manage.py runscript score_calculator.cron.update_external_fields --script-args manual_update_programs
 
 # recalculate_complete_export is run every hour.
 0 * * * * python /app/manage.py runscript score_calculator.cron.recalculate_complete_export > /var/log/recalculate_complete_export.log

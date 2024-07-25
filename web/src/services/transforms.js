@@ -12,6 +12,7 @@ const PMEOKeyMap = {
   segment: "segment",
   sector: "sector",
   division: "division",
+  mp: "mp",
   ProjectName: "proj_description",
 };
 
@@ -41,6 +42,7 @@ const CRMKeyMap = {
  *   contract_value: number;
  *   contract_type: string;
  *   business_unit: string;
+ *   mp: string;
  *   segment: string;
  *   sector: string;
  *   division: string;
