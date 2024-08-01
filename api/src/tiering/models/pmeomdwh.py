@@ -10,7 +10,7 @@ class PMEOMDWHMapping(PMEOMDWHModel):
     project_id = models.TextField(db_column="project_id")
     project_name = models.TextField(db_column="project_name", blank=True, null=True)
     project_status = models.TextField(db_column="project_status", blank=True, null=True)
-    project_type = models.TextField(db_column="project_type", blank=True, null=True)
+    contract_type = models.TextField(db_column="contract_type", blank=True, null=True)
     cas410 = models.TextField(db_column="cas410", blank=True, null=True)
     contract_id = models.TextField(db_column="contract_id", blank=True, null=True)
     contract_value = models.TextField(db_column="contract_value", blank=True, null=True)
@@ -20,6 +20,7 @@ class PMEOMDWHMapping(PMEOMDWHModel):
     sector = models.TextField(db_column="sector", blank=True, null=True)
     division = models.TextField(db_column="division", blank=True, null=True)
     business = models.TextField(db_column="business", blank=True, null=True)
+    major_project = models.TextField(db_column="major_project", blank=True)
     project_manager = models.TextField(
         db_column="project_manager", blank=True, null=True
     )

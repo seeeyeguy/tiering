@@ -23,7 +23,7 @@ from tiering.utils.pmeo_utils import get_mapped_tiering_value
 
 
 SOURCE_USER_ENTERED = "User-Entered"
-SOURCE_PIMT = "PIMT"
+SOURCE_PMEO = "PMEO"
 SOURCE_CRM = "CRM"
 
 PROJECT_TYPE_PROGRAM = "Pgm"
@@ -167,7 +167,14 @@ class ProjectTable(models.Model):
             try:
                 self.pa_number = str(self.pa_number).upper()
 
-                pmeo_object = PMEOMDWHMapping.objects.get(project_id=self.pa_number)
+                pmeo_object = PMEOMDWHMapping.objects.filter(
+                    project_id=self.pa_number
+                ).first()
+
+                if not pmeo_object:
+                    raise PMEOMDWHMapping.DoesNotExist(
+                        f"PMEO entry does not exist for project id={self.pa_number}"
+                    )
 
                 # Only overwrite fields if PMEO data is not null
                 def set_value(prev, curr):
@@ -189,9 +196,12 @@ class ProjectTable(models.Model):
                     get_mapped_tiering_value("Division", pmeo_object.division),
                 )
                 self.business_unit = set_value(self.business_unit, pmeo_object.business)
+                self.mp = set_value(self.mp, pmeo_object.major_project)
                 self.contract_type = set_value(
                     self.contract_type,
-                    get_mapped_tiering_value("Contract Type", pmeo_object.project_type),
+                    get_mapped_tiering_value(
+                        "Contract Type", pmeo_object.contract_type
+                    ),
                 )
 
                 self.contracts_manager = set_value(

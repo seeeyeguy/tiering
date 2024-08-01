@@ -12,17 +12,16 @@ import requests
 import reversion
 
 # import nltk
-
-from score_calculator.models.ProjectTable import ProjectTable, SOURCE_PIMT
+from score_calculator.models.ProjectTable import ProjectTable, SOURCE_PMEO
 from score_calculator.utils.notification import send_email
 from tiering import settings
 from tiering.controllers.job_queue import enqueue_job, retry_failed_ingest_email
 from tiering.models.IngestLog import IngestLog
 from tiering.models.PIMIngestFilters import PIMIngestFilters
+from tiering.models.pmeomdwh import PMEOMDWHMapping
 from tiering.models.UsePIMIngestFilters import UsePIMIngestFilters
 from tiering.settings import DEV_ENGINEERS
 from tiering.utils.pmo_exception import PMOException
-from tiering.utils.pmeo_utils import get_mapped_tiering_value
 
 LOGGER = logging.getLogger(__name__)
 
@@ -37,9 +36,6 @@ PIM_DEPLOYMENT = "http://uspby1lnhdped02.gcsd.harris.com:9312"
 PIM_DATE_QUERY_URL = f"{PIM_DEPLOYMENT}/PIM/projects/date_added_in_range"
 PIM_DATE_CURSOR_QUERY_URL = (
     f"{PIM_DEPLOYMENT}/PIM/projects_by_cursor/date_added_in_range"
-)
-GET_PROJECT_NAME_URL_TEMPLATE = (
-    f"{PIM_DEPLOYMENT}/PIM/project_ids/by_id/%s/preprocessed_project_name/"
 )
 
 # Other constants we need
@@ -123,7 +119,8 @@ def get_next_date_range():
 
 def populate_pim_filters():
     """
-    Populates the PIM filters based on the contents of the PIMIngestFilters table.
+    Creates a dictionary based on the contents of the PIMIngestFilters table.
+    This is done to reduce the amount of times we query the model.
 
     Accepts:
         * N/A
@@ -179,6 +176,65 @@ def populate_pim_filters():
     }
 
 
+def populate_use_pim_filters():
+    """
+    Creates a dictionary based on the contents of the UsePIMIngestFilters table.
+    This is done to reduce the amount of times we query the model.
+
+    Accepts:
+        * N/A
+
+    Returns:
+        * Dictionary of Use PIM filters.
+    """
+
+    use_valid_segments = (
+        UsePIMIngestFilters.objects.filter(pim_filter="Valid Segments")
+        .first()
+        .use_pim_filter
+    )
+    use_valid_contract_types = (
+        UsePIMIngestFilters.objects.filter(pim_filter="Valid Contract Types")
+        .first()
+        .use_pim_filter
+    )
+    use_invalid_pas = (
+        UsePIMIngestFilters.objects.filter(pim_filter="Invalid PA strings")
+        .first()
+        .use_pim_filter
+    )
+    use_invalid_special_pas = (
+        UsePIMIngestFilters.objects.filter(pim_filter="Special Invalid PA strings")
+        .first()
+        .use_pim_filter
+    )
+    use_invalid_formats = (
+        UsePIMIngestFilters.objects.filter(pim_filter="Invalid Formats")
+        .first()
+        .use_pim_filter
+    )
+    use_invalid_divisions = (
+        UsePIMIngestFilters.objects.filter(pim_filter="Invalid Divisions")
+        .first()
+        .use_pim_filter
+    )
+    use_invalid_sectors = (
+        UsePIMIngestFilters.objects.filter(pim_filter="Invalid Sectors")
+        .first()
+        .use_pim_filter
+    )
+
+    return {
+        "use_valid_segments": use_valid_segments,
+        "use_valid_contract_types": use_valid_contract_types,
+        "use_invalid_pas": use_invalid_pas,
+        "use_invalid_special_pas": use_invalid_special_pas,
+        "use_invalid_formats": use_invalid_formats,
+        "use_invalid_divisions": use_invalid_divisions,
+        "use_invalid_sectors": use_invalid_sectors,
+    }
+
+
 def use_ingest_filter(entry_value, pim_filter_values, current_pim_filter):
     """
     Given an entry value, return True if the entry must be excluded from the
@@ -224,7 +280,7 @@ def use_ingest_filter(entry_value, pim_filter_values, current_pim_filter):
     return False
 
 
-def entry_needs_to_be_excluded(entry, pim_filters):
+def entry_needs_to_be_excluded(entry, pim_filters, use_pim_filters):
     """
     Given an entry and a list of pim filters, return True if the entry must be
     excluded from the ingest by testing its properties with the rules
@@ -243,81 +299,73 @@ def entry_needs_to_be_excluded(entry, pim_filters):
     # Verify if entry contains a property that meets the exclusion rules.
     exclude_entry = False
 
-    if entry["contract_type"] in ("IRAD", "IR&D"):
+    if entry.contract_type in ("IRAD", "IR&D"):
         exclude_entry = True
 
-    # Valid Segments filter
-    if (
-        UsePIMIngestFilters.objects.filter(pim_filter="Valid Segments")
-        .first()
-        .use_pim_filter
-    ) and not exclude_entry:
-        exclude_entry = use_ingest_filter(
-            entry["segment"], pim_filters["valid_segments"], "Valid Segments"
-        )
+    # Valid Segments filter.
+    if use_pim_filters["use_valid_segments"] and not exclude_entry:
+        if entry.segment:
+            exclude_entry = use_ingest_filter(
+                entry.segment, pim_filters["valid_segments"], "Valid Segments"
+            )
+        # We only accept "SAS" segment, so null values are not accepted.
+        else:
+            exclude_entry = True
 
-    # Valid Contract Types filter
+    # Valid Contract Types filter.
     if (
-        UsePIMIngestFilters.objects.filter(pim_filter="Valid Contract Types")
-        .first()
-        .use_pim_filter
-    ) and not exclude_entry:
+        use_pim_filters["use_valid_contract_types"]
+        and not exclude_entry
+        and entry.contract_type
+    ):
         exclude_entry = use_ingest_filter(
-            entry["contract_type"],
+            entry.contract_type,
             pim_filters["valid_contract_types"],
             "Valid Contract Types",
         )
 
-    # Invalid PA strings filter
-    if (
-        UsePIMIngestFilters.objects.filter(pim_filter="Invalid PA strings")
-        .first()
-        .use_pim_filter
-    ) and not exclude_entry:
+    # Invalid PA strings filter.
+    if use_pim_filters["use_invalid_pas"] and not exclude_entry and entry.project_id:
         exclude_entry = use_ingest_filter(
-            entry["project_id"], pim_filters["invalid_pas"], "Invalid PA strings"
+            entry.project_id, pim_filters["invalid_pas"], "Invalid PA strings"
         )
 
-    # Special Invalid PA strings filter
+    # Special Invalid PA strings filter.
     if (
-        UsePIMIngestFilters.objects.filter(pim_filter="Special Invalid PA strings")
-        .first()
-        .use_pim_filter
-    ) and not exclude_entry:
+        use_pim_filters["use_invalid_special_pas"]
+        and not exclude_entry
+        and entry.project_id
+    ):
         exclude_entry = use_ingest_filter(
-            entry["project_id"],
+            entry.project_id,
             pim_filters["invalid_special_pas"],
             "Special Invalid PA strings",
         )
 
-    # Invalid PA formats filter
+    # Invalid PA formats filter.
     if (
-        UsePIMIngestFilters.objects.filter(pim_filter="Invalid Formats")
-        .first()
-        .use_pim_filter
-    ) and not exclude_entry:
+        use_pim_filters["use_invalid_formats"]
+        and not exclude_entry
+        and entry.project_id
+    ):
         for filter_out_pa_format in PA_FORMATS_TO_EXCLUDE:
-            if filter_out_pa_format.search(entry["project_id"]) is not None:
+            if filter_out_pa_format.search(entry.project_id) is not None:
                 return True
 
-    # Invalid Divisions filter
+    # Invalid Divisions filter.
     if (
-        UsePIMIngestFilters.objects.filter(pim_filter="Invalid Divisions")
-        .first()
-        .use_pim_filter
-    ) and not exclude_entry:
+        use_pim_filters["use_invalid_divisions"]
+        and not exclude_entry
+        and entry.division
+    ):
         exclude_entry = use_ingest_filter(
-            entry["division"], pim_filters["invalid_divisions"], "Invalid Divisions"
+            entry.division, pim_filters["invalid_divisions"], "Invalid Divisions"
         )
 
-    # Invalid Sectors filter
-    if (
-        UsePIMIngestFilters.objects.filter(pim_filter="Invalid Sectors")
-        .first()
-        .use_pim_filter
-    ) and not exclude_entry:
+    # Invalid Sectors filter.
+    if use_pim_filters["use_invalid_sectors"] and not exclude_entry and entry.sector:
         exclude_entry = use_ingest_filter(
-            entry["sector"], pim_filters["invalid_sectors"], "Invalid Sectors"
+            entry.sector, pim_filters["invalid_sectors"], "Invalid Sectors"
         )
 
     # These checks are being commented out because of an SSL error
@@ -470,6 +518,8 @@ def run(*args):
 
     # Populate PIM filters with data from PIMIngestFilters table.
     pim_filters = populate_pim_filters()
+    # Populate Use PIM filters with data from UsePIMIngestFilters table.
+    use_pim_filters = populate_use_pim_filters()
 
     # Re-run the PIM ingest script. This will add new projects from PIM to
     # Tiering and send email notifications to managers.
@@ -484,15 +534,16 @@ def run(*args):
             start_date, end_date, PIM_DATE_QUERY_URL, "PIM session endpoint"
         )
     else:
-        print(
-            "Did not run PIM ingest because MODE is dev.",
-            "Please add '--script-args extract_from_pim' to run manually.",
+        LOGGER.error(
+            """Did not run PIM ingest because MODE is dev.
+            Please add '--script-args extract_from_pim' to run manually.
+            """
         )
         return
 
     # This is the alternative cursor-based endpoint if the first one fails.
     if session_err is not None:
-        print("Switching to alternate endpoint...")
+        LOGGER.info("Switching to alternate endpoint...")
         results, cursor_err = extract_from_pim(
             start_date, end_date, PIM_DATE_CURSOR_QUERY_URL, "PIM cursor endpoint"
         )
@@ -521,7 +572,7 @@ def run(*args):
                 exc,
             )
 
-    print(
+    LOGGER.info(
         (
             f"Found {len(results)} new or changed projects in "
             + f"PIM for date range {start_date} --> {end_date}. Filtering..."
@@ -530,56 +581,32 @@ def run(*args):
 
     projects = []
 
-    for result in results:
-        try:
-            project_name_req = requests.get(
-                GET_PROJECT_NAME_URL_TEMPLATE % result["id"]
-            )
-            project_name = json.loads(project_name_req.text)
-        except (json.decoder.JSONDecodeError, Exception):
-            # Could not get name, just use PA as name
-            project_name = result["project_id"]
+    for pa_number in results:
+        pmeo_entry = PMEOMDWHMapping.objects.filter(project_id=pa_number[0]).first()
 
-        skip = entry_needs_to_be_excluded(result, pim_filters)
+        if pmeo_entry:
 
-        if skip:
-            continue
+            skip = entry_needs_to_be_excluded(pmeo_entry, pim_filters, use_pim_filters)
+            if skip:
+                continue
 
-        result["project_name"] = None
-        if "ProjectName" in project_name:
-            result["project_name"] = project_name["ProjectName"]["project_name"]
-
-        mapped_contract_type = get_mapped_tiering_value(
-            "Contract Type", result["contract_type"]
-        )
-
-        mapped_segment = get_mapped_tiering_value("Segment", result["segment"])
-        mapped_sector = get_mapped_tiering_value("Sector", result["sector"])
-
-        mapped_division = get_mapped_tiering_value("Division", result["division"])
-
-        if ProjectTable.objects.filter(pa_number=result["project_id"]).count() == 0:
-            new_project = ProjectTable(
-                proj_description=result["project_name"],
-                pa_number=result["project_id"],
-                project_type="Pgm",
-                contract_type=mapped_contract_type,
-                mp=result["major_project"],
-                segment=mapped_segment,
-                sector=mapped_sector,
-                division=mapped_division,
-                last_edited_by="PIM Automated Ingest",
-                is_active=True,
-                is_active_locked=False,
-                original_source=SOURCE_PIMT,
-            )
-            new_project.update_external_fields(save=False)
-            projects.append(new_project)
+            if not ProjectTable.objects.filter(
+                pa_number=pmeo_entry.project_id
+            ).exists():
+                new_project = ProjectTable(
+                    pa_number=pmeo_entry.project_id,
+                    project_type="Pgm",
+                    last_edited_by="PMEO Automated Ingest",
+                    is_active_locked=False,
+                    original_source=SOURCE_PMEO,
+                )
+                new_project.update_external_fields(save=False)
+                projects.append(new_project)
 
     # Insert new data in Atomic Transaction block-
     # If ingest partially fails we'd rather log it than have a
     # partial ingest marked as complete in the Ingest Logging table.
-    print("Creating %d rows in Tiering..." % len(projects))
+    LOGGER.info("Creating %d rows in Tiering...", len(projects))
 
     with transaction.atomic():
         # Insert into Tiering Projects Table

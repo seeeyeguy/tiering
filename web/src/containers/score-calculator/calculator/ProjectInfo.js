@@ -578,7 +578,7 @@ const ProjectInfo = ({
             hoverText={TIP.majorProgramToolTip}
             value={majorProgram || ""}
             onChange={onFieldChange("mp")}
-            disabled={!(project || forceCreateNew)}
+            disabled={!(project || forceCreateNew) || isNonNil(pmeoData?.mp)}
             data-testid="projectinfo_major_program"
           />
           {projectType === PROJECT_TYPE.PROPOSAL ? (

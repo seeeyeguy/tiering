@@ -54,11 +54,6 @@ if [ "$RUN_SETUP_DJANGO" = "true" ]; then
 
     python manage.py createinitialrevisions
     python manage.py runscript score_calculator.scripts.set_initial_created_to_past
-    # Fix org data division fields
-    # - Electronic Defense Solutions -> Defensive Solutions
-    # - Commercial Solutions -> Geospatial
-    # - IPSA -> Geospatial
-    python manage.py runscript score_calculator.scripts.fix_org_data
 
     # Load CRM-to-Tiering value mappings
     python manage.py runscript tiering.scripts.load_crm_tiering_mappings

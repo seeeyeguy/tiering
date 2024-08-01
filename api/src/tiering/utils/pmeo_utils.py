@@ -249,7 +249,7 @@ def get_contract_type(pa_number: str) -> str:
             pmeo_entry = PMM.objects.filter(project_id=str(pa_number))[0]
             LOGGER.debug("PMEO Entry: %s", pmeo_entry)
             # Contract Type from PMEO entry
-            contract_type = pmeo_entry.project_type
+            contract_type = pmeo_entry.contract_type
             LOGGER.debug("Contract Type: %s", contract_type)
             return contract_type
 
@@ -286,6 +286,7 @@ def get_pmeo_fields(pa_number: str) -> str:
         "segment": None,
         "sector": None,
         "division": None,
+        "major_project": None,
         "contract_type": None,
         "project_name": None,
     }
@@ -323,6 +324,7 @@ def get_pmeo_fields(pa_number: str) -> str:
             pmeo_fields["division"] = get_mapped_tiering_value(
                 "Division", pmeo_entry.division
             )
+            pmeo_fields["major_project"] = pmeo_entry.major_project
 
             # Date fields from PMEO entry
             pmeo_fields["start_date"] = pmeo_entry.start_dt
@@ -333,7 +335,7 @@ def get_pmeo_fields(pa_number: str) -> str:
 
             # Contract Type from PMEO entry
             pmeo_fields["contract_type"] = get_mapped_tiering_value(
-                "Contract Type", pmeo_entry.project_type
+                "Contract Type", pmeo_entry.contract_type
             )
 
             pmeo_fields["project_name"] = pmeo_entry.project_name

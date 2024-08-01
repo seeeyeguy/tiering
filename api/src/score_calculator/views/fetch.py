@@ -307,6 +307,7 @@ def pmeo_data(request):
         segment = result["segment"]
         sector = result["sector"]
         division = result["division"]
+        major_project = result["major_project"]
         start_date = result["start_date"]
         end_date = result["end_date"]
         contract_value = result["contract_value"]
@@ -321,6 +322,7 @@ def pmeo_data(request):
         segment = None
         sector = None
         division = None
+        major_project = None
         start_date = None
         end_date = None
         contract_value = None
@@ -340,6 +342,7 @@ def pmeo_data(request):
             "segment": segment,
             "sector": sector,
             "division": division,
+            "mp": major_project,
             "ProjectName": project_name,
         },
         safe=False,
