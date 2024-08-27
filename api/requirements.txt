@@ -12,6 +12,7 @@ gunicorn==20.1.0
 mozilla-django-oidc==3.0.0
 mssql-django==1.2
 nltk==3.6.7
+numpy==1.23.3
 pandas==1.5.0
 pyodbc==4.0.32
 python-dateutil==2.8.1
