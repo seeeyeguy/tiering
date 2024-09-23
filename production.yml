@@ -71,6 +71,9 @@ services:
       - CRM_SECTORS=${CRM_SECTORS}
       - CRM_DIVISIONS=${CRM_DIVISIONS}
       - RF_TIERING_USERS_GROUP=${RF_TIERING_USERS_GROUP}
+      - USER_TITLE_KEY=${USER_TITLE_KEY}
+      - USER_SEGMENT_KEY=${USER_SEGMENT_KEY}
+      - USER_MEMBER_OF_KEY=${USER_MEMBER_OF_KEY}
 
     volumes:
       - /scratchnobackup/ssl/tiering/:/etc/tiering/ssl/

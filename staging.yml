@@ -1,175 +1,178 @@
 version: "3.7"
 
 x-logging-settings: &logging-settings
-  logging:
-    driver: "json-file"
-    options:
-      max-size: "128m"
-      max-file: "3"
+    logging:
+        driver: "json-file"
+        options:
+            max-size: "128m"
+            max-file: "3"
 
 services:
-  redis:
-    image: "redis"
-    restart: unless-stopped
-    command: redis-server --appendonly yes
-    <<: *logging-settings
-    environment:
-      - REDIS_REPLICATION_MODE=master
-    volumes:
-      - /scratchnobackup/redis:/data
+    redis:
+        image: "redis"
+        restart: unless-stopped
+        command: redis-server --appendonly yes
+        <<: *logging-settings
+        environment:
+            - REDIS_REPLICATION_MODE=master
+        volumes:
+            - /scratchnobackup/redis:/data
 
-  # Django API Server
-  api:
-    image: "tiering-api-staging"
-    build:
-      context: ./api/
-      dockerfile: Dockerfile.staging
-    <<: *logging-settings
-    ports:
-      - ${PORT_API}:8080
-    restart: unless-stopped
-    environment:
-      - REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-bundle.crt
-      - MODE=staging
-      - ENV=staging
-      - USE_SIGN_IN=true
-      - USE_HTTPS=true
-      - COMPOSE_PROJECT_NAME=${COMPOSE_PROJECT_NAME}
-      - DB_HOST=${DB_HOST}
-      - DB_PASSWORD=${DB_PASSWORD}
-      - PORT_DB=${PORT_DB}
-      - DB_USER=${DB_USER}
-      - DB_NAME=${DB_NAME}
-      - SECRET_KEY=${SECRET_KEY}
-      - TIERING_OVERRIDE_PASSWORD
-      - GCS_DW_HOST=${GCS_DW_HOST}
-      - GCS_DW_USER=${GCS_DW_USER}
-      - GCS_DW_PASSWORD=${GCS_DW_PASSWORD}
-      - PMEOMDWH_DATABASE=${PMEOMDWH_DATABASE}
-      - PMEOMDWH_USER=${PMEOMDWH_USER}
-      - PMEOMDWH_PASSWORD=${PMEOMDWH_PASSWORD}
-      - PMEOMDWH_HOST=${PMEOMDWH_HOST}
-      - PMEOMDWH_PORT=${PMEOMDWH_PORT}
-      - OIDC_RP_CLIENT_ID=${OIDC_RP_CLIENT_ID}
-      - OIDC_RP_CLIENT_SECRET=${OIDC_RP_CLIENT_SECRET}
-      - OIDC_OP_AUTHORIZATION_ENDPOINT=${OIDC_OP_AUTHORIZATION_ENDPOINT}
-      - OIDC_OP_TOKEN_ENDPOINT=${OIDC_OP_TOKEN_ENDPOINT}
-      - OIDC_OP_USER_ENDPOINT=${OIDC_OP_USER_ENDPOINT}
-      - HOST_NAME=${HOST_NAME}
-      - PORT_WEB=${PORT_WEB}
-      - PORT_API=${PORT_API}
-      - RUN_SETUP_DJANGO=true
-      - GROUP_TIERING_USERS=${GROUP_TIERING_USERS}
-      - GROUP_TIERING_ADMINS=${GROUP_TIERING_ADMINS}
-      - FDW_DATABASE=${FDW_DATABASE}
-      - FDW_USER=${FDW_USER}
-      - FDW_PASSWORD=${FDW_PASSWORD}
-      - FDW_HOST=${FDW_HOST}
-      - FDW_PORT=${FDW_PORT}
-      - DEV_ENGINEERS=${DEV_ENGINEERS}
-      - RUN_CRM_INGEST=${RUN_CRM_INGEST}
-      - CRM_START_DATE=${CRM_START_DATE}
-      - CRM_SECTORS=${CRM_SECTORS}
-      - CRM_DIVISIONS=${CRM_DIVISIONS}
-      - RF_TIERING_USERS_GROUP=${RF_TIERING_USERS_GROUP}
+    # Django API Server
+    api:
+        image: "tiering-api-staging"
+        build:
+            context: ./api/
+            dockerfile: Dockerfile.staging
+        <<: *logging-settings
+        ports:
+            - ${PORT_API}:8080
+        restart: unless-stopped
+        environment:
+            - REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-bundle.crt
+            - MODE=staging
+            - ENV=staging
+            - USE_SIGN_IN=true
+            - USE_HTTPS=true
+            - COMPOSE_PROJECT_NAME=${COMPOSE_PROJECT_NAME}
+            - DB_HOST=${DB_HOST}
+            - DB_PASSWORD=${DB_PASSWORD}
+            - PORT_DB=${PORT_DB}
+            - DB_USER=${DB_USER}
+            - DB_NAME=${DB_NAME}
+            - SECRET_KEY=${SECRET_KEY}
+            - TIERING_OVERRIDE_PASSWORD
+            - GCS_DW_HOST=${GCS_DW_HOST}
+            - GCS_DW_USER=${GCS_DW_USER}
+            - GCS_DW_PASSWORD=${GCS_DW_PASSWORD}
+            - PMEOMDWH_DATABASE=${PMEOMDWH_DATABASE}
+            - PMEOMDWH_USER=${PMEOMDWH_USER}
+            - PMEOMDWH_PASSWORD=${PMEOMDWH_PASSWORD}
+            - PMEOMDWH_HOST=${PMEOMDWH_HOST}
+            - PMEOMDWH_PORT=${PMEOMDWH_PORT}
+            - OIDC_RP_CLIENT_ID=${OIDC_RP_CLIENT_ID}
+            - OIDC_RP_CLIENT_SECRET=${OIDC_RP_CLIENT_SECRET}
+            - OIDC_OP_AUTHORIZATION_ENDPOINT=${OIDC_OP_AUTHORIZATION_ENDPOINT}
+            - OIDC_OP_TOKEN_ENDPOINT=${OIDC_OP_TOKEN_ENDPOINT}
+            - OIDC_OP_USER_ENDPOINT=${OIDC_OP_USER_ENDPOINT}
+            - HOST_NAME=${HOST_NAME}
+            - PORT_WEB=${PORT_WEB}
+            - PORT_API=${PORT_API}
+            - RUN_SETUP_DJANGO=true
+            - GROUP_TIERING_USERS=${GROUP_TIERING_USERS}
+            - GROUP_TIERING_ADMINS=${GROUP_TIERING_ADMINS}
+            - FDW_DATABASE=${FDW_DATABASE}
+            - FDW_USER=${FDW_USER}
+            - FDW_PASSWORD=${FDW_PASSWORD}
+            - FDW_HOST=${FDW_HOST}
+            - FDW_PORT=${FDW_PORT}
+            - DEV_ENGINEERS=${DEV_ENGINEERS}
+            - RUN_CRM_INGEST=${RUN_CRM_INGEST}
+            - CRM_START_DATE=${CRM_START_DATE}
+            - CRM_SECTORS=${CRM_SECTORS}
+            - CRM_DIVISIONS=${CRM_DIVISIONS}
+            - RF_TIERING_USERS_GROUP=${RF_TIERING_USERS_GROUP}
+            - USER_TITLE_KEY=${USER_TITLE_KEY}
+            - USER_SEGMENT_KEY=${USER_SEGMENT_KEY}
+            - USER_MEMBER_OF_KEY=${USER_MEMBER_OF_KEY}
 
-    volumes:
-      - /scratchnobackup/ssl/tiering/:/etc/tiering/ssl/
-      - /etc/ssl/certs/ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt:ro
-      # Mount temporary directory into container
-      - /tmp/:/tmp/
+        volumes:
+            - /scratchnobackup/ssl/tiering/:/etc/tiering/ssl/
+            - /etc/ssl/certs/ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt:ro
+            # Mount temporary directory into container
+            - /tmp/:/tmp/
 
-  worker:
-    image: "tiering-api-staging"
-    restart: unless-stopped
-    <<: *logging-settings
-    command: python manage.py rqworker default
-    environment:
-      - REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-bundle.crt
-      - MODE=staging
-      - ENV=staging
-      - USE_SIGN_IN=true
-      - USE_HTTPS=true
-      - COMPOSE_PROJECT_NAME=${COMPOSE_PROJECT_NAME}
-      - DB_HOST=${DB_HOST}
-      - DB_PASSWORD=${DB_PASSWORD}
-      - PORT_DB=${PORT_DB}
-      - DB_USER=${DB_USER}
-      - DB_NAME=${DB_NAME}
-      - SECRET_KEY=${SECRET_KEY}
-      - TIERING_OVERRIDE_PASSWORD
-      - GCS_DW_HOST=${GCS_DW_HOST}
-      - GCS_DW_USER=${GCS_DW_USER}
-      - GCS_DW_PASSWORD=${GCS_DW_PASSWORD}
-      - FDW_DATABASE=${FDW_DATABASE}
-      - FDW_USER=${FDW_USER}
-      - FDW_PASSWORD=${FDW_PASSWORD}
-      - FDW_HOST=${FDW_HOST}
-      - FDW_PORT=${FDW_PORT}
-      - OIDC_RP_CLIENT_ID=${OIDC_RP_CLIENT_ID}
-      - OIDC_RP_CLIENT_SECRET=${OIDC_RP_CLIENT_SECRET}
-      - OIDC_OP_AUTHORIZATION_ENDPOINT=${OIDC_OP_AUTHORIZATION_ENDPOINT}
-      - OIDC_OP_TOKEN_ENDPOINT=${OIDC_OP_TOKEN_ENDPOINT}
-      - OIDC_OP_USER_ENDPOINT=${OIDC_OP_USER_ENDPOINT}
-      - HOST_NAME=${HOST_NAME}
-      - PORT_WEB=${PORT_WEB}
-      - PORT_API=${PORT_API}
-      - DEV_ENGINEERS=${DEV_ENGINEERS}
-    volumes:
-      - /scratchnobackup/ssl/tiering/:/etc/tiering/ssl/
-      - /etc/ssl/certs/ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt:ro
-      # Mount temporary directory into container
-      - /tmp/:/tmp/
+    worker:
+        image: "tiering-api-staging"
+        restart: unless-stopped
+        <<: *logging-settings
+        command: python manage.py rqworker default
+        environment:
+            - REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-bundle.crt
+            - MODE=staging
+            - ENV=staging
+            - USE_SIGN_IN=true
+            - USE_HTTPS=true
+            - COMPOSE_PROJECT_NAME=${COMPOSE_PROJECT_NAME}
+            - DB_HOST=${DB_HOST}
+            - DB_PASSWORD=${DB_PASSWORD}
+            - PORT_DB=${PORT_DB}
+            - DB_USER=${DB_USER}
+            - DB_NAME=${DB_NAME}
+            - SECRET_KEY=${SECRET_KEY}
+            - TIERING_OVERRIDE_PASSWORD
+            - GCS_DW_HOST=${GCS_DW_HOST}
+            - GCS_DW_USER=${GCS_DW_USER}
+            - GCS_DW_PASSWORD=${GCS_DW_PASSWORD}
+            - FDW_DATABASE=${FDW_DATABASE}
+            - FDW_USER=${FDW_USER}
+            - FDW_PASSWORD=${FDW_PASSWORD}
+            - FDW_HOST=${FDW_HOST}
+            - FDW_PORT=${FDW_PORT}
+            - OIDC_RP_CLIENT_ID=${OIDC_RP_CLIENT_ID}
+            - OIDC_RP_CLIENT_SECRET=${OIDC_RP_CLIENT_SECRET}
+            - OIDC_OP_AUTHORIZATION_ENDPOINT=${OIDC_OP_AUTHORIZATION_ENDPOINT}
+            - OIDC_OP_TOKEN_ENDPOINT=${OIDC_OP_TOKEN_ENDPOINT}
+            - OIDC_OP_USER_ENDPOINT=${OIDC_OP_USER_ENDPOINT}
+            - HOST_NAME=${HOST_NAME}
+            - PORT_WEB=${PORT_WEB}
+            - PORT_API=${PORT_API}
+            - DEV_ENGINEERS=${DEV_ENGINEERS}
+        volumes:
+            - /scratchnobackup/ssl/tiering/:/etc/tiering/ssl/
+            - /etc/ssl/certs/ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt:ro
+            # Mount temporary directory into container
+            - /tmp/:/tmp/
 
-  scheduler:
-    image: "tiering-api-staging"
-    restart: unless-stopped
-    <<: *logging-settings
-    command: rqscheduler --host redis
-    environment:
-      - REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-bundle.crt
-      - MODE=staging
-      - ENV=staging
-      - USE_SIGN_IN=true
-      - USE_HTTPS=true
-      - COMPOSE_PROJECT_NAME=${COMPOSE_PROJECT_NAME}
-      - DB_HOST=${DB_HOST}
-      - DB_PASSWORD=${DB_PASSWORD}
-      - PORT_DB=${PORT_DB}
-      - DB_USER=${DB_USER}
-      - DB_NAME=${DB_NAME}
-      - SECRET_KEY=${SECRET_KEY}
-      - TIERING_OVERRIDE_PASSWORD
-      - GCS_DW_HOST=${GCS_DW_HOST}
-      - GCS_DW_USER=${GCS_DW_USER}
-      - GCS_DW_PASSWORD=${GCS_DW_PASSWORD}
-      - OIDC_RP_CLIENT_ID=${OIDC_RP_CLIENT_ID}
-      - OIDC_RP_CLIENT_SECRET=${OIDC_RP_CLIENT_SECRET}
-      - OIDC_OP_AUTHORIZATION_ENDPOINT=${OIDC_OP_AUTHORIZATION_ENDPOINT}
-      - OIDC_OP_TOKEN_ENDPOINT=${OIDC_OP_TOKEN_ENDPOINT}
-      - OIDC_OP_USER_ENDPOINT=${OIDC_OP_USER_ENDPOINT}
-      - HOST_NAME=${HOST_NAME}
-      - PORT_WEB=${PORT_WEB}
-      - PORT_API=${PORT_API}
-      - DEV_ENGINEERS=${DEV_ENGINEERS}
-    volumes:
-      - /scratchnobackup/ssl/tiering/:/etc/tiering/ssl/
-      - /etc/ssl/certs/ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt:ro
-      # Mount temporary directory into container
-      - /tmp/:/tmp/
+    scheduler:
+        image: "tiering-api-staging"
+        restart: unless-stopped
+        <<: *logging-settings
+        command: rqscheduler --host redis
+        environment:
+            - REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-bundle.crt
+            - MODE=staging
+            - ENV=staging
+            - USE_SIGN_IN=true
+            - USE_HTTPS=true
+            - COMPOSE_PROJECT_NAME=${COMPOSE_PROJECT_NAME}
+            - DB_HOST=${DB_HOST}
+            - DB_PASSWORD=${DB_PASSWORD}
+            - PORT_DB=${PORT_DB}
+            - DB_USER=${DB_USER}
+            - DB_NAME=${DB_NAME}
+            - SECRET_KEY=${SECRET_KEY}
+            - TIERING_OVERRIDE_PASSWORD
+            - GCS_DW_HOST=${GCS_DW_HOST}
+            - GCS_DW_USER=${GCS_DW_USER}
+            - GCS_DW_PASSWORD=${GCS_DW_PASSWORD}
+            - OIDC_RP_CLIENT_ID=${OIDC_RP_CLIENT_ID}
+            - OIDC_RP_CLIENT_SECRET=${OIDC_RP_CLIENT_SECRET}
+            - OIDC_OP_AUTHORIZATION_ENDPOINT=${OIDC_OP_AUTHORIZATION_ENDPOINT}
+            - OIDC_OP_TOKEN_ENDPOINT=${OIDC_OP_TOKEN_ENDPOINT}
+            - OIDC_OP_USER_ENDPOINT=${OIDC_OP_USER_ENDPOINT}
+            - HOST_NAME=${HOST_NAME}
+            - PORT_WEB=${PORT_WEB}
+            - PORT_API=${PORT_API}
+            - DEV_ENGINEERS=${DEV_ENGINEERS}
+        volumes:
+            - /scratchnobackup/ssl/tiering/:/etc/tiering/ssl/
+            - /etc/ssl/certs/ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt:ro
+            # Mount temporary directory into container
+            - /tmp/:/tmp/
 
-  # Web Production Config
-  web:
-    build:
-      context: ./web/
-      dockerfile: Dockerfile.production
-    <<: *logging-settings
-    depends_on:
-      - api
-    environment:
-      - MODE=dev
-    ports:
-      - ${PORT_WEB}:443
-    restart: unless-stopped
-    volumes:
-      - /scratchnobackup/ssl/tiering/:/etc/nginx/ssl/
+    # Web Production Config
+    web:
+        build:
+            context: ./web/
+            dockerfile: Dockerfile.production
+        <<: *logging-settings
+        depends_on:
+            - api
+        environment:
+            - MODE=dev
+        ports:
+            - ${PORT_WEB}:443
+        restart: unless-stopped
+        volumes:
+            - /scratchnobackup/ssl/tiering/:/etc/nginx/ssl/
