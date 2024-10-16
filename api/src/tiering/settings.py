@@ -46,6 +46,9 @@ CRM_START_DATE = os.getenv("CRM_START_DATE", None)  # Convert str to datetime la
 CRM_SECTORS = os.getenv("CRM_SECTORS", None)
 CRM_DIVISIONS = os.getenv("CRM_DIVISIONS", None)
 RF_TIERING_USERS_GROUP = os.getenv("RF_TIERING_USERS_GROUP", None)
+USER_TITLE_KEY = os.getenv("USER_TITLE_KEY", None)
+USER_SEGMENT_KEY = os.getenv("USER_SEGMENT_KEY", None)
+USER_MEMBER_OF_KEY = os.getenv("USER_MEMBER_OF_KEY", None)
 
 ALLOWED_HOSTS = [
     "web",
