@@ -16,7 +16,7 @@ from django.utils.functional import cached_property
 from django.utils.module_loading import import_string
 
 from mozilla_django_oidc.auth import OIDCAuthenticationBackend
-from mozilla_django_oidc.utils import absolutify, import_from_settings
+from mozilla_django_oidc.utils import import_from_settings
 
 
 LOGGER = logging.getLogger(__name__)
@@ -32,6 +32,7 @@ class SessionRefresh(MiddlewareMixin):
 
     @staticmethod
     def get_settings(attr, *args):
+        """ Retrieve an attribute from the django settings. """
         return import_from_settings(attr, *args)
 
     @cached_property
@@ -50,9 +51,7 @@ class SessionRefresh(MiddlewareMixin):
             ["oidc_authentication_init", "oidc_authentication_callback", "oidc_logout"]
         )
 
-        return set(
-            [url if url.startswith("/") else reverse(url) for url in exempt_urls]
-        )
+        return {url if url.startswith("/") else reverse(url) for url in exempt_urls}
 
     def is_refreshable_url(self, request):
         """Takes a request and returns whether it triggers a refresh examination
@@ -76,7 +75,9 @@ class SessionRefresh(MiddlewareMixin):
             and request.path not in self.exempt_urls
         )
 
+    # pylint: disable=inconsistent-return-statements
     def process_request(self, request):
+        """ Process Session Refresh Request. """
         if not self.is_refreshable_url(request):
             LOGGER.debug("request is not refreshable")
             return
@@ -117,7 +118,7 @@ class SessionRefresh(MiddlewareMixin):
 
         query = urlencode(params)
         redirect_url = "{url}?{query}".format(url=auth_url, query=query)
-        if request.is_ajax():
+        if request.headers.get("x-requested-with") == "XMLHttpRequest":
             # Almost all XHR request handling in client-side code struggles
             # with redirects since redirecting to a page where the user
             # is supposed to do something is extremely unlikely to work
