@@ -165,8 +165,6 @@ class ProjectTable(models.Model):
         if self.project_type in [PROJECT_TYPE_PROGRAM]:
             # Use PMEO MD to update fields
             try:
-                self.pa_number = str(self.pa_number).upper()
-
                 pmeo_object = PMEOMDWHMapping.objects.filter(
                     project_id=self.pa_number
                 ).first()
