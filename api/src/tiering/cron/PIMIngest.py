@@ -1,6 +1,6 @@
 import logging
 import json
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 # from collections import Counter
 import re
@@ -47,6 +47,8 @@ IM_A_TEAPOT = 418
 INTERNAL_SERVER_ERROR = 500
 BAD_GATEWAY = 502
 FAILED_INGEST_JOB_NAME = "retry_failed_ingest"
+ARG_LENGTH_USING_MANUAL_DATES = 3
+DATE_FORMAT_STR = "%m/%d/%Y"
 
 # These constants are being commented out because of an SSL error
 # from NLTK that is preventing Tiering from ingesting new projects.
@@ -512,9 +514,35 @@ def run(*args):
     session_err = None
     cursor_err = None
     results = []
+    start_date = None
+    end_date = None
 
     # Get the date ranges for the PIM API request.
-    start_date, end_date = get_next_date_range()
+    # docker-compose exec api python manage.py runscript tiering.cron.PIMIngest
+    # --script-args extract_from_pim pim_start=MM/DD/YYYY pim_end=MM/DD/YYYY
+    # If using manual date range, both pim_start and pim_end are necessary.
+    if len(args) >= ARG_LENGTH_USING_MANUAL_DATES:
+        try:
+            if "pim_start" in args[1] and "pim_end" in args[2]:
+                pim_start_split = args[1].split("=")
+                pim_start_date = pim_start_split[1]
+
+                pim_end_split = args[2].split("=")
+                pim_end_date = pim_end_split[1]
+
+                # Check date format to ensure it matches MM/DD/YYYY.
+                validate_start_date = datetime.strptime(pim_start_date, DATE_FORMAT_STR)
+                validate_end_date = datetime.strptime(pim_end_date, DATE_FORMAT_STR)
+
+                if validate_start_date and validate_end_date:
+                    start_date = parser.parse(pim_start_date)
+                    end_date = parser.parse(pim_end_date)
+
+        except ValueError as exc:
+            LOGGER.error("Incorrect date format, should be MM/DD/YYYY")
+            raise ValueError(exc)
+    else:
+        start_date, end_date = get_next_date_range()
 
     # Populate PIM filters with data from PIMIngestFilters table.
     pim_filters = populate_pim_filters()
