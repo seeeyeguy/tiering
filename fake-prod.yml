@@ -179,7 +179,7 @@ services:
 
   # MSSQL
   database:
-    image: mcr.microsoft.com/mssql/server:2017-CU8-ubuntu
+    image: mcr.microsoft.com/mssql/server:2017-CU31-OD1-ubuntu-18.04
     restart: unless-stopped
     <<: *logging-settings
     environment:
@@ -188,3 +188,18 @@ services:
       ACCEPT_EULA: Y
     ports:
       - ${PORT_DB}:1433
+  adminer:
+    image: dockette/adminer:oracle-12
+    restart: unless-stopped
+    ports:
+      - ${PORT_ADMINER}:80
+  dozzle:
+    image: amir20/dozzle:latest
+    restart: unless-stopped
+    environment:
+      - DOZZLE_ENABLE_ACTIONS=true
+      - DOZZLE_ENABLE_SHELL=true
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    ports:
+      - ${PORT_DOZZLE}:8080

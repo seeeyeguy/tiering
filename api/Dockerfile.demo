@@ -1,16 +1,22 @@
 # Tiering API Demo Image
-FROM python:3.9.5
+FROM python:3.10
 
 ARG APPDIR=/tiering/
 WORKDIR ${APPDIR}
 
-ENV PYTHONPATH ${APPDIR}
-ENV PYTHONUNBUFFERED 1
+ENV PYTHONPATH=${APPDIR}
+ENV PYTHONUNBUFFERED=1
+ENV PIP_CERT=/etc/ssl/certs/ca-certificates.crt
 
 # Support for MSSQL ODBC
-RUN apt-get update && apt-get install -my wget gnupg apt-transport-https ca-certificates
-RUN curl https://packages.microsoft.com/keys/microsoft.asc | apt-key add -
-RUN curl https://packages.microsoft.com/config/debian/11/prod.list > /etc/apt/sources.list.d/mssql-release.list
+RUN apt-get update && apt-get install -my cron wget gnupg libaio1t64 apt-transport-https ca-certificates
+
+# Download and install custom certificates 
+RUN wget -c http://linuxrepo.rootforest.com/L3H/certs/l3harris_latest.tar.gz -O - | tar -xvz -C /usr/local/share/ca-certificates && \
+    update-ca-certificates
+
+RUN curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor -o /usr/share/keyrings/microsoft.gpg
+RUN echo "deb [arch=amd64 signed-by=/usr/share/keyrings/microsoft.gpg] https://packages.microsoft.com/debian/12/prod bookworm main" > /etc/apt/sources.list.d/mssql-release.list
 
 RUN apt-get clean all && \
   apt-get --allow-releaseinfo-change update && \
@@ -18,7 +24,7 @@ RUN apt-get clean all && \
   apt-get autoremove && \
   ACCEPT_EULA=Y apt-get install -y msodbcsql17 && \
   sed -i "s/\(CipherString *= *\).*/\1DEFAULT@SECLEVEL=1 /" "/etc/ssl/openssl.cnf" && \
-  apt-get install --fix-missing -y sudo unixodbc-dev netcat zip unzip libsasl2-dev libldap2-dev
+  apt-get install --fix-missing -y sudo unixodbc-dev netcat-openbsd zip unzip libsasl2-dev libldap2-dev
 
 ADD requirements.txt requirements.dev.txt ${APPDIR}
 RUN pip install --upgrade pip && \

@@ -1,11 +1,11 @@
 PATH=/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/app
 
 # PIMIngest is run daily at 2:00 AM EST.
-00 6 * * * python /app/manage.py runscript tiering.cron.PIMIngest
+0 6 * * * python /app/manage.py runscript tiering.cron.PIMIngest
 
 # CRMIngest is not being run unless the RUN_CRM_INGEST is set to True in the .env file.
 # If this script were run, it would run daily at 9:00 PM EST.
-00 1 * * * python /app/manage.py runscript tiering.cron.CRMIngest
+0 1 * * * python /app/manage.py runscript tiering.cron.CRMIngest
 
 # emailIfNoUpdated is run the first of every month, at 10:00 PM EST.
 0 2 1 * * python /app/manage.py runscript tiering.cron.emailIfNoUpdated
