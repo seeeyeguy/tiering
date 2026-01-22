@@ -132,14 +132,14 @@ def get_score_l3harris_role(project):
 
 
 def round_if_not_null(project_field, ndigits):
-    """"Round all floats."""
+    """ "Round all floats."""
     if project_field:
         project_field = round(project_field, ndigits)
     return project_field
 
 
 def empty_string_to_null(project_field):
-    """"Convert empty string to null."""
+    """ "Convert empty string to null."""
     if project_field == "":
         project_field = None
     return project_field
@@ -704,7 +704,7 @@ def calculate_contract_type_score(contract_type):
 
 
 def map_auto_tier_score_to_tier(score):
-    """ Maps auto-tier score to auto-tier value."""
+    """Maps auto-tier score to auto-tier value."""
     auto_tier = 0
 
     if score < 3:
@@ -744,7 +744,7 @@ def calculate_auto_tier(contract_type, contract_value, start_date, end_date):
 
         if contract_type:
 
-            LOGGER.info("Calculating auto-tier value with contract type.")
+            LOGGER.debug("Calculating auto-tier value with contract type.")
 
             # Declare weights found during the investigations done in
             # PMO-333, 1204, 1227, and 1271.
@@ -759,7 +759,7 @@ def calculate_auto_tier(contract_type, contract_value, start_date, end_date):
 
         else:
 
-            LOGGER.info("Calculating auto-tier value without contract type.")
+            LOGGER.debug("Calculating auto-tier value without contract type.")
 
             # Equation to calculate auto-tier score without contract type.
             auto_tier_score = contract_score
@@ -769,7 +769,7 @@ def calculate_auto_tier(contract_type, contract_value, start_date, end_date):
 
         return auto_tier
 
-    LOGGER.info("Not enough information to calculate auto-tier value.")
+    LOGGER.debug("Not enough information to calculate auto-tier value.")
     return None
 
 

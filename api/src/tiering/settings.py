@@ -74,6 +74,13 @@ CORS_ORIGIN_ALLOW_ALL = DEBUG
 CORS_ALLOW_CREDENTIALS = True
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.filebased.FileBasedCache",
+        "LOCATION": "/tmp/django_cache",
+    }
+}
+
 # Application definition
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -181,16 +188,38 @@ OIDC_USERNAME_ALGO = "dsa_auth.utils.generate_username"
 # Database
 # https://docs.djangoproject.com/en/2.1/ref/settings/#databases
 
+FDW_HOST = os.getenv("FDW_HOST")
+FDW_USER = os.getenv("FDW_USER")
+FDW_PASSWORD = os.getenv("FDW_PASSWORD")
+FDW_PORT = int(os.getenv("FDW_PORT", "1521"))
+FDW_NAME = os.getenv("FDW_DATABASE")
+
+GCS_DW_HOST = os.getenv("GCS_DW_HOST")
+GCS_DW_USER = os.getenv("GCS_DW_USER")
+GCS_DW_PASSWORD = os.getenv("GCS_DW_PASSWORD")
+GCS_DW_PORT = int(os.getenv("GCS_DW_PORT", "1433"))
+GCS_DW_DATABASE = os.getenv("GCS_DW_DATABASE", "master")
+
+TIERING_DB_NAME = os.getenv("DB_NAME", "master")
+TIERING_DB_USER = os.getenv("DB_USER", "sa")
+TIERING_DB_PASSWORD = os.getenv("DB_PASSWORD", "mssql")
+TIERING_DB_PORT = int(os.getenv("PORT_DB", "1433"))
+TIERING_DB_HOST = os.getenv("DB_HOST", "database")
+if MODE == "dev":
+    TIERING_DB_NAME = "master"
+    TIERING_DB_USER = "sa"
+    TIERING_DB_PORT = 1433
+    TIERING_DB_HOST = "database"
 
 if MODE == "dev":
     DATABASES = {
         "default": {
             "ENGINE": "mssql",
-            "NAME": "master",
-            "USER": "SA",
-            "PASSWORD": os.getenv("DB_PASSWORD", "mssql"),
-            "HOST": "database",
-            "PORT": "1433",
+            "NAME": TIERING_DB_NAME,
+            "USER": TIERING_DB_USER,
+            "PASSWORD": TIERING_DB_PASSWORD,
+            "HOST": TIERING_DB_HOST,
+            "PORT": TIERING_DB_PORT,
             "TEST": {"NAME": "test_django"},
             "OPTIONS": {"driver": "ODBC Driver 17 for SQL Server"},
         },
@@ -217,11 +246,11 @@ else:  # Assume "prod"
     DATABASES = {
         "default": {
             "ENGINE": "mssql",
-            "NAME": os.getenv("DB_NAME", "master"),
-            "USER": os.getenv("DB_USER", "SA"),
-            "PASSWORD": os.getenv("DB_PASSWORD", "mssql"),
-            "HOST": os.getenv("DB_HOST", "database"),
-            "PORT": "1433",
+            "NAME": TIERING_DB_NAME,
+            "USER": TIERING_DB_USER,
+            "PASSWORD": TIERING_DB_PASSWORD,
+            "HOST": TIERING_DB_HOST,
+            "PORT": TIERING_DB_PORT,
             "TEST": {"NAME": "test_django"},
             "OPTIONS": {"driver": "ODBC Driver 17 for SQL Server"},
         },
@@ -236,11 +265,11 @@ else:  # Assume "prod"
         },
         "crm": {
             "ENGINE": "django.db.backends.oracle",
-            "NAME": os.getenv("FDW_DATABASE"),
-            "USER": os.getenv("FDW_USER"),
-            "PASSWORD": os.getenv("FDW_PASSWORD"),
-            "HOST": os.getenv("FDW_HOST"),
-            "PORT": os.getenv("FDW_PORT"),
+            "NAME": FDW_NAME,
+            "USER": FDW_USER,
+            "PASSWORD": FDW_PASSWORD,
+            "HOST": FDW_HOST,
+            "PORT": FDW_PORT,
         },
     }
 

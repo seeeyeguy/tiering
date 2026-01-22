@@ -1,7 +1,12 @@
 PATH=/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/app
 
 # PIMIngest is run daily at 2:00 AM EST.
-0 6 * * * python /app/manage.py runscript tiering.cron.PIMIngest
+# Commenting this cron job out because PIMIngest is going to be phased out
+# in favor of ETLIngest.
+# 0 6 * * * python /app/manage.py runscript tiering.cron.PIMIngest
+
+# ETLIngest is run daily at 3:00 AM server time.
+0 3 * * * python /app/manage.py runscript tiering.cron.ETLIngest
 
 # CRMIngest is not being run unless the RUN_CRM_INGEST is set to True in the .env file.
 # If this script were run, it would run daily at 9:00 PM EST.
@@ -17,7 +22,9 @@ PATH=/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/app
 0 */3 * * * python /app/manage.py runscript tiering.cron.detect_external_connection_failure
 
 # update_external_fields is run daily at 3:00 AM EST.
-0 7 * * * python /app/manage.py runscript score_calculator.cron.update_external_fields --script-args manual_update_programs
+# Commenting this cron job out because this is set with the manual_update_programs arg
+# and the  ETLIngest script already updates all fields for programs upon each run.
+# 0 7 * * * python /app/manage.py runscript score_calculator.cron.update_external_fields --script-args manual_update_programs
 
 # recalculate_complete_export is run every hour.
 0 * * * * python /app/manage.py runscript score_calculator.cron.recalculate_complete_export > /var/log/recalculate_complete_export.log

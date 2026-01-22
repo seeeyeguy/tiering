@@ -25,6 +25,8 @@ from tiering.utils.pmeo_utils import get_mapped_tiering_value
 SOURCE_USER_ENTERED = "User-Entered"
 SOURCE_PMEO = "PMEO"
 SOURCE_CRM = "CRM"
+SOURCE_FDW = "FDW"
+SOURCE_GCS = "GCS"
 
 PROJECT_TYPE_PROGRAM = "Pgm"
 PROJECT_TYPE_PROPOSAL = "Proposal"
@@ -141,7 +143,7 @@ class ProjectTable(models.Model):
         ProjectTable._meta.get_field("last_edited_at").auto_now = True
 
     def set_final_tier(self):
-        """ Function to set the final tier based on tier priority."""
+        """Function to set the final tier based on tier priority."""
 
         if self.override_tier:
             self.final_tier = self.override_tier
@@ -155,8 +157,8 @@ class ProjectTable(models.Model):
     # pylint: disable=too-many-statements
     # pylint: disable=too-many-branches
     def update_external_fields(self, save=False):
-        """ Update external fields from either PMEO (Programs) or
-        CRM (Proposals) """
+        """Update external fields from either PMEO (Programs) or
+        CRM (Proposals)"""
 
         # Abort if running in test mode (external tables don't exist there)
         if os.getenv("ENV") == "test":
@@ -254,8 +256,13 @@ class ProjectTable(models.Model):
             # Calculate auto-tier value. To avoid a circular dependency with the
             # imports, the function call has to be done this way.
             # pylint: disable=line-too-long
-            self.auto_tier = score_calculator.utils.tiering_calculation.calculate_auto_tier(
-                self.contract_type, self.contract_value, self.start_date, self.end_date
+            self.auto_tier = (
+                score_calculator.utils.tiering_calculation.calculate_auto_tier(
+                    self.contract_type,
+                    self.contract_value,
+                    self.start_date,
+                    self.end_date,
+                )
             )
 
             # Set final tier based on tier priority.

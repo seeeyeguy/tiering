@@ -131,51 +131,30 @@ def populate_pim_filters():
         * Dictionary of PIM filters.
     """
 
-    valid_segments = []
-    valid_contract_types = []
-    invalid_pas = []
-    invalid_special_pas = []
-    invalid_divisions = []
-    invalid_sectors = []
-
-    # Segments we want data for.
-    for valid_segment in PIMIngestFilters.objects.filter(pim_filter="Valid Segments"):
-        valid_segments.append(valid_segment.pim_filter_value)
-
-    # Contract types we want to ingest PIM rows for. Case insensitive.
-    for valid_contract_type in PIMIngestFilters.objects.filter(
-        pim_filter="Valid Contract Types"
-    ):
-        valid_contract_types.append(valid_contract_type.pim_filter_value)
-
-    # PAs that contain these strings will be excluded.
-    for invalid_pa in PIMIngestFilters.objects.filter(pim_filter="Invalid PA strings"):
-        invalid_pas.append(invalid_pa.pim_filter_value)
-
-    # PAs that contain these strings will be excluded if they meet specific criteria.
-    for invalid_special_pa in PIMIngestFilters.objects.filter(
-        pim_filter="Special Invalid PA strings"
-    ):
-        invalid_special_pas.append(invalid_special_pa.pim_filter_value)
-
-    # Divisions that include these strings will be exluded.
-    for invalid_division in PIMIngestFilters.objects.filter(
-        pim_filter="Invalid Divisions"
-    ):
-        invalid_divisions.append(invalid_division.pim_filter_value)
-
-    # Sectors we want to exclude.
-    for invalid_sector in PIMIngestFilters.objects.filter(pim_filter="Invalid Sectors"):
-        invalid_sectors.append(invalid_sector.pim_filter_value)
-
-    return {
-        "valid_segments": valid_segments,
-        "valid_contract_types": valid_contract_types,
-        "invalid_pas": invalid_pas,
-        "invalid_special_pas": invalid_special_pas,
-        "invalid_divisions": invalid_divisions,
-        "invalid_sectors": invalid_sectors,
+    filters = {
+        "valid_segments": [],
+        "valid_contract_types": [],
+        "invalid_pas": [],
+        "invalid_special_pas": [],
+        "invalid_divisions": [],
+        "invalid_sectors": [],
     }
+
+    filter_key_map = {
+        "Valid Segments": "valid_segments",
+        "Valid Contract Types": "valid_contract_types",
+        "Invalid PA strings": "invalid_pas",
+        "Special Invalid PA strings": "invalid_special_pas",
+        "Invalid Divisions": "invalid_divisions",
+        "Invalid Sectors": "invalid_sectors",
+    }
+
+    for row in PIMIngestFilters.objects.all():
+        key = filter_key_map.get(row.pim_filter)
+        if key:
+            filters[key].append(row.pim_filter_value)
+
+    return filters
 
 
 def populate_use_pim_filters():
@@ -190,51 +169,32 @@ def populate_use_pim_filters():
         * Dictionary of Use PIM filters.
     """
 
-    use_valid_segments = (
-        UsePIMIngestFilters.objects.filter(pim_filter="Valid Segments")
-        .first()
-        .use_pim_filter
-    )
-    use_valid_contract_types = (
-        UsePIMIngestFilters.objects.filter(pim_filter="Valid Contract Types")
-        .first()
-        .use_pim_filter
-    )
-    use_invalid_pas = (
-        UsePIMIngestFilters.objects.filter(pim_filter="Invalid PA strings")
-        .first()
-        .use_pim_filter
-    )
-    use_invalid_special_pas = (
-        UsePIMIngestFilters.objects.filter(pim_filter="Special Invalid PA strings")
-        .first()
-        .use_pim_filter
-    )
-    use_invalid_formats = (
-        UsePIMIngestFilters.objects.filter(pim_filter="Invalid Formats")
-        .first()
-        .use_pim_filter
-    )
-    use_invalid_divisions = (
-        UsePIMIngestFilters.objects.filter(pim_filter="Invalid Divisions")
-        .first()
-        .use_pim_filter
-    )
-    use_invalid_sectors = (
-        UsePIMIngestFilters.objects.filter(pim_filter="Invalid Sectors")
-        .first()
-        .use_pim_filter
-    )
-
-    return {
-        "use_valid_segments": use_valid_segments,
-        "use_valid_contract_types": use_valid_contract_types,
-        "use_invalid_pas": use_invalid_pas,
-        "use_invalid_special_pas": use_invalid_special_pas,
-        "use_invalid_formats": use_invalid_formats,
-        "use_invalid_divisions": use_invalid_divisions,
-        "use_invalid_sectors": use_invalid_sectors,
+    use_filters = {
+        "use_valid_segments": False,
+        "use_valid_contract_types": False,
+        "use_invalid_pas": False,
+        "use_invalid_special_pas": False,
+        "use_invalid_formats": False,
+        "use_invalid_divisions": False,
+        "use_invalid_sectors": False,
     }
+
+    filter_key_map = {
+        "Valid Segments": "use_valid_segments",
+        "Valid Contract Types": "use_valid_contract_types",
+        "Invalid PA strings": "use_invalid_pas",
+        "Special Invalid PA strings": "use_invalid_special_pas",
+        "Invalid Formats": "use_invalid_formats",
+        "Invalid Divisions": "use_invalid_divisions",
+        "Invalid Sectors": "use_invalid_sectors",
+    }
+
+    for row in UsePIMIngestFilters.objects.all():
+        key = filter_key_map.get(row.pim_filter)
+        if key:
+            use_filters[key] = row.use_pim_filter
+
+    return use_filters
 
 
 def use_ingest_filter(entry_value, pim_filter_values, current_pim_filter):

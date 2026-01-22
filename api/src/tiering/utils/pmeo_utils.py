@@ -199,6 +199,51 @@ def get_business_unit(pa_number: str) -> str:
     return business_unit
 
 
+def load_tiering_mappings() -> dict:
+    """
+    Load all PMEO to Tiering mappings into a dict.
+
+    Return:
+        * (dict): A dict that given a field and value
+            returns the equivalent value for the Tiering UI
+            of that field.
+    """
+    mappings = {}
+    for row in PMEOMDTieringMapping.objects.all():
+        mappings[(row.pmeo_field, row.pmeo_value)] = row.tiering_ui_value
+    return mappings
+
+
+def get_mapped_value(mappings: dict, field: str, value: str) -> str:
+    """
+    This should be more optimal to use in cases where we're looping through
+    entries and getting their Tiering UI values for the relevant fields.
+    When using the previous implementation (get_mapped_tiering_value) in a loop,
+    it would query once for every relevant field for every entry.
+
+    The idea is that the load_tiering_mappings is called to query for the
+    mapping once and this function re-uses the mappings while in memory.
+
+    Accepts:
+        * mappings (dict): A dict that given a field and value
+            returns the equivalent value for the Tiering UI
+            of that field.
+        * field (string): Name of field e.g. "Contract Type"
+        * value (string): Original value to be mapped.
+
+    Return:
+        * (string): Corresponding Tiering UI text for given field.
+    """
+    if not field or not value:
+        return None if field == "Contract Type" else value
+
+    result = mappings.get((field, value))
+    if result:
+        return result
+
+    return None if field == "Contract Type" else value
+
+
 def get_mapped_tiering_value(pmeo_field: str, pmeo_value: str):
     """
     Accepts:
