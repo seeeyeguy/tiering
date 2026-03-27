@@ -1,5 +1,5 @@
 # Tiering Web Development Image
-FROM node:11.13
+FROM node:16
 
 ARG APPDIR=/tiering/
 WORKDIR ${APPDIR}

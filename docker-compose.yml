@@ -4,7 +4,7 @@ x-logging-settings: &logging-settings
   logging:
     driver: "json-file"
     options:
-      max-size: "256k"
+      max-size: "10m"
       max-file: "3"
 
 services:
@@ -117,7 +117,7 @@ services:
       - COMPOSE_PROJECT_NAME=${COMPOSE_PROJECT_NAME}
       - PORT_DB=${PORT_DB}
       - DB_USER=${DB_USER}
-      - DB_NAME=${DB_NAME}
+        - DB_NAME=${DB_NAME}
       - DB_PASSWORD=${DB_PASSWORD}
       - DB_HOST=${DB_HOST}
       - SECRET_KEY=${SECRET_KEY}
@@ -187,44 +187,31 @@ services:
       - /etc/ssl/certs/ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt:ro
       # Mount temporary directory into container
       - /tmp/:/tmp/
-
-  # Node-based React Webapp Development Server
   web:
     image: tiering/web-dev:${USER}
     build:
       context: ./web/
     restart: unless-stopped
-    command: npm start --verbose
-    <<: *logging-settings
+    command: npm start
+    tty: true
+    stdin_open: true
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
     depends_on:
       - api
       - database
     environment:
-      # Fixes SSL CA Certs inside the container
-      - REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-bundle.crt
-      # CRA implements security to prevent unanticipated IPs from accessing
-      # the development server. Since our environment is network-secured,
-      # this should be acceptable.
       - DANGEROUSLY_DISABLE_HOST_CHECK=true
+      - CI=false
+      - BROWSER=none
+      - NODE_OPTIONS=--max_old_space_size=4096
+      - NODE_EXTRA_CA_CERTS=/etc/ssl/certs/CloudServicesRootCA.crt
     ports:
       - ${PORT_WEB}:3000
     volumes:
-      # Mount local development files into container
       - ./web/:/tiering/
-      # This volume is for fixing SSL CA Certs inside the container
-      - /etc/ssl/certs/ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt:ro
-  adminer:
-    image: dockette/adminer:oracle-12
-    restart: unless-stopped
-    ports:
-      - ${PORT_ADMINER}:80
-  dozzle:
-    image: amir20/dozzle:latest
-    restart: unless-stopped
-    environment:
-      - DOZZLE_ENABLE_ACTIONS=true
-      - DOZZLE_ENABLE_SHELL=true
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-    ports:
-      - ${PORT_DOZZLE}:8080
+      - /etc/pki/ca-trust/source/anchors/CloudServicesRootCA.crt:/etc/ssl/certs/CloudServicesRootCA.crt:ro
+

@@ -52,15 +52,6 @@ COPY entrypoint.sh /entrypoint.sh
 RUN chmod 777 /entrypoint.sh
 RUN dos2unix /entrypoint.sh
 
-# Configure user
-ARG USER
-ARG UID
-RUN useradd --create-home --shell /bin/bash -u $UID -G users,sudo,root $USER && \
-  mkdir -p /home/$USER/.ssh/ && \
-  chown $USER:users /home/$USER/.ssh/ && \
-  echo $USER:workspace | chpasswd && \
-  echo "$USER ALL=(ALL:ALL) NOPASSWD: ALL" | sudo tee /etc/sudoers.d/dont-prompt-$USER-for-password
-
 USER $USER
 ENV HOME /home/$USER
 
